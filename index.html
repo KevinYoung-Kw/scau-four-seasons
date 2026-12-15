@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-KQnA8wPj+8fap4emDzNDj2i+ODrP126x1azZPzscYhU=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;self&#x27; https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/ https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/; img-src data: blob:; media-src &#x27;self&#x27; blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;;"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172523">
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-EySMxNjDQbzoax4KfXYMl1Pp05n/10wjc8I6z01OL20=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;self&#x27; https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/ https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/; img-src data: blob:; media-src &#x27;self&#x27; blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;;"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172523">
 <meta name="description" content="华南农业大学五山校区的三维共建项目。打开全景地图，看华农四季，骑上小蓝，沿着校园的路自由漫游。">
 <link rel="icon" href="data:,"><meta name="referrer" content="no-referrer"><title>五山来信 · 华南农业大学全景地图与四季漫游</title>
 <style>/* SPDX-License-Identifier: MIT */
@@ -118,7 +118,10 @@ h2{font:600 29px/1.2 var(--serif);letter-spacing:.12em}
 .onlyMap,.mapping #film,.mapping #desc,.mapping #viewer,.mapping #count{display:none!important}
 .mapping #world{opacity:1;pointer-events:auto}
 .mapping .onlyMap{display:inline-flex!important}
-.mapping .wash{background:linear-gradient(#0a161873,transparent 21%),linear-gradient(0deg,#071816aa,transparent 25%)}
+.mapping .wash{background:linear-gradient(#081e20a6,transparent 19%),linear-gradient(0deg,#071816c4,transparent 26%)}
+.mapping :is(#instruments,#modes,.tools button){background-color:#0d2b27b8}
+.mapping #instruments button[aria-pressed=false]{opacity:.8}
+.mapping .tools button:hover,.mapping #instruments button:hover{background-color:#0b241eeb}
 #instruments{position:absolute;left:var(--x);top:46%;transform:translateY(-50%);flex-direction:column;padding:5px;border-radius:29px;gap:2px}
 #instruments button{height:41px;width:39px;border-radius:22px}
 #overview{flex-direction:column;gap:1px;font-size:10px}
@@ -611,7 +614,7 @@ SOFTWARE.
  </button>
  <a id="campusRepo" class="repoLink" href="https://github.com/KevinYoung-Kw/scau-four-seasons" target="_blank" rel="noopener noreferrer" title="在 GitHub 上关注五山来信" aria-label="GitHub 关注五山来信，打开项目仓库（新标签页）"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#githubMark"/></svg><span>GitHub<span class="repoAction"> 关注</span></span></a>
  </div>
- <nav aria-label="浏览模式" id="modes"><button id="photos" aria-pressed="true"><i data-i="overview"></i>全校鸟瞰</button><button id="map" aria-pressed="false"><i data-i="cube"></i>景点漫游</button></nav>
+ <nav aria-label="浏览模式" id="modes"><button id="photos" aria-pressed="true"><i data-i="overview"></i>全景地图</button><button id="map" aria-pressed="false"><i data-i="cube"></i>景点漫游</button></nav>
  <div class="tools">
  <button id="getOff" type="button" title="下车步行 (F)">下车</button><button id="grid" aria-label="景点目录" title="景点目录"><i data-i="grid"></i><span>目录</span></button>
  <button id="gear" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings" title="光照、画质与声音" aria-label="漫游设置"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h3m5 0h8M4 12h9m5 0h2M4 18h4m5 0h7"/><circle cx="9.5" cy="6" r="2.2"/><circle cx="15.5" cy="12" r="2.2"/><circle cx="10.5" cy="18" r="2.2"/></svg></button>
@@ -707,7 +710,7 @@ SOFTWARE.
 </main>
 
 <aside id="instruments" class="onlyMap">
- <button id="overview" title="全校鸟瞰" aria-label="全校鸟瞰"><i data-i="overview"></i><span>全校</span></button>
+ <button id="overview" title="全景地图" aria-label="全景地图"><i data-i="overview"></i><span>全校</span></button>
  <button id="labels" title="地点标记" aria-label="地点标记" aria-pressed="true"><i data-i="pin"></i></button>
  <button id="center" title="回到当前地点" aria-label="回到当前地点"><i data-i="center"></i></button>
  <button id="in" title="拉近" aria-label="拉近"><i data-i="plus"></i></button>
@@ -733,7 +736,7 @@ SOFTWARE.
   <p>路边藏着五款电动车和一辆薄荷单车，只有走近才能骑走。离开后，车留在你停车的地方。刷新页面会重置车辆。</p>
   <p>骑上彩蛋电动车，按 T 或点灯图标开灯。带牌的通勤版固定在 25 km/h。有些车能按 L 或点时速旁的档位切换极速，最高 50 km/h。试着找找同款车的区别。</p>
   <p>车型为原创演绎，挂牌和速度档位是游戏设定。校园道路与高差有简化，请勿用作现场导航。</p>
-  <p>向右拖或横向滚动向右看。竖向滚动或双指捏合控制距离，右键或 Shift 拖动可平移。数字键 1、2、3 切换环绕、步行和飞行。步行从景点附近的地面出发，飞行保留当前视角。手机用摇杆步行，飞行时长按画面前进，滑动转向。WASD 移动，按住 Shift 加速，飞行时用 Q 降低、E 升高，或用双指上下滑动升降。点太阳可调日照时间。点地标或目录跳转，点「全校鸟瞰」返回鸟瞰。环绕显示距目标的距离，飞行显示距地形高度。点画面隐藏界面，再点恢复。环绕时左右方向键换景，步行和飞行时方向键控制朝向，空格自动游览。</p>
+  <p>向右拖或横向滚动向右看。竖向滚动或双指捏合控制距离，右键或 Shift 拖动可平移。数字键 1、2、3 切换环绕、步行和飞行。步行从景点附近的地面出发，飞行保留当前视角。手机用摇杆步行，飞行时长按画面前进，滑动转向。WASD 移动，按住 Shift 加速，飞行时用 Q 降低、E 升高，或用双指上下滑动升降。点太阳可调日照时间。点地标或目录跳转，点「全景地图」返回鸟瞰。环绕显示距目标的距离，飞行显示距地形高度。点画面隐藏界面，再点恢复。环绕时左右方向键换景，步行和飞行时方向键控制朝向，空格自动游览。</p>
   <p>校区位置采用以东经 113.353°、北纬 23.160° 为原点的局部米制坐标。地形、部分建筑高度、立面与种植点为近似复原，季节为代表性物候，非实测导航数据。</p>
   <h3>五山地形 · R74.2</h3><p>骑行仪表显示相对起点的高差。网页版采用 R74.2 地形修正，保留原版道路细节，桥上下层、建筑基座与水岸仍有简化。地形参考 Copernicus DEM 和校道资料，结合 <a href="https://zenodo.org/records/15689805" rel="noreferrer" target="_blank">GEDTM30 v1.1</a>（Yufeng Ho、Tom Hengl，OpenGeoHub，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>）重采样并修正。高差是模型估计，非现场测绘。</p><h3>制作与资料</h3>
   <p>音乐《过湖的风》为本地合成器乐。校名题字权利归原权利人。本作品为独立数字重建实验。</p>
@@ -1114,7 +1117,11 @@ SOFTWARE.
 #loadingGate{margin:0 auto clamp(18px,4vh,46px);width:min(80%,52dvh,380px);--gate-gold:#ffcd76}
 #where{font:600 clamp(22px,2vw,36px)/1.45 var(--serif);letter-spacing:.06em}
 #firstRide{font-size:15px;margin-top:10px;color:#f0f4ed}
-.track{margin:2vh auto 0}
+.track{margin:max(12px,2vh) auto 0;position:relative;--loaded:0;--percent-width:48px;--progress-gap:18px;gap:var(--progress-gap)}
+#downloadPercent{width:var(--percent-width);text-align:end}
+.progressMark{position:absolute;left:calc((100% - var(--percent-width) - var(--progress-gap))*var(--loaded));bottom:calc(50% + 3px);width:30px;height:20px;transform:translateX(-50%);overflow:visible;pointer-events:none;fill:currentColor;stroke:none}
+@media(prefers-reduced-motion:no-preference){.progressMark{transition:left .18s}}
+@media(max-height:360px) and (orientation:landscape){.progressMark{height:15px}.track{margin-top:8px}}
 #received{background:#ffffff44;accent-color:var(--paper)}
 #received::-webkit-progress-value{background:var(--paper)}
 #received::-moz-progress-bar{background:var(--paper)}
@@ -1514,6 +1521,7 @@ const wushanNet = (() => {
         completed += bytes.byteLength;
         if (retry.hidden) {
           meter.value = completed;
+          meter.parentElement.style.setProperty('--loaded',completed/size);
           byId('downloadPercent').textContent=Math.floor(100*completed/size)+'%';
           status.textContent = '载入五山校园　' + mb(completed) + ' / ' + mb(size) + ' MB';
         }
@@ -1739,13 +1747,23 @@ const wushanNet = (() => {
       letter.classList.add('loading');
       byId('loadingGate').append(letter.querySelector('.scauGate'));
       byId('loadingStatus').append(letter.querySelector('.slip'));
-      byId('where').textContent=wanted==='map'?'正在展开全校地图':'正在前往'+names.get(startId)[0];
+      byId('where').textContent=wanted==='map'?'正在展开全景地图':'正在前往'+names.get(startId)[0];
       const touch=matchMedia('(pointer:coarse)').matches;
       byId('firstRide').textContent=wanted==='map'
         ?(touch?'双指缩放，点地标进入校园。':'滚轮缩放，点地标进入校园。')
-        :(touch?'左手摇杆转向，右手按油门，滑动画面看两旁。':'按 W 加速，A / D 转向，按 F 下车走走。');
+        :(touch?'左手转向，右手加速，滑动看两旁。':'按 W 加速，A / D 转向，按 F 下车走走。');
       letter.querySelector('.loadingState').hidden=false;
       byId('invite').hidden=true;
+      const rider=byId('ride').querySelector('.blueMark');
+      const symbol=wanted==='ride'?rider:byId('goMap').querySelector('.paperPin');
+      const marker=rider.cloneNode(false);
+      if(wanted==='ride')marker.append(rider.firstElementChild.cloneNode(true));
+      else{
+        marker.setAttribute('viewBox','124 4 42 52');
+        marker.append(symbol.cloneNode(true));
+      }
+      marker.classList.add('progressMark');
+      meter.after(marker);
       meter.parentElement.hidden=false;
       status.textContent='正在加载校园模型…';
       start().catch(error=>{console.error(error);fail('校园数据未能展开，请重新载入。')});
@@ -4361,7 +4379,7 @@ const sites=[
  [149,336,3,312,28,42],[-754,-200,2,201,-33,32],[-815,-205,3,83,-83,16],[-805.14,-209.48,.59,6.35,-90,5.5]
 ];
 const order=[8,0,12,17,9,29,6,4,7,15,16,18,21,22,23,28,2,5,25,19,24,27,13,14,3,1,10,11,26,30,31,20];
-const realName={8:'全校鸟瞰',29:'洪泽湖',7:'华山 · 西湖',9:'宁荫湖',30:'惠泽亭',18:'第五教学楼',17:'茶山牌坊门'};
+const realName={8:'全景地图',29:'洪泽湖',7:'华山 · 西湖',9:'宁荫湖',30:'惠泽亭',18:'第五教学楼',17:'茶山牌坊门'};
 // Bed, facade, threshold and pavilion studies. Vectors share the same metric space as the aerial rig.
 const study={
  0:[-491,-216,16.8,100,0,7],1:[-491,-225,8,63,0,7],2:[-692.8,-488.69,5.42,15,-33,-5],
