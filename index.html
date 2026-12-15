@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-LrIWah9Djh91dU9DUth27fjeN0xqhAzJQzS2ZSJGOy0=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;self&#x27; https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/ https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/; img-src &#x27;self&#x27; data: blob:; media-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;;"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172523">
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-Srk311sgEPfC8CugZ278jzJ4a3oQEABBP1e1Gnz76Sc=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;self&#x27; https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/ https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/; img-src &#x27;self&#x27; data: blob:; media-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;;"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172523">
 <meta name="description" content="华南农业大学五山校区的三维共建项目。打开全景地图，看华农四季，骑上小蓝，沿着校园的路自由漫游。">
 <meta name="apple-mobile-web-app-title" content="五山来信"><link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="./favicon.ico"><link rel="apple-touch-icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png"><link rel="manifest" type="application/manifest+json" href="./site.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png"><link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg"><meta name="referrer" content="no-referrer"><title>五山来信 · 华南农业大学全景地图与四季漫游</title>
 <style>/* SPDX-License-Identifier: MIT */
@@ -587,6 +587,33 @@ body.riding #drivePads .rideExtras button:active{background:#ffffff30}
 @media(max-height:540px) and (orientation:landscape){
  #trip #lamp{width:32px;height:32px}
 }
+/* Swap the controls after the hands clear the bars. Keep the buttons
+   interactive throughout, and use the same press feedback on touch. */
+#ride kbd,#getOff kbd{display:none}
+@media(pointer:fine){
+ #board #ride kbd,.tools #getOff kbd{
+   display:inline-grid;place-items:center;width:19px;height:19px;border:1px solid currentColor;border-radius:5px;
+   opacity:.8;font:600 12px/1 system-ui;letter-spacing:0
+ }
+ .tools #getOff{gap:7px}
+ #board #ride{padding-right:13px}
+}
+@media(max-width:1050px){.tools #getOff kbd{display:none}}
+#board #ride,#getOff{transition:scale 150ms ease-out,background-color 150ms ease-out}
+#board #ride:active:not(:disabled),#getOff:active:not(:disabled){scale:.96}
+#board #ride:focus-visible,#getOff:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#ride[aria-busy=true]{cursor:progress}
+@media(prefers-reduced-motion:reduce){
+ #board #ride,#getOff{transition:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:is(.takingSeat,.leavingSeat) :is(#drivePads,#trip,#trail,#modes,#instruments,#deck,#guide,#board,#getOff){
+   transition:opacity .165s ease-out,translate .2s cubic-bezier(.2,0,0,1)
+ }
+ body:is(.takingSeat,.leavingSeat).seatStart :is(#drivePads,#trip,#trail,#modes,#instruments,#deck,#guide,#board,#getOff){
+   opacity:0;translate:0 4px;transition:none
+ }
+}
 </style></head>
 <body>
 <!-- Official GitHub mark, https://github.com/primer/octicons/blob/main/icons/mark-github-24.svg
@@ -655,7 +682,7 @@ SOFTWARE.
  </div>
  <nav aria-label="浏览模式" id="modes"><button id="photos" aria-pressed="true"><i data-i="overview"></i>全景地图</button><button id="map" aria-pressed="false"><i data-i="cube"></i>景点漫游</button></nav>
  <div class="tools">
- <button id="getOff" type="button" title="下车步行 (F)">下车</button><button id="grid" aria-label="景点目录" title="景点目录"><i data-i="grid"></i><span>目录</span></button>
+ <button id="getOff" aria-keyshortcuts="F" type="button" title="下车步行 (F)">下车<kbd aria-hidden="true">F</kbd></button><button id="grid" aria-label="景点目录" title="景点目录"><i data-i="grid"></i><span>目录</span></button>
  <button id="gear" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings" title="光照、画质与声音" aria-label="漫游设置"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h3m5 0h8M4 12h9m5 0h2M4 18h4m5 0h7"/><circle cx="9.5" cy="6" r="2.2"/><circle cx="15.5" cy="12" r="2.2"/><circle cx="10.5" cy="18" r="2.2"/></svg></button>
 <button id="sound" aria-pressed="false" title="播放音乐" aria-label="播放音乐"><i data-i="quiet"></i></button>
  <button id="fullscreen" title="全屏" aria-label="全屏"><i data-i="screen"></i></button>
@@ -694,7 +721,7 @@ SOFTWARE.
     M116 81a9 9 0 1 0 18 0a9 9 0 1 0-18 0
     M9 40H26L25 44H10Z
     M81 31Q82 25 89 24L108 22Q118 21 118 30V35H82Q79 35 81 31"/>
-</svg><span id="rideText">骑车</span></button>
+</svg><span id="rideText">骑车</span><kbd aria-hidden="true">F</kbd></button>
  </nav>
  <button id="daylight" title="调整广州日照时间" aria-label="调整广州日照时间" aria-expanded="false" aria-controls="solar"><i data-i="sun"></i><span id="readout">15:40</span></button>
  <div id="solar" hidden>
@@ -778,7 +805,7 @@ SOFTWARE.
    <p class="findNotes">链接打不开时，可在小红书搜「水的离子积 华农」。</p>
   </section>
   <h3>骑行操作</h3>
-  <p>手机左手用摇杆控制方向，右手滑动看四周。步行时点右侧跳跃键，骑行时按住油门或刹车。骑行时松手看回前方。想用手指控制车头，可在设置里把「滑动画面」改为「转向」。</p>
+  <p>手机左手用摇杆控制方向，右手滑动看四周。步行时点右侧跳跃键，骑行时按住油门或刹车。骑行时松手看回前方。想用手指控制车头，可在设置里把「骑行滑动」改为「转向」。</p>
   <p>电脑上，W 加速，S 倒车，A 和 D 转向，空格刹车。按 R 回到起点，按 B 响铃。拖动画面环顾，或按住 Q 看左边、E 看右边。松开回正。右键拖动随时可以环顾。</p>
   <p>点右侧的季节换景，右上角的设置可以暂停时间、调整画质或隐藏手臂和腿。轻点路面或按 H 隐藏操作界面，再点恢复。</p>
   <p>上车自动戴头盔。按 F 下车，走近另一辆车，对准车座再按 F 上车。按 G 把选中的小蓝或小黄召到面前。手机点「下车」，走近后点「骑上」，走远后点「召车」。点小地图或按 4 可以换车或换起点。</p>
@@ -3530,20 +3557,30 @@ function createBodyShadow(gl){
    const frame=c?.basis;
    R=frame?.bikeRight??[Math.cos(a),-Math.sin(a),0];
    F=frame?.bikeFront??[Math.sin(a),Math.cos(a),0];U=frame?.bikeUp??Z;
-   const base=c?offset(frame.bikeOrigin,U,-1.52763):offset(eye,Z,-1.65);
+   let base=c?offset(frame.bikeOrigin,U,-1.52763):offset(eye,Z,-1.65);
+   const move=c?.change,stand=move?.stand??0;
+   if(move){
+     // Turn the hips into the first step. Feet follow the real grade
+     // while the eyes have their own small vertical settling movement.
+     const yaw=a-saddleAngle(c.yaw,a/rad)*rad*(1-stand);
+     const right=[Math.cos(yaw),-Math.sin(yaw),0];
+     U=unit(offset(U,subtract(Z,U),stand));
+     F=unit(cross(U,right));R=cross(F,U);
+     base=[base[0]+(eye[0]-base[0])*stand,base[1]+(eye[1]-base[1])*stand,move.floor];
+   }
    if(legs){issue(u,base,legsStart,legsEnd-legsStart);return}
    const spec=c&&models.get(c.model),yellow=c?.model==='yellow',pedal=spec?.pedal;
-   const hip=c?(spec.seat??(yellow?.717:.780))+.097:.916;
-   const seat=!c?0:yellow?-.285:pedal?-.25:c.model==='blue'?-.3:-.27;
+   const hip=c?((spec.seat??(yellow?.717:.780))+.097)*(1-stand)+.916*stand:.916;
+   const seat=(!c?0:yellow?-.285:pedal?-.25:c.model==='blue'?-.3:-.27)*(1-stand);
    const brake=c?clamp((c.pose-7)/4,0,1):0;
-   const reach=c?(yellow?.082:pedal?.178:.126)+brake*.034:0;
+   const reach=c?((yellow?.082:pedal?.178:.126)+brake*.034)*(1-stand):0;
    const tilt=c?reach*.26:0,sy=seat+reach,sz=hip+.493-tilt;
    // Pelvis, waist, chest, sloped shoulders and neck.
    for(const [t,rx,ry] of [[-.114,0,0],[-.081,.147,.119],[.008,.175,.14],[.14,.157,.116],[.255,.159,.114],[.39,.188,.135],[.472,.211,.116],[.509,.178,.099],[.544,.087,.075],[.61,.063,.063],[.624,0,0]]){
      const f=clamp(t/.493,0,1);
      ring([0,seat+reach*f,hip+t-tilt*f],X,Y,rx,ry,!rx);
    }
-   const turn=clamp(c?.look||0,-72,72)*rad,nod=clamp((h-.18)*.36,-.29,.35);
+   const turn=clamp(move?saddleAngle(c.yaw,a/rad)*(1-stand):c?.look||0,-72,72)*rad,nod=clamp((h-.18)*.36,-.29,.35);
    const right=[Math.cos(turn),-Math.sin(turn),0],face=[Math.sin(turn),Math.cos(turn),0];
    const headUp=offset([0,0,Math.cos(nod)],face,Math.sin(nod));
    const front=cross(headUp,right),skull=offset([0,sy+(c ? .035 : .008),sz+.122],headUp,.096);
@@ -3557,9 +3594,17 @@ function createBodyShadow(gl){
      const swing=walk?s*Math.sin(gaitPhase):0;
      const shoulder=[s*.185,sy,sz-.032];
      const palm=c?grip(c,s,yellow):[s*(.239+.13*airborne),.035-.23*swing+.13*airborne,hip-.161+.07*swing*swing+.16*airborne];
-     const elbow=bend(shoulder,palm,.31,.338,c?[s*.44,-.14,-1]:[s*.22,-1,-.15]);
+     const free=move?.hands[s>0?1:0]??(c?0:1);
+     if(move){
+       const ease=free*free;
+       palm[0]+=(s*.239-palm[0])*free;
+       palm[1]+=(.035-palm[1])*free;
+       palm[2]+=(hip-.161-palm[2])*ease+.055*Math.sin(free*Math.PI);
+     }
+     const elbow=bend(shoulder,palm,.31,.338,[s*(.44-.22*free),-.14-.86*free,-1+.85*free]);
      limb(shoulder,elbow,.076,.052);limb(elbow,palm,.054,.036);
-     limb(offset(palm,c?Y:Z,-(c?.038:.077)),offset(palm,c?Y:Z,.042),.043,.041,.86);
+     const wrist=unit([0,1-free,free]);
+     limb(offset(palm,wrist,-(.038+.039*free)),offset(palm,wrist,.042),.043,.041,.86);
    }
    if(!ready)legsStart=used;
    for(const s of [-1,1]){
@@ -3567,6 +3612,12 @@ function createBodyShadow(gl){
      const thigh=[s*.09,seat,hip],angle=c?c.total*1.38:0;
      const foot=pedal?[s*.136,-.095+s*.16*Math.sin(angle),.404+s*.16*Math.cos(angle)]:
        c?[s*.125,-.034,.259]:[s*.108,swing*.29+s*.125*airborne,.082+.105*(walk?Math.max(0,s*Math.cos(gaitPhase)):0)+(.14+.055*s)*airborne];
+     if(move){
+       const first=s===move.side,t=clamp((move.t-(first?.025:.17))/.36,0,1),lift=t*t*(3-2*t);
+       foot[0]+=(s*.108-foot[0])*lift+s*.115*Math.sin(Math.PI*lift);
+       foot[1]*=1-lift;
+       foot[2]+=(.082-foot[2])*lift+.11*Math.sin(Math.PI*lift);
+     }
      const knee=bend(thigh,foot,.431,.419,[s*.092,1,.09]);
      limb(thigh,knee,.096,.076);limb(knee,foot,.074,.047);
      limb(offset(offset(foot,Y,-.036),Z,-.018),offset(offset(foot,Y,.155),Z,-.039),.057,.053,.78);
@@ -3594,7 +3645,7 @@ function createBodyShadow(gl){
      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices.subarray(0,used),gl.STATIC_DRAW);ready=true;
    }
    gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices,0,count*6);
-   issue(u,base,0,c?used:bodyCount);
+   issue(u,base,0,c&&(!move||move.stand<.91)?used:bodyCount);
  };
 }
 
@@ -4528,6 +4579,8 @@ layout(location=3) in vec4 root;
 layout(location=4) in vec4 size;
 uniform highp int pass;
 uniform vec3 origin,unitMetres;
+uniform vec2 ungrip;
+uniform float legDrop;
 out vec3 w,normal,col;
 out float kind;
 out vec2 uv;
@@ -4542,10 +4595,28 @@ void main(){
    if(otherFrame>.5&&(kind<23.5||kind>26.5)){
      gl_Position=vec4(2.,2.,2.,1.);return;
    }
+   float side=sign(w.x);
    if(hideHands>.5&&kind>23.5&&kind<26.5){gl_Position=vec4(2.,2.,2.,1.);return;}
    if(movingBlade>.5&&abs(kind-22.)<.2&&distance(paint.rgb*255.,vec3(28.,57.,70.))<1.)
       uv=vec2(w.x*.53,(w.y-.268-gripFit.y)*.76);
    locateBike(w,normal,kind);
+   if(pass==0&&kind>23.5&&kind<26.5){
+     float u=side>0.?ungrip.y:ungrip.x;
+     if(u>.0){
+       // Lift the palm clear of the lever, fold the elbow, lower the
+       // forearm out of frame. The left and right hands release separately.
+       float lift=sin(3.14159265*u);
+       w+=bikeUp*(.076*lift-.16*u)+bikeRight*(side*.084*u)-bikeFront*(.26*u);
+       vec3 q=w-eye;
+       float margin=dot(q,upV)+max(clipNear,dot(q,forward))/lens.y;
+       w-=upV*max(0.,margin+.09)*u*u;
+       normal=twist(normal,bikeRight,-.52*lift);
+     }
+   }
+ }
+ if(pass==0&&abs(kind-18.)<.25&&legDrop>.0){
+   vec3 q=w-eye;
+   w-=upV*max(0.,dot(q,upV)+max(clipNear,dot(q,forward))/lens.y+.12)*legDrop;
  }
  #endif
  #ifdef TREE
@@ -5399,7 +5470,11 @@ async function openWorld(canvas){
   const scale=Math.min(Math.max(density,devicePixelRatio),Math.sqrt(budget*1e6/(canvas.clientWidth*canvas.clientHeight)),2.0);
   let width=Math.round(canvas.clientWidth*scale),height=Math.round(canvas.clientHeight*scale);
   if(canvas.width!=width||canvas.height!=height){canvas.width=width;canvas.height=height}
-  const fy=cycle?.wide?clamp(.90+.07*(aspect-1.60),.80,1.04):cycle?clamp(1.28+.34*(aspect-1.55),.815,1.67):Math.min(2.68,Math.max(1.56,aspect*1.46)),lens=[fy/aspect,fy],clipNear=cycle?.109:rig?clamp((eye[2]-70)*.007,.085,13):clamp(d*.020,d<1.5?.029:.092,18);
+  const change=cycle?.change,walkLens=Math.min(2.68,Math.max(1.56,aspect*1.46));
+  const rideLens=cycle?.wide?clamp(.90+.07*(aspect-1.60),.80,1.04):cycle?clamp(1.28+.34*(aspect-1.55),.815,1.67):walkLens;
+  // Interpolate the angle of view rather than linearly racking focal length.
+  const fy=change?1/Math.tan(Math.atan(1/rideLens)*(1-change.zoom)+Math.atan(1/walkLens)*change.zoom):rideLens;
+  const lens=[fy/aspect,fy],clipNear=cycle?.109:rig?clamp((eye[2]-70)*.007,.085,13):clamp(d*.020,d<1.5?.029:.092,18);
   const time=performance.now()/1000;
   // Two nested orthographic windows, snapped in light space. Rotating a camera does not
   // regenerate either target until its focus has moved into a different grid cell.
@@ -5419,8 +5494,10 @@ async function openWorld(canvas){
   const hasMirror=((high||!moving)&&!(moving&&d>(compact?95:level?140:340))&&d<470&&lakes.some(([x,y,r])=>Math.hypot(focus[0]-x,focus[1]-y)<r+Math.min(98,d*.54)))?1:0;
   const waterZ=grade.water(focus[0],focus[1])-.55;const uniforms={waterZ,screen:[width,height],eye,forward,rightV,upV,sun,lightU,lightV,focus:near.focus,radius,farFocus:far.focus,farRadius:far.radius,farTexel:1/farRes,warmth,clipNear,phase:season,lens,haze,time,light,texel:1/res};
   const person=!!cycle||rig===1;
+  uniforms.ungrip=change?.hands??[0,0];
+  uniforms.legDrop=change?.legs??0;
   Object.assign(uniforms,{farU,farV,farSun,shadowSun,
-    riderFocus:cycle?[cycle.x,cycle.y,cycle.lift+.78]:[eye[0],eye[1],eye[2]-.76],riderTexel:person?1/riderRes:0});
+    riderFocus:change?[(eye[0]+cycle.x)*.5,(eye[1]+cycle.y)*.5,cycle.lift+.82]:cycle?[cycle.x,cycle.y,cycle.lift+.78]:[eye[0],eye[1],eye[2]-.76],riderTexel:person?1/riderRes:0});
   sharpRacks(eye);
   // Project a dipped beam in world space. Stop the cone at the first wall.
   uniforms.lampRange=0;
@@ -5447,7 +5524,8 @@ async function openWorld(canvas){
     contactAxes.set(b.basis.bikeFront,i);
   };
   if(cycle)addContact(cycle);
-  parkedBikes.forEach(addContact);rackDetail.forEach(addContact);
+  for(const b of parkedBikes)if(b.key!==cycle?.key)addContact(b);
+  rackDetail.forEach(addContact);
   uniforms.contactCount=count;
   if(count){
     uniforms['contactPoints[0]']=contactPoints;
@@ -5520,7 +5598,7 @@ async function openWorld(canvas){
          }
        };
        if(pass===0&&(m.id==='blue'||m.id==='yellow'))for(const unit of rackDetail)drawVehicle(unit,false);
-       if(!bikeOnly)for(const parked of parkedBikes)drawVehicle(parked,false);
+       if(!bikeOnly)for(const parked of parkedBikes)if(pass===1||parked.key!==cycle?.key)drawVehicle(parked,false);
        if(cycle&&(pass!==1||bikeOnly))drawVehicle(cycle,true);
        continue;
      }
@@ -5837,7 +5915,9 @@ function choose(i,jump=false){
 let frame=0,idle=0,flight=0;
 function drawWorld(lightOnly=false){
  if(!lightOnly)updateWalk();
- const project=renderer.draw(view,season,moving,rig,sunMinute(),cycle,lightOnly);
+ const motion=saddleFrame(performance.now());
+ const project=renderer.draw(motion?.view??view,season,!!motion||moving,rig,sunMinute(),motion?.rider??cycle,lightOnly);
+ if(motion)request(true);
  if(!lightOnly)place(project);
  scheduleSun()
 }
@@ -6038,7 +6118,7 @@ stickPad.onpointerup=stickPad.onpointercancel=stickPad.onlostpointercapture=e=>{
  if(e.pointerId===stick.id)releaseStick();
 };
 stickPad.oncontextmenu=e=>e.preventDefault();
-window.addEventListener('orientationchange',()=>{if(cycle){releaseMotion();request()}});
+window.addEventListener('orientationchange',()=>{stopSaddle();if(cycle){releaseMotion();request()}});
 
 const routeImage=new Image();wushanNet.image(routeImage,'guideMap');
 const pad=$('rmap'),pen=pad.getContext('2d');
@@ -6240,6 +6320,7 @@ function integrateRide(c,dt){
 function startMotor(){
  if(cycle&&(keys.has(' ')||Array.from(pedals.values()).includes('brake')))
    cycle.wheelBrake=performance.now()+330;
+ stopSaddle();
  if(!cycle||rideFrame)return;
  rideTick=performance.now();rideFrame=requestAnimationFrame(rideStep)
 }
@@ -6374,7 +6455,7 @@ for(let i=0;i<firstLandmark;i++)rideButton(i,i+1);
 
 preferences.pause=()=>{stopAuto();releaseMotion();panelSun(false)};
 preferences.changed=()=>{
-  if(cycle)setBikeView(cycle,0);
+  if(cycle){setBikeView(cycle,0);showRig()}
   if(mode)request();
 };
 
@@ -6485,6 +6566,7 @@ function closestBike(){
   const h=b.lift??rideSurface(b.x,b.y,renderer.land);
   if(Math.abs(h+1.65-z)>1.45)return;
   const ahead=dx*Math.sin(a)+dy*Math.cos(a);
+  if(ahead<-.22)return;
   // Prefer the saddle under the crosshair, not a closer vehicle at the edge.
   const pitch=view[5]*rad;
   const side=dx*Math.cos(a)-dy*Math.sin(a);
@@ -6505,12 +6587,13 @@ function updateWalk(){
  nearbyId=id;
  $('boost').hidden=!canShift(cycle);
  if(walk)$('ridePanel').setAttribute('aria-label','步行中');
- $('stick').setAttribute('aria-label',walk?'步行摇杆，上推前进，下拉后退，左右转向':'骑行摇杆，上推前进，下拉倒车，左右转向');
+ $('stick').setAttribute('aria-label',walk?'步行摇杆，上推前进，下拉后退，左右横移':'骑行摇杆，上推前进，下拉倒车，左右转向');
  document.body.classList.toggle('onFoot',walk);
  if(walk)$('ridePanel').hidden=false;
  else if(!cycle)$('ridePanel').hidden=true;
- const text=near?(coarse?'':'F　')+'骑上'+models.get(near.model).name:walk?'召车':'骑车';
+ const text=near?'骑上'+models.get(near.model).name:walk?'召车':'骑车';
  $('rideText').textContent=text;
+ $('ride').setAttribute('aria-keyshortcuts',near?'F':walk?'G':'4');
  $('ride').title=near?'骑上'+models.get(near.model).name+'（F）':walk?'把'+models.get(selected).name+'召到面前（G）':'骑车（4）';
  $('board').hidden=!near;
  if(near)$('board').append($('ride'));else $('rigs').append($('ride'));
@@ -6568,15 +6651,28 @@ async function boardNear(){
  const b=closestBike();
  if(!b){toast(rig===1?'走近车辆再按 F，或按 G 召车':'请先切换到步行');return}
  boarding=true;
+ const world=renderer;
  try{
-  if(b.model==='yellow')await renderer.yellow();
-  if(cycle||closestBike()?.key!==b.key||dialog.open||$('settings').open)return;
+  if(b.model==='yellow'){
+    $('ride').setAttribute('aria-busy','true');
+    $('rideText').textContent='正在准备小黄…';
+    await world.yellow();
+  }
+  if(!mode||world!==renderer||document.hidden||cycle||closestBike()?.key!==b.key||dialog.open||$('settings').open)return;
   const spot=b.stock?.near?.slice(0,3)??bikespot([b.x,b.y,b.yaw]);
   if(!spot||Math.hypot(spot[0]-b.x,spot[1]-b.y)>3.2){toast('这里不好起步，换旁边那辆试试');return}
   const name=b.label||b.stock?.label.split(' · ').at(-1)||address(station);
+  const walk=view.slice(),previous=saddle,midair=!!leap;
   mountRide(b.which??-1,[name,b.st??station,spot],b);
+  if(cycle&&!midair)seatChange(cycle,view,walk,false,previous);
  }catch(err){console.warn('Board',err);toast('车辆加载失败，请重试')}
- finally{boarding=false}
+ finally{
+  boarding=false;
+  if($('ride').hasAttribute('aria-busy')){
+    $('ride').removeAttribute('aria-busy');nearbyId=null;
+    if(mode&&renderer)updateWalk();
+  }
+ }
 }
 function setVehicle(model){
  chosenBike=model;
@@ -6636,6 +6732,82 @@ $('limiter').onclick=$('boost').onclick=toggleLimit;
 $('summon').onclick=()=>{if($('settings').open)$('settings').close();recall()};
 
 // SPDX-License-Identifier: MIT
+// Ownership, collision and input change immediately. Only the rendered pose
+// moves between the seated and standing eyes; neither endpoint is a look-at target.
+const quietMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let saddle=null;
+function stopSaddle(){
+ if(!saddle)return;
+ saddle=null;
+ document.body.classList.remove('seatStart','takingSeat','leavingSeat');
+ request();
+}
+quietMotion.addEventListener('change',()=>{if(quietMotion.matches)stopSaddle()});
+function cameraPose(v){
+ const [,,,distance,yaw,pitch]=v;
+ return {eye:direction(yaw,pitch).map((x,i)=>v[i]-distance*x),yaw,pitch};
+}
+function saddleAngle(from,to){return ((to-from)%360+540)%360-180}
+function seatChange(bike,ride,walk,gettingOff,previous){
+ if(document.hidden||!renderer||!mode)return;
+ // Update focusable actions in the input event, even when no animation plays.
+ updateWalk();
+ if(quietMotion.matches)return;
+ const seat=cameraPose(ride),foot=cameraPose(walk);
+ const dist=Math.hypot(...subtract(foot.eye,seat.eye));
+ // Large rack corrections and teleports are not a walk across the intervening scene.
+ if(dist>3.58||Math.abs(saddleAngle(seat.yaw,foot.yaw))>146)return;
+ const reversing=previous&&previous.bike.key===bike.key&&previous.off!==gettingOff;
+ const start=reversing?previous.t:gettingOff?0:1;
+ const duration=clamp(499+dist*64+Math.abs(saddleAngle(seat.yaw,foot.yaw))*1.14,615,840);
+ saddle={bike,seat,foot,off:gettingOff,at:performance.now(),duration,start,t:start,from:reversing?previous.last:null};
+ document.body.classList.add('seatStart',gettingOff?'leavingSeat':'takingSeat');
+ request(true);
+}
+function saddleFrame(now){
+ if(!saddle)return null;
+ const m=saddle,{bike,seat,foot,off}=m;
+ const t=m.start+(off?1:-1)*Math.max(0,now-m.at)/m.duration;
+ if((off?t>=1:t<=0)||quietMotion.matches){
+   saddle=null;moving=false;
+   document.body.classList.remove('seatStart','takingSeat','leavingSeat');
+   return null;
+ }
+ m.t=t;
+ if((off?t:1-t)>.46)
+   document.body.classList.remove('seatStart');
+ function phase(lo,hi){const x=clamp((t-lo)/(hi-lo),0,1);return x*x*(3-2*x)}
+ const travel=phase(.12,1),stand=phase(.06,.54),pan=phase(.045,.966);
+ let yaw=seat.yaw+saddleAngle(seat.yaw,foot.yaw)*pan;
+ // Follow the grips briefly, then look back at the parked vehicle.
+ const nod=phase(0,.31)*(1-phase(.31,.90));
+ let pitch=seat.pitch+(foot.pitch-seat.pitch)*pan+nod*clamp(28-seat.pitch,0,9);
+ const eye=seat.eye.map((x,i)=>x+travel*(foot.eye[i]-x));
+ const base=bike.basis.bikeOrigin[2]-1.52763*bike.basis.bikeUp[2];
+ const floor=base+travel*(foot.eye[2]-1.65-base);
+ eye[2]=floor+(seat.eye[2]-base)*(1-stand)+1.65*stand+.05*nod-.021*phase(0,.11)*(1-phase(.11,.25));
+ // A second F can change the destination (e.g. looking over the shoulder).
+ // Preserve the last rendered pose, then ease out only the endpoint difference.
+ if(m.from){
+   m.delta={yaw:saddleAngle(yaw,m.from.yaw),pitch:m.from.pitch-pitch,eye:subtract(m.from.eye,eye)};
+   m.from=null;
+ }
+ if(m.delta){
+   const weight=off?1-phase(m.start,1):phase(0,m.start);
+   yaw+=m.delta.yaw*weight;pitch+=m.delta.pitch*weight;
+   for(let i=0;i<3;i++)eye[i]+=m.delta.eye[i]*weight;
+ }
+ m.last={eye,yaw,pitch};
+ const length=18-2*travel;
+ const view=[...direction(yaw,pitch).map((x,i)=>eye[i]+x*length),length,yaw,pitch];
+ const side=dot(subtract(foot.eye,seat.eye),bike.basis.bikeRight)>0?1:-1;
+ const near=phase(.012,.295),far=phase(.094,.395);
+ const change={t,stand,travel,floor,side,pan,zoom:phase(.16,.94),legs:phase(.075,.36),
+   hands:side>0?[far,near]:[near,far]};
+ return {view,rider:{...bike,change}};
+}
+
+// SPDX-License-Identifier: MIT
 // Controls share one metric camera. 0 orbits a point, the other rigs rotate about the eye.
 let rig=0,minutes=940,ptr=new Map(),press=null,hold=0,stride=false,keys=new Set();
 let motor=0,lastTick=0,wheelX=0,wheelY=0;
@@ -6677,10 +6849,11 @@ function showRig(){
  rigs.forEach((b,i)=>a11y(b,i==rig));
  $('hint').textContent=rig?(coarse?'长按前进 · 拖动转向'+(rig==2?' · 双指升降':''):'长按前进 · 拖动转向 · WASD 移动'+(rig==2?' · Q / E 升降':'')):(coarse?'拖动转向 · 双指缩放':'拖动转向 · 滚轮缩放 · 右键平移');
  if(rig===1)$('hint').textContent=coarse?'摇杆步行 · 滑动环顾 · 点按跳跃':'WASD 步行　空格跳跃　F 上车　G 召车　拖动环顾';
- if(rig===3)$('hint').textContent=(coarse||innerWidth<690)?'摇杆骑行 · 滑动环顾':'W / S 前后　A / D 转向　Q / E 环顾　空格刹车　F 下车';
+ if(rig===3)$('hint').textContent=(coarse||innerWidth<690)?(preferences.look?'摇杆骑行 · 滑动环顾':'摇杆骑行 · 滑动转向'):'W / S 前后　A / D 转向　Q / E 环顾　空格刹车　F 下车';
  ['in','out'].forEach((id,i)=>{let label=(rig?['前进','后退']:['拉近','拉远'])[i];$(id).title=label;$(id).setAttribute('aria-label',label)});
 }
 function releaseMotion(){
+ stopSaddle();
  if(leap){
    endJump();
    if(rig===1&&renderer){
@@ -6696,6 +6869,7 @@ function resetRig(){releaseMotion();leaveRide();rig=0;showRig();panelSun(false)}
 function selectRig(next){
  if(!mode||!renderer)return;
  if(next===3){rideHere();return}
+ const before=next===1&&cycle?{ride:view.slice(),transition:saddle}:null;
  stopAuto();releaseMotion();cancel();panelSun(false);
  const eye=eyeAt(),land=renderer.land,last=rig;
  const parked=cycle;if(cycle){visit=rideView(cycle);caption()}leaveRide();
@@ -6704,7 +6878,10 @@ function selectRig(next){
    if(last===3){view=visitCamera(visit);request()}
    else travel(target(station));return
  }
- if(rig===1&&parked&&beside(parked)){request();return}
+ if(rig===1&&parked&&beside(parked)){
+   seatChange(parked,before.ride,view,true,before.transition);
+   request();return
+ }
  if(rig==1){
    // A low flying camera can land where it is. From the air, use the station's surveyed approach.
    let [x,y,yaw,pitch]=land.spots[station];
@@ -6766,13 +6943,14 @@ function dolly(logFactor){
  if(rig)translate(-logFactor*(rig==1?6:Math.max(7,view[3]*.72)),0);
  else{view[3]=clamp(view[3]*Math.exp(logFactor),.39,4400);if(view[3]<2)view[2]=Math.max(view[2],grade.rise(...view)-.39)}
 }
-function zoom(f){if(cycle){scrollBike(0,Math.log(f)*450);return}dolly(Math.log(f));manual()}
+function zoom(f){stopSaddle();if(cycle){scrollBike(0,Math.log(f)*450);return}dolly(Math.log(f));manual()}
 function pan(dx,dy){
  let m=(rig==1?8:view[3])*.85/innerHeight;
  if(rig==2)translate(0,m*dx,-dy*m);
  else translate(-dy*m/(rig?1:Math.max(.33,Math.sin(view[5]*rad))),dx*m)
 }
 function engage(){
+ stopSaddle();
  if(motor)return;
  lastTick=performance.now();motor=requestAnimationFrame(advance);
 }
@@ -6804,6 +6982,7 @@ function advance(t){
  if(leap||wheelX||wheelY||stride||stick.x||stick.y||keys.size>active('shift'))motor=requestAnimationFrame(advance);
 }
 canv.onpointerdown=e=>{
+ stopSaddle();
  if(cycle){rideDown(e);return}
  panelSun(false);canv.setPointerCapture(e.pointerId);cancel();stopAuto();
  clearTimeout(hold);stride=false;wheelX=wheelY=0;
@@ -6838,6 +7017,7 @@ canv.addEventListener('wheel',e=>{
  if(e.shiftKey&&!x){x=y;y=0}
  if(Math.abs(x)<Math.abs(y)*.14||e.ctrlKey)x=0;
  if(Math.abs(y)<Math.abs(x)*.24)y=0;
+ stopSaddle();
  if(cycle){scrollBike(x,y);return}
  if(wheelX*x<0)wheelX=0;if(wheelY*y<0)wheelY=0;
  wheelX=clamp(wheelX+clamp(x*.155,-35,35),-68,68);
@@ -6846,6 +7026,14 @@ canv.addEventListener('wheel',e=>{
 },{passive:false});
 canv.oncontextmenu=e=>e.preventDefault();
 canv.ondblclick=()=>{document.body.classList.remove('clear');zoom(.61)};
+// A keyboard visitor can activate a Tab-selected tool with Space. A recent
+// pointer click or movement key must never steal the next brake / jump.
+let tabFocus=false;
+document.addEventListener('pointerdown',()=>{tabFocus=false},true);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Tab')tabFocus=true;
+ else if(e.code!=='Space'&&!e.metaKey&&!e.altKey&&!e.ctrlKey)tabFocus=false;
+},true);
 document.onkeydown=e=>{
  if(dialog.open||$('settings').open||!$('landing').hidden||e.metaKey||e.ctrlKey||e.altKey)return;
  if(e.key=='Escape'){releaseMotion();panelSun(false);document.body.classList.remove('clear');if(mode)request();return}
@@ -6858,10 +7046,11 @@ document.onkeydown=e=>{
    return;
  }
  if(e.code==='Space'&&e.target.closest('#seasonDock'))return;
+ if(mode&&tabFocus&&e.code==='Space'&&e.target.matches('button:focus-visible:not([data-key]),a:focus-visible'))return;
  if(e.target.tagName=='INPUT'&&!$('solar').hidden)return;
  if(mode&&rig===1&&!cycle&&(e.code==='Space'||e.key===' ')){
    // Leave native Space activation to keyboard-focused controls.
-   if(e.target.closest('button:not(#walk):not(#jump),a,input,select,textarea,[contenteditable]'))return;
+   if(e.target.closest('input,select,textarea,[contenteditable]'))return;
    e.preventDefault();
    if(!e.repeat)startJump();
    return;
