@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-/3nIJrjdx2RoYu7VggTy5QNuZ3/WFE7EvKNlBZdc9os=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;self&#x27; https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/ https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/; img-src data: blob:; media-src &#x27;self&#x27; blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;;"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172523">
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-GH+yZsXjyS3T6y6CWBwgUMcF4aOWkBB72TAO8e59HRg=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;self&#x27; https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/ https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/; img-src &#x27;self&#x27; data: blob:; media-src &#x27;self&#x27; blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;;"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172523">
 <meta name="description" content="华南农业大学五山校区的三维共建项目。打开全景地图，看华农四季，骑上小蓝，沿着校园的路自由漫游。">
-<link rel="icon" href="data:,"><meta name="referrer" content="no-referrer"><title>五山来信 · 华南农业大学全景地图与四季漫游</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI+CiA8cmVjdCB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSIzIiBmaWxsPSIjMTIzZjM0Ii8+CiA8cGF0aCBmaWxsPSIjZmZmOWU3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xIDEyVjZMMS41IDUuM0wyIDZWN0gzVjVMMy41IDQuMkw0IDVWNkg1VjMuOEw1LjYgMi43TDYuMyAzLjhWNUg5LjdWMy44TDEwLjQgMi43TDExIDMuOFY2SDEyVjVMMTIuNSA0LjJMMTMgNVY3SDE0VjZMMTQuNSA1LjNMMTUgNlYxM0gxWk02LjMgNlY3SDkuN1Y2Wk0yIDlWMTJIM1Y5Wk00IDhWMTJINVY4Wk02LjMgMTJIOS43VjguNkw5LjEgOEg2LjlMNi4zIDguNlpNMTEgOFYxMkgxMlY4Wk0xMyA5VjEySDE0VjlaIi8+Cjwvc3ZnPgo="><meta name="referrer" content="no-referrer"><title>五山来信 · 华南农业大学全景地图与四季漫游</title>
 <style>/* SPDX-License-Identifier: MIT */
 :root{--x:clamp(24px,4vw,84px);--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;--cream:#fffaf0;--line:#fff5;--thumb:clamp(68px,7.25vw,146px);--foot:calc(var(--thumb)*.61 + 64px + env(safe-area-inset-bottom));color-scheme:dark;font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -549,6 +549,23 @@ body.riding #drivePads .rideExtras button:active{background:#ffffff30}
 .onFoot #board{right:max(22px,calc(12px + env(safe-area-inset-right)));left:auto;bottom:calc(45px + env(safe-area-inset-bottom));transform:none;padding:0;height:auto}
 #board #ride{display:flex;min-height:48px;padding:0 18px;color:#132e29;background:#c0edfa;border-radius:25px;gap:6px}
 #board svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#drivePads #jump{display:none}
+@media(pointer:coarse),(max-width:900px){
+ .onFoot{--jump-size:clamp(56px,16vw,62px);--jump-right:max(22px,calc(12px + env(safe-area-inset-right)));--jump-base:calc(42px + env(safe-area-inset-bottom))}
+ .onFoot #drivePads #jump{display:flex;position:absolute;bottom:var(--jump-base);right:var(--jump-right);width:var(--jump-size);height:var(--jump-size);border-color:#e9ffffb3;background:#beeffe;color:#153345;gap:1px;line-height:1.25;font-size:12px;font-weight:550;touch-action:none}
+ #drivePads #jump svg{width:24px;height:24px;stroke-width:2}
+ #drivePads #jump span{display:block}
+ .onFoot #drivePads #jump:is([aria-disabled=true],:active){color:#153345;background:#e9f8f4;box-shadow:0 0 0 4px #b9f5f333}
+ body.onFoot #board{bottom:calc(var(--jump-base) + var(--jump-size) + 14px);right:var(--jump-right)}
+ body.onFoot #guide{display:none!important}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .onFoot{--jump-base:max(28px,calc(13px + env(safe-area-inset-bottom)));--jump-size:56px}
+}
+@media(orientation:landscape) and (min-width:510px) and (max-width:900px),
+       (orientation:landscape) and (min-width:510px) and (max-height:540px) and (pointer:coarse){
+ body.onFoot #board{right:calc(var(--jump-right) + var(--jump-size) + 14px);bottom:calc(var(--jump-base) + var(--jump-size)/2 - 25px)}
+}
 @media(max-height:540px) and (orientation:landscape){
  .onFoot #board{bottom:max(28px,calc(8px + env(safe-area-inset-bottom)))}
  .onFoot #drivePads .byhand{bottom:max(25px,calc(13px + env(safe-area-inset-bottom)))}
@@ -607,10 +624,32 @@ SOFTWARE.
 <header>
  <div class="campusBrand">
  <button id="logo" title="回到行政楼" aria-label="五山来信，回到行政楼">
-  <svg viewBox="0 0 66 48" fill="none" stroke-width="1.5" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-   <path d="M1 43h64M6 39V24m54 15V24M3 22q8 1 13-5h5m24 0h5q5 6 13 5l-3 3H6zM20 21V12m26 9v-9M15 9q7 1 12-6h12q5 7 12 6l-3 3H18zM25 17h16m-20 9v16m24-16v16M11 29h5v6h-5zm39 0h5v6h-5zM26 42V30h14v12m-7-12v12M3 39h17m26 0h17"/>
-  </svg>
-  <span>五山来信<small>华南农业大学</small></span>
+  <svg xmlns="http://www.w3.org/2000/svg" class="paifang" viewBox="-40 0 80 40" fill="currentColor" aria-hidden="true" focusable="false">
+ <path fill-rule="evenodd" d="M-10 5.4H10L10.5 18.5H9L6.5 21H5.5L6.6 18.5H-6.6L-5.5 21H-6.5L-9 18.5H-10.5ZM-9 7.4L-9.4 10H9.4L9 7.4ZM-7 12.6V16H7V12.6Z"/>
+ <g>
+  <path d="M9 36V5H8.5V3.5H9.3Q9 2 10.6 0Q12.2 2 11.9 3.5H12.7V5H12.2V7L15.3 6L12.2 10V36H13V39H8.2V36Z"/>
+  <path d="M23 36V11H22.6V9.5H23.3Q23 8 24.4 6.1Q25.8 8 25.5 9.5H26.2V11H25.8V12L28.6 11L25.8 15V36H26.5V39H22.3V36Z"/>
+  <path d="M33.4 36V14.5H33V13H33.6Q33.2 11.7 34.7 9.6Q36.2 11.7 35.8 13H36.4V14.5H36V15.3L38.5 14.3L36 18V36H36.7V39H32.7V36Z"/>
+  <path fill-rule="evenodd" d="M12 10H23.3V20.8L21 23H20L21 20.8H14.3L15.3 23H14L12 20.8ZM12 12V14H23.3V12ZM12 16V18.8H16.5V16ZM18.7 16V18.8H23.3V16Z"/>
+  <path fill-rule="evenodd" d="M25.6 14H33.6V24L32 26L31.4 24H28L27.4 26L25.6 24ZM25.6 16V18H33.6V16ZM27.6 20V22H31.7V20Z"/>
+  <path d="M35 32Q37 32 37.2 33.8Q39.8 35 38.7 37H39.6V39H35Z"/>
+ </g>
+ <g transform="scale(-1 1)">
+  <path d="M9 36V5H8.5V3.5H9.3Q9 2 10.6 0Q12.2 2 11.9 3.5H12.7V5H12.2V7L15.3 6L12.2 10V36H13V39H8.2V36Z"/>
+  <path d="M23 36V11H22.6V9.5H23.3Q23 8 24.4 6.1Q25.8 8 25.5 9.5H26.2V11H25.8V12L28.6 11L25.8 15V36H26.5V39H22.3V36Z"/>
+  <path d="M33.4 36V14.5H33V13H33.6Q33.2 11.7 34.7 9.6Q36.2 11.7 35.8 13H36.4V14.5H36V15.3L38.5 14.3L36 18V36H36.7V39H32.7V36Z"/>
+  <path fill-rule="evenodd" d="M12 10H23.3V20.8L21 23H20L21 20.8H14.3L15.3 23H14L12 20.8ZM12 12V14H23.3V12ZM12 16V18.8H16.5V16ZM18.7 16V18.8H23.3V16Z"/>
+  <path fill-rule="evenodd" d="M25.6 14H33.6V24L32 26L31.4 24H28L27.4 26L25.6 24ZM25.6 16V18H33.6V16ZM27.6 20V22H31.7V20Z"/>
+  <path d="M35 32Q37 32 37.2 33.8Q39.8 35 38.7 37H39.6V39H35Z"/>
+ </g>
+ <path d="M-40 38H40V40H-40Z"/>
+</svg>
+<span><svg class="inkTitle" viewBox="0 0 458 100" fill="currentColor" aria-hidden="true" focusable="false">
+<path transform="translate(-3 87) scale(0.107000 -0.107000)" d="M929 -1 142 -23H124Q105 -23 93.5 -21.0Q82 -19 74 -12Q69 -7 55.5 7.0Q42 21 42 34Q42 41 49 41Q53 41 55 40Q75 35 98 35Q104 35 109.5 35.5Q115 36 121 36L334 42L390 350L277 345Q267 344 259.0 343.5Q251 343 243 343Q222 343 213 352Q200 365 193.0 380.0Q186 395 186 399Q186 407 193 407Q196 407 198 406Q210 402 221.0 401.0Q232 400 242 400Q249 400 256.0 400.5Q263 401 270 401L400 407L441 631L238 619Q230 618 223.0 618.0Q216 618 209 618Q199 618 191.0 619.0Q183 620 178 624Q165 635 156.5 649.5Q148 664 148 674Q148 681 155 681Q158 681 161 680Q172 677 183.0 676.0Q194 675 205 675H218L729 706Q740 707 752.5 710.0Q765 713 774 716Q776 717 780 717Q788 717 802.0 708.0Q816 699 827.0 687.0Q838 675 838 667Q838 660 830.5 657.0Q823 654 812 653L512 635L470 411L717 423H723Q726 423 738.5 420.5Q751 418 762.5 410.0Q774 402 774 385Q774 378 771.5 371.5Q769 365 767 360L735 54L831 57Q844 58 857.5 60.5Q871 63 881 65Q887 67 891 67Q903 67 917.5 56.5Q932 46 942.5 33.5Q953 21 953 14Q953 1 932 -1ZM699 365 459 354 400 44 670 52Z"/>
+<path transform="translate(116 87) scale(0.107000 -0.107000)" d="M242 -16Q223 -17 212.0 -20.5Q201 -24 192 -24Q181 -24 163.5 -13.0Q146 -2 146 16Q146 23 149 29Q154 46 156.0 58.5Q158 71 158 85L151 426Q151 441 149.0 456.5Q147 472 139 484Q135 489 135 494Q135 501 147 501Q159 501 183 493Q203 486 211.5 479.5Q220 473 220 456L222 45L463 65L459 699Q459 710 456.0 724.5Q453 739 445 749Q440 756 440 760Q440 767 453 767Q453 767 464.5 765.5Q476 764 491.0 760.0Q506 756 517.0 749.0Q528 742 528 731V71L779 91L782 449Q782 466 780.5 481.0Q779 496 771 507Q767 512 767 517Q767 524 778 524Q783 524 790.0 523.0Q797 522 807 518Q831 510 841.0 503.5Q851 497 851 481L845 -49Q845 -74 829 -74Q822 -74 808.5 -68.5Q795 -63 783.5 -53.0Q772 -43 772 -30Q772 -24 773 -21Q774 -18 776.5 -0.5Q779 17 779 30Z"/>
+<path transform="translate(235 87) scale(0.107000 -0.107000)" d="M538 322Q596 262 658.0 211.0Q720 160 792.5 115.5Q865 71 953 27Q969 20 969 12Q969 9 960.5 -0.5Q952 -10 941.0 -19.0Q930 -28 920 -28Q914 -28 886.0 -13.5Q858 1 815.0 28.0Q772 55 721.5 91.5Q671 128 618.5 172.5Q566 217 519 267L517 -84Q517 -109 500 -109Q487 -109 468.0 -98.0Q449 -87 449 -68Q449 -66 449.5 -64.5Q450 -63 450 -61Q452 -46 453.5 -30.5Q455 -15 455 0L456 258Q385 168 315.0 109.0Q245 50 186.5 16.0Q128 -18 90.0 -32.5Q52 -47 44 -47Q34 -47 34 -41Q34 -29 64 -11Q157 45 252.0 127.0Q347 209 428 316L180 304Q172 304 164.0 303.5Q156 303 150 303Q131 303 127 308Q113 324 107.0 337.5Q101 351 101 358Q101 362 106 362Q108 362 109.5 361.5Q111 361 112 361Q127 357 144 357Q148 357 152.0 357.5Q156 358 160 358L457 373L458 620L228 606Q220 605 212.5 605.0Q205 605 199 605Q195 605 191.0 605.0Q187 605 184 606Q175 609 166.5 619.0Q158 629 153.0 641.0Q148 653 148 659Q148 663 154 663Q156 663 157.5 662.5Q159 662 160 662Q175 658 192 658Q196 658 200.0 658.5Q204 659 208 659L459 675V766Q459 789 449 808Q445 815 445 820Q445 828 457 828Q463 828 472.0 826.5Q481 825 491 820Q510 813 516.0 807.0Q522 801 522 789L521 679L736 692Q747 693 757.0 694.0Q767 695 778 699Q781 700 786 700Q796 700 808.0 692.5Q820 685 829.5 674.5Q839 664 839 656Q839 649 832.0 646.0Q825 643 815 642L521 624L520 376L805 390Q816 391 826.0 392.0Q836 393 847 397Q850 398 855 398Q863 398 875.5 390.5Q888 383 898.0 373.0Q908 363 908 353Q908 346 901.0 343.0Q894 340 884 339ZM759 563Q759 555 742.5 535.5Q726 516 700.0 492.0Q674 468 645.5 445.5Q617 423 593.5 408.5Q570 394 558 394Q551 394 551 399Q551 408 569 427Q580 438 598.5 458.5Q617 479 637.5 505.0Q658 531 674.0 558.0Q690 585 695 608Q698 622 708 622Q714 622 726.5 612.5Q739 603 749.0 589.5Q759 576 759 563ZM405 436Q405 429 392.0 414.5Q379 400 367 400Q359 400 348 414Q323 446 293.5 477.5Q264 509 235 534Q226 543 226 551Q226 562 238.5 572.5Q251 583 257 583Q264 583 281.0 570.0Q298 557 319.0 537.5Q340 518 359.5 497.0Q379 476 392.0 459.0Q405 442 405 436Z"/>
+<path transform="translate(354 87) scale(0.107000 -0.107000)" d="M199 451Q192 441 176.0 420.5Q160 400 139.5 376.0Q119 352 98.5 330.0Q78 308 60.5 293.5Q43 279 34 279Q28 279 28 286Q28 296 41 313Q90 377 136.5 452.5Q183 528 221.5 604.0Q260 680 284 745Q286 751 287.5 759.0Q289 767 289 776Q289 780 288.5 783.5Q288 787 287 791Q287 793 286.5 793.5Q286 794 286 795Q286 805 298 805Q304 805 319.5 798.5Q335 792 349.0 782.5Q363 773 363 762Q363 757 353.5 733.0Q344 709 328.0 675.0Q312 641 294.0 605.5Q276 570 259 541V-74Q259 -94 242 -94Q241 -94 228.0 -90.5Q215 -87 202.0 -77.0Q189 -67 189 -50Q189 -44 190 -41Q193 -27 194.0 -13.5Q195 0 195 15ZM412 542Q404 541 396.0 540.5Q388 540 380 540Q365 540 349.0 548.5Q333 557 320 594Q319 596 319 600Q319 605 324 605Q328 605 330 604Q340 602 352.0 600.0Q364 598 377 598H385L662 615Q659 618 656 622Q626 657 593.5 691.0Q561 725 530 754Q516 768 521 780Q522 785 530 793Q543 809 556 803Q562 800 568 794Q605 763 639.5 730.0Q674 697 701 667Q717 649 711 636Q707 626 695 617L847 626Q867 627 884 634Q886 635 888.0 635.5Q890 636 892 636Q902 636 915.0 626.0Q928 616 937.5 604.5Q947 593 947 586Q947 579 940.5 576.0Q934 573 924 572ZM500 414Q491 414 483.0 413.5Q475 413 467 413Q454 413 438.0 420.0Q422 427 408 464Q407 466 407 470Q407 475 412 475Q416 475 418 474Q428 472 440.0 470.0Q452 468 465 468H473L753 483Q764 484 772.5 486.0Q781 488 790 491Q793 492 798 492Q807 492 819.5 483.5Q832 475 841.5 464.0Q851 453 851 445Q851 433 830 431ZM500 288Q491 288 483.0 287.5Q475 287 467 287Q454 287 438.0 294.0Q422 301 408 338Q407 340 407 344Q407 349 412 349Q416 349 418 348Q428 346 440.0 344.0Q452 342 465 342H473L753 357Q764 358 772.5 360.0Q781 362 790 365Q793 366 798 366Q806 366 818.5 358.0Q831 350 841.5 339.0Q852 328 852 319Q852 312 845.0 309.0Q838 306 830 305ZM514 -44 516 -64V-67Q516 -88 496 -88Q489 -88 476.5 -83.5Q464 -79 454.0 -70.5Q444 -62 444 -49V-44Q445 -32 446.0 -21.5Q447 -11 447 -1Q447 3 447.0 6.5Q447 10 446 14L432 154Q429 181 417 204Q416 208 414.5 211.0Q413 214 413 216Q413 225 426 225Q435 225 451.5 221.0Q468 217 493 207L793 219Q816 219 827.5 211.0Q839 203 843.0 194.0Q847 185 847 183Q847 177 844.5 172.5Q842 168 841 163L815 20Q831 4 837.5 -7.0Q844 -18 844 -24Q844 -32 834.5 -33.5Q825 -35 812 -36ZM770 161 497 151 509 15 751 20Z"/>
+</svg><small>华南农业大学</small></span>
  </button>
  <a id="campusRepo" class="repoLink" href="https://github.com/KevinYoung-Kw/scau-four-seasons" target="_blank" rel="noopener noreferrer" title="在 GitHub 上关注五山来信" aria-label="GitHub 关注五山来信，打开项目仓库（新标签页）"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#githubMark"/></svg><span>GitHub<span class="repoAction"> 关注</span></span></a>
  </div>
@@ -728,7 +767,7 @@ SOFTWARE.
   <p>在封面挑个季节，从对应的地标出发，去找你记忆中的那段路。点左上角的小地图，可以换车，也可以把车停到另一座地标前。</p>
   <p>还记得哪条小路？来 <a href="https://github.com/KevinYoung-Kw/scau-four-seasons" target="_blank" rel="noopener noreferrer" class="repoNote" aria-label="在 GitHub 上给五山来信点 Star（新标签页）"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#githubMark"/></svg>GitHub 上点个 Star ↗</a>，也欢迎来补一段路，或者给小黄和小蓝添个新玩法。</p>
   <h3>骑行操作</h3>
-  <p>手机步行和骑行都能用左侧摇杆，前进、倒车或左右转弯。右手按住油门或刹车。左右滑动看路边，松手看回前方。想用手指控制车头，可在设置里把「滑动画面」改为「转向」。</p>
+  <p>手机左手用摇杆控制方向，右手滑动看四周。步行时点右侧跳跃键，骑行时按住油门或刹车。骑行时松手看回前方。想用手指控制车头，可在设置里把「滑动画面」改为「转向」。</p>
   <p>电脑上，W 加速，S 倒车，A 和 D 转向，空格刹车。按 R 回到起点，按 B 响铃。拖动画面环顾，或按住 Q 看左边、E 看右边。松开回正。右键拖动随时可以环顾。</p>
   <p>点右侧的季节换景，右上角的设置可以暂停时间、调整画质或隐藏双手。轻点路面或按 H 隐藏操作界面，再点恢复。</p>
   <p>按 F 下车，走近另一辆车，对准车座再按 F 上车。按 G 把选中的小蓝或小黄召到面前。手机点「下车」，走近后点「骑上」，走远后点「召车」。点小地图或按 4 可以换车或换起点。</p>
@@ -736,7 +775,7 @@ SOFTWARE.
   <p>路边藏着五款电动车和一辆薄荷单车，只有走近才能骑走。离开后，车留在你停车的地方。刷新页面会重置车辆。</p>
   <p>骑上彩蛋电动车，按 T 或点灯图标开灯。带牌的通勤版固定在 25 km/h。有些车能按 L 或点时速旁的档位切换极速，最高 50 km/h。试着找找同款车的区别。</p>
   <p>车型为原创演绎，挂牌和速度档位是游戏设定。校园道路与高差有简化，请勿用作现场导航。</p>
-  <p>向右拖或横向滚动向右看。竖向滚动或双指捏合控制距离，右键或 Shift 拖动可平移。数字键 1、2、3 切换环绕、步行和飞行。步行从景点附近的地面出发，飞行保留当前视角。手机用摇杆步行，飞行时长按画面前进，滑动转向。WASD 移动，按住 Shift 加速，飞行时用 Q 降低、E 升高，或用双指上下滑动升降。点太阳可调日照时间。点地标或目录跳转，点「全景地图」返回鸟瞰。环绕显示距目标的距离，飞行显示距地形高度。点画面隐藏界面，再点恢复。环绕时左右方向键换景，步行和飞行时方向键控制朝向，空格自动游览。</p>
+  <p>向右拖或横向滚动向右看。竖向滚动或双指捏合控制距离，右键或 Shift 拖动可平移。数字键 1、2、3 切换环绕、步行和飞行。步行从景点附近的地面出发，飞行保留当前视角。手机用摇杆步行，飞行时长按画面前进，滑动转向。WASD 移动，按住 Shift 加速，飞行时用 Q 降低、E 升高，或用双指上下滑动升降。点太阳可调日照时间。点地标或目录跳转，点「全景地图」返回鸟瞰。环绕显示距目标的距离，飞行显示距地形高度。点画面隐藏界面，再点恢复。环绕时左右方向键换景，步行和飞行时方向键控制朝向。步行按空格跳跃，骑行按空格刹车，环绕和飞行时按空格切换自动游览。</p>
   <p>校区位置采用以东经 113.353°、北纬 23.160° 为原点的局部米制坐标。地形、部分建筑高度、立面与种植点为近似复原，季节为代表性物候，非实测导航数据。</p>
   <h3>五山地形 · R74.4</h3><p>骑行仪表显示相对起点的高差。网页版沿用全校高程网格，并从 R74.4 导入局部坡脚、门前平台、台阶和路灯。远景和部分校园模型为轻量版本。地形参考 Copernicus DEM 和校道资料，结合 <a href="https://zenodo.org/records/15689805" rel="noreferrer" target="_blank">GEDTM30 v1.1</a>（Yufeng Ho、Tom Hengl，OpenGeoHub，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>）重采样并修正。高差是模型估计，非现场测绘。</p><h3>制作与资料</h3>
   <p>音乐《过湖的风》为本地合成器乐。校名题字权利归原权利人。本作品为独立数字重建实验。</p>
@@ -754,115 +793,26 @@ SOFTWARE.
    <video id="campusShot" muted playsinline preload="none" aria-hidden="true" disablepictureinpicture></video>
   </div>
   <div class="paperHead">
-   <div class="masthead"><div class="engraving"><svg class="vista scauGate" xmlns="http://www.w3.org/2000/svg" viewBox="-408 0 816 400" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="华南农业大学茶山牌坊门正立面">
-<defs>
- <g id="sg-bud">
-  <path d="M-11.5 30C-16 22-12 16-7 11Q-3 7-3 3Q0-.6 3 3Q4 7 7 11C12 16 16 22 11.5 30L9 33H-9Z"/>
-  <path stroke-width="1.5" d="M-5 31Q-10 24-4 14Q0 9 0 4C0 14 11 20 5 31M0 29V15"/>
-  <path d="M-12 33H12L14 37H-14ZM-15 38H15V56H-15ZM-16 56H16V60H-16Z"/>
-  <path stroke-width="1.5" d="M-12 41L-9 53L-6 41L-3 53L0 41L3 53L6 41L9 53L12 41"/>
+   <div class="masthead"><div class="engraving"><svg xmlns="http://www.w3.org/2000/svg" class="paifang" viewBox="-40 0 80 40" fill="currentColor" aria-hidden="true" focusable="false">
+ <path fill-rule="evenodd" d="M-10 5.4H10L10.5 18.5H9L6.5 21H5.5L6.6 18.5H-6.6L-5.5 21H-6.5L-9 18.5H-10.5ZM-9 7.4L-9.4 10H9.4L9 7.4ZM-7 12.6V16H7V12.6Z"/>
+ <g>
+  <path d="M9 36V5H8.5V3.5H9.3Q9 2 10.6 0Q12.2 2 11.9 3.5H12.7V5H12.2V7L15.3 6L12.2 10V36H13V39H8.2V36Z"/>
+  <path d="M23 36V11H22.6V9.5H23.3Q23 8 24.4 6.1Q25.8 8 25.5 9.5H26.2V11H25.8V12L28.6 11L25.8 15V36H26.5V39H22.3V36Z"/>
+  <path d="M33.4 36V14.5H33V13H33.6Q33.2 11.7 34.7 9.6Q36.2 11.7 35.8 13H36.4V14.5H36V15.3L38.5 14.3L36 18V36H36.7V39H32.7V36Z"/>
+  <path fill-rule="evenodd" d="M12 10H23.3V20.8L21 23H20L21 20.8H14.3L15.3 23H14L12 20.8ZM12 12V14H23.3V12ZM12 16V18.8H16.5V16ZM18.7 16V18.8H23.3V16Z"/>
+  <path fill-rule="evenodd" d="M25.6 14H33.6V24L32 26L31.4 24H28L27.4 26L25.6 24ZM25.6 16V18H33.6V16ZM27.6 20V22H31.7V20Z"/>
+  <path d="M35 32Q37 32 37.2 33.8Q39.8 35 38.7 37H39.6V39H35Z"/>
  </g>
- <g id="sg-cloud">
-  <path d="M0 12Q13 11 25 0Q30-3 30 4Q29 13 21 20L8 29V37H0"/>
-  <path stroke-width="1.6" d="M2 25Q7 18 13 18Q23 16 26 6M4 19Q4 13 10 15Q13 19 9 20M17 16Q13 13 17 10Q20 9 20 12"/>
+ <g transform="scale(-1 1)">
+  <path d="M9 36V5H8.5V3.5H9.3Q9 2 10.6 0Q12.2 2 11.9 3.5H12.7V5H12.2V7L15.3 6L12.2 10V36H13V39H8.2V36Z"/>
+  <path d="M23 36V11H22.6V9.5H23.3Q23 8 24.4 6.1Q25.8 8 25.5 9.5H26.2V11H25.8V12L28.6 11L25.8 15V36H26.5V39H22.3V36Z"/>
+  <path d="M33.4 36V14.5H33V13H33.6Q33.2 11.7 34.7 9.6Q36.2 11.7 35.8 13H36.4V14.5H36V15.3L38.5 14.3L36 18V36H36.7V39H32.7V36Z"/>
+  <path fill-rule="evenodd" d="M12 10H23.3V20.8L21 23H20L21 20.8H14.3L15.3 23H14L12 20.8ZM12 12V14H23.3V12ZM12 16V18.8H16.5V16ZM18.7 16V18.8H23.3V16Z"/>
+  <path fill-rule="evenodd" d="M25.6 14H33.6V24L32 26L31.4 24H28L27.4 26L25.6 24ZM25.6 16V18H33.6V16ZM27.6 20V22H31.7V20Z"/>
+  <path d="M35 32Q37 32 37.2 33.8Q39.8 35 38.7 37H39.6V39H35Z"/>
  </g>
- <g id="sg-bracket">
-  <path d="M0 29H8Q12 28 13 24Q16 21 22 21L28 18Q32 19 36 14Q40 10 44 14L53 0"/>
-  <path stroke-width="1.65" d="M2 4H44L41 9Q35 6 31 13Q27 17 20 17Q11 18 8 24H3M24 8Q20 6 18 9C16 13 28 15 28 10Q29 6 22 5M4 15C1 7 14 5 13 11Q13 15 9 14L7 12"/>
- </g>
- <g id="sg-foot">
-  <path d="M-14 0H14L17 3V7H15V24H18V32H-18V24H-15V7H-17V3ZM-15 7H15M-15 24H15"/>
-  <path d="M-7 1V-9L-5-16V-27L-7-30Q-6-37 0-37T7-30L5-27V-16L7-9V1M-5-27H5M-5-16H5M-7-8H7M-7 10V21M7 10V21" stroke-width="1.8"/>
- </g>
- <g id="sg-drum">
-  <path d="M0 0Q6-4 9 4L12 11Q14 16 21 17L26 22Q28 31 31 34Q36 43 27 52V55H31V62H35V69H6M24 53H5M10 61H31"/>
-  <path stroke-width="1.9" d="M1 8Q6 2 8 12Q10 19 16 24M27 31C28 22 16 20 15 27Q14 31 19 31T21 27M1 28C11 32 4 38 11 46M27 39Q22 48 17 42Q14 35 22 35Q32 36 29 44Q26 52 16 49Q7 45 12 34Q14 30 18 30"/>
- </g>
- <g id="sg-cap">
-  <path d="M-7 0H7V8H-7ZM-4 8V13H4V8" stroke-width="1.55"/>
-  <path d="M-5 3H5" stroke-width="2"/>
- </g>
- <g id="sg-bays">
-<use href="#sg-bud" transform="translate(106 9) scale(1 1)"/>
-<path d="M92 69V355M120 69V355"/>
-<path d="M97 75V314M115 75V314" stroke-width="1.3" opacity=".58"/>
-<circle cx="106" cy="87" r="4.2" stroke-width="1.9"/>
-<use href="#sg-cloud" transform="translate(120 64) scale(1 1)"/>
-<use href="#sg-foot" transform="translate(106 355) scale(1 1)"/>
-<use href="#sg-bud" transform="translate(244 62) scale(0.94 0.94)"/>
-<path d="M231 118V355M257 118V355"/>
-<path d="M236 124V314M252 124V314" stroke-width="1.3" opacity=".58"/>
-<circle cx="244" cy="136" r="4.2" stroke-width="1.9"/>
-<use href="#sg-cloud" transform="translate(257 113) scale(0.94 0.94)"/>
-<use href="#sg-foot" transform="translate(244 355) scale(0.94 1)"/>
-<use href="#sg-bud" transform="translate(347 94) scale(0.88 0.88)"/>
-<path d="M335 147V355M359 147V355"/>
-<path d="M340 153V314M354 153V314" stroke-width="1.3" opacity=".58"/>
-<circle cx="347" cy="165" r="4.2" stroke-width="1.9"/>
-<use href="#sg-cloud" transform="translate(359 142) scale(0.88 0.88)"/>
-<use href="#sg-foot" transform="translate(347 355) scale(0.88 1)"/>
-<use href="#sg-drum" transform="translate(359 318) scale(1 1)"/>
-</g>
-<g id="sg-central">
-<path d="M-91 54H91V59H-91ZM-91 59Q-91 99 -98 107Q0 112 98 107Q91 99 91 59"/>
-<path d="M-84.5 61L-90.07 105.34M-78 61L-83.14 105.65M-71.5 61L-76.21 105.94M-65 61L-69.29 106.2M-58.5 61L-62.36 106.44M-52 61L-55.43 106.65M-45.5 61L-48.5 106.84M-39 61L-41.57 107M-32.5 61L-34.64 107.14M-26 61L-27.71 107.25M-19.5 61L-20.79 107.34M-13 61L-13.86 107.4M-6.5 61L-6.93 107.44M0 61L0 107.45M6.5 61L6.93 107.44M13 61L13.86 107.4M19.5 61L20.79 107.34M26 61L27.71 107.25M32.5 61L34.64 107.14M39 61L41.57 107M45.5 61L48.5 106.84M52 61L55.43 106.65M58.5 61L62.36 106.44M65 61L69.29 106.2M71.5 61L76.21 105.94M78 61L83.14 105.65M84.5 61L90.07 105.34" stroke-width="1.55" opacity=".8"/>
-<path d="M-94 108V115H94V108"/>
-<path d="M-89.52 115v3M-80.57 115v3M-71.62 115v3M-62.67 115v3M-53.71 115v3M-44.76 115v3M-35.81 115v3M-26.86 115v3M-17.9 115v3M-8.95 115v3M0 115v3M8.95 115v3M17.9 115v3M26.86 115v3M35.81 115v3M44.76 115v3M53.71 115v3M62.67 115v3M71.62 115v3M80.57 115v3M89.52 115v3" stroke-width="2.3"/>
-<use href="#sg-cap" transform="translate(-67.14 115) scale(0.68 0.68)"/>
-<use href="#sg-cap" transform="translate(-40.29 115) scale(0.68 0.68)"/>
-<use href="#sg-cap" transform="translate(-13.43 115) scale(0.68 0.68)"/>
-<use href="#sg-cap" transform="translate(13.43 115) scale(0.68 0.68)"/>
-<use href="#sg-cap" transform="translate(40.29 115) scale(0.68 0.68)"/>
-<use href="#sg-cap" transform="translate(67.14 115) scale(0.68 0.68)"/>
-<path d="M-91 124H91M-91 135H91"/>
-</g>
-<g id="sg-middle">
-<path d="M120.0 102H231.0V107H120.0ZM120.0 107Q120.0 135 113.0 143Q175.5 148 238.0 143Q231.0 135 231.0 107"/>
-<path d="M127.4 109L122.2 141.61M134.8 109L130.4 142.13M142.2 109L138.6 142.57M149.6 109L146.8 142.92M157 109L155 143.18M164.4 109L163.2 143.35M171.8 109L171.4 143.44M179.2 109L179.6 143.44M186.6 109L187.8 143.35M194 109L196 143.18M201.4 109L204.2 142.92M208.8 109L212.4 142.57M216.2 109L220.6 142.13M223.6 109L228.8 141.61" stroke-width="1.55" opacity=".8"/>
-<path d="M117.0 144V151H234.0V144"/>
-<path d="M122.32 151v3M132.95 151v3M143.59 151v3M154.23 151v3M164.86 151v3M175.5 151v3M186.14 151v3M196.77 151v3M207.41 151v3M218.05 151v3M228.68 151v3" stroke-width="2.3"/>
-<use href="#sg-cap" transform="translate(146.25 151) scale(0.68 0.68)"/>
-<use href="#sg-cap" transform="translate(175.5 151) scale(0.68 0.68)"/>
-<use href="#sg-cap" transform="translate(204.75 151) scale(0.68 0.68)"/>
-<path d="M120.0 160H231.0M120.0 171H231.0"/>
-</g>
-<g id="sg-outer">
-<path d="M258 139H332V144H258ZM258 144Q258 169 251 177Q295 182 339 177Q332 169 332 144"/>
-<path d="M263.69 146L258.62 175.7M269.38 146L265.23 176.28M275.08 146L271.85 176.74M280.77 146L278.46 177.09M286.46 146L285.08 177.32M292.15 146L291.69 177.44M297.85 146L298.31 177.44M303.54 146L304.92 177.32M309.23 146L311.54 177.09M314.92 146L318.15 176.74M320.62 146L324.77 176.28M326.31 146L331.38 175.7" stroke-width="1.55" opacity=".8"/>
-<path d="M255 178V185H335V178"/>
-<path d="M259 185v3M267 185v3M275 185v3M283 185v3M291 185v3M299 185v3M307 185v3M315 185v3M323 185v3M331 185v3" stroke-width="2.3"/>
-<use href="#sg-cap" transform="translate(281.67 185) scale(0.68 0.68)"/>
-<use href="#sg-cap" transform="translate(308.33 185) scale(0.68 0.68)"/>
-<path d="M258 194H332M258 205H332"/>
-</g>
-<g id="sg-wing">
-<use href="#sg-middle" transform="translate(0 0) scale(1 1)"/>
-<use href="#sg-outer" transform="translate(0 0) scale(1 1)"/>
-<path d="M139.31 171V189H147.31V171"/>
-<path d="M166.5 171V189H184.5V171"/>
-<path d="M170.5 176h10m-10 6h10" stroke-width="1.4"/>
-<path d="M203.69 171V189H211.69V171"/>
-<path d="M120 189H231M120 204H231"/>
-<use href="#sg-bracket" transform="translate(120 204) scale(0.65 0.65)"/>
-<use href="#sg-bracket" transform="translate(231 204) scale(-0.65 0.65)"/>
-<path d="M269.38 205V222H277.38V205"/>
-<path d="M287.0 205V222H305.0V205"/>
-<path d="M291.0 210h10m-10 6h10" stroke-width="1.4"/>
-<path d="M314.62 205V222H322.62V205"/>
-<path d="M257 222H335M257 237H335"/>
-<use href="#sg-bracket" transform="translate(257 237) scale(0.57 0.57)"/>
-<use href="#sg-bracket" transform="translate(335 237) scale(-0.57 0.57)"/>
-</g></defs>
-<g class="sg-pillars"><use href="#sg-bays"/><use href="#sg-bays" transform="scale(-1 1)"/></g>
-<g class="sg-eaves"><use href="#sg-central"/><use href="#sg-wing"/><use href="#sg-wing" transform="scale(-1 1)"/></g>
-<g class="sg-lintel">
- <path d="M-92 166H92M-92 184H92M-73 135Q-73 140-79 140V161Q-73 161-73 166M73 135Q73 140 79 140V161Q73 161 73 166" stroke-width="2"/>
- <path d="M-66 168V182M-40 168V182M-13 168V182M13 168V182M40 168V182M66 168V182" stroke-width="1.2" opacity=".64"/>
- <use href="#sg-bracket" transform="translate(-92 184)"/><use href="#sg-bracket" transform="translate(92 184) scale(-1 1)"/>
-</g>
-<g class="sg-inscription" fill="var(--gate-gold, currentColor)" stroke="none" fill-rule="evenodd" aria-label="华南农业大学">
-<path transform="translate(0 151) scale(.0265 -.0225)" d="M-2113 -82 -2093 -86 -2076 -65 -2100 -69ZM-2222 -73 -2220 -89 -2212 -93 -2152 -67 -2165 -36 -2176 -31ZM-2229 -145 -2221 -161 -2208 -158 -2140 -114 -2135 -101 -2154 -93 -2213 -124ZM-2130 141 -2018 166 -2003 185 -2001 211 -2019 216 -2046 207 -2123 155ZM-2218 -242 -2094 -196 -2090 -187 -2113 -139 -2149 -151 -2217 -197 -2229 -232ZM-2181 -5 -2161 1 -2068 85 -2041 114 -2039 127 -2128 105 -2186 75 -2217 -33 -2193 -27ZM-2625 -225 -2609 -213 -2565 -207 -2287 -115 -2277 -40 -2283 10 -2326 -43 -2362 -63 -2384 -55 -2417 -4 -2465 -61 -2495 -71 -2528 -64 -2571 -25 -2431 26 -2418 98 -2406 104 -2368 88 -2328 23 -2310 22 -2287 42 -2277 69 -2268 240 -2250 246 -2224 236 -2183 199 -2148 237 -2126 281 -2116 319 -2133 328 -2183 310 -2269 264 -2316 197 -2324 194 -2323 228 -2368 207 -2386 207 -2415 224 -2434 251 -2334 276 -2321 290 -2364 505 -2361 519 -2295 502 -2249 465 -2233 383 -2252 323 -2250 307 -2109 360 -2086 496 -2056 570 -2029 561 -2003 539 -1978 512 -1967 483 -1908 452 -1842 430 -1829 396 -1840 381 -1960 371 -2009 360 -2091 245 -2176 171 -2177 142 -2066 214 -2010 240 -1963 250 -1929 236 -1916 200 -1841 220 -1825 213 -1817 198 -1818 181 -1836 156 -1866 146 -1956 137 -2028 67 -2150 -16 -2133 -54 -2120 -60 -2005 -15 -1936 26 -1911 22 -1903 5 -1909 -17 -1923 -33 -2046 -80 -2081 -103 -2080 -116 -2029 -151 -2009 -178 -2012 -203 -2024 -218 -2060 -239 -2224 -295 -2248 -507 -2256 -538 -2281 -577 -2300 -583 -2305 -531 -2305 -427 -2292 -322 -2304 -313 -2370 -328 -2384 -322 -2367 -270 -2291 -233 -2286 -155 -2338 -181 -2491 -283 -2531 -300 -2567 -299 -2604 -261ZM-303 -236 -288 -230 -276 -219 -307 -219 -314 -224ZM-690 -346 -590 -212 -579 -190 -581 -182 -686 -312 -693 -327ZM-258 372 -327 346 -361 319 -379 285 -367 250 -405 189 -342 231 -250 330 -235 362ZM-290 582 -242 543 -235 515 -248 486 -313 397 -315 381 -178 431 -134 423 -121 410 -120 396 -319 156 -287 121 -288 110 -363 35 -396 -22 -252 36 -202 17 -193 1 -220 -50 -274 -123 -324 -128 -397 -149 -475 -351 -463 -356 -365 -287 -362 -271 -378 -213 -365 -162 -235 -138 -207 -150 -206 -177 -276 -260 -221 -320 -223 -363 -296 -403 -312 -391 -342 -320 -352 -311 -424 -365 -506 -454 -537 -462 -547 -454 -546 -396 -511 -335 -444 -133 -414 -96 -356 -101 -334 -88 -266 1 -282 1 -311 -5 -424 -58 -679 -400 -707 -418 -740 -414 -712 -321 -683 -269 -583 -157 -493 -80 -409 25 -356 106 -376 103 -432 59 -482 30 -506 31 -519 51 -518 75 -477 129 -433 239 -469 212 -487 170 -503 166 -529 178 -480 233 -407 284 -401 309 -483 285 -496 244 -525 213 -543 217 -567 264 -617 259 -609 233 -561 167 -552 141 -554 106 -580 94 -620 97 -642 129 -632 259 -553 286 -537 395 -513 381 -489 305 -379 351 -315 497ZM-1035 101 -1221 -8 -1361 -113 -1336 -114 -1171 -6 -1111 -14 -1107 -26 -1116 -44 -1159 -71 -1219 -136 -1218 -146 -1192 -158 -1181 -172 -1190 -195 -1222 -230 -1213 -239 -1175 -231 -1170 -248 -1181 -291 -1133 -328 -1086 -344 -1072 -333 -1063 -178 -1022 54ZM-1237 -390 -1255 -382 -1276 -401 -1284 -348 -1333 -355 -1348 -344 -1349 -330 -1337 -302 -1301 -259 -1306 -253 -1335 -252 -1317 -190 -1262 -151 -1201 -61 -1198 -47 -1207 -46 -1267 -86 -1339 -169 -1383 -169 -1413 -140 -1454 -164 -1532 -188 -1544 -230 -1533 -309 -1536 -372 -1551 -384 -1577 -383 -1592 -372 -1604 -341 -1596 -293 -1550 -179 -1448 -122 -1451 -103 -1392 -81 -1361 -61 -1316 -9 -1299 45 -1303 57 -1422 67 -1451 72 -1466 84 -1455 95 -1386 115 -1275 169 -1261 258 -1257 373 -1265 489 -1230 479 -1190 455 -1151 400 -1149 365 -1178 223 -1136 245 -1132 281 -1073 265 -1057 226 -1075 198 -1142 168 -1187 131 -1261 4 -1014 142 -974 141 -956 124 -952 104 -1004 -159 -1016 -274 -1012 -348 -1031 -420 -1052 -433 -1085 -426 -1173 -346 -1203 -307 -1213 -315ZM1109 -162 1211 -108 1317 -28 1347 124 1362 369 1338 424 1354 445 1400 456 1424 450 1440 417 1438 369 1411 191 1371 4 1376 0 1412 18 1501 84 1507 101 1474 118 1470 130 1603 135 1618 123 1621 106 1600 75 1382 -50 1413 -73 1465 -149 1527 -217 1679 -310 1727 -326 1731 -336 1645 -373 1565 -383 1551 -378 1378 -86 1376 -55 1368 -56 1355 -66 1318 -204 1239 -389 1193 -414 1088 -406 1077 -398 1080 -391 1171 -353 1226 -296 1266 -217 1299 -116 1297 -100 1283 -106 1210 -181 1185 -195 1160 -196 1118 -181ZM2392 169 2356 144 2359 123 2367 121 2381 132ZM2344 330 2322 319 2295 289 2296 257 2323 285ZM2335 160 2380 195 2390 213 2384 325 2378 326 2321 225 2319 199ZM2420 363 2433 243 2504 327 2527 374 2532 403 2510 408 2426 376ZM2086 -11 2316 63 2333 71 2338 81 2321 115 2312 118 2241 92 2183 58 2209 94 2300 144 2282 196 2280 242 2212 111 2173 89 2151 87 2171 143 2144 157 2122 107 2074 101 2062 26 2036 20 2021 43 2017 174 2039 163 2056 117 2069 125 2071 137 2058 208 2026 283 2070 254 2121 193 2195 190 2211 197 2237 255 2198 228 2173 244 2219 275 2187 293 2159 339 2212 338 2270 395 2335 479 2340 504 2327 518 2383 516 2405 504 2413 490 2291 339 2290 324 2357 366 2502 426 2562 443 2600 421 2601 405 2450 189 2400 99 2411 95 2587 141 2621 133 2614 104 2553 51 2506 25 2269 -49 2220 -75 2295 -109 2295 -150 2277 -194 2411 -153 2430 -153 2438 -163 2426 -188 2293 -230 2271 -244 2262 -323 2281 -434 2271 -466 2247 -486 2206 -482 2108 -419 2206 -418 2216 -413 2205 -263 2079 -327 2036 -317 1998 -295 1985 -275 2001 -264 2207 -223 2217 -212 2230 -146 2153 -141 2145 -125 2153 -83 2283 -18 2437 36 2532 94 2542 114 2537 119 2460 94 2259 -4 2144 -22 2095 -21ZM2084 -56 1987 -206 1966 -214 1950 -209 1944 -190 1951 -128 1963 -96 2092 30 2051 -46 2049 -66ZM485 211 470 189 470 170 479 163 506 173ZM592 107 556 105 527 82 494 24 501 5 511 -1 540 17 594 97ZM571 371 555 364 489 244 485 225 515 206 528 212ZM631 136 645 123 649 101 583 14 615 9 638 -43 569 -54 555 -63 547 -82 552 -88 597 -84 609 -107 602 -134 560 -151 553 -164 565 -169 628 -158 641 -172 606 -218 540 -240 531 -362 506 -435 447 -417 402 -371 386 -342 468 -368 479 -271 473 -249 452 -253 433 -266 377 -265 362 -283 349 -352 339 -370 305 -391 279 -387 258 -344 249 -272 284 -289 319 -280 352 -254 359 -214 405 -208 467 -180 460 -165 432 -156 423 -142 433 -113 475 -105 467 -83 372 -87 385 -49 422 -25 395 37 428 106 198 6 119 24 94 47 94 59 127 78 294 108 421 148 426 166 415 254 400 230 381 218 359 223 347 243 358 276 398 285 411 295 390 384 395 402 418 407 447 396 462 250 505 304 637 517 649 524 673 502 667 442 603 351 569 263 578 261 641 311 694 372 711 370 736 333 725 320 572 227 557 205 556 189 571 184 658 206 811 256 853 246 865 220 844 203 783 210 663 183 450 114 439 91 440 56 454 32 466 30 475 64 508 93 576 127ZM709 -322 699 -361 684 -371 666 -369 623 -325 586 -265 585 -248 613 -246 673 -272 693 -290Z"/>
-</g></svg>
+ <path d="M-40 38H40V40H-40Z"/>
+</svg>
 </div><div>华南农业大学<small>五山校区</small></div></div>
    <nav class="links" aria-label="校园影像和制作">
     <button type="button" id="viewAlbum" aria-haspopup="dialog" aria-controls="fullPhoto"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.7"/><path d="m4 18 5-5 4 4 4-6 4 5"/></svg>四季影集</button>
@@ -988,7 +938,116 @@ SOFTWARE.
    <div class="join"><a id="repository" href="https://github.com/KevinYoung-Kw/scau-four-seasons" target="_blank" rel="noopener noreferrer" aria-label="GitHub 共建，打开项目仓库（新标签页）"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#githubMark"/></svg>GitHub 共建<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M3 13 13 3M4 3h9v9"/></svg></a><p>补一处细节，或用模型做自己的作品。</p></div>
   </div>
   <div class="loadingState" hidden>
-   <div id="loadingGate"></div>
+   <div id="loadingGate"><svg class="vista scauGate" xmlns="http://www.w3.org/2000/svg" viewBox="-408 0 816 400" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="华南农业大学茶山牌坊门正立面">
+<defs>
+ <g id="sg-bud">
+  <path d="M-11.5 30C-16 22-12 16-7 11Q-3 7-3 3Q0-.6 3 3Q4 7 7 11C12 16 16 22 11.5 30L9 33H-9Z"/>
+  <path stroke-width="1.5" d="M-5 31Q-10 24-4 14Q0 9 0 4C0 14 11 20 5 31M0 29V15"/>
+  <path d="M-12 33H12L14 37H-14ZM-15 38H15V56H-15ZM-16 56H16V60H-16Z"/>
+  <path stroke-width="1.5" d="M-12 41L-9 53L-6 41L-3 53L0 41L3 53L6 41L9 53L12 41"/>
+ </g>
+ <g id="sg-cloud">
+  <path d="M0 12Q13 11 25 0Q30-3 30 4Q29 13 21 20L8 29V37H0"/>
+  <path stroke-width="1.6" d="M2 25Q7 18 13 18Q23 16 26 6M4 19Q4 13 10 15Q13 19 9 20M17 16Q13 13 17 10Q20 9 20 12"/>
+ </g>
+ <g id="sg-bracket">
+  <path d="M0 29H8Q12 28 13 24Q16 21 22 21L28 18Q32 19 36 14Q40 10 44 14L53 0"/>
+  <path stroke-width="1.65" d="M2 4H44L41 9Q35 6 31 13Q27 17 20 17Q11 18 8 24H3M24 8Q20 6 18 9C16 13 28 15 28 10Q29 6 22 5M4 15C1 7 14 5 13 11Q13 15 9 14L7 12"/>
+ </g>
+ <g id="sg-foot">
+  <path d="M-14 0H14L17 3V7H15V24H18V32H-18V24H-15V7H-17V3ZM-15 7H15M-15 24H15"/>
+  <path d="M-7 1V-9L-5-16V-27L-7-30Q-6-37 0-37T7-30L5-27V-16L7-9V1M-5-27H5M-5-16H5M-7-8H7M-7 10V21M7 10V21" stroke-width="1.8"/>
+ </g>
+ <g id="sg-drum">
+  <path d="M0 0Q6-4 9 4L12 11Q14 16 21 17L26 22Q28 31 31 34Q36 43 27 52V55H31V62H35V69H6M24 53H5M10 61H31"/>
+  <path stroke-width="1.9" d="M1 8Q6 2 8 12Q10 19 16 24M27 31C28 22 16 20 15 27Q14 31 19 31T21 27M1 28C11 32 4 38 11 46M27 39Q22 48 17 42Q14 35 22 35Q32 36 29 44Q26 52 16 49Q7 45 12 34Q14 30 18 30"/>
+ </g>
+ <g id="sg-cap">
+  <path d="M-7 0H7V8H-7ZM-4 8V13H4V8" stroke-width="1.55"/>
+  <path d="M-5 3H5" stroke-width="2"/>
+ </g>
+ <g id="sg-bays">
+<use href="#sg-bud" transform="translate(106 9) scale(1 1)"/>
+<path d="M92 69V355M120 69V355"/>
+<path d="M97 75V314M115 75V314" stroke-width="1.3" opacity=".58"/>
+<circle cx="106" cy="87" r="4.2" stroke-width="1.9"/>
+<use href="#sg-cloud" transform="translate(120 64) scale(1 1)"/>
+<use href="#sg-foot" transform="translate(106 355) scale(1 1)"/>
+<use href="#sg-bud" transform="translate(244 62) scale(0.94 0.94)"/>
+<path d="M231 118V355M257 118V355"/>
+<path d="M236 124V314M252 124V314" stroke-width="1.3" opacity=".58"/>
+<circle cx="244" cy="136" r="4.2" stroke-width="1.9"/>
+<use href="#sg-cloud" transform="translate(257 113) scale(0.94 0.94)"/>
+<use href="#sg-foot" transform="translate(244 355) scale(0.94 1)"/>
+<use href="#sg-bud" transform="translate(347 94) scale(0.88 0.88)"/>
+<path d="M335 147V355M359 147V355"/>
+<path d="M340 153V314M354 153V314" stroke-width="1.3" opacity=".58"/>
+<circle cx="347" cy="165" r="4.2" stroke-width="1.9"/>
+<use href="#sg-cloud" transform="translate(359 142) scale(0.88 0.88)"/>
+<use href="#sg-foot" transform="translate(347 355) scale(0.88 1)"/>
+<use href="#sg-drum" transform="translate(359 318) scale(1 1)"/>
+</g>
+<g id="sg-central">
+<path d="M-91 54H91V59H-91ZM-91 59Q-91 99 -98 107Q0 112 98 107Q91 99 91 59"/>
+<path d="M-84.5 61L-90.07 105.34M-78 61L-83.14 105.65M-71.5 61L-76.21 105.94M-65 61L-69.29 106.2M-58.5 61L-62.36 106.44M-52 61L-55.43 106.65M-45.5 61L-48.5 106.84M-39 61L-41.57 107M-32.5 61L-34.64 107.14M-26 61L-27.71 107.25M-19.5 61L-20.79 107.34M-13 61L-13.86 107.4M-6.5 61L-6.93 107.44M0 61L0 107.45M6.5 61L6.93 107.44M13 61L13.86 107.4M19.5 61L20.79 107.34M26 61L27.71 107.25M32.5 61L34.64 107.14M39 61L41.57 107M45.5 61L48.5 106.84M52 61L55.43 106.65M58.5 61L62.36 106.44M65 61L69.29 106.2M71.5 61L76.21 105.94M78 61L83.14 105.65M84.5 61L90.07 105.34" stroke-width="1.55" opacity=".8"/>
+<path d="M-94 108V115H94V108"/>
+<path d="M-89.52 115v3M-80.57 115v3M-71.62 115v3M-62.67 115v3M-53.71 115v3M-44.76 115v3M-35.81 115v3M-26.86 115v3M-17.9 115v3M-8.95 115v3M0 115v3M8.95 115v3M17.9 115v3M26.86 115v3M35.81 115v3M44.76 115v3M53.71 115v3M62.67 115v3M71.62 115v3M80.57 115v3M89.52 115v3" stroke-width="2.3"/>
+<use href="#sg-cap" transform="translate(-67.14 115) scale(0.68 0.68)"/>
+<use href="#sg-cap" transform="translate(-40.29 115) scale(0.68 0.68)"/>
+<use href="#sg-cap" transform="translate(-13.43 115) scale(0.68 0.68)"/>
+<use href="#sg-cap" transform="translate(13.43 115) scale(0.68 0.68)"/>
+<use href="#sg-cap" transform="translate(40.29 115) scale(0.68 0.68)"/>
+<use href="#sg-cap" transform="translate(67.14 115) scale(0.68 0.68)"/>
+<path d="M-91 124H91M-91 135H91"/>
+</g>
+<g id="sg-middle">
+<path d="M120.0 102H231.0V107H120.0ZM120.0 107Q120.0 135 113.0 143Q175.5 148 238.0 143Q231.0 135 231.0 107"/>
+<path d="M127.4 109L122.2 141.61M134.8 109L130.4 142.13M142.2 109L138.6 142.57M149.6 109L146.8 142.92M157 109L155 143.18M164.4 109L163.2 143.35M171.8 109L171.4 143.44M179.2 109L179.6 143.44M186.6 109L187.8 143.35M194 109L196 143.18M201.4 109L204.2 142.92M208.8 109L212.4 142.57M216.2 109L220.6 142.13M223.6 109L228.8 141.61" stroke-width="1.55" opacity=".8"/>
+<path d="M117.0 144V151H234.0V144"/>
+<path d="M122.32 151v3M132.95 151v3M143.59 151v3M154.23 151v3M164.86 151v3M175.5 151v3M186.14 151v3M196.77 151v3M207.41 151v3M218.05 151v3M228.68 151v3" stroke-width="2.3"/>
+<use href="#sg-cap" transform="translate(146.25 151) scale(0.68 0.68)"/>
+<use href="#sg-cap" transform="translate(175.5 151) scale(0.68 0.68)"/>
+<use href="#sg-cap" transform="translate(204.75 151) scale(0.68 0.68)"/>
+<path d="M120.0 160H231.0M120.0 171H231.0"/>
+</g>
+<g id="sg-outer">
+<path d="M258 139H332V144H258ZM258 144Q258 169 251 177Q295 182 339 177Q332 169 332 144"/>
+<path d="M263.69 146L258.62 175.7M269.38 146L265.23 176.28M275.08 146L271.85 176.74M280.77 146L278.46 177.09M286.46 146L285.08 177.32M292.15 146L291.69 177.44M297.85 146L298.31 177.44M303.54 146L304.92 177.32M309.23 146L311.54 177.09M314.92 146L318.15 176.74M320.62 146L324.77 176.28M326.31 146L331.38 175.7" stroke-width="1.55" opacity=".8"/>
+<path d="M255 178V185H335V178"/>
+<path d="M259 185v3M267 185v3M275 185v3M283 185v3M291 185v3M299 185v3M307 185v3M315 185v3M323 185v3M331 185v3" stroke-width="2.3"/>
+<use href="#sg-cap" transform="translate(281.67 185) scale(0.68 0.68)"/>
+<use href="#sg-cap" transform="translate(308.33 185) scale(0.68 0.68)"/>
+<path d="M258 194H332M258 205H332"/>
+</g>
+<g id="sg-wing">
+<use href="#sg-middle" transform="translate(0 0) scale(1 1)"/>
+<use href="#sg-outer" transform="translate(0 0) scale(1 1)"/>
+<path d="M139.31 171V189H147.31V171"/>
+<path d="M166.5 171V189H184.5V171"/>
+<path d="M170.5 176h10m-10 6h10" stroke-width="1.4"/>
+<path d="M203.69 171V189H211.69V171"/>
+<path d="M120 189H231M120 204H231"/>
+<use href="#sg-bracket" transform="translate(120 204) scale(0.65 0.65)"/>
+<use href="#sg-bracket" transform="translate(231 204) scale(-0.65 0.65)"/>
+<path d="M269.38 205V222H277.38V205"/>
+<path d="M287.0 205V222H305.0V205"/>
+<path d="M291.0 210h10m-10 6h10" stroke-width="1.4"/>
+<path d="M314.62 205V222H322.62V205"/>
+<path d="M257 222H335M257 237H335"/>
+<use href="#sg-bracket" transform="translate(257 237) scale(0.57 0.57)"/>
+<use href="#sg-bracket" transform="translate(335 237) scale(-0.57 0.57)"/>
+</g></defs>
+<g class="sg-pillars"><use href="#sg-bays"/><use href="#sg-bays" transform="scale(-1 1)"/></g>
+<g class="sg-eaves"><use href="#sg-central"/><use href="#sg-wing"/><use href="#sg-wing" transform="scale(-1 1)"/></g>
+<g class="sg-lintel">
+ <path d="M-92 166H92M-92 184H92M-73 135Q-73 140-79 140V161Q-73 161-73 166M73 135Q73 140 79 140V161Q73 161 73 166" stroke-width="2"/>
+ <path d="M-66 168V182M-40 168V182M-13 168V182M13 168V182M40 168V182M66 168V182" stroke-width="1.2" opacity=".64"/>
+ <use href="#sg-bracket" transform="translate(-92 184)"/><use href="#sg-bracket" transform="translate(92 184) scale(-1 1)"/>
+</g>
+<g class="sg-inscription" fill="var(--gate-gold, currentColor)" stroke="none" fill-rule="evenodd" aria-label="华南农业大学">
+<path transform="translate(0 151) scale(.0265 -.0225)" d="M-2113 -82 -2093 -86 -2076 -65 -2100 -69ZM-2222 -73 -2220 -89 -2212 -93 -2152 -67 -2165 -36 -2176 -31ZM-2229 -145 -2221 -161 -2208 -158 -2140 -114 -2135 -101 -2154 -93 -2213 -124ZM-2130 141 -2018 166 -2003 185 -2001 211 -2019 216 -2046 207 -2123 155ZM-2218 -242 -2094 -196 -2090 -187 -2113 -139 -2149 -151 -2217 -197 -2229 -232ZM-2181 -5 -2161 1 -2068 85 -2041 114 -2039 127 -2128 105 -2186 75 -2217 -33 -2193 -27ZM-2625 -225 -2609 -213 -2565 -207 -2287 -115 -2277 -40 -2283 10 -2326 -43 -2362 -63 -2384 -55 -2417 -4 -2465 -61 -2495 -71 -2528 -64 -2571 -25 -2431 26 -2418 98 -2406 104 -2368 88 -2328 23 -2310 22 -2287 42 -2277 69 -2268 240 -2250 246 -2224 236 -2183 199 -2148 237 -2126 281 -2116 319 -2133 328 -2183 310 -2269 264 -2316 197 -2324 194 -2323 228 -2368 207 -2386 207 -2415 224 -2434 251 -2334 276 -2321 290 -2364 505 -2361 519 -2295 502 -2249 465 -2233 383 -2252 323 -2250 307 -2109 360 -2086 496 -2056 570 -2029 561 -2003 539 -1978 512 -1967 483 -1908 452 -1842 430 -1829 396 -1840 381 -1960 371 -2009 360 -2091 245 -2176 171 -2177 142 -2066 214 -2010 240 -1963 250 -1929 236 -1916 200 -1841 220 -1825 213 -1817 198 -1818 181 -1836 156 -1866 146 -1956 137 -2028 67 -2150 -16 -2133 -54 -2120 -60 -2005 -15 -1936 26 -1911 22 -1903 5 -1909 -17 -1923 -33 -2046 -80 -2081 -103 -2080 -116 -2029 -151 -2009 -178 -2012 -203 -2024 -218 -2060 -239 -2224 -295 -2248 -507 -2256 -538 -2281 -577 -2300 -583 -2305 -531 -2305 -427 -2292 -322 -2304 -313 -2370 -328 -2384 -322 -2367 -270 -2291 -233 -2286 -155 -2338 -181 -2491 -283 -2531 -300 -2567 -299 -2604 -261ZM-303 -236 -288 -230 -276 -219 -307 -219 -314 -224ZM-690 -346 -590 -212 -579 -190 -581 -182 -686 -312 -693 -327ZM-258 372 -327 346 -361 319 -379 285 -367 250 -405 189 -342 231 -250 330 -235 362ZM-290 582 -242 543 -235 515 -248 486 -313 397 -315 381 -178 431 -134 423 -121 410 -120 396 -319 156 -287 121 -288 110 -363 35 -396 -22 -252 36 -202 17 -193 1 -220 -50 -274 -123 -324 -128 -397 -149 -475 -351 -463 -356 -365 -287 -362 -271 -378 -213 -365 -162 -235 -138 -207 -150 -206 -177 -276 -260 -221 -320 -223 -363 -296 -403 -312 -391 -342 -320 -352 -311 -424 -365 -506 -454 -537 -462 -547 -454 -546 -396 -511 -335 -444 -133 -414 -96 -356 -101 -334 -88 -266 1 -282 1 -311 -5 -424 -58 -679 -400 -707 -418 -740 -414 -712 -321 -683 -269 -583 -157 -493 -80 -409 25 -356 106 -376 103 -432 59 -482 30 -506 31 -519 51 -518 75 -477 129 -433 239 -469 212 -487 170 -503 166 -529 178 -480 233 -407 284 -401 309 -483 285 -496 244 -525 213 -543 217 -567 264 -617 259 -609 233 -561 167 -552 141 -554 106 -580 94 -620 97 -642 129 -632 259 -553 286 -537 395 -513 381 -489 305 -379 351 -315 497ZM-1035 101 -1221 -8 -1361 -113 -1336 -114 -1171 -6 -1111 -14 -1107 -26 -1116 -44 -1159 -71 -1219 -136 -1218 -146 -1192 -158 -1181 -172 -1190 -195 -1222 -230 -1213 -239 -1175 -231 -1170 -248 -1181 -291 -1133 -328 -1086 -344 -1072 -333 -1063 -178 -1022 54ZM-1237 -390 -1255 -382 -1276 -401 -1284 -348 -1333 -355 -1348 -344 -1349 -330 -1337 -302 -1301 -259 -1306 -253 -1335 -252 -1317 -190 -1262 -151 -1201 -61 -1198 -47 -1207 -46 -1267 -86 -1339 -169 -1383 -169 -1413 -140 -1454 -164 -1532 -188 -1544 -230 -1533 -309 -1536 -372 -1551 -384 -1577 -383 -1592 -372 -1604 -341 -1596 -293 -1550 -179 -1448 -122 -1451 -103 -1392 -81 -1361 -61 -1316 -9 -1299 45 -1303 57 -1422 67 -1451 72 -1466 84 -1455 95 -1386 115 -1275 169 -1261 258 -1257 373 -1265 489 -1230 479 -1190 455 -1151 400 -1149 365 -1178 223 -1136 245 -1132 281 -1073 265 -1057 226 -1075 198 -1142 168 -1187 131 -1261 4 -1014 142 -974 141 -956 124 -952 104 -1004 -159 -1016 -274 -1012 -348 -1031 -420 -1052 -433 -1085 -426 -1173 -346 -1203 -307 -1213 -315ZM1109 -162 1211 -108 1317 -28 1347 124 1362 369 1338 424 1354 445 1400 456 1424 450 1440 417 1438 369 1411 191 1371 4 1376 0 1412 18 1501 84 1507 101 1474 118 1470 130 1603 135 1618 123 1621 106 1600 75 1382 -50 1413 -73 1465 -149 1527 -217 1679 -310 1727 -326 1731 -336 1645 -373 1565 -383 1551 -378 1378 -86 1376 -55 1368 -56 1355 -66 1318 -204 1239 -389 1193 -414 1088 -406 1077 -398 1080 -391 1171 -353 1226 -296 1266 -217 1299 -116 1297 -100 1283 -106 1210 -181 1185 -195 1160 -196 1118 -181ZM2392 169 2356 144 2359 123 2367 121 2381 132ZM2344 330 2322 319 2295 289 2296 257 2323 285ZM2335 160 2380 195 2390 213 2384 325 2378 326 2321 225 2319 199ZM2420 363 2433 243 2504 327 2527 374 2532 403 2510 408 2426 376ZM2086 -11 2316 63 2333 71 2338 81 2321 115 2312 118 2241 92 2183 58 2209 94 2300 144 2282 196 2280 242 2212 111 2173 89 2151 87 2171 143 2144 157 2122 107 2074 101 2062 26 2036 20 2021 43 2017 174 2039 163 2056 117 2069 125 2071 137 2058 208 2026 283 2070 254 2121 193 2195 190 2211 197 2237 255 2198 228 2173 244 2219 275 2187 293 2159 339 2212 338 2270 395 2335 479 2340 504 2327 518 2383 516 2405 504 2413 490 2291 339 2290 324 2357 366 2502 426 2562 443 2600 421 2601 405 2450 189 2400 99 2411 95 2587 141 2621 133 2614 104 2553 51 2506 25 2269 -49 2220 -75 2295 -109 2295 -150 2277 -194 2411 -153 2430 -153 2438 -163 2426 -188 2293 -230 2271 -244 2262 -323 2281 -434 2271 -466 2247 -486 2206 -482 2108 -419 2206 -418 2216 -413 2205 -263 2079 -327 2036 -317 1998 -295 1985 -275 2001 -264 2207 -223 2217 -212 2230 -146 2153 -141 2145 -125 2153 -83 2283 -18 2437 36 2532 94 2542 114 2537 119 2460 94 2259 -4 2144 -22 2095 -21ZM2084 -56 1987 -206 1966 -214 1950 -209 1944 -190 1951 -128 1963 -96 2092 30 2051 -46 2049 -66ZM485 211 470 189 470 170 479 163 506 173ZM592 107 556 105 527 82 494 24 501 5 511 -1 540 17 594 97ZM571 371 555 364 489 244 485 225 515 206 528 212ZM631 136 645 123 649 101 583 14 615 9 638 -43 569 -54 555 -63 547 -82 552 -88 597 -84 609 -107 602 -134 560 -151 553 -164 565 -169 628 -158 641 -172 606 -218 540 -240 531 -362 506 -435 447 -417 402 -371 386 -342 468 -368 479 -271 473 -249 452 -253 433 -266 377 -265 362 -283 349 -352 339 -370 305 -391 279 -387 258 -344 249 -272 284 -289 319 -280 352 -254 359 -214 405 -208 467 -180 460 -165 432 -156 423 -142 433 -113 475 -105 467 -83 372 -87 385 -49 422 -25 395 37 428 106 198 6 119 24 94 47 94 59 127 78 294 108 421 148 426 166 415 254 400 230 381 218 359 223 347 243 358 276 398 285 411 295 390 384 395 402 418 407 447 396 462 250 505 304 637 517 649 524 673 502 667 442 603 351 569 263 578 261 641 311 694 372 711 370 736 333 725 320 572 227 557 205 556 189 571 184 658 206 811 256 853 246 865 220 844 203 783 210 663 183 450 114 439 91 440 56 454 32 466 30 475 64 508 93 576 127ZM709 -322 699 -361 684 -371 666 -369 623 -325 586 -265 585 -248 613 -246 673 -272 693 -290Z"/>
+</g></svg>
+</div>
    <div id="where"></div>
    <div id="firstRide"></div>
    <div class="track" hidden>
@@ -999,12 +1058,68 @@ SOFTWARE.
    <div id="retry" hidden><button type="button">重新载入</button></div>
   </div>
  </div>
- <dialog id="fullPhoto" aria-label="四季影集">
-  <div id="printFrame"></div>
-  <div class="filmCaption"><span id="printTitle" aria-live="polite"></span><span class="byline">Blender 场景渲染</span>
-  <div><button id="printPrev" aria-label="上一季">←</button><button id="printNext" aria-label="下一季">→</button></div></div>
-  <button id="closePhoto" aria-label="关闭四季影集" autofocus><svg width="18" height="18" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true"><path d="M2 2l14 14M2 16 16 2"/></svg></button>
+  <dialog id="fullPhoto" aria-label="四季影集">
+  <div class="folioTop">
+   <h2>四季影集</h2><span>华南农业大学 · Blender 渲染</span>
+   <button id="closePhoto" aria-label="关闭四季影集" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+  </div>
+  <div id="printFrame">
+   <div class="tabs48" role="group" aria-label="按季节翻阅">
+    <button aria-label="春季">春</button><button aria-label="夏季">夏</button><button aria-label="秋季">秋</button><button aria-label="冬季">冬</button>
+   </div>
+   <div class="book48">
+    <div class="spring48"></div>
+    <section class="paper48 verso48">
+     <div class="heading48"><span id="seal48" aria-hidden="true"></span><h3 id="printTitle" aria-live="polite"></h3></div>
+     <button class="snap48 hero48"><img alt="" draggable="false"><span></span></button>
+     <p id="note48"></p>
+    </section>
+    <div class="spine48" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+    <section class="paper48 recto48" aria-label="校园随拍">
+     <button class="snap48 side48"><img alt="" draggable="false"><span></span></button>
+     <button class="snap48 end48"><img alt="" draggable="false"><span></span></button>
+     <div class="stamp48" aria-hidden="true"><i>广 州</i><svg xmlns="http://www.w3.org/2000/svg" class="paifang" viewBox="-40 0 80 40" fill="currentColor" aria-hidden="true" focusable="false">
+ <path fill-rule="evenodd" d="M-10 5.4H10L10.5 18.5H9L6.5 21H5.5L6.6 18.5H-6.6L-5.5 21H-6.5L-9 18.5H-10.5ZM-9 7.4L-9.4 10H9.4L9 7.4ZM-7 12.6V16H7V12.6Z"/>
+ <g>
+  <path d="M9 36V5H8.5V3.5H9.3Q9 2 10.6 0Q12.2 2 11.9 3.5H12.7V5H12.2V7L15.3 6L12.2 10V36H13V39H8.2V36Z"/>
+  <path d="M23 36V11H22.6V9.5H23.3Q23 8 24.4 6.1Q25.8 8 25.5 9.5H26.2V11H25.8V12L28.6 11L25.8 15V36H26.5V39H22.3V36Z"/>
+  <path d="M33.4 36V14.5H33V13H33.6Q33.2 11.7 34.7 9.6Q36.2 11.7 35.8 13H36.4V14.5H36V15.3L38.5 14.3L36 18V36H36.7V39H32.7V36Z"/>
+  <path fill-rule="evenodd" d="M12 10H23.3V20.8L21 23H20L21 20.8H14.3L15.3 23H14L12 20.8ZM12 12V14H23.3V12ZM12 16V18.8H16.5V16ZM18.7 16V18.8H23.3V16Z"/>
+  <path fill-rule="evenodd" d="M25.6 14H33.6V24L32 26L31.4 24H28L27.4 26L25.6 24ZM25.6 16V18H33.6V16ZM27.6 20V22H31.7V20Z"/>
+  <path d="M35 32Q37 32 37.2 33.8Q39.8 35 38.7 37H39.6V39H35Z"/>
+ </g>
+ <g transform="scale(-1 1)">
+  <path d="M9 36V5H8.5V3.5H9.3Q9 2 10.6 0Q12.2 2 11.9 3.5H12.7V5H12.2V7L15.3 6L12.2 10V36H13V39H8.2V36Z"/>
+  <path d="M23 36V11H22.6V9.5H23.3Q23 8 24.4 6.1Q25.8 8 25.5 9.5H26.2V11H25.8V12L28.6 11L25.8 15V36H26.5V39H22.3V36Z"/>
+  <path d="M33.4 36V14.5H33V13H33.6Q33.2 11.7 34.7 9.6Q36.2 11.7 35.8 13H36.4V14.5H36V15.3L38.5 14.3L36 18V36H36.7V39H32.7V36Z"/>
+  <path fill-rule="evenodd" d="M12 10H23.3V20.8L21 23H20L21 20.8H14.3L15.3 23H14L12 20.8ZM12 12V14H23.3V12ZM12 16V18.8H16.5V16ZM18.7 16V18.8H23.3V16Z"/>
+  <path fill-rule="evenodd" d="M25.6 14H33.6V24L32 26L31.4 24H28L27.4 26L25.6 24ZM25.6 16V18H33.6V16ZM27.6 20V22H31.7V20Z"/>
+  <path d="M35 32Q37 32 37.2 33.8Q39.8 35 38.7 37H39.6V39H35Z"/>
+ </g>
+ <path d="M-40 38H40V40H-40Z"/>
+</svg>
+<i>五 山</i></div>
+     <span class="page48"></span>
+    </section>
+   </div>
+  </div>
+  <div class="under48">
+   <button id="printPrev" aria-label="上一季"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg></button>
+   <span id="printNumber"></span>
+   <button id="printNext" aria-label="下一季"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+   <button id="albumRide"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+  </div>
  </dialog>
+ <dialog id="light48" aria-label="查看大图">
+  <div class="large48"><img alt="" draggable="false"></div>
+  <div class="largeNav48">
+   <button aria-label="上一张"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+   <span aria-live="polite"></span>
+   <button aria-label="下一张"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+  <button id="back48" aria-label="返回影集" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5-7 7 7 7M4 12h16"/></svg>影集</button>
+ </dialog>
+
  <dialog id="journal" aria-labelledby="journalTitle">
   <div class="notesHead"><h2 id="journalTitle">五山建模手记</h2><button type="button" id="closeJournal" aria-label="关闭建模手记" autofocus><svg width="18" height="18" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true"><path d="M2 2l14 14M2 16 16 2"/></svg></button></div>
   <div class="notesBody">
@@ -1037,7 +1152,7 @@ SOFTWARE.
 .album>img:last-of-type{object-position:38% 40%}
 .album>.printed,.album>.onAir{opacity:1}
 .album:after{content:"";pointer-events:none;background:linear-gradient(180deg,#0d1d247a,transparent 22%,transparent 44%,rgba(5,18,15,.42) 66%,rgba(5,17,15,.75) 84%,rgba(5,17,15,.87)),linear-gradient(24deg,#091d1761,transparent 42%)}
-.paperHead,.masthead,.links,.sheet,#invite,#letterTitle,.colophon,.filmDesk,#postcards,.join,#repository,.slip,#beforePrefs,.filmCaption{display:flex;align-items:center}
+.paperHead,.masthead,.links,.sheet,#invite,#letterTitle,.colophon,.filmDesk,#postcards,.join,#repository,.slip,#beforePrefs{display:flex;align-items:center}
 .paperHead,.sheet,.colophon{justify-content:space-between;gap:24px}
 .paperHead{position:relative;z-index:2;text-shadow:0 1px 6px #15262170}
 .masthead{gap:15px;font:600 clamp(18px,1.46vw,26px)/1.2 var(--serif);letter-spacing:.13em}
@@ -1075,18 +1190,8 @@ SOFTWARE.
 @media(hover:hover){
  #repository:hover,#download:hover,.links button:not(#openOptions):hover,.notesBody a:hover{text-decoration:underline;text-underline-offset:6px}
  #postcards button:hover{color:#fff}
- .filmCaption button:hover,#closePhoto:hover,#openOptions:hover{background:#16302c6b}
+ #openOptions:hover{background:#16302c6b}
 }
-#fullPhoto{width:min(1100px,94vw);max-width:96vw;background:#091d1b;border:0;overflow:hidden;padding:0;color:white;border-radius:10px;max-height:94dvh}
-#fullPhoto::backdrop{background:#030d0ecd;backdrop-filter:blur(6px)}
-#printFrame{touch-action:pan-y pinch-zoom}
-#printFrame img{display:block;width:100%;object-fit:contain;max-height:calc(94dvh - 66px)}
-.filmCaption{gap:16px;padding:10px 14px 10px 24px}
-.filmCaption div{margin-left:auto}
-#printTitle{font:600 20px var(--serif)}
-.byline{font-size:13px;color:#ccddd4}
-.filmCaption button,#closePhoto{width:44px;height:44px;border-radius:50%;font-size:24px;background:#ffffff10}
-#closePhoto{position:absolute;top:12px;right:12px;background:#061716b5}
 #journal{color-scheme:light}
 .notesBody a{display:inline-flex;align-items:center;gap:8px;font-weight:550;min-height:44px}
 #journal{width:min(654px,93vw);color:var(--ink);background:var(--paper);max-height:90dvh;border:none;padding:0;border-radius:14px;box-shadow:0 20px 80px #06151055;overscroll-behavior:contain;--margin:clamp(21px,3.5vw,40px)}
@@ -1178,10 +1283,6 @@ SOFTWARE.
  .links button>svg{display:none}
  #openOptions svg{display:block;width:19px}
  #openOptions{min-width:38px;width:38px;border:0;margin-inline:-8px}
- .filmCaption{padding:6px 12px;gap:8px}
- .byline{font-size:11px}
- #printTitle{font-size:16px}
- .filmCaption button{width:36px}
  #firstRide{font-size:13px}
  #beforePrefs{top:calc(max(22px,env(safe-area-inset-top)) + 54px)}
 }
@@ -1199,7 +1300,6 @@ SOFTWARE.
  #postcards button{min-width:35px}
  .postmark p{font-size:13px}
  #repository svg:last-child{display:none}
- .filmCaption .byline{display:none}
 }
 @media(orientation:landscape) and (max-height:570px){
  .letter{--gutter:4vw;padding-block:max(8px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-bottom))}
@@ -1297,6 +1397,153 @@ SOFTWARE.
 #invite button{pointer-events:auto}
 @media(forced-colors:active){
  #invite span{outline:1px solid ButtonText}
+}
+/* Small mark, drawn on the same axes as the full entrance engraving. */
+.engraving .paifang{display:block;width:100%;height:auto}
+#logo{min-height:44px;gap:.46em}
+#logo>.paifang{width:2.8em;display:block}
+#logo .inkTitle{display:block;width:4.6em;filter:drop-shadow(0 1px 3px #0a231e85);height:auto}
+#logo small{font-size:.415em}
+@media(max-width:915px){#logo>.paifang{width:2.35em}}
+@media(max-width:640px) and (max-height:579px),(max-width:385px){#logo>.paifang{display:none}}
+#journal .contactSheet img,#journal video{outline:1px solid oklch(0 0 0 / 0.1);outline-offset:-1px}
+/* Four bound spreads, each with a contact print and two loose photographs. */
+#fullPhoto,#light48{color:var(--paper);background:transparent;border:none;max-width:100vw;max-height:100dvh;padding:0;overflow:visible;overscroll-behavior:contain}
+#fullPhoto{--book:min(1150px,88vw,calc((100dvh - 170px)*1.98));width:var(--book);--pen:"Kaiti SC","KaiTi",STKaiti,var(--serif)}
+#fullPhoto::backdrop,#light48::backdrop{background:#051715cf;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#fullPhoto button,#light48 button{touch-action:manipulation}
+.folioTop,.under48,.largeNav48{display:flex;align-items:center;gap:16px}
+.folioTop{margin-bottom:40px;height:44px}
+.folioTop h2{font:600 clamp(20px,2vw,28px) var(--serif);letter-spacing:.16em;margin:0}
+.folioTop span{font-size:13px;letter-spacing:.08em;color:#e1e1d6}
+#closePhoto,.under48 button,.largeNav48 button,#back48{height:44px;min-width:44px;border-radius:50%;border:1px solid #fff6;background:#10262269}
+#fullPhoto button>svg,#light48 button>svg{width:21px;height:21px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;fill:none}
+#closePhoto{margin-left:auto}
+#printFrame{--mark:#a0555c;position:relative;color:#273e37;container-type:inline-size;touch-action:pan-y pinch-zoom}
+#printFrame[data-season="1"]{--mark:#39745f}
+#printFrame[data-season="2"]{--mark:#9a5127}
+#printFrame[data-season="3"]{--mark:#436779}
+.book48{position:relative;display:flex;aspect-ratio:2/1;background:#f3efdf;border-radius:6px 9px 8px 5px;isolation:isolate;box-shadow:0 2px #ccc2ac,0 4px #f0e9d8,0 6px #aba38d,0 0 0 8px #214f48,0 0 0 9px #457069,0 8px 0 5px #173d35,0 24px 46px #0006}
+.spring48{position:absolute;inset:0;z-index:-1;opacity:.09;background:repeating-linear-gradient(15deg,#ac9d7c 0,transparent 1px,transparent 3px),repeating-linear-gradient(104deg,#ded5ba 0,transparent 1px,transparent 4px);mix-blend-mode:multiply}
+.paper48{width:50%;position:relative}
+.verso48{background:linear-gradient(90deg,#fff5,transparent 12%,transparent 88%,#76675819 97%,#58472e40);transform-origin:right}
+.recto48{background:linear-gradient(90deg,#533e2c38,#8a7a6212 5%,transparent 12%,transparent 88%,#fff4);transform-origin:left}
+.spine48{position:absolute;z-index:4;left:50%;transform:translateX(-50%);height:100%;display:flex;align-items:center;flex-direction:column;justify-content:space-evenly;pointer-events:none}
+.spine48 b{position:relative;width:3.6cqw;height:.68cqw;border-radius:1cqw;background:linear-gradient(#7b6952,#e7daba 27%,#b4a383 57%,#8a7453 76%,#67553d);box-shadow:0 .2cqw .24cqw #3c2f1b60}
+.spine48 b:before,.spine48 b:after{content:"";position:absolute;top:-.3cqw;left:-.36cqw;width:1.22cqw;aspect-ratio:1;background:#483c2d;border-radius:50%;box-shadow:0 1px 1px #fff,0 -1px 1px #948977;z-index:-1}
+.spine48 b:after{left:auto;right:-.36cqw}
+.tabs48{display:flex;gap:6px;position:absolute;bottom:100%;right:3%;z-index:0}
+.tabs48 button{flex:none;width:clamp(44px,4.9cqw,58px);height:44px;position:relative;top:6px;padding-bottom:6px;background:#ecd0ce;border-radius:6px 6px 0 0;color:#482d30;font:600 18px var(--serif);box-shadow:inset 0 -9px 10px #0001;transition:transform .18s ease-out}
+.tabs48 button:nth-child(2){background:#bbd8c0;color:#174533}
+.tabs48 button:nth-child(3){background:#f3cd95;color:#643516}
+.tabs48 button:nth-child(4){background:#c0d6dd;color:#19485d}
+.tabs48 button[aria-pressed=true]{background:var(--mark);color:white;transform:translateY(-6px);box-shadow:inset 0 -7px 6px #0001,0 -2px 4px #06161325}
+.heading48{position:absolute;top:7.5%;left:8.2%;display:flex;align-items:center;gap:1.45cqw}
+#seal48{font:600 2.2cqw/1.3 var(--pen);color:var(--mark);border:1.5px solid;outline:1px solid;outline-offset:-4px;border-radius:4px;padding:.22em .35em;transform:rotate(-6deg)}
+#printTitle{font:600 2.75cqw/1.3 var(--pen);margin:0;letter-spacing:.045em}
+#fullPhoto .snap48{position:absolute;display:flex;flex-direction:column;gap:0;background:#fffef9;color:#344941;box-shadow:0 1px 2px #382d1d3b,0 .42cqw .92cqw -.2cqw #533e2736;padding:.78cqw .78cqw 0;transform:rotate(var(--r));transition:transform .2s;touch-action:pan-y pinch-zoom;cursor:zoom-in}
+.snap48>img{width:100%;display:block;object-fit:cover;object-position:center;outline:1px solid oklch(0 0 0 / 0.1);outline-offset:-1px;background:#ebe6db;pointer-events:none}
+.snap48>span{font:500 clamp(13px,1.53cqw,20px)/1 var(--pen);height:3.8cqw;display:flex;align-items:center;letter-spacing:.06em}
+.hero48{--r:-1.6deg;width:83%;left:8%;top:23%}
+.hero48 img{aspect-ratio:1.65}
+#note48{position:absolute;bottom:6%;left:8.8%;margin:0;width:82%;color:#4e574e;font:500 clamp(12px,1.39cqw,18px)/1.8 var(--serif)}
+.side48,.end48{width:41.5%}
+.side48{--r:-3.7deg;top:10%;left:8.6%}
+.end48{--r:4deg;right:7.5%;bottom:9.8%}
+.side48 img,.end48 img{aspect-ratio:3/4}
+#printFrame:is([data-season="1"],[data-season="2"],[data-season="3"]) .end48{width:49%;bottom:15%}
+#printFrame:is([data-season="1"],[data-season="2"],[data-season="3"]) .end48 img{aspect-ratio:1.32}
+#printFrame[data-season="2"] .end48 img{aspect-ratio:16/9}
+#fullPhoto .side48:before,.hero48:before,.end48:before{position:absolute;content:"";width:8.8cqw;height:2.1cqw;top:-.72cqw;left:26%;opacity:.76;transform:rotate(-4deg);background:repeating-linear-gradient(82deg,#ffe79829 0 2px,transparent 2px 4px),#ddc99cbb;clip-path:polygon(0 3%,100% 0,98% 28%,100% 54%,98% 100%,1% 99%,2% 76%,0 44%,2% 14%)}
+.hero48:before{left:41%;transform:rotate(3deg)}
+.end48:before{transform:rotate(5deg);left:38%}
+.stamp48{position:absolute;right:16%;top:13%;width:10cqw;aspect-ratio:1;display:grid;place-items:center;align-content:center;border:1.5px solid;border-radius:50%;outline:1px solid;outline-offset:-.55cqw;transform:rotate(13deg);opacity:.72;color:var(--mark);gap:.19cqw;pointer-events:none}
+.stamp48 i{font:600 1.1cqw/1.2 var(--serif);letter-spacing:.18em}
+.stamp48 svg{width:65%;border-block:1px solid;padding:.22cqw 0}
+.page48{position:absolute;bottom:4%;left:9%;font:italic 1.4cqw Georgia,serif;color:#736e60}
+.under48{margin-top:29px;position:relative}
+#printNumber{font:17px Georgia,serif;letter-spacing:.08em}
+#albumRide,#back48{border-radius:26px;min-width:44px;padding:0 19px;gap:9px}
+#albumRide{margin-left:auto;background:var(--paper);color:#143f39;border:none;font-weight:600}
+#fullPhoto #albumRide svg{width:18px}
+#light48{width:100vw;height:100dvh;inset:0;margin:0;background:#071411e8;overflow:hidden}
+#light48::backdrop{background:#040d0c99}
+.large48{height:calc(100% - 72px - env(safe-area-inset-bottom));display:grid;place-items:center;touch-action:pan-y pinch-zoom;cursor:zoom-out}
+.large48 img{max-width:100%;max-height:calc(100dvh - 72px - env(safe-area-inset-bottom));object-fit:contain;outline:1px solid oklch(1 0 0 / 0.1);outline-offset:-1px}
+#back48{position:absolute;left:max(env(safe-area-inset-left),18px);top:max(env(safe-area-inset-top),16px);background:#091b18c7}
+.largeNav48{justify-content:center;height:64px}
+.largeNav48 span{text-align:center;min-width:min(45vw,320px);font:500 16px var(--serif)}
+#landing #printFrame button:focus-visible{outline:3px solid #944227;outline-offset:3px}
+@media(hover:hover){
+ #fullPhoto .snap48:hover{transform:translateY(-3px) rotate(0deg) scale(1.035);z-index:4}
+ .tabs48 button:not([aria-pressed=true]):hover{transform:translateY(-4px)}
+ #albumRide:hover{background:#e2f2e9}
+ #closePhoto:hover,.under48 button:not(#albumRide):hover,.largeNav48 button:hover,#back48:hover{background:#40655e}
+}
+@media(prefers-reduced-motion:reduce){#fullPhoto .snap48,.tabs48 button{transition:none}}
+.stamp48 i{display:block;width:auto;height:auto}
+@media(max-aspect-ratio:1/1),(max-width:745px) and (min-height:560px){
+ #fullPhoto{--book:min(88vw,530px,calc((100dvh - 169px)*.68));min-width:min(82vw,280px)}
+ .folioTop{margin-bottom:40px}.folioTop span{font-size:11px}
+ .book48{display:block;aspect-ratio:.68;background:linear-gradient(90deg,#ccc1a93b,transparent 12%),#f5f1e3}
+ .paper48{width:100%;height:100%;background:none;position:absolute;inset:0}
+ .recto48{pointer-events:none}.recto48 button{pointer-events:auto}
+ .heading48{left:8%;top:4.2%;gap:3cqw}
+ #seal48{font-size:5cqw}#printTitle{font-size:6cqw}
+ .hero48{width:86%;left:8%;top:14%;--r:-1.1deg}
+ #note48{top:56%;bottom:auto;left:7%;width:86%;font-size:clamp(12px,3.8cqw,17px);line-height:1.55}
+ #fullPhoto .snap48{padding:1.4cqw 1.4cqw 0}
+ .snap48>span{font-size:clamp(11px,3.3cqw,16px);height:7.5cqw}
+ .hero48 img{aspect-ratio:1.74}
+ .spine48{left:.8%}.spine48 b{width:6.5cqw;height:1.5cqw}
+ .spine48 b:before,.spine48 b:after{width:2.7cqw;top:-.55cqw;left:-.83cqw}
+ .spine48 b:after{right:-.7cqw;left:auto}
+ .side48,.end48{width:39%;bottom:4%;top:auto;--r:-2deg}
+ .side48{left:8%}.end48{right:8%;--r:2deg}
+ .side48 img,.end48 img{aspect-ratio:1.05;object-position:center 35%}
+ #printFrame:is([data-season="1"],[data-season="2"],[data-season="3"]) .end48{width:44%;bottom:6%;right:6%}
+ #printFrame:is([data-season="1"],[data-season="2"],[data-season="3"]) .end48 img{aspect-ratio:1.28}
+ #fullPhoto .side48:before,.hero48:before,.end48:before{width:17cqw;height:4cqw;top:-1.6cqw}
+ .page48,.stamp48{display:none}
+ .under48{gap:7px;margin-top:24px}
+ #printNumber{font-size:14px;white-space:nowrap}
+ #albumRide{font-size:13px;gap:3px;padding:0 13px}
+ .tabs48{gap:4px;right:1%}
+ .largeNav48{gap:8px}.largeNav48 span{font-size:14px}
+ .folioTop{gap:6px}
+}
+@media(max-height:600px) and (orientation:landscape){
+ #fullPhoto{--book:min(79vw,calc(177dvh - 108px));padding-top:38px}
+ .folioTop,.under48{display:contents}
+ .folioTop h2{position:absolute;top:-4px;font-size:17px;letter-spacing:.03em}
+ .folioTop span,#printNumber,.page48{display:none}
+ #closePhoto,#printPrev,#printNext{position:absolute;width:40px;height:40px;min-width:40px}
+ #closePhoto{top:0;left:calc(100% + 12px)}
+ #printPrev{top:48%;right:calc(100% + 12px)}#printNext{top:48%;left:calc(100% + 12px)}
+ .tabs48 button{height:32px;padding-bottom:6px;width:38px;top:4px;font-size:15px}
+ .tabs48 button[aria-pressed=true]{transform:translateY(-4px)}
+ #albumRide{position:absolute;bottom:3%;left:53%;height:32px;padding:0 6px;font-size:12px;gap:3px;background:none}
+ #fullPhoto #albumRide svg{width:14px}
+ #fullPhoto .snap48>span{font-size:clamp(10px,1.65cqw,14px)}
+ .stamp48{width:11cqw}.stamp48 i{font-size:1.35cqw}
+ #note48{font-size:clamp(10px,1.6cqw,12px);bottom:3%;line-height:1.4}
+ #fullPhoto .side48{top:7%}
+ #fullPhoto .end48{bottom:16%;width:38%}
+ #printFrame:is([data-season="1"],[data-season="2"],[data-season="3"]) .end48{bottom:18%}
+}
+@media(max-width:365px){
+ .folioTop span{display:none}#albumRide{padding:0 9px}#fullPhoto #albumRide svg{display:none}
+ .under48{gap:5px}#printNumber{font-size:12px}
+}
+@media(max-width:385px) and (orientation:portrait){
+ #logo>.paifang{display:block;width:2.22em}
+ .campusBrand{gap:9px}
+}
+@media(max-width:359px){
+ .masthead{font-size:12px;gap:5px;white-space:nowrap}
+ .engraving{display:block;width:37px}
+ .masthead small{font-size:8px;letter-spacing:.54em}
+ .links{gap:11px;font-size:12px}
 }
 
 </style>
@@ -1429,7 +1676,109 @@ SOFTWARE.
  }
  try{history.replaceState(history.state,'',pageURL.pathname+pageURL.search+pageURL.hash)}catch{}
 })();
-const directManifest={"sources": ["https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/", "https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/"], "files": {"land": {"path": "web/assets/campus.gz", "size": 573215, "sha256": "e3c7477b2fe649fdcc75cf6717f5112d61550b7c704a9d3cfdcd87660a8c196f", "pack": "data/e3c7477b2fe649fdcc75cf67.bin"}, "ambientTex": {"path": "web/assets/ao.webp", "size": 769626, "sha256": "4c00dadcfa52cf6ea088e70873364900197fc48946e7b7635b06f387e3fbf93b", "pack": "data/4c00dadcfa52cf6ea088e708.bin"}, "shoots": {"path": "web/assets/shoots.gz", "size": 74511, "sha256": "50b971788b1cc1ba99601271d64066c30cb616253e3a67ea1ea70d7915f6d103", "pack": "data/50b971788b1cc1ba99601271.bin"}, "leafTex": {"path": "web/assets/leaf.webp", "size": 38552, "sha256": "e06f6f206088326e530888d8514beb92b73cf3d360028f301de9cff45a1107a5", "pack": "data/e06f6f206088326e530888d8.bin"}, "bloomTex": {"path": "web/assets/flower.webp", "size": 40848, "sha256": "36a2bb296262988754a2a85824dd60e9ef3424964bb8a9b6f90609073c6153e6", "pack": "data/36a2bb296262988754a2a858.bin"}, "ground": {"path": "web/assets/area.bin.gz", "size": 649414, "sha256": "a3f7f3554b02cb6f57b68be390b7a4e0f2db68647da07d60fbeafd07ea91cb7c", "pack": "data/a3f7f3554b02cb6f57b68be3.bin"}, "built": {"path": "web/assets/sites.bin.gz", "size": 334545, "sha256": "b3a7dc3c215fa1eefc001943f5969ddd55ea1da946a5330078db6d16c8cd65fe", "pack": "data/b3a7dc3c215fa1eefc001943.bin"}, "fine": {"path": "web/assets/details.bin.gz", "size": 1474015, "sha256": "0ea0f571fb0302a25481452e07268f3a0be98c6c0c62b85feb169e37211fa56f", "pack": "data/0ea0f571fb0302a25481452e.bin"}, "pond": {"path": "web/assets/pond.bin.gz", "size": 1038074, "sha256": "b7c4f047fdf77cefa5bc639bd2e4deb040ca9dbc895553447079709d219a5f7d", "pack": "data/b7c4f047fdf77cefa5bc639b.bin"}, "walls": {"path": "web/assets/walls.bin.gz", "size": 1936123, "sha256": "e6a3a09b4fed21b5ddfc4a536fcfc4c1aa00f4a91dbc9eb27bf63c708adc1ec5", "pack": "data/e6a3a09b4fed21b5ddfc4a53.bin"}, "life": {"path": "web/assets/life.bin.gz", "size": 3678468, "sha256": "dfabacc0e39696f776690966f3d80fd3987ce4739505e3f22a6a383dd4782055", "pack": "data/dfabacc0e39696f776690966.bin"}, "shore": {"path": "web/assets/shore.bin.gz", "size": 785683, "sha256": "54fa107b4cb8b40c03b355057be4b61d460cc59fa9545cf8f2615a74329b700f", "pack": "data/54fa107b4cb8b40c03b35505.bin"}, "colorTex": {"path": "web/assets/color.webp", "size": 277662, "sha256": "74e9edda43251e097d7de7a772d86341b93a154fd892566fe088c132a20a5af8", "pack": "data/74e9edda43251e097d7de7a7.bin"}, "bumpTex": {"path": "web/assets/bump.webp", "size": 457002, "sha256": "44a9ebd4b2271e7e2c260e0fe2c6bda9f79c12b4e5b33a68c671f748e5ff0381", "pack": "data/44a9ebd4b2271e7e2c260e0f.bin"}, "barkTex": {"path": "web/assets/bark.webp", "size": 20894, "sha256": "420a770b76df7c76993c6e83f1bf1b3d8b70f45a4644492ed285c03f2d1281c5", "pack": "data/420a770b76df7c76993c6e83.bin"}, "dayTex": {"path": "web/assets/day.webp", "size": 87792, "sha256": "ad827b2bae20fd6e917981068d365d003a00da1f4e00e51a4a39232fed1dc0eb", "pack": "data/ad827b2bae20fd6e91798106.bin"}, "duskTex": {"path": "web/assets/dusk.webp", "size": 24740, "sha256": "4167eee81420203ae4da1ea917d51b90b1d1452c607d0943bad6989aab87dfde", "pack": "data/4167eee81420203ae4da1ea9.bin"}, "forest": {"path": "web/assets/forest.gz", "size": 192674, "sha256": "a51dd6a86a8e0651533d9faeefa748fe287539435d816555e2a1a6326678857c", "pack": "data/a51dd6a86a8e0651533d9fae.bin"}, "guideMap": {"path": "web/assets/plan.webp", "size": 54856, "sha256": "3b76acd01a911638ff142efd3341b9eeb3bde4c9901a07b4e54704622dfa4d73", "pack": "data/3b76acd01a911638ff142efd.bin"}, "blue": {"path": "web/assets/blue.bin.gz", "size": 478427, "sha256": "9b05b38c504d76c9d9e48a6113096f6aa47c4d89b59fda9760101e666884740e", "pack": "data/9b05b38c504d76c9d9e48a61.bin"}, "streets": {"path": "web/assets/streets.bin.gz", "size": 2472298, "sha256": "8903be13416210b23071ec73b5d4e3eaf91ff24ef596a569b0a30950074907b3", "pack": "data/8903be13416210b23071ec73.bin"}, "urban": {"path": "web/assets/urban.bin.gz", "size": 888465, "sha256": "23c24f0a10e56e5927f096395b677c45b31504359d2fdc6e22dafa506aa76f9b", "pack": "data/23c24f0a10e56e5927f09639.bin"}, "urban_near": {"path": "web/assets/urban_near.bin.gz", "size": 2232928, "sha256": "e76a42e44d6f7a15f28728244c973b2a6fe6734212de32a4471e49266869a8a3", "pack": "data/e76a42e44d6f7a15f2872824.bin"}, "tune": {"path": "web/assets/lake.m4a", "size": 1878701, "sha256": "68bca08873c62e78dec9b07ba50909992c7b86d0b6e995c5e456dbdadb7dbaad", "pack": "data/68bca08873c62e78dec9b07b.bin"}, "thumb.1": {"path": "web/assets/thumbs/1.webp", "size": 6228, "sha256": "73b7f619e85b3467b4166a49aa5e607dc64c1c1a92a20aeaa13d6d94294451b7", "pack": "data/73b7f619e85b3467b4166a49.bin"}, "thumb.2": {"path": "web/assets/thumbs/2.webp", "size": 3628, "sha256": "29d9761f40471f2e3bb5e8ad3e558189284f13a27a3c88fd39051746244638f9", "pack": "data/29d9761f40471f2e3bb5e8ad.bin"}, "thumb.3": {"path": "web/assets/thumbs/3.webp", "size": 6162, "sha256": "6778e2dc232a926a13e6c29959078d384f70f310be690a009fb0e7582c864888", "pack": "data/6778e2dc232a926a13e6c299.bin"}, "thumb.4": {"path": "web/assets/thumbs/4.webp", "size": 6690, "sha256": "48d214a49d9e9485eaa26ef604a160029f8ab02cb2eee27eacf2875cbdb54b52", "pack": "data/48d214a49d9e9485eaa26ef6.bin"}, "thumb.5": {"path": "web/assets/thumbs/5.webp", "size": 6556, "sha256": "e6780d3c8ccaf4cfc2be58cc84462ca57892fda30cc1923b597deb677a181a06", "pack": "data/e6780d3c8ccaf4cfc2be58cc.bin"}, "thumb.6": {"path": "web/assets/thumbs/6.webp", "size": 10510, "sha256": "40b591c925b843eff3eed5dc89ae48fc71efe595624b634df9cd7ef7ffa8f864", "pack": "data/40b591c925b843eff3eed5dc.bin"}, "thumb.7": {"path": "web/assets/thumbs/7.webp", "size": 4944, "sha256": "7dffe4742b013a8fe6c523c6c86153f84df46aa121c17e86f76b8974bc68f210", "pack": "data/7dffe4742b013a8fe6c523c6.bin"}, "thumb.8": {"path": "web/assets/thumbs/8.webp", "size": 9762, "sha256": "910a0cbe1a7844e8e0b1ad6d108bbdf1349bfa1f9f01ebc06541324c9aea1c16", "pack": "data/910a0cbe1a7844e8e0b1ad6d.bin"}, "thumb.9": {"path": "web/assets/thumbs/9.webp", "size": 10244, "sha256": "e0960a02f3911daa501986d2d5c886a3596129c19a9d3e4b01c91534381d8464", "pack": "data/e0960a02f3911daa501986d2.bin"}, "thumb.10": {"path": "web/assets/thumbs/10.webp", "size": 8868, "sha256": "745dfd78110ffe505b191409de9337562f6b01f09f5931680323e66487271d9d", "pack": "data/745dfd78110ffe505b191409.bin"}, "thumb.11": {"path": "web/assets/thumbs/11.webp", "size": 2536, "sha256": "897549293555221df324d128c943f2e83572f425630dade2d6ff63a0f3f98044", "pack": "data/897549293555221df324d128.bin"}, "thumb.12": {"path": "web/assets/thumbs/12.webp", "size": 3802, "sha256": "c678bfdf265a885169765c07dda5a0165fe6aea7b56de11fc3b04ef0ba1f9a17", "pack": "data/c678bfdf265a885169765c07.bin"}, "thumb.13": {"path": "web/assets/thumbs/13.webp", "size": 7246, "sha256": "6dcf88c5cbae52a3a21465b3bba4acd3ae0f3c4a6f69cc1438ab52fa91a83678", "pack": "data/6dcf88c5cbae52a3a21465b3.bin"}, "thumb.14": {"path": "web/assets/thumbs/14.webp", "size": 6232, "sha256": "8ddf5012876f2de90a26debdf2d2abeac005a84692fead74e84dc297fb0c6725", "pack": "data/8ddf5012876f2de90a26debd.bin"}, "thumb.15": {"path": "web/assets/thumbs/15.webp", "size": 6960, "sha256": "715199939e33c40ec9fa939f0576e5f9ed7857a6da7272f4d92fc6b725466b86", "pack": "data/715199939e33c40ec9fa939f.bin"}, "thumb.16": {"path": "web/assets/thumbs/16.webp", "size": 8230, "sha256": "b9edd1e3bfce4ef7ab604408d102bb1c397be1d3f44ee893aa58d2bc7b802356", "pack": "data/b9edd1e3bfce4ef7ab604408.bin"}, "thumb.17": {"path": "web/assets/thumbs/17.webp", "size": 5784, "sha256": "7c539a90f8b18cf9f8f66c1f67e315e1d9855e2f1be07fe8339c38c512e01ca3", "pack": "data/7c539a90f8b18cf9f8f66c1f.bin"}, "thumb.18": {"path": "web/assets/thumbs/18.webp", "size": 9278, "sha256": "17cd52cc3d016fa124cd105a4be69cb506ce46c2140658a7c28770105eeba239", "pack": "data/17cd52cc3d016fa124cd105a.bin"}, "thumb.19": {"path": "web/assets/thumbs/19.webp", "size": 8426, "sha256": "90c3b602ca8bdac894154cb4619d75965aa63e038d147018c4cbbb3946ccb533", "pack": "data/90c3b602ca8bdac894154cb4.bin"}, "thumb.20": {"path": "web/assets/thumbs/20.webp", "size": 10188, "sha256": "415609b0c82cc71dbf95a5badd8a5e3aeae025c8ebce887a0fc2abd419be1eac", "pack": "data/415609b0c82cc71dbf95a5ba.bin"}, "thumb.21": {"path": "web/assets/thumbs/21.webp", "size": 9112, "sha256": "505d86852539c49d247747a5f1010122ecace778b686f7ac965951ddb15c8b39", "pack": "data/505d86852539c49d247747a5.bin"}, "thumb.22": {"path": "web/assets/thumbs/22.webp", "size": 4320, "sha256": "3e0e46373392c384f0a71f89ea424129e0f72acb2940127d027302106b2dd2f2", "pack": "data/3e0e46373392c384f0a71f89.bin"}, "thumb.23": {"path": "web/assets/thumbs/23.webp", "size": 9366, "sha256": "77c4cc5380d9bd72a6a7d8561b4d34a6bf26bbc012784b77c0c7ab12483e79a6", "pack": "data/77c4cc5380d9bd72a6a7d856.bin"}, "thumb.24": {"path": "web/assets/thumbs/24.webp", "size": 11126, "sha256": "b7759c7815f3c52e24010ed9954c3afaa2cdc90aa2f7ea8f7e3301bc1a5e4941", "pack": "data/b7759c7815f3c52e24010ed9.bin"}, "thumb.25": {"path": "web/assets/thumbs/25.webp", "size": 8116, "sha256": "acc73d6fd4567380a7d6fa8b3ae35520c7e2195d1f5e960e30b639627225bcac", "pack": "data/acc73d6fd4567380a7d6fa8b.bin"}, "thumb.26": {"path": "web/assets/thumbs/26.webp", "size": 6882, "sha256": "f80d5ec2a10f74cbee75407a798421138d25c8fd1111365ea7f13dcedbdf0bb9", "pack": "data/f80d5ec2a10f74cbee75407a.bin"}, "thumb.27": {"path": "web/assets/thumbs/27.webp", "size": 4540, "sha256": "16cec8d9043d4d0b036d271b88bb7a0f8949f35687048d1abcfe9918864bc92a", "pack": "data/16cec8d9043d4d0b036d271b.bin"}, "thumb.28": {"path": "web/assets/thumbs/28.webp", "size": 10322, "sha256": "b4c596b957a60f2202d25b6cd4960801e51b34491f48263168253e690c216159", "pack": "data/b4c596b957a60f2202d25b6c.bin"}, "thumb.29": {"path": "web/assets/thumbs/29.webp", "size": 7854, "sha256": "a6d005d9b8d37407bd698066f7bf8d27d6abec686c3bb026d3f1f25ea8f541bc", "pack": "data/a6d005d9b8d37407bd698066.bin"}, "thumb.30": {"path": "web/assets/thumbs/30.webp", "size": 3670, "sha256": "491cfe483feb5b26b542b1d6fddf329aaeaed90357ff15fca3746a317eed1c2b", "pack": "data/491cfe483feb5b26b542b1d6.bin"}, "thumb.31": {"path": "web/assets/thumbs/31.webp", "size": 6192, "sha256": "ec27f0cf8f0e7d75e96d678b33fdb006a517def8a7146e5612e2745490a4bca1", "pack": "data/ec27f0cf8f0e7d75e96d678b.bin"}, "thumb.32": {"path": "web/assets/thumbs/32.webp", "size": 4052, "sha256": "f5bfa25b0ef3fdef08dcc3b4ccf60d102d3156ee9be51bc72f71998899797ea5", "pack": "data/f5bfa25b0ef3fdef08dcc3b4.bin"}, "profile": {"path": "web/src/profile.js", "size": 133807, "sha256": "d35b218952eeff571adfa988866d701772e54281b7780d11c362ab4763d98c5a", "pack": "data/d35b218952eeff571adfa988.bin"}, "fleet": {"path": "web/fleet.gz", "size": 778320, "sha256": "4d5b9a7d20ec150aa1888dec1c004d76e983a29ef02320ca82dddc5e68028f0a", "pack": "data/4d5b9a7d20ec150aa1888dec.bin"}, "yellow": {"path": "web/yellow.gz", "size": 716986, "sha256": "cac6040169aa84df56788f2b09ca5cb8169786f0c5d3d1b7a29ae70a54f03c1d", "pack": "data/cac6040169aa84df56788f2b.bin"}, "grade": {"path": "web/grade.gz", "size": 1061056, "sha256": "876fabdb7a7dac322a744051c71d1d74b44c41e83ee250702374c537e21c75b8", "pack": "data/876fabdb7a7dac322a744051.bin"}, "detail744": {"path": "web/detail744.gz", "size": 1886461, "sha256": "e292501dc64e849a444ccec24c5001b65f911357a19c12b57955349d72733f70", "pack": "data/e292501dc64e849a444ccec2.bin"}, "grip": {"path": "web/grip.gz", "size": 141672, "sha256": "2b675e6d63cf7a2739f42e3094e6811d6b0436e0c663deb5be4ae0cec2c5b944", "pack": "data/2b675e6d63cf7a2739f42e30.bin"}}, "sections": {"asphalt": [290, 2035], "sites": [2050, 131321]}, "localFirst": false, "offline": false, "films": {"spring": {"path": "data/c0f4ea58e2f8f91372613f17.mp4"}, "summer": {"path": "data/0dc5a2c0d4efeadd25ce85a4.mp4"}, "autumn": {"path": "data/abbab249b362f11b8b8e2bf6.mp4"}, "winter": {"path": "data/2685121401df7c7026129121.mp4"}, "making": {"path": "data/12950b6e63a15b21b4beb575.mp4"}}, "starts": [["gate", ["华农牌坊", 2]], ["hall", ["行政楼花径", 0]], ["no5", ["五号楼", 0]], ["library", ["图书馆前", 0]], ["red", ["红满堂", 1]], ["arena", ["综合体育馆前", 1]], ["lake", ["惠泽亭", 3]], ["ningyin", ["宁荫湖畔", 1]], ["zijing", ["紫荆桥西", 0]], ["engineering", ["工程学院侧阶", 1]], ["library-north", ["图书馆后座", 0]], ["faculty", ["教师发展中心", 2]]], "defaultStart": "hall"};
+const directManifest={"sources": ["https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/", "https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/"], "files": {"land": {"path": "web/assets/campus.gz", "size": 573215, "sha256": "e3c7477b2fe649fdcc75cf6717f5112d61550b7c704a9d3cfdcd87660a8c196f", "pack": "data/e3c7477b2fe649fdcc75cf67.bin"}, "ambientTex": {"path": "web/assets/ao.webp", "size": 769626, "sha256": "4c00dadcfa52cf6ea088e70873364900197fc48946e7b7635b06f387e3fbf93b", "pack": "data/4c00dadcfa52cf6ea088e708.bin"}, "shoots": {"path": "web/assets/shoots.gz", "size": 74511, "sha256": "50b971788b1cc1ba99601271d64066c30cb616253e3a67ea1ea70d7915f6d103", "pack": "data/50b971788b1cc1ba99601271.bin"}, "leafTex": {"path": "web/assets/leaf.webp", "size": 38552, "sha256": "e06f6f206088326e530888d8514beb92b73cf3d360028f301de9cff45a1107a5", "pack": "data/e06f6f206088326e530888d8.bin"}, "bloomTex": {"path": "web/assets/flower.webp", "size": 40848, "sha256": "36a2bb296262988754a2a85824dd60e9ef3424964bb8a9b6f90609073c6153e6", "pack": "data/36a2bb296262988754a2a858.bin"}, "ground": {"path": "web/assets/area.bin.gz", "size": 649414, "sha256": "a3f7f3554b02cb6f57b68be390b7a4e0f2db68647da07d60fbeafd07ea91cb7c", "pack": "data/a3f7f3554b02cb6f57b68be3.bin"}, "built": {"path": "web/assets/sites.bin.gz", "size": 334545, "sha256": "b3a7dc3c215fa1eefc001943f5969ddd55ea1da946a5330078db6d16c8cd65fe", "pack": "data/b3a7dc3c215fa1eefc001943.bin"}, "fine": {"path": "web/assets/details.bin.gz", "size": 1474015, "sha256": "0ea0f571fb0302a25481452e07268f3a0be98c6c0c62b85feb169e37211fa56f", "pack": "data/0ea0f571fb0302a25481452e.bin"}, "pond": {"path": "web/assets/pond.bin.gz", "size": 1038074, "sha256": "b7c4f047fdf77cefa5bc639bd2e4deb040ca9dbc895553447079709d219a5f7d", "pack": "data/b7c4f047fdf77cefa5bc639b.bin"}, "walls": {"path": "web/assets/walls.bin.gz", "size": 1936123, "sha256": "e6a3a09b4fed21b5ddfc4a536fcfc4c1aa00f4a91dbc9eb27bf63c708adc1ec5", "pack": "data/e6a3a09b4fed21b5ddfc4a53.bin"}, "life": {"path": "web/assets/life.bin.gz", "size": 3678468, "sha256": "dfabacc0e39696f776690966f3d80fd3987ce4739505e3f22a6a383dd4782055", "pack": "data/dfabacc0e39696f776690966.bin"}, "shore": {"path": "web/assets/shore.bin.gz", "size": 785683, "sha256": "54fa107b4cb8b40c03b355057be4b61d460cc59fa9545cf8f2615a74329b700f", "pack": "data/54fa107b4cb8b40c03b35505.bin"}, "colorTex": {"path": "web/assets/color.webp", "size": 277662, "sha256": "74e9edda43251e097d7de7a772d86341b93a154fd892566fe088c132a20a5af8", "pack": "data/74e9edda43251e097d7de7a7.bin"}, "bumpTex": {"path": "web/assets/bump.webp", "size": 457002, "sha256": "44a9ebd4b2271e7e2c260e0fe2c6bda9f79c12b4e5b33a68c671f748e5ff0381", "pack": "data/44a9ebd4b2271e7e2c260e0f.bin"}, "barkTex": {"path": "web/assets/bark.webp", "size": 20894, "sha256": "420a770b76df7c76993c6e83f1bf1b3d8b70f45a4644492ed285c03f2d1281c5", "pack": "data/420a770b76df7c76993c6e83.bin"}, "dayTex": {"path": "web/assets/day.webp", "size": 87792, "sha256": "ad827b2bae20fd6e917981068d365d003a00da1f4e00e51a4a39232fed1dc0eb", "pack": "data/ad827b2bae20fd6e91798106.bin"}, "duskTex": {"path": "web/assets/dusk.webp", "size": 24740, "sha256": "4167eee81420203ae4da1ea917d51b90b1d1452c607d0943bad6989aab87dfde", "pack": "data/4167eee81420203ae4da1ea9.bin"}, "forest": {"path": "web/assets/forest.gz", "size": 192674, "sha256": "a51dd6a86a8e0651533d9faeefa748fe287539435d816555e2a1a6326678857c", "pack": "data/a51dd6a86a8e0651533d9fae.bin"}, "guideMap": {"path": "web/assets/plan.webp", "size": 54856, "sha256": "3b76acd01a911638ff142efd3341b9eeb3bde4c9901a07b4e54704622dfa4d73", "pack": "data/3b76acd01a911638ff142efd.bin"}, "blue": {"path": "web/assets/blue.bin.gz", "size": 478427, "sha256": "9b05b38c504d76c9d9e48a6113096f6aa47c4d89b59fda9760101e666884740e", "pack": "data/9b05b38c504d76c9d9e48a61.bin"}, "streets": {"path": "web/assets/streets.bin.gz", "size": 2472298, "sha256": "8903be13416210b23071ec73b5d4e3eaf91ff24ef596a569b0a30950074907b3", "pack": "data/8903be13416210b23071ec73.bin"}, "urban": {"path": "web/assets/urban.bin.gz", "size": 888465, "sha256": "23c24f0a10e56e5927f096395b677c45b31504359d2fdc6e22dafa506aa76f9b", "pack": "data/23c24f0a10e56e5927f09639.bin"}, "urban_near": {"path": "web/assets/urban_near.bin.gz", "size": 2232928, "sha256": "e76a42e44d6f7a15f28728244c973b2a6fe6734212de32a4471e49266869a8a3", "pack": "data/e76a42e44d6f7a15f2872824.bin"}, "tune": {"path": "web/assets/lake.m4a", "size": 1878701, "sha256": "68bca08873c62e78dec9b07ba50909992c7b86d0b6e995c5e456dbdadb7dbaad", "pack": "data/68bca08873c62e78dec9b07b.bin"}, "thumb.1": {"path": "web/assets/thumbs/1.webp", "size": 6228, "sha256": "73b7f619e85b3467b4166a49aa5e607dc64c1c1a92a20aeaa13d6d94294451b7", "pack": "data/73b7f619e85b3467b4166a49.bin"}, "thumb.2": {"path": "web/assets/thumbs/2.webp", "size": 3628, "sha256": "29d9761f40471f2e3bb5e8ad3e558189284f13a27a3c88fd39051746244638f9", "pack": "data/29d9761f40471f2e3bb5e8ad.bin"}, "thumb.3": {"path": "web/assets/thumbs/3.webp", "size": 6162, "sha256": "6778e2dc232a926a13e6c29959078d384f70f310be690a009fb0e7582c864888", "pack": "data/6778e2dc232a926a13e6c299.bin"}, "thumb.4": {"path": "web/assets/thumbs/4.webp", "size": 6690, "sha256": "48d214a49d9e9485eaa26ef604a160029f8ab02cb2eee27eacf2875cbdb54b52", "pack": "data/48d214a49d9e9485eaa26ef6.bin"}, "thumb.5": {"path": "web/assets/thumbs/5.webp", "size": 6556, "sha256": "e6780d3c8ccaf4cfc2be58cc84462ca57892fda30cc1923b597deb677a181a06", "pack": "data/e6780d3c8ccaf4cfc2be58cc.bin"}, "thumb.6": {"path": "web/assets/thumbs/6.webp", "size": 10510, "sha256": "40b591c925b843eff3eed5dc89ae48fc71efe595624b634df9cd7ef7ffa8f864", "pack": "data/40b591c925b843eff3eed5dc.bin"}, "thumb.7": {"path": "web/assets/thumbs/7.webp", "size": 4944, "sha256": "7dffe4742b013a8fe6c523c6c86153f84df46aa121c17e86f76b8974bc68f210", "pack": "data/7dffe4742b013a8fe6c523c6.bin"}, "thumb.8": {"path": "web/assets/thumbs/8.webp", "size": 9762, "sha256": "910a0cbe1a7844e8e0b1ad6d108bbdf1349bfa1f9f01ebc06541324c9aea1c16", "pack": "data/910a0cbe1a7844e8e0b1ad6d.bin"}, "thumb.9": {"path": "web/assets/thumbs/9.webp", "size": 10244, "sha256": "e0960a02f3911daa501986d2d5c886a3596129c19a9d3e4b01c91534381d8464", "pack": "data/e0960a02f3911daa501986d2.bin"}, "thumb.10": {"path": "web/assets/thumbs/10.webp", "size": 8868, "sha256": "745dfd78110ffe505b191409de9337562f6b01f09f5931680323e66487271d9d", "pack": "data/745dfd78110ffe505b191409.bin"}, "thumb.11": {"path": "web/assets/thumbs/11.webp", "size": 2536, "sha256": "897549293555221df324d128c943f2e83572f425630dade2d6ff63a0f3f98044", "pack": "data/897549293555221df324d128.bin"}, "thumb.12": {"path": "web/assets/thumbs/12.webp", "size": 3802, "sha256": "c678bfdf265a885169765c07dda5a0165fe6aea7b56de11fc3b04ef0ba1f9a17", "pack": "data/c678bfdf265a885169765c07.bin"}, "thumb.13": {"path": "web/assets/thumbs/13.webp", "size": 7246, "sha256": "6dcf88c5cbae52a3a21465b3bba4acd3ae0f3c4a6f69cc1438ab52fa91a83678", "pack": "data/6dcf88c5cbae52a3a21465b3.bin"}, "thumb.14": {"path": "web/assets/thumbs/14.webp", "size": 6232, "sha256": "8ddf5012876f2de90a26debdf2d2abeac005a84692fead74e84dc297fb0c6725", "pack": "data/8ddf5012876f2de90a26debd.bin"}, "thumb.15": {"path": "web/assets/thumbs/15.webp", "size": 6960, "sha256": "715199939e33c40ec9fa939f0576e5f9ed7857a6da7272f4d92fc6b725466b86", "pack": "data/715199939e33c40ec9fa939f.bin"}, "thumb.16": {"path": "web/assets/thumbs/16.webp", "size": 8230, "sha256": "b9edd1e3bfce4ef7ab604408d102bb1c397be1d3f44ee893aa58d2bc7b802356", "pack": "data/b9edd1e3bfce4ef7ab604408.bin"}, "thumb.17": {"path": "web/assets/thumbs/17.webp", "size": 5784, "sha256": "7c539a90f8b18cf9f8f66c1f67e315e1d9855e2f1be07fe8339c38c512e01ca3", "pack": "data/7c539a90f8b18cf9f8f66c1f.bin"}, "thumb.18": {"path": "web/assets/thumbs/18.webp", "size": 9278, "sha256": "17cd52cc3d016fa124cd105a4be69cb506ce46c2140658a7c28770105eeba239", "pack": "data/17cd52cc3d016fa124cd105a.bin"}, "thumb.19": {"path": "web/assets/thumbs/19.webp", "size": 8426, "sha256": "90c3b602ca8bdac894154cb4619d75965aa63e038d147018c4cbbb3946ccb533", "pack": "data/90c3b602ca8bdac894154cb4.bin"}, "thumb.20": {"path": "web/assets/thumbs/20.webp", "size": 10188, "sha256": "415609b0c82cc71dbf95a5badd8a5e3aeae025c8ebce887a0fc2abd419be1eac", "pack": "data/415609b0c82cc71dbf95a5ba.bin"}, "thumb.21": {"path": "web/assets/thumbs/21.webp", "size": 9112, "sha256": "505d86852539c49d247747a5f1010122ecace778b686f7ac965951ddb15c8b39", "pack": "data/505d86852539c49d247747a5.bin"}, "thumb.22": {"path": "web/assets/thumbs/22.webp", "size": 4320, "sha256": "3e0e46373392c384f0a71f89ea424129e0f72acb2940127d027302106b2dd2f2", "pack": "data/3e0e46373392c384f0a71f89.bin"}, "thumb.23": {"path": "web/assets/thumbs/23.webp", "size": 9366, "sha256": "77c4cc5380d9bd72a6a7d8561b4d34a6bf26bbc012784b77c0c7ab12483e79a6", "pack": "data/77c4cc5380d9bd72a6a7d856.bin"}, "thumb.24": {"path": "web/assets/thumbs/24.webp", "size": 11126, "sha256": "b7759c7815f3c52e24010ed9954c3afaa2cdc90aa2f7ea8f7e3301bc1a5e4941", "pack": "data/b7759c7815f3c52e24010ed9.bin"}, "thumb.25": {"path": "web/assets/thumbs/25.webp", "size": 8116, "sha256": "acc73d6fd4567380a7d6fa8b3ae35520c7e2195d1f5e960e30b639627225bcac", "pack": "data/acc73d6fd4567380a7d6fa8b.bin"}, "thumb.26": {"path": "web/assets/thumbs/26.webp", "size": 6882, "sha256": "f80d5ec2a10f74cbee75407a798421138d25c8fd1111365ea7f13dcedbdf0bb9", "pack": "data/f80d5ec2a10f74cbee75407a.bin"}, "thumb.27": {"path": "web/assets/thumbs/27.webp", "size": 4540, "sha256": "16cec8d9043d4d0b036d271b88bb7a0f8949f35687048d1abcfe9918864bc92a", "pack": "data/16cec8d9043d4d0b036d271b.bin"}, "thumb.28": {"path": "web/assets/thumbs/28.webp", "size": 10322, "sha256": "b4c596b957a60f2202d25b6cd4960801e51b34491f48263168253e690c216159", "pack": "data/b4c596b957a60f2202d25b6c.bin"}, "thumb.29": {"path": "web/assets/thumbs/29.webp", "size": 7854, "sha256": "a6d005d9b8d37407bd698066f7bf8d27d6abec686c3bb026d3f1f25ea8f541bc", "pack": "data/a6d005d9b8d37407bd698066.bin"}, "thumb.30": {"path": "web/assets/thumbs/30.webp", "size": 3670, "sha256": "491cfe483feb5b26b542b1d6fddf329aaeaed90357ff15fca3746a317eed1c2b", "pack": "data/491cfe483feb5b26b542b1d6.bin"}, "thumb.31": {"path": "web/assets/thumbs/31.webp", "size": 6192, "sha256": "ec27f0cf8f0e7d75e96d678b33fdb006a517def8a7146e5612e2745490a4bca1", "pack": "data/ec27f0cf8f0e7d75e96d678b.bin"}, "thumb.32": {"path": "web/assets/thumbs/32.webp", "size": 4052, "sha256": "f5bfa25b0ef3fdef08dcc3b4ccf60d102d3156ee9be51bc72f71998899797ea5", "pack": "data/f5bfa25b0ef3fdef08dcc3b4.bin"}, "profile": {"path": "web/src/profile.js", "size": 133807, "sha256": "d35b218952eeff571adfa988866d701772e54281b7780d11c362ab4763d98c5a", "pack": "data/d35b218952eeff571adfa988.bin"}, "fleet": {"path": "web/fleet.gz", "size": 778320, "sha256": "4d5b9a7d20ec150aa1888dec1c004d76e983a29ef02320ca82dddc5e68028f0a", "pack": "data/4d5b9a7d20ec150aa1888dec.bin"}, "yellow": {"path": "web/yellow.gz", "size": 716986, "sha256": "cac6040169aa84df56788f2b09ca5cb8169786f0c5d3d1b7a29ae70a54f03c1d", "pack": "data/cac6040169aa84df56788f2b.bin"}, "grade": {"path": "web/grade.gz", "size": 1061056, "sha256": "876fabdb7a7dac322a744051c71d1d74b44c41e83ee250702374c537e21c75b8", "pack": "data/876fabdb7a7dac322a744051.bin"}, "detail744": {"path": "web/detail744.gz", "size": 1886461, "sha256": "e292501dc64e849a444ccec24c5001b65f911357a19c12b57955349d72733f70", "pack": "data/e292501dc64e849a444ccec2.bin"}, "grip": {"path": "web/grip.gz", "size": 141672, "sha256": "2b675e6d63cf7a2739f42e3094e6811d6b0436e0c663deb5be4ae0cec2c5b944", "pack": "data/2b675e6d63cf7a2739f42e30.bin"}}, "sections": {"asphalt": [290, 2035], "sites": [2050, 131321]}, "localFirst": false, "offline": false, "films": {"spring": {"path": "data/c0f4ea58e2f8f91372613f17.mp4"}, "summer": {"path": "data/0dc5a2c0d4efeadd25ce85a4.mp4"}, "autumn": {"path": "data/abbab249b362f11b8b8e2bf6.mp4"}, "winter": {"path": "data/2685121401df7c7026129121.mp4"}, "making": {"path": "data/12950b6e63a15b21b4beb575.mp4"}}, "album": {"07": {"path": "data/55e2edc592cda25d788be1bb.webp"}, "23": {"path": "data/e210a0953627b492a755721a.webp"}, "06": {"path": "data/0e21619b38d422643eac26be.webp"}, "08": {"path": "data/3702f7cd6f144e46546dacaa.webp"}, "09": {"path": "data/dff5f91016e28a1e50d046b2.webp"}, "10": {"path": "data/be8771101249d540a321a76f.webp"}, "24": {"path": "data/0dd498896ebca6d168fcb561.webp"}, "34": {"path": "data/34ec37c800c093bb59ebc9bb.webp"}}, "starts": [["gate", ["华农牌坊", 2]], ["hall", ["行政楼花径", 0]], ["no5", ["五号楼", 0]], ["library", ["图书馆前", 0]], ["red", ["红满堂", 1]], ["arena", ["综合体育馆前", 1]], ["lake", ["惠泽亭", 3]], ["ningyin", ["宁荫湖畔", 1]], ["zijing", ["紫荆桥西", 0]], ["engineering", ["工程学院侧阶", 1]], ["library-north", ["图书馆后座", 0]], ["faculty", ["教师发展中心", 2]]], "defaultStart": "hall"};
+
+// SPDX-License-Identifier: MIT
+// Each spread uses the cover still and two prints loaded only when opened.
+function bindAlbum({photo,print,choices,shots,byId,suspend,continueFilm,motion,current,depart}) {
+  const pages=[
+    ['行政楼前，花开两色','沿着稻香草海往前走，红墙就在两排花树的尽头。','稻香草海','08','五号楼 · 绿瓦红柱','09','图书馆 · 石上题字'],
+    ['宁荫湖上，双鹅过桥','荷叶轻轻摇了两下，桥下游来一对黑天鹅。','宁荫湖畔','07','西南门 · 校巴','24','荷塘 · 初绽'],
+    ['牌坊门下的秋光','走到牌坊下，金字上还留着斑驳的树影。','茶山牌坊门','10','北部实验田','34','牌坊 · 金字与瓦当'],
+    ['洪泽湖畔的暖冬','落羽杉红了，水里还映着惠泽亭的绿瓦。','冬日杉林','06','杉影里的黑天鹅','23','标本园老传达室']
+  ];
+  const viewer=byId('light48'),big=viewer.querySelector('img'),shotsOnPage=[...print.querySelectorAll('.snap48')];
+  const tabs=[...print.querySelectorAll('.tabs48 button')],book=print.querySelector('.book48');
+  const label=viewer.querySelector('.largeNav48 span'),arrows=viewer.querySelectorAll('.largeNav48 button');
+  const num=x=>String(x).padStart(2,'0');
+  let page=0,at=0,drag=null,ignoreClick=false;
+  function src(i,j){
+    if(j===0)return shots[i].src;
+    const file=directManifest.album[pages[i][1+j*2]];
+    return file.path||('data:image/webp;base64'+','+file.inline);
+  }
+  function picture(img,i,j) {
+    const caption=pages[i][2+j*2];
+    img.alt=caption;
+    img.onerror=()=>{
+      img.onerror=null;
+      img.alt='图片暂时无法加载，显示本季封面';
+      img.src=shots[i].src;
+      if(img===big)label.textContent=img.alt;
+      else img.nextElementSibling.textContent='本季封面 · 原图暂无';
+    };
+    img.src=src(i,j);
+    return caption;
+  }
+  function show(i,animate=true){
+    const next=(i+pages.length)%pages.length,dir=i>page?1:-1;
+    if(animate&&next!==page&&!motion.matches){
+      const leaf=book.querySelector(dir>0?'.recto48':'.verso48');
+      leaf.getAnimations().forEach(a=>a.cancel());
+      leaf.animate([{transform:'perspective(1300px) rotateY('+(-dir*21)+'deg)',opacity:.65},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.16,.64,.28,1)'});
+    }
+    page=next;
+    print.dataset.season=page;
+    tabs.forEach((tab,j)=>tab.setAttribute('aria-pressed',String(j===page)));
+    byId('printTitle').textContent=pages[page][0];
+    byId('seal48').textContent=choices[page].textContent;
+    byId('note48').textContent=pages[page][1];
+    print.querySelector('.page48').textContent='—  '+num(2*page+2)+'  —';
+    byId('printNumber').textContent=num(page+1)+' / 04';
+    byId('albumRide').querySelector('span').textContent='从'+choices[page].dataset.name+'出发';
+    shotsOnPage.forEach((btn,j)=>{
+      const title=picture(btn.querySelector('img'),page,j);
+      btn.querySelector('span').textContent=title;
+      btn.setAttribute('aria-label','放大查看'+title);
+    });
+  }
+  function enlarge(i){
+    at=(i+12)%12;
+    const pi=Math.floor(at/3);
+    if(pi!==page)show(pi,false);
+    label.textContent=picture(big,pi,at%3)+'　'+num(at+1)+' / 12';
+    if(!viewer.open)viewer.showModal();
+  }
+  function turn(step){if(viewer.open)enlarge(at+step);else show(page+step)}
+  function gesture(el){
+    el.addEventListener('pointerdown',e=>{
+      ignoreClick=false;
+      drag=e.isPrimary&&e.button===0?[e.clientX,e.clientY]:null;
+    });
+    el.addEventListener('pointercancel',()=>{drag=null});
+    el.addEventListener('pointerup',e=>{
+      if(!drag||!e.isPrimary)return;
+      const dx=e.clientX-drag[0],dy=e.clientY-drag[1];drag=null;
+      if(Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)*1.35){ignoreClick=true;turn(dx<0?1:-1)}
+    });
+    el.addEventListener('click',e=>{if(ignoreClick&&e.detail){e.stopPropagation();ignoreClick=false}},true);
+  }
+  gesture(book);gesture(viewer.querySelector('.large48'));
+  document.addEventListener('keydown',e=>{
+    if(!photo.open)return;
+    if(e.altKey||e.metaKey||e.ctrlKey)return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();turn(e.key==='ArrowLeft'?-1:1);
+    }
+  });
+  shotsOnPage.forEach((btn,j)=>btn.onclick=()=>enlarge(3*page+j));
+  tabs.forEach((btn,j)=>btn.onclick=()=>show(j));
+  byId('viewAlbum').onclick=()=>{suspend();show(current(),false);photo.showModal()};
+  byId('closePhoto').onclick=()=>photo.close();
+  byId('printPrev').onclick=()=>turn(-1);
+  byId('printNext').onclick=()=>turn(1);
+  byId('albumRide').onclick=()=>{photo.close();depart(page)};
+  byId('back48').onclick=()=>viewer.close();
+  viewer.querySelector('.large48').onclick=()=>viewer.close();
+  viewer.onclose=()=>{big.removeAttribute('src');if(photo.open)shotsOnPage[at%3].focus({preventScroll:true})};
+  arrows[0].onclick=()=>turn(-1);arrows[1].onclick=()=>turn(1);
+  photo.onclose=()=>{
+    if(location.hash==='#album'){
+      try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
+    }
+    continueFilm();
+  };
+}
 
 // SPDX-License-Identifier: MIT
 // The pinned commit supplies data only. No fetched string is evaluated as JavaScript.
@@ -1612,7 +1961,7 @@ const wushanNet = (() => {
     const film=byId('campusShot'),making=byId('makingShot'),control=byId('filmControl');
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
     const saveData=()=>navigator.connection?.saveData||['slow-2g','2g'].includes(navigator.connection?.effectiveType);
-    let choice=0,page=0,paused=motion.matches||saveData(),resume=false,starting=false;
+    let choice=0,paused=motion.matches||saveData(),resume=false,starting=false;
     let requested=0,autoplayTimer=0;
     // A slow or unsupported decoder must never block either 3D entry.
     function movieSource(key) {
@@ -1657,7 +2006,7 @@ const wushanNet = (() => {
       else{paused=true;film.pause()}
     };
     function suspend(){
-      resume=resume||!film.paused;
+      resume=resume||!film.paused||(!paused&&!film.ended);
       film.pause();
       making.pause();
     }
@@ -1676,17 +2025,8 @@ const wushanNet = (() => {
     for(const name of ['pointerdown','focusin'])document.addEventListener(name,e=>{
       if(!prefs.hidden&&!prefs.contains(e.target)&&!toggle.contains(e.target))options(false);
     },true);
-    function showPrint(i){
-      page=(i+choices.length)%choices.length;
-      print.replaceChildren(shots[page].cloneNode());
-      print.firstChild.removeAttribute('aria-hidden');
-      byId('printTitle').textContent=choices[page].textContent+' · '+choices[page].dataset.name;
-    }
-    byId('viewAlbum').onclick=()=>{suspend();showPrint(choice);photo.showModal()};
-    byId('closePhoto').onclick=()=>photo.close();
-    byId('printPrev').onclick=()=>showPrint(page-1);
-    byId('printNext').onclick=()=>showPrint(page+1);
-    photo.onclose=continueFilm;
+    bindAlbum({photo,print,choices,shots,byId,suspend,continueFilm,motion,
+      current:()=>choice,depart:i=>{select(i);go.click()}});
     byId('readJournal').onclick=()=>{
       suspend();journal.showModal();journal.scrollTop=0;
       if(!making.src){
@@ -1716,7 +2056,7 @@ const wushanNet = (() => {
         if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.4)step(dx<0?1:-1);
       };
     }
-    swipe(print,d=>showPrint(page+d));
+
     function select(i,origin){
       const {place,story}=choices[i].dataset;
       if(choice===i&&!origin&&startId===place)return;
@@ -1735,6 +2075,17 @@ const wushanNet = (() => {
     }
     const active=names.has(startId)?startId:directManifest.defaultStart;
     select(names.get(active)[1],active);
+    window.addEventListener('hashchange',()=>{
+      const id=location.hash.slice(1);
+      if(id==='album'&&!starting&&!journal.open){
+        if(!photo.open)byId('viewAlbum').click();
+        return;
+      }
+      if(!names.has(id))return;
+      if(starting){ location.reload();return }
+      select(names.get(id)[1],id);
+    });
+    if(location.hash==='#album')byId('viewAlbum').click();
     choices.forEach((btn,i)=>{
       btn.onclick=()=>select(i);
       btn.onkeydown=e=>{
@@ -1747,9 +2098,6 @@ const wushanNet = (() => {
     swipe(byId('scenery'),d=>select((choice+d+choices.length)%choices.length));
     function quickStart(e){
       if(letter.hidden||starting||e.repeat||e.metaKey||e.altKey||e.ctrlKey)return;
-      if(photo.open&&['ArrowLeft','ArrowRight'].includes(e.key)){
-        e.preventDefault();showPrint(page+(e.key==='ArrowRight'?1:-1));return;
-      }
       if(journal.open||photo.open)return;
       if(!prefs.hidden){if(e.key==='Escape')options(false,true);return}
       if(e.key.toLowerCase()==='w'){e.preventDefault();go.click()}
@@ -1764,7 +2112,7 @@ const wushanNet = (() => {
       stopFilm();options(false);
       go.disabled=true;goMap.disabled=true;
       letter.classList.add('loading');
-      byId('loadingGate').append(letter.querySelector('.scauGate'));
+
       byId('loadingStatus').append(letter.querySelector('.slip'));
       byId('where').textContent=wanted==='map'?'正在展开全景地图':'正在前往'+names.get(startId)[0];
       const touch=matchMedia('(pointer:coarse)').matches;
@@ -5150,6 +5498,10 @@ function place(project){
  if(cycle)return;
  $('range').textContent='距中心 '+(view[3]>999?(view[3]/1000).toFixed(2)+' km':view[3].toFixed(view[3]<10?1:0)+' m');
  if(rig)$('range').textContent=rig==1?'视高 1.65 m':'离地 '+Math.max(0,eyeAt()[2]-rideSurface(...eyeAt().slice(0,2),renderer.land)).toFixed(1)+' m';
+ if(rig===1&&leap){
+   const [x,y,z]=eyeAt();
+   $('range').textContent='视高 '+(z-rideSurface(x,y,renderer.land)).toFixed(2)+' m';
+ }
  let candidates=[];
  // A narrow landscape display leaves too little room for fixed top/bottom
  // insets. Keep labels in the free area between the actual control groups.
@@ -5334,7 +5686,7 @@ function rideClear(x,y,land){return !grade.detail.lamps.blocked(x,y)&&rideTerrai
 
 const roadSpawns=[["行政楼", 0, [-452.25, -225.87, -89.96]], ["西南门", 2, [-686.33, -463.9, -9.51]], ["茶山牌坊", 17, [-127.19, -485.21, -178.48]], ["宁荫湖", 9, [-521.3, 298.15, -41.02]], ["洪泽湖", 29, [-779.5, -245.02, -83.29]], ["综合体育馆", 12, [122.99, -487.1, 90.41]], ["紫荆桥", 15, [465.23, -484.55, -90.84]], ["教三", 5, [-673.21, 131.75, -88.91]], ["绿榕园", 5, [-391.11, -106.9, -179.78]], ["三角市", 5, [-357.07, -89.82, 117.44]], ["数信学院", 7, [-678.37, 374.91, -0.3]], ["教五", 18, [678.64, 384.78, 179.74]], ["芷园", 16, [741.71, -388.11, -179.99]], ["泰山九栋", 16, [873.98, -483.81, 89.94]], ["教四钟楼", 16, [620.93, -563.63, -0.47]], ["启林北", 21, [1189.64, 592.76, 90.73]]];
 
-const customize={"start": "hall", "bikes": [{"name": "小蓝", "id": "blue", "color": "#037bdf"}, {"name": "小黄", "id": "yellow", "color": "#ffb400"}], "landmarks": [{"id": "gate", "name": "华农牌坊", "station": 17, "position": [-134.48, -556.65, 6.0], "season": 2, "minutes": 560, "tilt": -15}, {"id": "hall", "name": "行政楼花径", "station": 0, "position": [-491, -292, 0], "season": 0, "minutes": 930, "tilt": -6}, {"id": "no5", "name": "五号楼", "station": 4, "position": [-953, -22, 90], "season": 0, "minutes": 955, "tilt": -6}, {"id": "library", "name": "图书馆前", "station": 6, "position": [-490, -51, -5], "season": 0, "minutes": 555, "tilt": -6}, {"id": "red", "name": "红满堂", "station": 5, "position": [-683, -163, 4], "season": 1, "minutes": 580, "tilt": -6}, {"id": "arena", "name": "综合体育馆前", "station": 12, "position": [97, -467, 151], "season": 1, "minutes": 570, "tilt": -6}, {"id": "lake", "name": "惠泽亭", "station": 30, "position": [-822, -233, 0], "season": 3, "minutes": 555, "tilt": -6}, {"id": "ningyin", "name": "宁荫湖畔", "station": 9, "position": [-521.3, 298.15, -41.02], "season": 1, "minutes": 460, "tilt": -6}, {"id": "zijing", "name": "紫荆桥西", "station": 15, "position": [289.5, -487.68, 89.161], "season": 0, "minutes": 930, "tilt": -4}, {"id": "engineering", "name": "工程学院侧阶", "station": 7, "position": [-1363.5, 121.8, 30.26], "season": 1, "minutes": 645, "tilt": -17}, {"id": "library-north", "name": "图书馆后座", "station": 6, "position": [-460.25, 73.5, -15.66], "season": 0, "minutes": 920, "tilt": -9}, {"id": "faculty", "name": "教师发展中心", "station": 17, "position": [-112.4, -336.7, 156.6], "season": 2, "minutes": 965, "tilt": -13}]};
+const customize={"start": "hall", "bikes": [{"name": "小蓝", "id": "blue", "color": "#037bdf"}, {"name": "小黄", "id": "yellow", "color": "#ffb400"}], "landmarks": [{"id": "gate", "name": "华农牌坊", "station": 17, "position": [-134.48, -556.65, 6.0], "season": 2, "minutes": 560, "tilt": -15}, {"id": "hall", "name": "行政楼花径", "station": 0, "position": [-491, -292, 0], "season": 0, "minutes": 930, "tilt": -6}, {"id": "no5", "name": "五号楼", "station": 4, "position": [-953, -22, 90], "season": 0, "minutes": 955, "tilt": -6}, {"id": "library", "name": "图书馆前", "station": 6, "position": [-490, -51, -5], "season": 0, "minutes": 555, "tilt": -6}, {"id": "red", "name": "红满堂", "station": 5, "position": [-683, -163, 4], "season": 1, "minutes": 580, "tilt": -6}, {"id": "arena", "name": "综合体育馆前", "station": 12, "position": [97, -467, 151], "season": 1, "minutes": 570, "tilt": -6}, {"id": "lake", "name": "惠泽亭", "station": 30, "position": [-822, -233, 0], "season": 3, "minutes": 555, "tilt": -6}, {"id": "ningyin", "name": "宁荫湖畔", "station": 9, "position": [-521.3, 298.15, -41.02], "season": 1, "minutes": 460, "tilt": -6}, {"id": "zijing", "name": "紫荆桥西", "station": 15, "position": [289.5, -487.68, 89.161], "season": 0, "minutes": 930, "tilt": -4}, {"id": "engineering", "name": "工程学院侧阶", "station": 7, "position": [-1367.75, 137.25, 142], "season": 1, "minutes": 970, "tilt": -17}, {"id": "library-north", "name": "图书馆后座", "station": 6, "position": [-460.25, 73.5, -15.66], "season": 0, "minutes": 920, "tilt": -9}, {"id": "faculty", "name": "教师发展中心", "station": 17, "position": [-112.4, -336.7, 156.6], "season": 2, "minutes": 965, "tilt": -13}]};
 
 const finds={"types": [{"id": "commute", "name": "深远 T90", "color": "#f0f3ed", "accent": "#b21f32", "top": 50, "drive": 3.54, "lamp": 0.826, "wheelbase": 1.2, "frontR": 0.2032, "rearR": 0.2032, "referenceKmh": 25, "seat": 0.759, "length": 1.68, "width": 0.725, "height": 1.066, "bar": 1.037}, {"id": "round", "name": "雅迪 Omee P", "color": "#ede7d6", "accent": "#4f8b78", "top": 48, "drive": 3.41, "lamp": 1.005, "wheelbase": 1.22, "frontR": 0.22225, "rearR": 0.22225, "referenceKmh": 48, "seat": 0.76, "length": 1.75, "width": 0.69, "height": 1.07, "bar": 1.015}, {"id": "sport", "name": "九号 B110S", "color": "#d83234", "accent": "#292e33", "top": 45, "drive": 3.33, "lamp": 0.595, "wheelbase": 1.125, "frontR": 0.206, "rearR": 0.1905, "referenceKmh": 45, "seat": 0.779, "length": 1.62, "width": 0.725, "height": 1.06, "bar": 0.997}, {"id": "mint", "name": "薄荷单车", "color": "#4f9782", "accent": "#ebcf84", "pedal": true, "wheelbase": 1.04006, "frontR": 0.323, "rearR": 0.323, "referenceKmh": 20, "seat": 0.883, "length": 1.686, "width": 0.632, "height": 1.08, "bar": 1.016}, {"id": "halo", "name": "小牛 NQi Sport", "color": "#b2c2cb", "accent": "#e34528", "top": 45, "drive": 3.629038, "lamp": 0.776, "wheelbase": 1.335, "frontR": 0.2588, "rearR": 0.2658, "referenceKmh": 45, "seat": 0.81, "length": 1.9, "width": 0.774, "height": 1.224, "bar": 1.093}, {"id": "cargo", "name": "雅迪 Ezeego", "color": "#225743", "accent": "#d8bc80", "top": 45, "drive": 3.19, "lamp": 0.628, "wheelbase": 1.305, "frontR": 0.2244, "rearR": 0.2244, "referenceKmh": 45, "seat": 0.788, "length": 1.82, "width": 0.675, "height": 1.21, "bar": 1.052}], "units": [{"key": "commute", "model": "commute", "stop": 9, "side": 2.6, "dist": 8, "fast": true, "plate": null}, {"key": "round", "model": "round", "stop": 5, "side": -2.3, "dist": 9, "fast": true, "plate": "07"}, {"key": "sport", "model": "sport", "stop": 7, "side": -1.65, "dist": 10, "fast": true, "plate": null}, {"key": "mint", "model": "mint", "stop": 17, "side": -2.6, "dist": 8, "fast": false, "plate": null}, {"key": "halo", "model": "halo", "stop": 16, "side": 1.82, "dist": 12, "fast": true, "plate": "23"}, {"key": "cargo", "model": "cargo", "stop": 11, "side": -2.3, "dist": 9, "fast": true, "plate": "41"}, {"key": "c01", "model": "commute", "stop": 3, "side": 2.6, "dist": 12, "fast": false, "plate": "12"}, {"key": "c02", "model": "round", "stop": 2, "side": -2.3, "dist": 11, "fast": false, "plate": "09"}, {"key": "c03", "model": "sport", "stop": 13, "side": 2.45, "dist": 9, "fast": false, "plate": "36"}, {"key": "c04", "model": "halo", "stop": 21, "side": -2.9, "dist": 13, "fast": false, "plate": "52"}, {"key": "c05", "model": "cargo", "stop": 14, "side": 2.3, "dist": 8, "fast": false, "plate": "17"}, {"key": "s01", "model": "commute", "stop": 8, "side": -3.18, "dist": 166, "fast": true, "plate": "63"}, {"key": "s02", "model": "sport", "stop": 12, "side": 1.61, "dist": 12, "fast": true, "plate": null}, {"key": "s03", "model": "round", "stop": 6, "side": 1.22, "dist": 9, "fast": true, "plate": null}]};
 
@@ -6007,6 +6359,30 @@ $('summon').onclick=()=>{if($('settings').open)$('settings').close();recall()};
 let rig=0,minutes=940,ptr=new Map(),press=null,hold=0,stride=false,keys=new Set();
 let motor=0,lastTick=0,wheelX=0,wheelY=0;
 const rigs=$$('#rigs button');
+const jumpButton=document.createElement('button');
+jumpButton.id='jump';jumpButton.type='button';jumpButton.title='跳跃（空格）';
+jumpButton.setAttribute('aria-keyshortcuts','Space');
+jumpButton.innerHTML=svg('<path d="M4 20h16M12 16V3m-6 6 6-6 6 6"/>')+'<span>跳跃</span>';
+$('drivePads').append(jumpButton);
+// Feet move in absolute metres. A step, bridge or slope under the player
+// changes the landing height, never the shape of the arc in midair.
+let leap=null;
+function startJump(){
+ if(leap||!mode||!renderer||rig!==1||cycle||dialog.open||$('settings').open||
+    !$('landing').hidden||document.hidden)return;
+ stopAuto();cancel();panelSun(false);
+ const [x,y]=eyeAt();
+ leap={z:rideSurface(x,y,renderer.land),vz:3.35};
+ jumpButton.setAttribute('aria-disabled','true');
+ engage();
+}
+function endJump(){
+ leap=null;jumpButton.removeAttribute('aria-disabled');
+}
+// Trigger at first contact while leaving a second pointer on the stick.
+jumpButton.onpointerdown=e=>{if(e.button===0){e.preventDefault();startJump()}};
+jumpButton.onclick=e=>{if(!e.detail)startJump()};
+jumpButton.oncontextmenu=e=>e.preventDefault();
 function direction(yaw,pitch){
  const a=yaw*rad,h=pitch*rad;
  return [Math.sin(a)*Math.cos(h),Math.cos(a)*Math.cos(h),-Math.sin(h)];
@@ -6019,11 +6395,19 @@ function aim(eye,yaw,pitch){
 function showRig(){
  rigs.forEach((b,i)=>a11y(b,i==rig));
  $('hint').textContent=rig?(coarse?'长按前进 · 拖动转向'+(rig==2?' · 双指升降':''):'长按前进 · 拖动转向 · WASD 移动'+(rig==2?' · Q / E 升降':'')):(coarse?'拖动转向 · 双指缩放':'拖动转向 · 滚轮缩放 · 右键平移');
- if(rig===1)$('hint').textContent=coarse?'摇杆步行 · 滑动环顾 · 走近车辆上车':'WASD 步行　F 上车　G 召车　拖动环顾';
+ if(rig===1)$('hint').textContent=coarse?'摇杆步行 · 滑动环顾 · 点按跳跃':'WASD 步行　空格跳跃　F 上车　G 召车　拖动环顾';
  if(rig===3)$('hint').textContent=(coarse||innerWidth<690)?'摇杆骑行 · 滑动环顾':'W / S 前后　A / D 转向　Q / E 环顾　空格刹车　F 下车';
  ['in','out'].forEach((id,i)=>{let label=(rig?['前进','后退']:['拉近','拉远'])[i];$(id).title=label;$(id).setAttribute('aria-label',label)});
 }
 function releaseMotion(){
+ if(leap){
+   endJump();
+   if(rig===1&&renderer){
+     const [x,y]=eyeAt();
+     aim([x,y,rideSurface(x,y,renderer.land)+1.65],view[4],view[5]);
+     request();
+   }
+ }
  if(cycle)haltRide();else releaseStick();
  clearTimeout(hold);stride=false;press=null;ptr.clear();keys.clear();cancelAnimationFrame(motor);motor=0;lastTick=0;wheelX=wheelY=0;
 }
@@ -6052,7 +6436,7 @@ function selectRig(next){
  }else{aim(eye,view[4],view[5])}
  request();
 }
-rigs.forEach((b,i)=>b.onclick=()=>selectRig(i));
+rigs.forEach((b,i)=>b.onclick=e=>{selectRig(i);if(e.detail)b.blur()});
 function turn(x,y){
  if(!x&&!y)return;
  if(rig)aim(eyeAt(),view[4]+x,clamp(view[5]+y,-87,88));
@@ -6072,6 +6456,7 @@ function translate(f,r,u=0){
    const safe=(u,v)=>{
      const detail=grade.detail;
      if(detail.lamps.blocked(u,v)||!clearOfParked(u,v))return false;
+     if(leap&&rideSurface(u,v,land)>leap.z+.045)return false;
      const foot=detail.steps.height(u,v);
      if(foot==null&&detail.steps.height(x,y)==null)return rideClear(u,v,land);
      // Authored stair tops cross the old occupancy grid at the base of
@@ -6085,7 +6470,9 @@ function translate(f,r,u=0){
      else if(safe(x+dx,y))x+=dx;
      else if(safe(x,y+dy))y+=dy;
    }
-   z=rideSurface(x,y,land)+1.65;
+   const floor=rideSurface(x,y,land);
+   if(leap&&leap.vz<=0&&leap.z<=floor)endJump();
+   z=(leap?Math.max(floor,leap.z):floor)+1.65;
  }else{
    x=clamp(x+dx,-2500,2500);y=clamp(y+dy,-2300,2300);
    z=clamp(z+u+f*v[2],rideSurface(x,y,land)+.72,4200)
@@ -6107,7 +6494,7 @@ function engage(){
  lastTick=performance.now();motor=requestAnimationFrame(advance);
 }
 function advance(t){
- motor=0;if(!mode||!renderer||dialog.open||document.hidden){releaseMotion();return}
+ motor=0;if(!mode||!renderer||dialog.open||$('settings').open||document.hidden){releaseMotion();return}
  const dt=clamp((t-lastTick)*.001,.001,.09);lastTick=t;
  const active=k=>Number(keys.has(k));
  let alpha=reduce?1:1-Math.exp(-dt*21);
@@ -6119,9 +6506,19 @@ function advance(t){
  let f=(stride||active('w')?1:0)-active('s'),r=active('d')-active('a'),u=active('e')-active('q');
  if(rig===1){f+=stick.y;r+=stick.x}
  let speed=(rig==1?2.45:rig==2?clamp(view[3]*.38,6,245):clamp(view[3]*.53,1.5,950))*dt*(active('shift')?2.7:1)/Math.max(1,Math.hypot(f,r,u));
- if(f||r||u)translate(f*speed,r*speed,u*speed);
+ if(leap){
+   // Sample fast approaches finely enough to resolve each R74.4 tread.
+   const n=Math.ceil(dt*80),h=dt/n;
+   for(let i=0;i<n;i++){
+     if(leap){
+       leap.z+=h*(leap.vz-.5*9.81*h);
+       leap.vz-=9.81*h;
+     }
+     translate(f*speed/n,r*speed/n);
+   }
+ }else if(f||r||u)translate(f*speed,r*speed,u*speed);
  manual();
- if(wheelX||wheelY||stride||stick.x||stick.y||keys.size>active('shift'))motor=requestAnimationFrame(advance);
+ if(leap||wheelX||wheelY||stride||stick.x||stick.y||keys.size>active('shift'))motor=requestAnimationFrame(advance);
 }
 canv.onpointerdown=e=>{
  if(cycle){rideDown(e);return}
@@ -6179,6 +6576,13 @@ document.onkeydown=e=>{
  }
  if(e.code==='Space'&&e.target.closest('#seasonDock'))return;
  if(e.target.tagName=='INPUT'&&!$('solar').hidden)return;
+ if(mode&&rig===1&&!cycle&&(e.code==='Space'||e.key===' ')){
+   // Leave native Space activation to keyboard-focused controls.
+   if(e.target.closest('button:not(#walk):not(#jump),a,input,select,textarea,[contenteditable]'))return;
+   e.preventDefault();
+   if(!e.repeat)startJump();
+   return;
+ }
  if(e.key.toLowerCase()==='h'&&!e.repeat){document.body.classList.toggle('clear');return}
  if(!rig){
    if(e.key=='ArrowRight')$('next').click();
