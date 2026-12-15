@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-umusqWu1aK+YMTgqrSFqVNY7EpYPXyaVqdzsf4ma4s4=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;self&#x27; https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/ https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/; img-src data: blob:; media-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;;"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172523">
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-JJq9gAVPeBTswXnVS6QCK7+lTxwFgnqDvLtuTwtk5gs=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;self&#x27; https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/ https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/; img-src data: blob:; media-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;;"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172523">
 <link rel="icon" href="data:,"><meta name="referrer" content="no-referrer"><title>五山来信 · 华南农业大学四季漫游 · 小蓝骑行版</title>
 <style>/* SPDX-License-Identifier: MIT */
 :root{--x:clamp(24px,4vw,84px);--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;--cream:#fffaf0;--line:#fff5;--thumb:clamp(68px,7.25vw,146px);--foot:calc(var(--thumb)*.61 + 64px + env(safe-area-inset-bottom));color-scheme:dark;font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff}
@@ -312,6 +312,22 @@ h2{font:600 29px/1.2 var(--serif);letter-spacing:.12em}
 #rides #paints button[aria-pressed=true]{border-color:currentColor}
 @media(max-width:600px){#rides h3{font-size:15px}#rides #paints button{padding:6px 10px;gap:6px}}
 @media(min-width:1131px){.riding #deck{bottom:18px}}
+</style><style>#options{display:grid;justify-items:center;gap:9px;margin:0 auto 20px}
+#options .row,#tiers{display:flex;align-items:center;gap:9px}
+#options .row{flex-wrap:wrap;justify-content:center}
+#tiers,#showHands{border:1px solid #e4f5dd42;background:#06292452;padding:3px;border-radius:24px}
+#tiers{gap:2px}
+#tiers button,#showHands{min-height:32px;font-size:14px;border-radius:20px;letter-spacing:.04em;padding:0 17px;color:#f7f7eb}
+#options #showHands{min-height:40px;padding:0 15px}
+#tiers [aria-pressed=true]{color:#18372f;background:#e8f2df}
+#showHands:before{content:'';height:7px;width:7px;border:1px solid #b1cec0;border-radius:50%}
+#showHands[aria-pressed=true]:before{background:#a4eed5}
+#qualityNote{color:#c8dccd;font-size:12px}
+#settings{position:absolute;z-index:42;top:max(82px,calc(env(safe-area-inset-top) + 60px));right:var(--x);max-width:94vw;padding:18px 14px;border:1px solid #ffffff42;border-radius:20px;background:#102722f2;box-shadow:0 10px 38px #07181533}
+#settings #options{margin:0}
+@media(max-width:390px){#tiers button{padding:0 13px}#showHands{font-size:13px}}
+@media(max-width:350px){#logo svg{display:none}#logo{font-size:16px}}
+@media(max-height:530px){#invite #options{margin-bottom:9px}#invite #qualityNote{display:none}#landing .vista{max-height:20vh}}
 </style></head>
 <body>
 <div id="scene">
@@ -330,10 +346,11 @@ h2{font:600 29px/1.2 var(--serif);letter-spacing:.12em}
  <nav aria-label="浏览模式" id="modes"><button id="photos" aria-pressed="true"><i data-i="overview"></i>全校鸟瞰</button><button id="map" aria-pressed="false"><i data-i="cube"></i>景点漫游</button></nav>
  <div class="tools">
  <button id="grid" aria-label="景点目录" title="景点目录"><i data-i="grid"></i><span>目录</span></button>
- <button id="sound" aria-pressed="false" title="播放音乐" aria-label="播放音乐"><i data-i="quiet"></i></button>
+ <button id="gear" aria-expanded="false" aria-controls="settings" title="画质与手部" aria-label="画质与手部"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h3m5 0h8M4 12h9m5 0h2M4 18h4m5 0h7"/><circle cx="9.5" cy="6" r="2.2"/><circle cx="15.5" cy="12" r="2.2"/><circle cx="10.5" cy="18" r="2.2"/></svg></button>
+<button id="sound" aria-pressed="false" title="播放音乐" aria-label="播放音乐"><i data-i="quiet"></i></button>
  <button id="fullscreen" title="全屏" aria-label="全屏"><i data-i="screen"></i></button>
  </div>
-</header>
+</header><aside hidden id="settings" aria-label="画质与手部"></aside>
 <div id="season" aria-label="切换季节"><button>春</button><button>夏</button><button>秋</button><button>冬</button></div>
 <div id="deck" class="onlyMap">
  <nav id="rigs" aria-label="漫游镜头">
@@ -407,7 +424,7 @@ h2{font:600 29px/1.2 var(--serif);letter-spacing:.12em}
   <h3>华南农业大学 · 广州五山</h3>
   <p>从华农牌坊出发，穿过门洞，去找你记忆中的那段路。点左上角的小地图，可以换车漆，也可以把车停到另一座地标前。</p>
   <h3>骑上小蓝</h3>
-  <p>点左上角小地图或地名选择起点。按 W 或 ↑ 加速，A / D 或 ← / → 转向，空格刹车，S 或 ↓ 刹停后退。R 回到起点，B 响铃。拖动转向，右键拖动暂时环顾。长按画面向前骑，手机也能同时按住方向键和加速键，按住倒车键后退。点一下画面可收起控件。</p>
+  <p>点左上角小地图或地名选择起点。右上角的调节按钮可以换画质、隐藏双手。按 W 或 ↑ 加速，A / D 或 ← / → 转向，空格刹车，S 或 ↓ 刹停后退。R 回到起点，B 响铃。拖动转向，右键拖动暂时环顾。长按画面向前骑，手机也能同时按住方向键和加速键，按住倒车键后退。点一下画面可收起控件。</p>
   <p>按 4 可从步行处上车。再次点「骑小蓝」切换路线起点。目录上方的十二个地点可切换远近景。旅程使用五山本地坐标，借助网页可通行区域和前后轮高程模拟转向和过坎。地形和路权有简化，请勿作为现场导航。</p>
   <h3>如何漫游</h3>
   <p>向右拖或横向滚动向右看。竖向滚动或双指捏合控制距离，右键或 Shift 拖动可平移。数字键 1、2、3 切换环绕、步行和飞行。步行从景点附近的地面出发，飞行保留当前视角。长按画面持续前进，拖动转向，松手停下。WASD 移动，按住 Shift 加速，飞行时用 Q 降低、E 升高，或用双指上下滑动升降。点太阳可调日照时间。点地标或目录跳转，点「全校鸟瞰」返回鸟瞰。环绕显示距目标的距离，飞行显示距地形高度。点画面隐藏界面，再点恢复。环绕时左右方向键换景，步行和飞行时方向键控制朝向，空格自动游览。</p>
@@ -449,7 +466,17 @@ h2{font:600 29px/1.2 var(--serif);letter-spacing:.12em}
   </svg>
   <strong>五山来信</strong>
   <small>华南农业大学 · 四季漫游</small>
-  <div id="invite">
+  <div id="invite"><div id="options">
+ <div class="row">
+  <div id="tiers" role="group" aria-label="渲染画质">
+   <button id="qualityLow" type="button">普通</button>
+   <button id="qualityHigh" type="button">精细</button>
+  </div>
+  <button id="showHands" type="button" title="切换骑行时的手部模型">显示双手</button>
+ </div>
+ <span id="qualityNote"></span>
+</div>
+
    <button type="button" id="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="22" height="22" aria-hidden="true"><circle cx="5" cy="17" r="3.3"/><circle cx="19" cy="17" r="3.3"/><path d="M5 17l4-8 3.2 8H5L15.7 9M19 17l-4-12h-4M6 9h6"/></svg>开始骑行<span aria-hidden="true">→</span></button>
   </div>
   <div class="track" hidden>
@@ -528,7 +555,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  -->
-<script>const directManifest={"sources": ["https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/", "https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/"], "files": {"land": {"path": "web/assets/campus.gz", "size": 573215, "sha256": "e3c7477b2fe649fdcc75cf6717f5112d61550b7c704a9d3cfdcd87660a8c196f", "pack": "data/e3c7477b2fe649fdcc75cf67.bin"}, "ambientTex": {"path": "web/assets/ao.webp", "size": 769626, "sha256": "4c00dadcfa52cf6ea088e70873364900197fc48946e7b7635b06f387e3fbf93b", "pack": "data/4c00dadcfa52cf6ea088e708.bin"}, "shoots": {"path": "web/assets/shoots.gz", "size": 74511, "sha256": "50b971788b1cc1ba99601271d64066c30cb616253e3a67ea1ea70d7915f6d103", "pack": "data/50b971788b1cc1ba99601271.bin"}, "leafTex": {"path": "web/assets/leaf.webp", "size": 38552, "sha256": "e06f6f206088326e530888d8514beb92b73cf3d360028f301de9cff45a1107a5", "pack": "data/e06f6f206088326e530888d8.bin"}, "bloomTex": {"path": "web/assets/flower.webp", "size": 40848, "sha256": "36a2bb296262988754a2a85824dd60e9ef3424964bb8a9b6f90609073c6153e6", "pack": "data/36a2bb296262988754a2a858.bin"}, "ground": {"path": "web/assets/area.bin.gz", "size": 649414, "sha256": "a3f7f3554b02cb6f57b68be390b7a4e0f2db68647da07d60fbeafd07ea91cb7c", "pack": "data/a3f7f3554b02cb6f57b68be3.bin"}, "built": {"path": "web/assets/sites.bin.gz", "size": 334545, "sha256": "b3a7dc3c215fa1eefc001943f5969ddd55ea1da946a5330078db6d16c8cd65fe", "pack": "data/b3a7dc3c215fa1eefc001943.bin"}, "fine": {"path": "web/assets/details.bin.gz", "size": 1474015, "sha256": "0ea0f571fb0302a25481452e07268f3a0be98c6c0c62b85feb169e37211fa56f", "pack": "data/0ea0f571fb0302a25481452e.bin"}, "pond": {"path": "web/assets/pond.bin.gz", "size": 1038074, "sha256": "b7c4f047fdf77cefa5bc639bd2e4deb040ca9dbc895553447079709d219a5f7d", "pack": "data/b7c4f047fdf77cefa5bc639b.bin"}, "walls": {"path": "web/assets/walls.bin.gz", "size": 1936123, "sha256": "e6a3a09b4fed21b5ddfc4a536fcfc4c1aa00f4a91dbc9eb27bf63c708adc1ec5", "pack": "data/e6a3a09b4fed21b5ddfc4a53.bin"}, "life": {"path": "web/assets/life.bin.gz", "size": 3678468, "sha256": "dfabacc0e39696f776690966f3d80fd3987ce4739505e3f22a6a383dd4782055", "pack": "data/dfabacc0e39696f776690966.bin"}, "shore": {"path": "web/assets/shore.bin.gz", "size": 785683, "sha256": "54fa107b4cb8b40c03b355057be4b61d460cc59fa9545cf8f2615a74329b700f", "pack": "data/54fa107b4cb8b40c03b35505.bin"}, "colorTex": {"path": "web/assets/color.webp", "size": 277662, "sha256": "74e9edda43251e097d7de7a772d86341b93a154fd892566fe088c132a20a5af8", "pack": "data/74e9edda43251e097d7de7a7.bin"}, "bumpTex": {"path": "web/assets/bump.webp", "size": 457002, "sha256": "44a9ebd4b2271e7e2c260e0fe2c6bda9f79c12b4e5b33a68c671f748e5ff0381", "pack": "data/44a9ebd4b2271e7e2c260e0f.bin"}, "barkTex": {"path": "web/assets/bark.webp", "size": 20894, "sha256": "420a770b76df7c76993c6e83f1bf1b3d8b70f45a4644492ed285c03f2d1281c5", "pack": "data/420a770b76df7c76993c6e83.bin"}, "dayTex": {"path": "web/assets/day.webp", "size": 87792, "sha256": "ad827b2bae20fd6e917981068d365d003a00da1f4e00e51a4a39232fed1dc0eb", "pack": "data/ad827b2bae20fd6e91798106.bin"}, "duskTex": {"path": "web/assets/dusk.webp", "size": 24740, "sha256": "4167eee81420203ae4da1ea917d51b90b1d1452c607d0943bad6989aab87dfde", "pack": "data/4167eee81420203ae4da1ea9.bin"}, "forest": {"path": "web/assets/forest.gz", "size": 192674, "sha256": "a51dd6a86a8e0651533d9faeefa748fe287539435d816555e2a1a6326678857c", "pack": "data/a51dd6a86a8e0651533d9fae.bin"}, "guideMap": {"path": "web/assets/plan.webp", "size": 54856, "sha256": "3b76acd01a911638ff142efd3341b9eeb3bde4c9901a07b4e54704622dfa4d73", "pack": "data/3b76acd01a911638ff142efd.bin"}, "blue": {"path": "web/assets/blue.bin.gz", "size": 478427, "sha256": "9b05b38c504d76c9d9e48a6113096f6aa47c4d89b59fda9760101e666884740e", "pack": "data/9b05b38c504d76c9d9e48a61.bin"}, "streets": {"path": "web/assets/streets.bin.gz", "size": 2472298, "sha256": "8903be13416210b23071ec73b5d4e3eaf91ff24ef596a569b0a30950074907b3", "pack": "data/8903be13416210b23071ec73.bin"}, "urban": {"path": "web/assets/urban.bin.gz", "size": 888465, "sha256": "23c24f0a10e56e5927f096395b677c45b31504359d2fdc6e22dafa506aa76f9b", "pack": "data/23c24f0a10e56e5927f09639.bin"}, "urban_near": {"path": "web/assets/urban_near.bin.gz", "size": 2232928, "sha256": "e76a42e44d6f7a15f28728244c973b2a6fe6734212de32a4471e49266869a8a3", "pack": "data/e76a42e44d6f7a15f2872824.bin"}, "tune": {"path": "web/assets/lake.m4a", "size": 1878701, "sha256": "68bca08873c62e78dec9b07ba50909992c7b86d0b6e995c5e456dbdadb7dbaad", "pack": "data/68bca08873c62e78dec9b07b.bin"}, "thumb.1": {"path": "web/assets/thumbs/1.webp", "size": 6228, "sha256": "73b7f619e85b3467b4166a49aa5e607dc64c1c1a92a20aeaa13d6d94294451b7", "pack": "data/73b7f619e85b3467b4166a49.bin"}, "thumb.2": {"path": "web/assets/thumbs/2.webp", "size": 3628, "sha256": "29d9761f40471f2e3bb5e8ad3e558189284f13a27a3c88fd39051746244638f9", "pack": "data/29d9761f40471f2e3bb5e8ad.bin"}, "thumb.3": {"path": "web/assets/thumbs/3.webp", "size": 6162, "sha256": "6778e2dc232a926a13e6c29959078d384f70f310be690a009fb0e7582c864888", "pack": "data/6778e2dc232a926a13e6c299.bin"}, "thumb.4": {"path": "web/assets/thumbs/4.webp", "size": 6690, "sha256": "48d214a49d9e9485eaa26ef604a160029f8ab02cb2eee27eacf2875cbdb54b52", "pack": "data/48d214a49d9e9485eaa26ef6.bin"}, "thumb.5": {"path": "web/assets/thumbs/5.webp", "size": 6556, "sha256": "e6780d3c8ccaf4cfc2be58cc84462ca57892fda30cc1923b597deb677a181a06", "pack": "data/e6780d3c8ccaf4cfc2be58cc.bin"}, "thumb.6": {"path": "web/assets/thumbs/6.webp", "size": 10510, "sha256": "40b591c925b843eff3eed5dc89ae48fc71efe595624b634df9cd7ef7ffa8f864", "pack": "data/40b591c925b843eff3eed5dc.bin"}, "thumb.7": {"path": "web/assets/thumbs/7.webp", "size": 4944, "sha256": "7dffe4742b013a8fe6c523c6c86153f84df46aa121c17e86f76b8974bc68f210", "pack": "data/7dffe4742b013a8fe6c523c6.bin"}, "thumb.8": {"path": "web/assets/thumbs/8.webp", "size": 9762, "sha256": "910a0cbe1a7844e8e0b1ad6d108bbdf1349bfa1f9f01ebc06541324c9aea1c16", "pack": "data/910a0cbe1a7844e8e0b1ad6d.bin"}, "thumb.9": {"path": "web/assets/thumbs/9.webp", "size": 10244, "sha256": "e0960a02f3911daa501986d2d5c886a3596129c19a9d3e4b01c91534381d8464", "pack": "data/e0960a02f3911daa501986d2.bin"}, "thumb.10": {"path": "web/assets/thumbs/10.webp", "size": 8868, "sha256": "745dfd78110ffe505b191409de9337562f6b01f09f5931680323e66487271d9d", "pack": "data/745dfd78110ffe505b191409.bin"}, "thumb.11": {"path": "web/assets/thumbs/11.webp", "size": 2536, "sha256": "897549293555221df324d128c943f2e83572f425630dade2d6ff63a0f3f98044", "pack": "data/897549293555221df324d128.bin"}, "thumb.12": {"path": "web/assets/thumbs/12.webp", "size": 3802, "sha256": "c678bfdf265a885169765c07dda5a0165fe6aea7b56de11fc3b04ef0ba1f9a17", "pack": "data/c678bfdf265a885169765c07.bin"}, "thumb.13": {"path": "web/assets/thumbs/13.webp", "size": 7246, "sha256": "6dcf88c5cbae52a3a21465b3bba4acd3ae0f3c4a6f69cc1438ab52fa91a83678", "pack": "data/6dcf88c5cbae52a3a21465b3.bin"}, "thumb.14": {"path": "web/assets/thumbs/14.webp", "size": 6232, "sha256": "8ddf5012876f2de90a26debdf2d2abeac005a84692fead74e84dc297fb0c6725", "pack": "data/8ddf5012876f2de90a26debd.bin"}, "thumb.15": {"path": "web/assets/thumbs/15.webp", "size": 6960, "sha256": "715199939e33c40ec9fa939f0576e5f9ed7857a6da7272f4d92fc6b725466b86", "pack": "data/715199939e33c40ec9fa939f.bin"}, "thumb.16": {"path": "web/assets/thumbs/16.webp", "size": 8230, "sha256": "b9edd1e3bfce4ef7ab604408d102bb1c397be1d3f44ee893aa58d2bc7b802356", "pack": "data/b9edd1e3bfce4ef7ab604408.bin"}, "thumb.17": {"path": "web/assets/thumbs/17.webp", "size": 5784, "sha256": "7c539a90f8b18cf9f8f66c1f67e315e1d9855e2f1be07fe8339c38c512e01ca3", "pack": "data/7c539a90f8b18cf9f8f66c1f.bin"}, "thumb.18": {"path": "web/assets/thumbs/18.webp", "size": 9278, "sha256": "17cd52cc3d016fa124cd105a4be69cb506ce46c2140658a7c28770105eeba239", "pack": "data/17cd52cc3d016fa124cd105a.bin"}, "thumb.19": {"path": "web/assets/thumbs/19.webp", "size": 8426, "sha256": "90c3b602ca8bdac894154cb4619d75965aa63e038d147018c4cbbb3946ccb533", "pack": "data/90c3b602ca8bdac894154cb4.bin"}, "thumb.20": {"path": "web/assets/thumbs/20.webp", "size": 10188, "sha256": "415609b0c82cc71dbf95a5badd8a5e3aeae025c8ebce887a0fc2abd419be1eac", "pack": "data/415609b0c82cc71dbf95a5ba.bin"}, "thumb.21": {"path": "web/assets/thumbs/21.webp", "size": 9112, "sha256": "505d86852539c49d247747a5f1010122ecace778b686f7ac965951ddb15c8b39", "pack": "data/505d86852539c49d247747a5.bin"}, "thumb.22": {"path": "web/assets/thumbs/22.webp", "size": 4320, "sha256": "3e0e46373392c384f0a71f89ea424129e0f72acb2940127d027302106b2dd2f2", "pack": "data/3e0e46373392c384f0a71f89.bin"}, "thumb.23": {"path": "web/assets/thumbs/23.webp", "size": 9366, "sha256": "77c4cc5380d9bd72a6a7d8561b4d34a6bf26bbc012784b77c0c7ab12483e79a6", "pack": "data/77c4cc5380d9bd72a6a7d856.bin"}, "thumb.24": {"path": "web/assets/thumbs/24.webp", "size": 11126, "sha256": "b7759c7815f3c52e24010ed9954c3afaa2cdc90aa2f7ea8f7e3301bc1a5e4941", "pack": "data/b7759c7815f3c52e24010ed9.bin"}, "thumb.25": {"path": "web/assets/thumbs/25.webp", "size": 8116, "sha256": "acc73d6fd4567380a7d6fa8b3ae35520c7e2195d1f5e960e30b639627225bcac", "pack": "data/acc73d6fd4567380a7d6fa8b.bin"}, "thumb.26": {"path": "web/assets/thumbs/26.webp", "size": 6882, "sha256": "f80d5ec2a10f74cbee75407a798421138d25c8fd1111365ea7f13dcedbdf0bb9", "pack": "data/f80d5ec2a10f74cbee75407a.bin"}, "thumb.27": {"path": "web/assets/thumbs/27.webp", "size": 4540, "sha256": "16cec8d9043d4d0b036d271b88bb7a0f8949f35687048d1abcfe9918864bc92a", "pack": "data/16cec8d9043d4d0b036d271b.bin"}, "thumb.28": {"path": "web/assets/thumbs/28.webp", "size": 10322, "sha256": "b4c596b957a60f2202d25b6cd4960801e51b34491f48263168253e690c216159", "pack": "data/b4c596b957a60f2202d25b6c.bin"}, "thumb.29": {"path": "web/assets/thumbs/29.webp", "size": 7854, "sha256": "a6d005d9b8d37407bd698066f7bf8d27d6abec686c3bb026d3f1f25ea8f541bc", "pack": "data/a6d005d9b8d37407bd698066.bin"}, "thumb.30": {"path": "web/assets/thumbs/30.webp", "size": 3670, "sha256": "491cfe483feb5b26b542b1d6fddf329aaeaed90357ff15fca3746a317eed1c2b", "pack": "data/491cfe483feb5b26b542b1d6.bin"}, "thumb.31": {"path": "web/assets/thumbs/31.webp", "size": 6192, "sha256": "ec27f0cf8f0e7d75e96d678b33fdb006a517def8a7146e5612e2745490a4bca1", "pack": "data/ec27f0cf8f0e7d75e96d678b.bin"}, "thumb.32": {"path": "web/assets/thumbs/32.webp", "size": 4052, "sha256": "f5bfa25b0ef3fdef08dcc3b4ccf60d102d3156ee9be51bc72f71998899797ea5", "pack": "data/f5bfa25b0ef3fdef08dcc3b4.bin"}, "profile": {"path": "web/src/profile.js", "size": 133807, "sha256": "d35b218952eeff571adfa988866d701772e54281b7780d11c362ab4763d98c5a", "pack": "data/d35b218952eeff571adfa988.bin"}, "grade": {"path": "web/grade.gz", "size": 1060818, "sha256": "cf8c3e470f51ea89fd53ed7e4db885b163b81b14ab94be0e34e2130469cc7538", "pack": "data/cf8c3e470f51ea89fd53ed7e.bin"}}, "sections": {"asphalt": [290, 2035], "sites": [2050, 131321]}, "localFirst": false};
+<script>const directManifest={"sources": ["https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/", "https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/"], "files": {"land": {"path": "web/assets/campus.gz", "size": 573215, "sha256": "e3c7477b2fe649fdcc75cf6717f5112d61550b7c704a9d3cfdcd87660a8c196f", "pack": "data/e3c7477b2fe649fdcc75cf67.bin"}, "ambientTex": {"path": "web/assets/ao.webp", "size": 769626, "sha256": "4c00dadcfa52cf6ea088e70873364900197fc48946e7b7635b06f387e3fbf93b", "pack": "data/4c00dadcfa52cf6ea088e708.bin"}, "shoots": {"path": "web/assets/shoots.gz", "size": 74511, "sha256": "50b971788b1cc1ba99601271d64066c30cb616253e3a67ea1ea70d7915f6d103", "pack": "data/50b971788b1cc1ba99601271.bin"}, "leafTex": {"path": "web/assets/leaf.webp", "size": 38552, "sha256": "e06f6f206088326e530888d8514beb92b73cf3d360028f301de9cff45a1107a5", "pack": "data/e06f6f206088326e530888d8.bin"}, "bloomTex": {"path": "web/assets/flower.webp", "size": 40848, "sha256": "36a2bb296262988754a2a85824dd60e9ef3424964bb8a9b6f90609073c6153e6", "pack": "data/36a2bb296262988754a2a858.bin"}, "ground": {"path": "web/assets/area.bin.gz", "size": 649414, "sha256": "a3f7f3554b02cb6f57b68be390b7a4e0f2db68647da07d60fbeafd07ea91cb7c", "pack": "data/a3f7f3554b02cb6f57b68be3.bin"}, "built": {"path": "web/assets/sites.bin.gz", "size": 334545, "sha256": "b3a7dc3c215fa1eefc001943f5969ddd55ea1da946a5330078db6d16c8cd65fe", "pack": "data/b3a7dc3c215fa1eefc001943.bin"}, "fine": {"path": "web/assets/details.bin.gz", "size": 1474015, "sha256": "0ea0f571fb0302a25481452e07268f3a0be98c6c0c62b85feb169e37211fa56f", "pack": "data/0ea0f571fb0302a25481452e.bin"}, "pond": {"path": "web/assets/pond.bin.gz", "size": 1038074, "sha256": "b7c4f047fdf77cefa5bc639bd2e4deb040ca9dbc895553447079709d219a5f7d", "pack": "data/b7c4f047fdf77cefa5bc639b.bin"}, "walls": {"path": "web/assets/walls.bin.gz", "size": 1936123, "sha256": "e6a3a09b4fed21b5ddfc4a536fcfc4c1aa00f4a91dbc9eb27bf63c708adc1ec5", "pack": "data/e6a3a09b4fed21b5ddfc4a53.bin"}, "life": {"path": "web/assets/life.bin.gz", "size": 3678468, "sha256": "dfabacc0e39696f776690966f3d80fd3987ce4739505e3f22a6a383dd4782055", "pack": "data/dfabacc0e39696f776690966.bin"}, "shore": {"path": "web/assets/shore.bin.gz", "size": 785683, "sha256": "54fa107b4cb8b40c03b355057be4b61d460cc59fa9545cf8f2615a74329b700f", "pack": "data/54fa107b4cb8b40c03b35505.bin"}, "colorTex": {"path": "web/assets/color.webp", "size": 277662, "sha256": "74e9edda43251e097d7de7a772d86341b93a154fd892566fe088c132a20a5af8", "pack": "data/74e9edda43251e097d7de7a7.bin"}, "bumpTex": {"path": "web/assets/bump.webp", "size": 457002, "sha256": "44a9ebd4b2271e7e2c260e0fe2c6bda9f79c12b4e5b33a68c671f748e5ff0381", "pack": "data/44a9ebd4b2271e7e2c260e0f.bin"}, "barkTex": {"path": "web/assets/bark.webp", "size": 20894, "sha256": "420a770b76df7c76993c6e83f1bf1b3d8b70f45a4644492ed285c03f2d1281c5", "pack": "data/420a770b76df7c76993c6e83.bin"}, "dayTex": {"path": "web/assets/day.webp", "size": 87792, "sha256": "ad827b2bae20fd6e917981068d365d003a00da1f4e00e51a4a39232fed1dc0eb", "pack": "data/ad827b2bae20fd6e91798106.bin"}, "duskTex": {"path": "web/assets/dusk.webp", "size": 24740, "sha256": "4167eee81420203ae4da1ea917d51b90b1d1452c607d0943bad6989aab87dfde", "pack": "data/4167eee81420203ae4da1ea9.bin"}, "forest": {"path": "web/assets/forest.gz", "size": 192674, "sha256": "a51dd6a86a8e0651533d9faeefa748fe287539435d816555e2a1a6326678857c", "pack": "data/a51dd6a86a8e0651533d9fae.bin"}, "guideMap": {"path": "web/assets/plan.webp", "size": 54856, "sha256": "3b76acd01a911638ff142efd3341b9eeb3bde4c9901a07b4e54704622dfa4d73", "pack": "data/3b76acd01a911638ff142efd.bin"}, "blue": {"path": "web/assets/blue.bin.gz", "size": 478427, "sha256": "9b05b38c504d76c9d9e48a6113096f6aa47c4d89b59fda9760101e666884740e", "pack": "data/9b05b38c504d76c9d9e48a61.bin"}, "streets": {"path": "web/assets/streets.bin.gz", "size": 2472298, "sha256": "8903be13416210b23071ec73b5d4e3eaf91ff24ef596a569b0a30950074907b3", "pack": "data/8903be13416210b23071ec73.bin"}, "urban": {"path": "web/assets/urban.bin.gz", "size": 888465, "sha256": "23c24f0a10e56e5927f096395b677c45b31504359d2fdc6e22dafa506aa76f9b", "pack": "data/23c24f0a10e56e5927f09639.bin"}, "urban_near": {"path": "web/assets/urban_near.bin.gz", "size": 2232928, "sha256": "e76a42e44d6f7a15f28728244c973b2a6fe6734212de32a4471e49266869a8a3", "pack": "data/e76a42e44d6f7a15f2872824.bin"}, "tune": {"path": "web/assets/lake.m4a", "size": 1878701, "sha256": "68bca08873c62e78dec9b07ba50909992c7b86d0b6e995c5e456dbdadb7dbaad", "pack": "data/68bca08873c62e78dec9b07b.bin"}, "thumb.1": {"path": "web/assets/thumbs/1.webp", "size": 6228, "sha256": "73b7f619e85b3467b4166a49aa5e607dc64c1c1a92a20aeaa13d6d94294451b7", "pack": "data/73b7f619e85b3467b4166a49.bin"}, "thumb.2": {"path": "web/assets/thumbs/2.webp", "size": 3628, "sha256": "29d9761f40471f2e3bb5e8ad3e558189284f13a27a3c88fd39051746244638f9", "pack": "data/29d9761f40471f2e3bb5e8ad.bin"}, "thumb.3": {"path": "web/assets/thumbs/3.webp", "size": 6162, "sha256": "6778e2dc232a926a13e6c29959078d384f70f310be690a009fb0e7582c864888", "pack": "data/6778e2dc232a926a13e6c299.bin"}, "thumb.4": {"path": "web/assets/thumbs/4.webp", "size": 6690, "sha256": "48d214a49d9e9485eaa26ef604a160029f8ab02cb2eee27eacf2875cbdb54b52", "pack": "data/48d214a49d9e9485eaa26ef6.bin"}, "thumb.5": {"path": "web/assets/thumbs/5.webp", "size": 6556, "sha256": "e6780d3c8ccaf4cfc2be58cc84462ca57892fda30cc1923b597deb677a181a06", "pack": "data/e6780d3c8ccaf4cfc2be58cc.bin"}, "thumb.6": {"path": "web/assets/thumbs/6.webp", "size": 10510, "sha256": "40b591c925b843eff3eed5dc89ae48fc71efe595624b634df9cd7ef7ffa8f864", "pack": "data/40b591c925b843eff3eed5dc.bin"}, "thumb.7": {"path": "web/assets/thumbs/7.webp", "size": 4944, "sha256": "7dffe4742b013a8fe6c523c6c86153f84df46aa121c17e86f76b8974bc68f210", "pack": "data/7dffe4742b013a8fe6c523c6.bin"}, "thumb.8": {"path": "web/assets/thumbs/8.webp", "size": 9762, "sha256": "910a0cbe1a7844e8e0b1ad6d108bbdf1349bfa1f9f01ebc06541324c9aea1c16", "pack": "data/910a0cbe1a7844e8e0b1ad6d.bin"}, "thumb.9": {"path": "web/assets/thumbs/9.webp", "size": 10244, "sha256": "e0960a02f3911daa501986d2d5c886a3596129c19a9d3e4b01c91534381d8464", "pack": "data/e0960a02f3911daa501986d2.bin"}, "thumb.10": {"path": "web/assets/thumbs/10.webp", "size": 8868, "sha256": "745dfd78110ffe505b191409de9337562f6b01f09f5931680323e66487271d9d", "pack": "data/745dfd78110ffe505b191409.bin"}, "thumb.11": {"path": "web/assets/thumbs/11.webp", "size": 2536, "sha256": "897549293555221df324d128c943f2e83572f425630dade2d6ff63a0f3f98044", "pack": "data/897549293555221df324d128.bin"}, "thumb.12": {"path": "web/assets/thumbs/12.webp", "size": 3802, "sha256": "c678bfdf265a885169765c07dda5a0165fe6aea7b56de11fc3b04ef0ba1f9a17", "pack": "data/c678bfdf265a885169765c07.bin"}, "thumb.13": {"path": "web/assets/thumbs/13.webp", "size": 7246, "sha256": "6dcf88c5cbae52a3a21465b3bba4acd3ae0f3c4a6f69cc1438ab52fa91a83678", "pack": "data/6dcf88c5cbae52a3a21465b3.bin"}, "thumb.14": {"path": "web/assets/thumbs/14.webp", "size": 6232, "sha256": "8ddf5012876f2de90a26debdf2d2abeac005a84692fead74e84dc297fb0c6725", "pack": "data/8ddf5012876f2de90a26debd.bin"}, "thumb.15": {"path": "web/assets/thumbs/15.webp", "size": 6960, "sha256": "715199939e33c40ec9fa939f0576e5f9ed7857a6da7272f4d92fc6b725466b86", "pack": "data/715199939e33c40ec9fa939f.bin"}, "thumb.16": {"path": "web/assets/thumbs/16.webp", "size": 8230, "sha256": "b9edd1e3bfce4ef7ab604408d102bb1c397be1d3f44ee893aa58d2bc7b802356", "pack": "data/b9edd1e3bfce4ef7ab604408.bin"}, "thumb.17": {"path": "web/assets/thumbs/17.webp", "size": 5784, "sha256": "7c539a90f8b18cf9f8f66c1f67e315e1d9855e2f1be07fe8339c38c512e01ca3", "pack": "data/7c539a90f8b18cf9f8f66c1f.bin"}, "thumb.18": {"path": "web/assets/thumbs/18.webp", "size": 9278, "sha256": "17cd52cc3d016fa124cd105a4be69cb506ce46c2140658a7c28770105eeba239", "pack": "data/17cd52cc3d016fa124cd105a.bin"}, "thumb.19": {"path": "web/assets/thumbs/19.webp", "size": 8426, "sha256": "90c3b602ca8bdac894154cb4619d75965aa63e038d147018c4cbbb3946ccb533", "pack": "data/90c3b602ca8bdac894154cb4.bin"}, "thumb.20": {"path": "web/assets/thumbs/20.webp", "size": 10188, "sha256": "415609b0c82cc71dbf95a5badd8a5e3aeae025c8ebce887a0fc2abd419be1eac", "pack": "data/415609b0c82cc71dbf95a5ba.bin"}, "thumb.21": {"path": "web/assets/thumbs/21.webp", "size": 9112, "sha256": "505d86852539c49d247747a5f1010122ecace778b686f7ac965951ddb15c8b39", "pack": "data/505d86852539c49d247747a5.bin"}, "thumb.22": {"path": "web/assets/thumbs/22.webp", "size": 4320, "sha256": "3e0e46373392c384f0a71f89ea424129e0f72acb2940127d027302106b2dd2f2", "pack": "data/3e0e46373392c384f0a71f89.bin"}, "thumb.23": {"path": "web/assets/thumbs/23.webp", "size": 9366, "sha256": "77c4cc5380d9bd72a6a7d8561b4d34a6bf26bbc012784b77c0c7ab12483e79a6", "pack": "data/77c4cc5380d9bd72a6a7d856.bin"}, "thumb.24": {"path": "web/assets/thumbs/24.webp", "size": 11126, "sha256": "b7759c7815f3c52e24010ed9954c3afaa2cdc90aa2f7ea8f7e3301bc1a5e4941", "pack": "data/b7759c7815f3c52e24010ed9.bin"}, "thumb.25": {"path": "web/assets/thumbs/25.webp", "size": 8116, "sha256": "acc73d6fd4567380a7d6fa8b3ae35520c7e2195d1f5e960e30b639627225bcac", "pack": "data/acc73d6fd4567380a7d6fa8b.bin"}, "thumb.26": {"path": "web/assets/thumbs/26.webp", "size": 6882, "sha256": "f80d5ec2a10f74cbee75407a798421138d25c8fd1111365ea7f13dcedbdf0bb9", "pack": "data/f80d5ec2a10f74cbee75407a.bin"}, "thumb.27": {"path": "web/assets/thumbs/27.webp", "size": 4540, "sha256": "16cec8d9043d4d0b036d271b88bb7a0f8949f35687048d1abcfe9918864bc92a", "pack": "data/16cec8d9043d4d0b036d271b.bin"}, "thumb.28": {"path": "web/assets/thumbs/28.webp", "size": 10322, "sha256": "b4c596b957a60f2202d25b6cd4960801e51b34491f48263168253e690c216159", "pack": "data/b4c596b957a60f2202d25b6c.bin"}, "thumb.29": {"path": "web/assets/thumbs/29.webp", "size": 7854, "sha256": "a6d005d9b8d37407bd698066f7bf8d27d6abec686c3bb026d3f1f25ea8f541bc", "pack": "data/a6d005d9b8d37407bd698066.bin"}, "thumb.30": {"path": "web/assets/thumbs/30.webp", "size": 3670, "sha256": "491cfe483feb5b26b542b1d6fddf329aaeaed90357ff15fca3746a317eed1c2b", "pack": "data/491cfe483feb5b26b542b1d6.bin"}, "thumb.31": {"path": "web/assets/thumbs/31.webp", "size": 6192, "sha256": "ec27f0cf8f0e7d75e96d678b33fdb006a517def8a7146e5612e2745490a4bca1", "pack": "data/ec27f0cf8f0e7d75e96d678b.bin"}, "thumb.32": {"path": "web/assets/thumbs/32.webp", "size": 4052, "sha256": "f5bfa25b0ef3fdef08dcc3b4ccf60d102d3156ee9be51bc72f71998899797ea5", "pack": "data/f5bfa25b0ef3fdef08dcc3b4.bin"}, "profile": {"path": "web/src/profile.js", "size": 133807, "sha256": "d35b218952eeff571adfa988866d701772e54281b7780d11c362ab4763d98c5a", "pack": "data/d35b218952eeff571adfa988.bin"}, "grade": {"path": "web/grade.gz", "size": 1060818, "sha256": "cf8c3e470f51ea89fd53ed7e4db885b163b81b14ab94be0e34e2130469cc7538", "pack": "data/cf8c3e470f51ea89fd53ed7e.bin"}, "grip": {"path": "web/grip.gz", "size": 141672, "sha256": "2b675e6d63cf7a2739f42e3094e6811d6b0436e0c663deb5be4ae0cec2c5b944", "pack": "data/2b675e6d63cf7a2739f42e30.bin"}}, "sections": {"asphalt": [290, 2035], "sites": [2050, 131321]}, "localFirst": false};
 
 // SPDX-License-Identifier: MIT
 // The pinned commit supplies data only. No fetched string is evaluated as JavaScript.
@@ -573,8 +600,9 @@ const wushanNet = (() => {
       if(!await verified(data,info)) throw Error(info.path);
       return data;
     }
-    const order = id === 'grade' ? [2] : id === 'tune' ? [0] : [preferred, 1 - preferred];
-    if (info.pack && id!=='grade') {
+    const bundled = id === 'grade' || id === 'grip';
+    const order = bundled ? [2] : id === 'tune' ? [0] : [preferred, 1 - preferred];
+    if (info.pack && !bundled) {
       if(directManifest.localFirst) order.unshift(2);
       else order.push(2);
     }
@@ -811,7 +839,214 @@ function readGrade(buffer) {
   return {rise,water,elevate,split,relocate};
 }
 
+// SPDX-License-Identifier: MIT
+const preferences=(()=>{
+  const by=id=>document.getElementById(id);
+  const box=by('options'),home=by('invite'),toggle=by('gear'),menu=by('settings');
+  let saved={};
+  try {saved=JSON.parse(localStorage.getItem('wushan-display-v1'))||{}} catch {}
+  const model={
+    fine:typeof saved.fine==='boolean'?saved.fine:!matchMedia('(pointer:coarse)').matches&&innerWidth>=900,
+    hands:saved.hands!==false
+  };
+  function repaint(){
+    by('qualityLow').setAttribute('aria-pressed',!model.fine);
+    by('qualityHigh').setAttribute('aria-pressed',model.fine);
+    by('showHands').setAttribute('aria-pressed',model.hands);
+    by('showHands').textContent=model.hands?'显示双手':'隐藏双手';
+    by('qualityNote').textContent=model.fine?'更清晰的树影、远景和水面倒影':'减少绘制细节，优先保持骑行流畅';
+    try {localStorage.setItem('wushan-display-v1',JSON.stringify({fine:model.fine,hands:model.hands}))} catch {}
+    model.changed?.();
+  }
+  by('qualityLow').onclick=()=>{model.fine=false;repaint()};
+  by('qualityHigh').onclick=()=>{model.fine=true;repaint()};
+  by('showHands').onclick=()=>{model.hands=!model.hands;repaint()};
+  toggle.onclick=()=>{
+    if(!menu.hidden){close();return}
+    menu.append(box);menu.hidden=false;
+    toggle.setAttribute('aria-expanded','true');
+  };
+  function close(){
+    if(menu.hidden)return;
+    menu.hidden=true;toggle.setAttribute('aria-expanded','false');
+    home.prepend(box);
+  }
+  document.addEventListener('pointerdown',e=>{
+    if(!menu.contains(e.target)&&!toggle.contains(e.target))close();
+  },true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  repaint();
+  return model;
+})();
+
+// SPDX-License-Identifier: MIT
+// Twelve Blender poses share one compact set of deformation curves. The
+// acceleration and brake are mutually exclusive, with neutral at pose 1.
+function bindGrip(gl,bin,count) {
+  const [vertices,n,curves,frames]=new Uint32Array(bin,0,4);
+  if (vertices!==count || frames!==12 || n>vertices || curves>65535 ||
+      bin.byteLength!==16+n*6+curves*frames*6)throw Error('Unexpected grip rig');
+  const indices=new Uint32Array(bin,16,n),keys=new Uint16Array(bin,16+n*4,n);
+  const data=new Int16Array(bin,16+n*6),stride=frames*3;
+  for(let i=1;i<n;i++)indices[i]+=indices[i-1];
+  if(indices[n-1]>=vertices)throw Error('Bad handle binding');
+  for(let c=0;c<curves;c++)for(let i=c*stride+3;i<(c+1)*stride;i++)data[i]+=data[i-3];
+  const delta=new Int16Array(vertices*3),sample=new Int16Array(curves*3);
+  const buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,delta,gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(5);
+  gl.vertexAttribPointer(5,3,gl.SHORT,false,6,0);
+  let last=-1;
+  return pose=>{
+    if (pose===last)return;
+    last=pose;
+    const j=Math.max(0,Math.min(frames-2,pose|0)),t=pose-j;
+    for(let c=0,k=j*3;c<curves;c++,k+=stride){
+      for(let d=0;d<3;d++)sample[c*3+d]=Math.round(data[k+d]*(1-t)+data[k+d+3]*t);
+    }
+    for(let i=0;i<n;i++){
+      const a=indices[i]*3,b=keys[i]*3;
+      delta[a]=sample[b];delta[a+1]=sample[b+1];delta[a+2]=sample[b+2];
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.bufferSubData(gl.ARRAY_BUFFER,0,delta);
+  }
+}
+function pedalPose(c,brake,power,dt){
+  // Relax throttle, lift index clear of lever, curl over it, then pull.
+  // The physical brake has priority immediately, even during a pose transition.
+  const goal=brake?11:power?0:1;
+  let pose=c.pose;
+  const returning=goal<pose;
+  const rate=pose>7||goal>7&&pose>=7 ? (returning?38:30)
+    : pose>1||goal>1&&pose>=1 ? (returning?42:34)
+    : goal===0 ? 5.8:12;
+  pose+=Math.sign(goal-pose)*Math.min(Math.abs(goal-pose),dt*rate);
+  c.pose=pose;
+  const load=brake?-.038:power?.018:0;
+  c.dip+=(load-c.dip)*(1-Math.exp(-12*dt));
+  if(Math.abs(c.dip-load)<.0002)c.dip=load;
+}
+
 function runCampus(grade){
+// SPDX-License-Identifier: MIT
+// The original metre-space bike is drawn through the campus shadow and material passes.
+// Preserve sharp machining edges, but weld smoothly curved arms, tubing and fingers.
+function bikeNormals(packed){
+ const a=new DataView(packed.buffer,packed.byteOffset,packed.byteLength), groups=new Map();
+ for(let k=0;k<packed.length;k+=14){
+   const part=packed[k+9];if(part==23)continue;
+   let id=(a.getUint32(k,true)*65536+a.getUint16(k+4,true))*32+part;
+   let g=groups.get(id);if(!g){g=[];groups.set(id,g)}
+   g.push(k)
+ }
+ for(const indices of groups.values()){
+   if(indices.length<2||indices.length>40)continue;
+   const normals=indices.map(k=>[a.getInt8(k+10),a.getInt8(k+11),a.getInt8(k+12)]);
+   indices.forEach((k,i)=>{
+     const n=normals[i],v=[0,0,0],part=packed[k+9];
+     for(const q of normals){
+       if(dot(n,q)<(part==24||part==25?3450:12250))continue;
+       v[0]+=q[0];v[1]+=q[1];v[2]+=q[2]
+     }
+     const t=unit(v);for(let j=0;j<3;j++)a.setInt8(k+10+j,Math.round(127*t[j]));
+   })
+ }
+}
+const bikeVS=`
+uniform vec3 bikeOrigin,bikeRight,bikeFront,bikeUp;
+uniform vec2 bikeAngles;
+layout(location=5) in vec3 gripDelta;
+uniform float gripRoll,hideHands;
+vec3 twist(vec3 v,vec3 axis,float a){
+ float c=cos(a),s=sin(a);
+ return v*c+cross(axis,v)*s+axis*dot(v,axis)*(1.-c);
+}
+void locateBike(inout vec3 w,inout vec3 n,float kind){
+ w+=gripDelta*.0001;
+ // Keep the palm in contact with the accelerator. Model-space axis fitted
+ // to the Blender grip. Fade rotation toward the elbow, not the fingertips.
+ if(abs(kind-24.)<.25&&w.x>.1&&gripRoll>0.){
+   vec3 axis=normalize(vec3(.654,-.1171,-.0662)),hub=vec3(.24676,.27888,-.51109);
+   float turn=.238*gripRoll*smoothstep(.154,.248,w.y);
+   w=hub+twist(w-hub,axis,turn);n=twist(n,axis,turn);
+ }
+ bool front=kind>28.5;
+ if(front||abs(kind-21.)<.5){
+  vec3 hub=vec3(0.,front?.51072:-.52934,-1.33763);
+  w=hub+twist(w-hub,vec3(1.,0.,0.),-bikeAngles.y);
+  n=twist(n,vec3(1.,0.,0.),-bikeAngles.y);
+ }
+ if(kind>21.5){
+  vec3 pivot=vec3(0.,.40865,-1.11363),axis=normalize(vec3(0.,-.322,.947));
+  float steer=-bikeAngles.x*(abs(kind-24.5)<.91?smoothstep(-.142,.105,w.y):1.);
+  w=pivot+twist(w-pivot,axis,steer);n=twist(n,axis,steer);
+ }
+ mat3 t=mat3(bikeRight,bikeFront,bikeUp);
+ w=bikeOrigin+t*w;n=t*n;
+}`;
+// Signed distances on the original 74 mm dashboard lens. One world-space instrument,
+// including the anti-aliased seven segments and the illuminated velocity scale.
+const dashboardFS=`
+uniform float speedKmh;
+float dashBars(vec2 p,int val){
+ int codes[10]=int[10](63,6,91,79,102,109,125,7,127,111);
+ int mask=codes[val];
+ float d=4.;
+ for(int j=0;j<7;j++){
+   if((mask & (1<<j))==0)continue;
+   bool h=j==0||j==3||j==6;
+   vec2 c=h?vec2(0.,j==0?1.:j==3?-1.:0.):vec2((j==1||j==2)?.55:-.55,(j==1||j==5)?.5:-.5);
+   vec2 v=abs(p-c);if(!h)v=v.yx;
+   d=min(d,length(vec2(max(0.,v.x-.382),v.y))-.095);
+ }
+ return d;
+}
+vec3 instrument(vec2 local,vec3 col,vec3 reflection){
+ vec2 q=local/.036;
+ float aa=clamp(fwidth(q.y),.012,.16);
+ int speed=int(min(99.,floor(abs(speedKmh)+.5)));
+ vec2 pt=q*2.58-vec2(.0,.128);pt.x-=pt.y*.09;
+ float d=min(dashBars(pt+vec2(.848,0.),speed/10),dashBars(pt-vec2(.848,0.),speed%10));
+ float glow=1.-smoothstep(-aa,aa*1.21,d);
+ vec3 ink=mix(vec3(.74,.965,1.),vec3(1.,.52,.32),float(speedKmh<-.08));
+ vec3 outp=col*.63+reflection*.31;
+ outp+=ink*(.045*exp(-abs(d)*6.)+.86*glow);
+ float u=(q.x+.64)*.78125;
+ float v=max(abs(q.y+.616)-.029,abs(q.x)-.65);
+ float bar=1.-smoothstep(-aa*.4,aa*.4,max(v,(abs(fract(u*12.)-.5)-.358)*.105));
+ return outp+bar*vec3(.18,.83,1.)*mix(.23,.94,1.-smoothstep(-.015,.015,u-(float(speed)+.6)/24.));
+}`;
+const bikeFS=`
+ // Fabric, skin, black rubber, reflective powder coat, stainless hardware and the LCD.
+ if(k>=20&&k<30){
+   tint+=rgb*vec3(.112,.117,.116)*(1.-s*l);
+   float rough=k==24?.62:k==25?.81:k==26?.33:k==22?.41:.52;
+   float chrome=smoothstep(.32,.59,rgb.r)*(1.-smoothstep(.045,.14,abs(rgb.b-rgb.r)));
+   if(k==24||k==25)chrome=0.;
+   vec3 H=normalize(ray+sun);
+   float F=.038+.45*pow(1.-clamp(dot(n,ray),0.,1.),4.);
+   float glint=pow(max(0.,dot(n,H)),mix(98.,14.,rough));
+   float rim=clamp(dot(reflect(-ray,n),vec3(0.,0.,1.))*.54+.5,0.,1.);
+   if(k==24){
+     tint=tint*vec3(1.,.976,.95)+vec3(.074,.038,.019)*(1.-l)*(.75+.25*s);
+     tint+=vec3(.058,.032,.019)*(1.-s)*v+.036*vec3(1.,.76,.52)*pow(1.-abs(dot(ray,n)),2.);
+   }else if(k==25){
+     tint+=rgb*(.026+.088*F)+vec3(.026,.036,.046)*v;
+   }else{
+     tint+=mix(vec3(.057,.089,.074),haze,rim)*F*(.71+chrome*.62);
+     tint+=sunlitBike*glint*s*(.18+chrome*.48);
+   }
+   if(k==22||k==26){
+     vec3 underGlass=glassLight(n,ray);
+     if(k==22&&uv.y>-.08)tint=instrument(uv,tint,underGlass);
+     else if(k==26||max(rgb.b,rgb.g)<.177)tint+=underGlass*.245;
+     else tint+=underGlass*.086;
+   }
+   if(k==23)tint=mix(tint,vec3(.80,1.,.972),.87);
+ }`.replace('sunlitBike','light');
+
 const reel=[{"id": 1, "title": "行政楼", "season": 0, "description": "金黄的花树沿中轴排开，两侧的粉色花冠一路铺到红墙下。", "thumb": "thumb.1"}, {"id": 2, "title": "紫荆花径", "season": 0, "description": "一朵紫荆探出叶丛，最上面一瓣缀着深粉色的细纹。", "thumb": "thumb.2"}, {"id": 3, "title": "西南门", "season": 0, "description": "两片书页形的白墙之间，校巴正从棕榈树下驶出。", "thumb": "thumb.3"}, {"id": 4, "title": "粤汉路", "season": 0, "description": "两行高高的棕榈伸向远处，叶影横过整条路。", "thumb": "thumb.4"}, {"id": 5, "title": "五号楼", "season": 0, "description": "檐下的红柱向两侧排开，花枝从门前探进画面。", "thumb": "thumb.5"}, {"id": 6, "title": "博物馆与红满堂", "season": 0, "description": "红满堂的白色圆顶从树冠里露出来，北侧是方正的院落。", "thumb": "thumb.6"}, {"id": 7, "title": "图书馆", "season": 0, "description": "馆名石上刻着「圖書館」三个字，宽阔的台阶一半沉在阴影里。", "thumb": "thumb.7"}, {"id": 8, "title": "华山与西湖", "season": 0, "description": "弧形楼群顺着湖岸展开，旁边一圈红跑道围住绿茵场。", "thumb": "thumb.8"}, {"id": 9, "title": "五山全景", "season": 0, "description": "高架路在楼群与田地之间转弯，几圈红色跑道点缀其间。", "thumb": "thumb.9"}, {"id": 10, "title": "宁荫湖", "season": 1, "description": "白桥横跨水道，荷叶挨着桥边聚成一片。", "thumb": "thumb.10"}, {"id": 11, "title": "湖上荷花", "season": 1, "description": "花苞还紧紧合着，身旁的粉荷已露出一圈金黄花蕊。", "thumb": "thumb.11"}, {"id": 12, "title": "荷塘双影", "season": 1, "description": "一只黑天鹅低下头，另一只伸长脖子，从荷梗间划过。", "thumb": "thumb.12"}, {"id": 13, "title": "综合体育馆", "season": 1, "description": "几片银白色屋顶错落相连，一座长桥从广场伸向路对面。", "thumb": "thumb.13"}, {"id": 14, "title": "树伞广场", "season": 2, "description": "树影铺到台阶的边沿，树伞下的金色馆名迎着斜阳。", "thumb": "thumb.14"}, {"id": 15, "title": "游泳馆", "season": 1, "description": "一棵大树撑开浓荫，单车停在泳馆的折板立面下。", "thumb": "thumb.15"}, {"id": 16, "title": "紫荆桥", "season": 0, "description": "细长的桥面穿过一片绿地，跨过层层交错的车道。", "thumb": "thumb.16"}, {"id": 17, "title": "教四钟楼", "season": 0, "description": "钟面映着蓝天，尖顶越过外廊，投下一道细长的影子。", "thumb": "thumb.17"}, {"id": 18, "title": "华农牌坊", "season": 2, "description": "石坊的绿瓦从花树间露出来，校道从正中的门洞穿过。", "thumb": "thumb.18"}, {"id": 19, "title": "第五教学大楼", "season": 1, "description": "几排教室从长廊向外伸出，楼间的院子一明一暗。", "thumb": "thumb.19"}, {"id": 20, "title": "荷园", "season": 0, "description": "河道沿着楼群转弯，春天的花树在两座小桥之间盛开。", "thumb": "thumb.20"}, {"id": 21, "title": "宿舍阳台", "season": 2, "description": "一排排阳台朝向阳光，晾晒的衣物点缀在红色方格间。", "thumb": "thumb.21"}, {"id": 22, "title": "稻香园", "season": 0, "description": "食堂门前的台阶延伸向两侧，阳光穿过浅色的廊柱。", "thumb": "thumb.22"}, {"id": 23, "title": "北部试验田", "season": 0, "description": "水渠把青绿的田野分成大小不同的试验区。", "thumb": "thumb.23"}, {"id": 24, "title": "六一运动场", "season": 0, "description": "从燕山上空望去，红跑道嵌在一片灰白屋顶之间。", "thumb": "thumb.24"}, {"id": 25, "title": "竹园宾馆", "season": 0, "description": "一片阳光落在红砖外墙上，树枝的影子映在小路上。", "thumb": "thumb.25"}, {"id": 26, "title": "旧传达室", "season": 3, "description": "红砖小屋立在岔路口，烟囱从绿瓦屋顶探出头。", "thumb": "thumb.26"}, {"id": 27, "title": "檐下冬光", "season": 3, "description": "日光落上红色窗棂，檐口的一排绿瓦当上刻着细密的花纹。", "thumb": "thumb.27"}, {"id": 28, "title": "茶山教工宿舍", "season": 0, "description": "几排浅色住宅顺着道路错开，楼间留出一块块树荫。", "thumb": "thumb.28"}, {"id": 29, "title": "昭阳湖", "season": 3, "description": "沿岸的橙黄色树冠勾出湖湾，楼群在水边围成半圈。", "thumb": "thumb.29"}, {"id": 30, "title": "落羽杉", "season": 3, "description": "一排落羽杉从青绿转向橘红，湖岸拐角露出一顶绿瓦。", "thumb": "thumb.30"}, {"id": 31, "title": "湖西小亭", "season": 3, "description": "红柱托起翘角的亭顶，倒影被水面细波揉成几道红线。", "thumb": "thumb.31"}, {"id": 32, "title": "冬日天鹅", "season": 3, "description": "黑天鹅划过树下的金色倒影，身后留下一串细小的波纹。", "thumb": "thumb.32"}];
 
 // SPDX-License-Identifier: MIT
@@ -1284,113 +1519,6 @@ function petalNormals(bytes,cells){
 }
 
 // SPDX-License-Identifier: MIT
-// The original metre-space bike is drawn through the campus shadow and material passes.
-// Preserve sharp machining edges, but weld smoothly curved arms, tubing and fingers.
-function bikeNormals(packed){
- const a=new DataView(packed.buffer,packed.byteOffset,packed.byteLength), groups=new Map();
- for(let k=0;k<packed.length;k+=14){
-   const part=packed[k+9];if(part==23)continue;
-   let id=(a.getUint32(k,true)*65536+a.getUint16(k+4,true))*32+part;
-   let g=groups.get(id);if(!g){g=[];groups.set(id,g)}
-   g.push(k)
- }
- for(const indices of groups.values()){
-   if(indices.length<2||indices.length>40)continue;
-   const normals=indices.map(k=>[a.getInt8(k+10),a.getInt8(k+11),a.getInt8(k+12)]);
-   indices.forEach((k,i)=>{
-     const n=normals[i],v=[0,0,0],part=packed[k+9];
-     for(const q of normals){
-       if(dot(n,q)<(part==24||part==25?3450:12250))continue;
-       v[0]+=q[0];v[1]+=q[1];v[2]+=q[2]
-     }
-     const t=unit(v);for(let j=0;j<3;j++)a.setInt8(k+10+j,Math.round(127*t[j]));
-   })
- }
-}
-const bikeVS=`
-uniform vec3 bikeOrigin,bikeRight,bikeFront,bikeUp;
-uniform vec2 bikeAngles;
-vec3 twist(vec3 v,vec3 axis,float a){
- float c=cos(a),s=sin(a);
- return v*c+cross(axis,v)*s+axis*dot(v,axis)*(1.-c);
-}
-void locateBike(inout vec3 w,inout vec3 n,float kind){
- bool front=kind>28.5;
- if(front||abs(kind-21.)<.5){
-  vec3 hub=vec3(0.,front?.51072:-.52934,-1.33763);
-  w=hub+twist(w-hub,vec3(1.,0.,0.),-bikeAngles.y);
-  n=twist(n,vec3(1.,0.,0.),-bikeAngles.y);
- }
- if(kind>21.5){
-  vec3 pivot=vec3(0.,.40865,-1.11363),axis=normalize(vec3(0.,-.322,.947));
-  float steer=-bikeAngles.x*(abs(kind-24.5)<.91?smoothstep(-.154,.152,w.y):1.);
-  w=pivot+twist(w-pivot,axis,steer);n=twist(n,axis,steer);
- }
- mat3 t=mat3(bikeRight,bikeFront,bikeUp);
- w=bikeOrigin+t*w;n=t*n;
-}`;
-// Signed distances on the original 74 mm dashboard lens. One world-space instrument,
-// including the anti-aliased seven segments and the illuminated velocity scale.
-const dashboardFS=`
-uniform float speedKmh;
-float dashBars(vec2 p,int val){
- int codes[10]=int[10](63,6,91,79,102,109,125,7,127,111);
- int mask=codes[val];
- float d=4.;
- for(int j=0;j<7;j++){
-   if((mask & (1<<j))==0)continue;
-   bool h=j==0||j==3||j==6;
-   vec2 c=h?vec2(0.,j==0?1.:j==3?-1.:0.):vec2((j==1||j==2)?.55:-.55,(j==1||j==5)?.5:-.5);
-   vec2 v=abs(p-c);if(!h)v=v.yx;
-   d=min(d,length(vec2(max(0.,v.x-.382),v.y))-.095);
- }
- return d;
-}
-vec3 instrument(vec2 local,vec3 col,vec3 reflection){
- vec2 q=local/.036;
- float aa=clamp(fwidth(q.y),.012,.16);
- int speed=int(min(99.,floor(abs(speedKmh)+.5)));
- vec2 pt=q*2.58-vec2(.0,.128);pt.x-=pt.y*.09;
- float d=min(dashBars(pt+vec2(.848,0.),speed/10),dashBars(pt-vec2(.848,0.),speed%10));
- float glow=1.-smoothstep(-aa,aa*1.21,d);
- vec3 ink=mix(vec3(.74,.965,1.),vec3(1.,.52,.32),float(speedKmh<-.08));
- vec3 outp=col*.63+reflection*.31;
- outp+=ink*(.045*exp(-abs(d)*6.)+.86*glow);
- float u=(q.x+.64)*.78125;
- float v=max(abs(q.y+.616)-.029,abs(q.x)-.65);
- float bar=1.-smoothstep(-aa*.4,aa*.4,max(v,(abs(fract(u*12.)-.5)-.358)*.105));
- return outp+bar*vec3(.18,.83,1.)*mix(.23,.94,1.-smoothstep(-.015,.015,u-(float(speed)+.6)/24.));
-}`;
-const bikeFS=`
- // Fabric, skin, black rubber, reflective powder coat, stainless hardware and the LCD.
- if(k>=20&&k<30){
-   tint+=rgb*vec3(.112,.117,.116)*(1.-s*l);
-   float rough=k==24?.62:k==25?.81:k==26?.33:k==22?.41:.52;
-   float chrome=smoothstep(.32,.59,rgb.r)*(1.-smoothstep(.045,.14,abs(rgb.b-rgb.r)));
-   if(k==24||k==25)chrome=0.;
-   vec3 H=normalize(ray+sun);
-   float F=.038+.45*pow(1.-clamp(dot(n,ray),0.,1.),4.);
-   float glint=pow(max(0.,dot(n,H)),mix(98.,14.,rough));
-   float rim=clamp(dot(reflect(-ray,n),vec3(0.,0.,1.))*.54+.5,0.,1.);
-   if(k==24){
-     tint=tint*vec3(1.,.976,.95)+vec3(.074,.038,.019)*(1.-l)*(.75+.25*s);
-     tint+=vec3(.058,.032,.019)*(1.-s)*v+.036*vec3(1.,.76,.52)*pow(1.-abs(dot(ray,n)),2.);
-   }else if(k==25){
-     tint+=rgb*(.026+.088*F)+vec3(.026,.036,.046)*v;
-   }else{
-     tint+=mix(vec3(.057,.089,.074),haze,rim)*F*(.71+chrome*.62);
-     tint+=sunlitBike*glint*s*(.18+chrome*.48);
-   }
-   if(k==22||k==26){
-     vec3 underGlass=glassLight(n,ray);
-     if(k==22&&uv.y>-.08)tint=instrument(uv,tint,underGlass);
-     else if(k==26||max(rgb.b,rgb.g)<.177)tint+=underGlass*.245;
-     else tint+=underGlass*.086;
-   }
-   if(k==23)tint=mix(tint,vec3(.80,1.,.972),.87);
- }`.replace('sunlitBike','light');
-
-// SPDX-License-Identifier: MIT
 // Native R69 clock face. Same 460 triangles / 14-byte vertex slot as part 23.
 // Each baked character contains a vertex count, signed int16 XYZ and byte indices.
 function lcdMesh(minutes) {
@@ -1480,6 +1608,7 @@ void main(){
    if(distance(ink,vec3(3,179,250))<.9)col=min(bikePaint*1.12+2.65*bikePaint*(1.-bikePaint)*(.6-abs(bikePaint-.5))*.45,vec3(1));
    if(distance(ink,vec3(5,111,203))<.9)col=.91*bikePaint;
    if(distance(ink,vec3(7,70,132))<.9)col=.59*bikePaint;
+   if(hideHands>.5&&kind>23.5&&kind<26.5){gl_Position=vec4(2.,2.,2.,1.);return;}
    locateBike(w,normal,kind);
  }
  #endif
@@ -1978,7 +2107,12 @@ async function openWorld(canvas){
  let atlases=Promise.all(['colorTex','bumpTex'].map(loadAtlas));
  let skies=Promise.all(['barkTex','dayTex','duskTex','leafTex','bloomTex','ambientTex'].map(loadAtlas));
  const compact=matchMedia('(pointer:coarse)').matches||innerWidth<700;
- const res=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),compact?1536:3072);
+ const maxTex=gl.getParameter(gl.MAX_TEXTURE_SIZE);
+ let high=preferences.fine;
+ const shadowSize=()=>Math.min(maxTex,high?(compact?2048:3072):(compact?1024:1536));
+ const outerSize=()=>Math.min(maxTex,high?(compact?1536:2048):1024);
+ let res=shadowSize();
+ const shadows=new Map();
  const T=gl.TEXTURE_2D;
  function program(v,f){
   let p=gl.createProgram();
@@ -2000,7 +2134,7 @@ async function openWorld(canvas){
   return t;
  }
  function depthTarget(slot,res){
- const map=tex(slot);
+ const map=tex(slot);shadows.set(slot,map);
  gl.texImage2D(T,0,gl.DEPTH_COMPONENT24,res,res,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
  gl.texParameteri(T,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);
  gl.texParameteri(T,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);
@@ -2011,7 +2145,7 @@ async function openWorld(canvas){
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  return fbo;
  }
- const farRes=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),compact?1024:2048);
+ let farRes=outerSize();
  const fbo=depthTarget(0,res),farFB=depthTarget(14,farRes);
  tex(1);gl.texImage2D(T,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,foliageTexture());gl.generateMipmap(T);
  gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
@@ -2026,7 +2160,7 @@ async function openWorld(canvas){
  function attr(i,n,stride,offset,inst=false){
   gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,stride*4,offset*4);if(inst)gl.vertexAttribDivisor(i,1)
  }
- const meshes=[];let dial=null;
+ const meshes=[];let dial=null,updateGrip=null;
  async function decode(id,level){
   const bytes=expandCells(await unpack(id)),len=new DataView(bytes).getUint32(0,true);
   const groups=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,4,len)));
@@ -2040,6 +2174,7 @@ async function openWorld(canvas){
   for(let [a,n,t,o]of [[0,3,gl.SHORT,0],[1,4,gl.UNSIGNED_BYTE,6],[2,3,gl.BYTE,10]]){
    gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,t,a>0,14,o)
   }
+  if(id==='blue')updateGrip=bindGrip(gl,await unpack('grip'),packed.length/14);
   let first=0;
   const cells=groups.map(g=>{
    let cell={n:g[0],summer:g[1],origin:g.slice(2,5),unit:g.slice(5,8),center:g.slice(8,11),r:g[11],first};
@@ -2149,9 +2284,17 @@ async function openWorld(canvas){
   const light=[1.58+.284*warmth,1.425-.377*warmth,1.222-.63*warmth];
   const lightU=unit(cross(sun,[0,0,1])),lightV=cross(lightU,sun);
   const aspect=canvas.clientWidth/canvas.clientHeight;
+  if(high!==preferences.fine){
+    high=preferences.fine;res=shadowSize();farRes=outerSize();
+    for(const [slot,size] of [[0,res],[14,farRes]]){
+      gl.activeTexture(gl.TEXTURE0+slot);gl.bindTexture(T,shadows.get(slot));
+      gl.texImage2D(T,0,gl.DEPTH_COMPONENT24,size,size,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+    }
+    shadowKeys.fill('');tier=slow=stable=0;
+  }
   const level=loadLevel(moving);
-  const budget=moving?(compact?[1.12,.83,.60]:[3.25,2.10,1.28])[level]:(compact?2.65:7.6);
-  const density=moving?(compact?1.1:cycle?1.45:1.26):1.8;
+  const budget=!high?(moving?(compact?[.78,.56,.42]:[1.72,1.28,.86])[level]:compact?1.45:2.44):moving?(compact?[1.12,.83,.60]:[3.25,2.10,1.28])[level]:(compact?2.65:7.6);
+  const density=!high?(moving?1:1.15):moving?(compact?1.1:cycle?1.45:1.26):1.8;
   const scale=Math.min(Math.max(density,devicePixelRatio),Math.sqrt(budget*1e6/(canvas.clientWidth*canvas.clientHeight)),2.0);
   let width=Math.round(canvas.clientWidth*scale),height=Math.round(canvas.clientHeight*scale);
   if(canvas.width!=width||canvas.height!=height){canvas.width=width;canvas.height=height}
@@ -2170,9 +2313,10 @@ async function openWorld(canvas){
   const near=cascade(clamp(d*.81,cycle?27:rig?44:Math.min(35,7+d*1.69),1630),res,drive);
   const far=cascade(clamp(near.radius*3.9,244,4096),farRes,drive);
   const {radius}=near;
-  const hasMirror=(!(moving&&d>(compact?95:level?140:340))&&d<470&&lakes.some(([x,y,r])=>Math.hypot(focus[0]-x,focus[1]-y)<r+Math.min(98,d*.54)))?1:0;
+  const hasMirror=((high||!moving)&&!(moving&&d>(compact?95:level?140:340))&&d<470&&lakes.some(([x,y,r])=>Math.hypot(focus[0]-x,focus[1]-y)<r+Math.min(98,d*.54)))?1:0;
   const waterZ=grade.water(focus[0],focus[1])-.55;const uniforms={waterZ,screen:[width,height],eye,forward,rightV,upV,sun,lightU,lightV,focus:near.focus,radius,farFocus:far.focus,farRadius:far.radius,farTexel:1/farRes,warmth,clipNear,phase:season,lens,haze,time,light,texel:1/res};
   if(cycle){
+    updateGrip?.(cycle.pose);
     Object.assign(uniforms,cycle.basis,{bikePaint,speedKmh:cycle.speed*3.6});
     if(dial&&dial.last!==minutes){
       gl.bindBuffer(gl.ARRAY_BUFFER,dial.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,dial.at,lcdMesh(minutes));dial.last=minutes;
@@ -2205,7 +2349,7 @@ async function openWorld(canvas){
      for(let c of m.cells){
        if(c.summer&&season!=c.summer||!bike&&!visible(c.center,c.r))continue;
 
-       if(m.level>=2&&Math.hypot(...subtract(c.center,eye))-c.r>(pass==1?200:184))continue;
+       if(m.level>=2&&Math.hypot(...subtract(c.center,eye))-c.r>(high?(pass==1?200:184):110))continue;
        gl.uniform3fv(u.origin,c.origin);gl.uniform3fv(u.unitMetres,c.unit);
        gl.drawArrays(gl.TRIANGLES,c.first,c.n)
      }
@@ -2214,7 +2358,7 @@ async function openWorld(canvas){
    for(let t of tiles){
      if(!visible(t.center,47))continue;
      let len=Math.hypot(...subtract(t.center,eye));
-     let radiusLOD=moving?(compact?[105,76,52]:[164,128,101])[level]:compact?135:164;
+     let radiusLOD=!high?(compact?60:88):moving?(compact?[105,76,52]:[164,128,101])[level]:compact?135:164;
      let q=t.palm&&len<340?4:(len<radiusLOD&&pass!=2&&t.variant<4)?5+t.variant:len<210&&(!moving||!compact&&!level||len<115)&&pass!=2?3:len<380&&(!moving||!compact)?2:len<720?1:0;
      let batch=batches[q],last=batch[batch.length-1];
      if(last&&last.start+last.count==t.start)last.count+=t.count;
@@ -2232,7 +2376,7 @@ async function openWorld(canvas){
    }
   }
   function updateShadow(level,c,buffer,size){
-   const key=[...c.focus,c.radius,season,minutes,Math.floor(eye[0]/40),Math.floor(eye[1]/40),Math.floor(eye[2]/40),compact?moving:0,level].join('_');
+   const key=[...c.focus,c.radius,season,minutes,Math.floor(eye[0]/40),Math.floor(eye[1]/40),Math.floor(eye[2]/40),compact?moving:0,level,preferences.hands].join('_');
    if(key==shadowKeys[level]&&!(cycle&&!level))return;
    uniforms.focus=c.focus;uniforms.radius=c.radius;
    gl.bindFramebuffer(gl.FRAMEBUFFER,buffer);gl.viewport(0,0,size,size);
@@ -2593,7 +2737,7 @@ function rideHUD(){
 function haltRide(){
  cancelAnimationFrame(rideFrame);rideFrame=0;rideTick=0;ridePointer=null;coastUntil=0;
  pedals.clear();for(const b of $$('#drivePads button'))b.classList.remove('active');
- if(cycle){cycle.look=0;cycle.speed=0;cycle.drag=0;cycle.steer=0;cycle.lean=0;cycle.block=false;cycle.spin=0;cycle.repaint=-100;setBikeView(cycle,1);rideHUD()}
+ if(cycle){cycle.wheelBrake=0;cycle.pose=1;cycle.dip=0;cycle.look=0;cycle.speed=0;cycle.drag=0;cycle.steer=0;cycle.lean=0;cycle.block=false;cycle.spin=0;cycle.repaint=-100;setBikeView(cycle,1);rideHUD()}
 }
 function leaveRide(){
  if(!cycle)return;
@@ -2618,7 +2762,7 @@ function mountRide(which,custom=null){
  const place=customize.landmarks[which-firstLandmark];
  if(place&&!custom){season=place.season;minutes=place.minutes;$('hour').value=minutes}
  const [x,y,yaw]=spot;
- cycle={startZ:rideSurface(x,y,renderer.land),x,y,yaw,spot,which,label,st,trail:[[x,y]],lean:0,steer:0,speed:0,total:0,drag:0,spin:0,look:0,tilt:place?.tilt??0,wide:!!place,block:false,phase:0,repaint:-100};
+ cycle={pose:1,dip:0,startZ:rideSurface(x,y,renderer.land),x,y,yaw,spot,which,label,st,trail:[[x,y]],lean:0,steer:0,speed:0,total:0,drag:0,spin:0,look:0,tilt:place?.tilt??0,wide:!!place,block:false,phase:0,repaint:-100};
  showRig();caption();$('ridePanel').hidden=false;
  document.body.classList.remove('clear');document.body.classList.add('riding');
  setBikeView(cycle,1);rideHUD();request();
@@ -2655,22 +2799,24 @@ function setBikeView(c,dt){
  const right=R.map((r,i)=>r*Math.cos(c.lean)-Z[i]*Math.sin(c.lean)),up=cross(right,F);
  const origin=up.map((v,i)=>[c.x,c.y,base][i]+v*1.52763);
  c.front=front;c.rear=rear;
- c.basis={bikeRight:right,bikeFront:F,bikeUp:up,bikeOrigin:origin,bikeAngles:[c.steer,c.phase]};
+ c.basis={bikeRight:right,bikeFront:F,bikeUp:up,bikeOrigin:origin,bikeAngles:[c.steer,c.phase],gripRoll:Math.max(0,1-c.pose),hideHands:preferences.hands?0:1};
  const slim=clamp((.91-innerWidth/innerHeight)*2.24,0,1);
  const eye=origin.map((v,i)=>v-(.154+.089*slim)*F[i]-.066*(1.-slim)*up[i]);
  eye[2]+=(c.lift-base)*.8;
+ if(!reduce){for(let i=0;i<3;i++)eye[i]-=F[i]*c.dip;eye[2]+=Math.min(c.dip,0)*.26}
  // At the gate start high enough to read the inscription. Lower the gaze
  // gradually over the first few metres, retaining the user's look offset.
  const progress=clamp(c.total/10,0,1);
  const intro=c.wide?Math.max(0,-customize.landmarks[c.which-firstLandmark].tilt-6):0;
- const tilt=clamp(19.85-11.5*slim+(c.wide?6*slim:0)+c.tilt-c.pitch*35+
-   intro*progress*progress*(3-2*progress),-35,68);
+ const tilt=clamp(18.85-10.75*slim-(reduce?0:c.dip*31)+(c.wide?6*slim:0)+c.tilt-c.pitch*35+
+   intro*progress*progress*(3-2*progress),-35,54);
  const yaw=c.yaw+c.look;
  view=[...direction(yaw,tilt).map((v,i)=>eye[i]+v*18),18,yaw,tilt];
 }
 function integrateRide(c,dt){
  const on=k=>keys.has(k)||Array.from(pedals.values()).includes(k);
  const brake=on(' ')||on('brake'),back=on('s')||on('arrowdown'),power=on('w')||on('arrowup')||stride||performance.now()<coastUntil;
+ pedalPose(c,brake||back&&c.speed>.1||performance.now()<(c.wheelBrake||0),power,dt);
  const axis=Number(on('d')||on('arrowright'))-Number(on('a')||on('arrowleft'));
  const maxTurn=.575/(1+Math.abs(c.speed)*.195);
  const target=clamp(axis+c.drag,-1,1)*maxTurn;
@@ -2703,6 +2849,8 @@ function integrateRide(c,dt){
  setBikeView(c,dt)
 }
 function startMotor(){
+ if(cycle&&(keys.has(' ')||Array.from(pedals.values()).includes('brake')))
+   cycle.wheelBrake=performance.now()+330;
  if(!cycle||rideFrame)return;
  rideTick=performance.now();rideFrame=requestAnimationFrame(rideStep)
 }
@@ -2713,7 +2861,7 @@ function rideStep(t){
  for(let k=0;k<n;k++)integrateRide(cycle,dt/n);
  rideHUD();
  const c=cycle;
- if(Math.abs(c.speed)>.003||Math.abs(c.steer)>.0003||Math.abs(c.lean)>.0003||c.spin||stride||keys.size||pedals.size||Math.abs(c.pitch-clamp(Math.atan2(c.front-c.rear,1.04),-.25,.25))>.001||performance.now()<coastUntil){
+ if(c.pose!==1||c.dip!==0||Math.abs(c.speed)>.003||Math.abs(c.steer)>.0003||Math.abs(c.lean)>.0003||c.spin||stride||keys.size||pedals.size||Math.abs(c.pitch-clamp(Math.atan2(c.front-c.rear,1.04),-.25,.25))>.001||performance.now()<coastUntil){
    request(true);rideFrame=requestAnimationFrame(rideStep)
  }else{request();rideTick=0}
 }
@@ -2743,7 +2891,7 @@ function rideUp(e){
 function scrollBike(x,y){
  if(x){cycle.spin=clamp(cycle.spin+x*1.92,-280,280)}
  if(y<0){cycle.speed=Math.min(6.65,cycle.speed+Math.min(1.6,-y*.008));coastUntil=performance.now()+130}
- if(y>0){coastUntil=0;cycle.speed=Math.max(0,cycle.speed-y*.013)}
+ if(y>0){cycle.wheelBrake=performance.now()+295;coastUntil=0;cycle.speed=Math.max(0,cycle.speed-y*.013)}
  startMotor()
 }
 let bellCtx;
@@ -2796,6 +2944,11 @@ rideSection('从地标出发');
 customize.landmarks.forEach((p,i)=>rideButton(firstLandmark+i,i+1));
 rideSection('校园各处');
 for(let i=0;i<firstLandmark;i++)rideButton(i,i+1);
+
+preferences.changed=()=>{
+  if(cycle)setBikeView(cycle,0);
+  if(mode)request();
+};
 
 // SPDX-License-Identifier: MIT
 // Eye / aim pairs in the same world as the scooter and the Blender assemblies.
