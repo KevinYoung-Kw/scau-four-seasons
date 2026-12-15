@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-JJq9gAVPeBTswXnVS6QCK7+lTxwFgnqDvLtuTwtk5gs=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;self&#x27; https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/ https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/; img-src data: blob:; media-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;;"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172523">
-<link rel="icon" href="data:,"><meta name="referrer" content="no-referrer"><title>五山来信 · 华南农业大学四季漫游 · 小蓝骑行版</title>
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-2FF3SGzwn5uRyqP8xGM3JKY1ZyyAfz+Psnn3cSGnNqI=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;self&#x27; https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/ https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/; img-src data: blob:; media-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;;"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172523">
+<link rel="icon" href="data:,"><meta name="referrer" content="no-referrer"><title>五山来信 · 华南农业大学四季漫游 · 校园骑行版</title>
 <style>/* SPDX-License-Identifier: MIT */
 :root{--x:clamp(24px,4vw,84px);--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;--cream:#fffaf0;--line:#fff5;--thumb:clamp(68px,7.25vw,146px);--foot:calc(var(--thumb)*.61 + 64px + env(safe-area-inset-bottom));color-scheme:dark;font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -303,31 +303,209 @@ h2{font:600 29px/1.2 var(--serif);letter-spacing:.12em}
  .riding #season{top:53%}
 }
 
-#rides h3,#rides #paints{grid-column:1/-1}
+#rides h3,#rides #bikes{grid-column:1/-1}
 #rides h3{font:600 16px var(--serif);letter-spacing:.1em;margin:18px 0 4px}
 #rides h3:first-child{margin-top:2px}
-#paints{display:flex;flex-wrap:wrap;gap:8px}
-#rides #paints button{border:1px solid #becdc740;padding:7px 15px;border-radius:24px;gap:9px;line-height:1.5}
-#rides #paints button::before{content:"";width:16px;height:16px;background:var(--coat);border-radius:50%;box-shadow:inset 0 1px 4px #fff7}
-#rides #paints button[aria-pressed=true]{border-color:currentColor}
-@media(max-width:600px){#rides h3{font-size:15px}#rides #paints button{padding:6px 10px;gap:6px}}
+#bikes{display:flex;flex-wrap:wrap;gap:8px}
+#rides #bikes button{border:1px solid #becdc740;padding:7px 15px;border-radius:24px;gap:9px;line-height:1.5}
+#rides #bikes button::before{content:"";width:16px;height:16px;background:var(--coat);border-radius:50%;box-shadow:inset 0 1px 4px #fff7}
+#rides #bikes button[aria-pressed=true]{border-color:currentColor}
+@media(max-width:600px){#rides h3{font-size:15px}#rides #bikes button{padding:6px 10px;gap:6px}}
 @media(min-width:1131px){.riding #deck{bottom:18px}}
-</style><style>#options{display:grid;justify-items:center;gap:9px;margin:0 auto 20px}
-#options .row,#tiers{display:flex;align-items:center;gap:9px}
-#options .row{flex-wrap:wrap;justify-content:center}
-#tiers,#showHands{border:1px solid #e4f5dd42;background:#06292452;padding:3px;border-radius:24px}
-#tiers{gap:2px}
-#tiers button,#showHands{min-height:32px;font-size:14px;border-radius:20px;letter-spacing:.04em;padding:0 17px;color:#f7f7eb}
-#options #showHands{min-height:40px;padding:0 15px}
-#tiers [aria-pressed=true]{color:#18372f;background:#e8f2df}
-#showHands:before{content:'';height:7px;width:7px;border:1px solid #b1cec0;border-radius:50%}
-#showHands[aria-pressed=true]:before{background:#a4eed5}
-#qualityNote{color:#c8dccd;font-size:12px}
-#settings{position:absolute;z-index:42;top:max(82px,calc(env(safe-area-inset-top) + 60px));right:var(--x);max-width:94vw;padding:18px 14px;border:1px solid #ffffff42;border-radius:20px;background:#102722f2;box-shadow:0 10px 38px #07181533}
-#settings #options{margin:0}
-@media(max-width:390px){#tiers button{padding:0 13px}#showHands{font-size:13px}}
-@media(max-width:350px){#logo svg{display:none}#logo{font-size:16px}}
-@media(max-height:530px){#invite #options{margin-bottom:9px}#invite #qualityNote{display:none}#landing .vista{max-height:20vh}}
+</style><style>/* The road stays clear during the ride. Secondary actions share a single dialog. */
+#tiers{display:flex;align-items:center;gap:2px;border:1px solid #ffffff32;background:#0f2825c9;padding:3px;border-radius:28px}
+#tiers button{height:35px;font-size:14px;border-radius:22px;letter-spacing:.04em;padding:0 20px;color:#f7f7eb;opacity:1}
+#tiers button[aria-pressed=true]{color:#18372f;background:#e8f2df;font-weight:600}
+#invite{display:flex;flex-direction:column;align-items:center;gap:17px}
+#invite #tiers{background:transparent;border-color:transparent;padding:0;gap:24px}
+#invite #tiers button{padding:0 6px 4px;height:36px;border-radius:0;color:#ccdbce;background:transparent;border-bottom:2px solid transparent}
+#invite #tiers [aria-pressed=true]{border-color:#e2c994;color:#fff6db}
+#go{min-width:202px;min-height:48px;font-weight:500}
+#prepare{letter-spacing:.02em;font-variant-numeric:tabular-nums;color:#d0ded5}
+#download{color:#d0ded5}
+#settings{width:min(350px,94vw);max-height:90dvh;box-sizing:border-box;padding:20px 24px;color:#fffdf5;background:#132d29;border:1px solid #ffffff2b;box-shadow:0 12px 70px #07140d60;border-radius:24px;font-size:15px;overscroll-behavior:contain;overflow:auto}
+#settings::backdrop{background:#06141078;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#settings .prefsTop,#settings .prefRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.prefsTop{margin:0 0 14px}.prefsTop h2{font:600 22px var(--serif);letter-spacing:.1em;margin:0}
+#finishPrefs,#auxTools button{border-radius:50%;width:42px;height:42px;background:#ffffff13;color:#f6f5eb}
+#settings button:focus-visible,#invite button:focus-visible{outline:2px solid #ffc979;outline-offset:2px}
+#clockLabel{color:#ffe2aa;font-variant-numeric:tabular-nums}
+#lightTime{margin:4px 0 0;width:100%;height:30px;accent-color:#f6d593;cursor:pointer;touch-action:pan-y}
+#settings .prefRow{margin-top:18px}
+#qualityNote{display:block;text-align:right;font-size:13px;color:#c1d4ca;line-height:1.6;margin-top:6px}
+#showHands{width:48px;height:28px;border:1px solid #ffffff80;border-radius:20px;background:#293e3b;justify-content:start;padding:3px}
+#showHands:after{content:'';display:block;width:20px;height:20px;border-radius:50%;background:#fcf8ec}
+#showHands[aria-checked=true]{background:#bbe8d4;justify-content:end}
+#showHands[aria-checked=true]:after{background:#143c32}
+#auxTools{display:flex;align-items:center;justify-content:space-evenly;gap:10px;margin-top:22px;padding:18px 0 10px;border-top:1px solid #ffffff26}
+#auxTools svg,#auxTools i{width:20px;height:20px;stroke:currentColor;stroke-width:1.7;fill:none}
+body:not(.riding) #auxTools :is(#restart,#ring){display:none}
+#howto{font-size:13px;margin:auto;display:flex;min-height:38px;color:#ddeada}
+.riding :is(#modes,#deck),body:not(.riding) #getOff{display:none!important}
+.riding .tools{gap:6px}
+.riding .tools button,#rideName,#trip,#drivePads button:not([data-key=w]):not(.active){background:#102723d9;border-color:#ffffff40;color:#fffef7}
+.tools #getOff{width:auto;padding:0 15px;font-size:14px}
+#drivePads>div{gap:12px}
+#trip{background:#102723d9;gap:14px;font-variant-numeric:tabular-nums}
+.riding #guide{font-size:12px}
+.riding #credits{font-size:11px;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000}
+#landing{overscroll-behavior:contain}
+#settings [hidden],#landing [hidden]{display:none!important}
+@media(max-width:900px),(max-height:560px){
+ .riding #logo,.riding #guide{display:none!important}
+ body.riding header{justify-content:flex-end;top:max(17px,env(safe-area-inset-top));right:16px;left:auto}
+ .riding .tools button{height:42px;min-width:42px}
+ .riding #grid{width:42px;padding:0}
+ .riding #grid span{display:none}
+ .riding #trail{top:max(17px,env(safe-area-inset-top));left:16px;gap:6px}
+ .riding #atlas{width:76px;height:76px}
+ .riding #rideName{font-size:12px;padding:6px 8px 6px 11px;max-width:150px;min-height:34px;white-space:normal;line-height:1.25}
+ body.riding #ridePanel #trip{right:16px;top:max(68px,calc(51px + env(safe-area-inset-top)));left:auto;bottom:auto;gap:10px;padding:7px 11px;border-radius:16px;font-size:12px;height:auto}
+ #trip #rate{font-size:24px}
+ #trip #ascent{padding-left:10px;min-width:50px}
+ .riding #credits{left:auto;right:16px;bottom:max(7px,env(safe-area-inset-bottom))}
+ .riding #drivePads>div{bottom:calc(36px + env(safe-area-inset-bottom));gap:8px}
+ .riding #drivePads .byhand{left:16px}
+ .riding #drivePads .byfoot{right:16px}
+ .riding #drivePads button[data-key]{width:48px;height:48px}
+ .riding #drivePads .byfoot :is([data-key=w],[data-key=brake]){width:56px;height:56px}
+}
+@media(max-width:390px){
+ #tiers button{padding:0 15px}#settings{padding:16px}
+ body.riding #ridePanel #trip{gap:7px;padding:7px 9px}
+ .riding #drivePads>div{gap:6px}
+ .riding #drivePads button[data-key]{width:44px;height:44px}
+ .riding #drivePads .byfoot :is([data-key=w],[data-key=brake]){width:51px;height:51px}
+}
+@media(max-width:355px){
+ body.riding #ridePanel #trip{right:10px}
+ .riding #trail{left:10px}
+ .riding #rideName{max-width:115px}
+ #logo svg{display:none}#logo{font-size:16px}
+}
+@media(max-height:530px){
+ #landing .arrival{padding:10px 0}#landing .vista{max-height:20vh}#landing .arrival strong{font-size:24px;margin:5px 0}
+ #landing #invite{margin-top:7px;gap:8px}#invite #go{min-height:40px;padding:7px 16px}
+ #landing #prepare{margin:5px 0}
+ .riding #drivePads>div{bottom:calc(25px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+@media (max-width:690px),(max-height:500px){
+ .riding #credits{font-size:10px;line-height:1.4}
+}
+@media(max-width:360px){
+ .riding #trail{gap:4px}
+ .riding #atlas{width:65px;height:65px}
+ .riding #drivePads .byfoot{right:10px}
+ .riding #drivePads .byhand{left:10px}
+}
+@media(max-height:530px){#landing{align-items:safe center}}
+#gear:focus-visible,#getOff:focus-visible,#grid:focus-visible,#settings :focus-visible{outline:3px solid #ffe1a7;outline-offset:2px;box-shadow:0 0 0 5px #17342b}
+/* SPDX-License-Identifier: MIT */
+#projectLinks{display:flex;align-items:center;gap:8px;white-space:nowrap}
+#projectLinks a{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:13px;color:#d7e4d9;padding:0 8px;min-height:40px;text-decoration:none}
+#projectLinks a:hover,#projectLinks a:focus-visible{color:#fff1c7;text-decoration:underline;text-underline-offset:5px}
+#projectLinks svg{color:#efcf8c}
+#projectLinks #download:before{content:"";height:12px;border-left:1px solid #ebf3e24f;margin:0 9px 0 -13px}
+#seasonDock{position:absolute;z-index:3;right:max(16px,env(safe-area-inset-right));top:47%;transform:translateY(-50%);display:flex;flex-direction:row-reverse;align-items:center;gap:6px}
+#seasonSwitch,#seasonDock #season,#drivePads .rideExtras{border:1px solid #ffffff47;border-radius:28px;background:#102723dc;color:#fffdf2;box-shadow:0 2px 9px #061b1817;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#seasonSwitch{height:46px;min-width:50px;padding:0 11px 0 6px;gap:3px;font:600 18px/1 var(--serif)}
+#seasonSwitch svg{opacity:.88;transition:transform .17s}
+#seasonSwitch[aria-expanded=true] svg{transform:rotate(180deg)}
+#seasonSwitch[aria-expanded=true] span,.clear #seasonDock,#seasonDock #season[hidden]{display:none!important}
+#seasonSwitch[aria-expanded=true]{padding:0;min-width:46px}
+#seasonDock #season{position:static;transform:none;flex-direction:row;padding:3px;animation:showSeasons .16s ease-out}
+#seasonDock #season button{width:44px;height:44px;opacity:1;border-radius:100%;font-size:17px}
+#seasonDock #season button:before{display:none}
+#seasonDock #season button[aria-pressed=true]{background:var(--cream);color:#183029}
+#seasonDock #season button:focus-visible{outline-offset:-3px}
+@media(hover:hover){#seasonSwitch:hover,#seasonDock #season button:not([aria-pressed=true]):hover{background:#31534d}}
+@keyframes showSeasons{from{transform:translateX(8px);opacity:0}to{transform:none;opacity:1}}
+#drivePads .rideExtras{right:calc(var(--x) + 152px);bottom:58px;gap:1px;padding:1px}
+#drivePads .rideExtras:after{content:"";position:absolute;height:15px;left:50%;width:1px;background:#ffffff38;pointer-events:none}
+body.riding #drivePads .rideExtras :is(#ring,#restart){position:static;background:transparent;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;width:43px;height:43px}
+body.riding #drivePads .rideExtras button:active{background:#ffffff30}
+#drivePads .rideExtras svg{width:20px;height:20px}
+#stick{pointer-events:auto;position:relative;touch-action:none;-webkit-touch-callout:none;user-select:none;width:clamp(94px,min(28vw,32vh),122px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#10272385 34%,#153535ab);border:1px solid #ffffff8c;box-shadow:0 2px 12px #05161228;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);cursor:grab}
+#stick>*{pointer-events:none}
+#stick svg{position:absolute;inset:0;width:100%;height:100%;stroke-width:2.2;stroke:#fffdf1}
+#nub{position:absolute;width:40%;height:40%;left:30%;top:30%;background:#e2f5f1;border:1px solid #fffe;box-shadow:0 2px 9px #081b2470;transition:transform .13s ease-out;border-radius:50%}
+#stick.held{cursor:grabbing;border-color:#e2f8ff}
+#stick.held #nub{transition:none;background:#b8eeff}
+#drivePads .byfoot button[data-key] span{display:block;line-height:1.3;font-weight:500}
+#drivePads .byfoot button[data-key]{touch-action:none}
+#drivePads .byfoot button.active{transform:scale(.95);transition:transform .08s}
+@media(min-width:901px) and (min-height:561px){
+ #seasonDock{right:var(--x)}
+}
+@media(max-width:900px),(max-height:560px),(pointer:coarse){
+ body.riding{--pad-left:max(18px,calc(env(safe-area-inset-left) + 8px));--pad-right:max(18px,calc(env(safe-area-inset-right) + 8px));--pad-base:calc(37px + env(safe-area-inset-bottom))}
+ body.riding #drivePads .byhand{left:var(--pad-left);bottom:var(--pad-base)}
+ body.riding #drivePads .byfoot{right:var(--pad-right);bottom:var(--pad-base);gap:12px}
+ body.riding #drivePads .byfoot button[data-key]{width:60px;height:60px}
+ body.riding #drivePads .rideExtras{right:calc(var(--pad-right) + 20px);bottom:calc(var(--pad-base) + 72px);gap:1px}
+ body.riding #trail{left:var(--pad-left)}
+ body.riding header,body.riding #ridePanel #trip,body.riding #credits{right:var(--pad-right)}
+ #seasonDock{right:max(12px,calc(env(safe-area-inset-right) + 5px))}
+}
+@media(max-height:530px) and (orientation:landscape){
+ body.riding{--pad-base:max(26px,calc(13px + env(safe-area-inset-bottom)));--pad-left:max(26px,calc(env(safe-area-inset-left) + 8px));--pad-right:max(26px,calc(env(safe-area-inset-right) + 8px))}
+ body.riding #drivePads .rideExtras{right:calc(var(--pad-right) + 145px);bottom:calc(var(--pad-base) + 7px)}
+ body.riding #drivePads .byfoot{gap:10px}
+ #seasonDock{top:50%}
+ .riding #credits{bottom:4px}
+}
+@media(pointer:coarse) and (min-width:901px) and (min-height:561px){
+ body.riding #ridePanel #trip{left:auto;right:var(--x);top:86px;bottom:auto}
+ .riding #guide{display:none}
+ body.riding header,body.riding #ridePanel #trip,body.riding #credits{right:max(var(--x),env(safe-area-inset-right))}
+}
+@media(max-width:360px){
+ body.riding{--pad-left:12px;--pad-right:12px}
+ body.riding #drivePads .byfoot button[data-key]{width:54px;height:54px}
+ body.riding #drivePads .rideExtras{right:calc(var(--pad-right) + 14px);bottom:calc(var(--pad-base) + 64px)}
+ #projectLinks a{font-size:12px}
+}
+@media (orientation:portrait) and (max-width:650px){
+ body.riding{--pad-base:calc(28px + env(safe-area-inset-bottom))}
+ body.riding #drivePads .rideExtras{right:var(--pad-right);bottom:max(25vh,calc(var(--pad-base) + 85px))}
+ #stick{width:clamp(88px,26vw,116px)}
+ .riding #credits{bottom:calc(5px + env(safe-area-inset-bottom))}
+}
+#bikeStatus{grid-column:1/-1;color:#f8dfa8;font-size:14px}
+#bikeStatus:empty{display:none}
+#rides #bikes button{min-height:44px;min-width:96px}
+#rides #bikes button[aria-pressed=true]{background:#e8f2df;color:#15352d}
+#dragModes,.dayCtrl{display:flex;align-items:center;gap:8px}
+#dragModes{border:1px solid #ffffff32;border-radius:28px;background:#0f2825c9;padding:3px;gap:2px}
+#dragModes button{height:35px;min-width:70px;padding:0 20px;font-size:14px;letter-spacing:.04em;border-radius:21px;color:#f7f7eb}
+#dragModes [aria-pressed=true]{background:#e8f2df;color:#18372f;font-weight:600}
+#flow{background:#ffffff17;border-radius:50%;width:38px;height:38px}
+#flowNote{color:#c1d4ca;font-size:13px}
+#settings .prefsTop+.prefRow{margin-top:0}
+#settings .prefsTop{margin-bottom:8px}
+@media(max-width:390px){#dragModes button{padding:0 15px;min-width:0}}
+@media(max-height:540px){
+ #settings{padding:12px 18px;max-height:96dvh}
+ #settings .prefRow{margin-top:10px}
+ #settings #auxTools{padding-top:10px;margin-top:12px}
+}
+#rideName:before{content:"";background:var(--vehicle,#299fff);width:8px;height:8px;border:1px solid #fff8;border-radius:50%;flex:none;margin-right:2px}
+@media(max-height:540px) and (min-width:620px){
+ #settings{width:min(620px,95vw)}
+ #settings[open]{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;align-items:center}
+ #settings .prefsTop{grid-area:1/1/2/3;margin:0}
+ #settings .prefsTop+.prefRow{grid-area:2/1}
+ #settings #lightTime{grid-area:3/1}
+ #settings #flowNote{grid-area:4/1;align-self:start}
+ #settings #graphics{grid-area:2/2}
+ #settings #qualityNote{grid-area:3/2;margin:0;align-self:start}
+ #settings .prefRow:has(#dragLabel){grid-area:4/2;margin-top:0}
+ #settings .prefRow:has(#showHands){grid-area:5/2}
+ #settings #auxTools{grid-area:5/1;padding:0;margin:0;border:0}
+ #settings #howto{grid-area:6/1/7/3}
+}
 </style></head>
 <body>
 <div id="scene">
@@ -345,32 +523,49 @@ h2{font:600 29px/1.2 var(--serif);letter-spacing:.12em}
  </button>
  <nav aria-label="浏览模式" id="modes"><button id="photos" aria-pressed="true"><i data-i="overview"></i>全校鸟瞰</button><button id="map" aria-pressed="false"><i data-i="cube"></i>景点漫游</button></nav>
  <div class="tools">
- <button id="grid" aria-label="景点目录" title="景点目录"><i data-i="grid"></i><span>目录</span></button>
- <button id="gear" aria-expanded="false" aria-controls="settings" title="画质与手部" aria-label="画质与手部"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h3m5 0h8M4 12h9m5 0h2M4 18h4m5 0h7"/><circle cx="9.5" cy="6" r="2.2"/><circle cx="15.5" cy="12" r="2.2"/><circle cx="10.5" cy="18" r="2.2"/></svg></button>
+ <button id="getOff" type="button" title="下车步行">下车</button><button id="grid" aria-label="景点目录" title="景点目录"><i data-i="grid"></i><span>目录</span></button>
+ <button id="gear" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings" title="光照、画质与声音" aria-label="漫游设置"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h3m5 0h8M4 12h9m5 0h2M4 18h4m5 0h7"/><circle cx="9.5" cy="6" r="2.2"/><circle cx="15.5" cy="12" r="2.2"/><circle cx="10.5" cy="18" r="2.2"/></svg></button>
 <button id="sound" aria-pressed="false" title="播放音乐" aria-label="播放音乐"><i data-i="quiet"></i></button>
  <button id="fullscreen" title="全屏" aria-label="全屏"><i data-i="screen"></i></button>
  </div>
-</header><aside hidden id="settings" aria-label="画质与手部"></aside>
-<div id="season" aria-label="切换季节"><button>春</button><button>夏</button><button>秋</button><button>冬</button></div>
+</header><dialog id="settings" aria-labelledby="prefsTitle">
+ <div class="prefsTop"><h2 id="prefsTitle">漫游设置</h2><button id="finishPrefs" type="button" aria-label="关闭设置"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+ <div class="prefRow"><label for="lightTime">日照时间</label><div class="dayCtrl"><span id="clockLabel"></span><button id="flow" type="button" aria-label="暂停时间"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button></div></div>
+ <input id="lightTime" min="450" max="1020" step="1" type="range" aria-label="日照时间">
+ <div id="flowNote"></div>
+ <div class="prefRow"><span id="dragLabel">骑行滑动</span><div id="dragModes" role="group" aria-labelledby="dragLabel"><button id="lookMode" type="button">环顾</button><button id="turnMode" type="button">转向</button></div></div>
+ <div class="prefRow" id="graphics"><span>画质</span></div>
+ <span id="qualityNote"></span>
+ <div class="prefRow"><span>骑行时显示双手</span><button type="button" id="showHands" role="switch" aria-label="骑行时显示双手" aria-checked="true"></button></div>
+ <div id="auxTools"></div>
+ <button type="button" id="howto">操作说明与资料　↗</button>
+</dialog>
+
+<aside id="seasonDock" aria-label="四季">
+ <button type="button" id="seasonSwitch" aria-controls="season" aria-expanded="false" aria-label="切换季节">
+  <svg width="12" height="16" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 4-4 4 4 4"/></svg><span>春</span>
+ </button>
+ <div id="season" role="group" aria-label="切换季节" hidden><button>春</button><button>夏</button><button>秋</button><button>冬</button></div>
+</aside>
 <div id="deck" class="onlyMap">
  <nav id="rigs" aria-label="漫游镜头">
   <button id="orbit" title="环绕景点 (1)" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M18 6C12 3 2 6 2 12s10 9 17 5c4-2 4-6 1-8M15 7l4-.5-.6-4"/></svg>环绕</button>
   <button id="walk" title="在当前景点步行 (2)" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="m5 13 2-4 5-2 4 5 4 1m-8-6-2 7 5 3 1 5m-6-8-2 5-4 2"/></svg>步行</button>
   <button id="fly" title="从当前位置自由飞行 (3)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m2 11 19-8-7 19-3-9-9-2Zm9 2L21 3"/></svg>飞行</button>
-  <button id="ride" title="骑小蓝，或在骑行时切换起点 (4)" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="5.3" cy="16.5" r="3.6"/><circle cx="18.7" cy="16.5" r="3.6"/><path d="M3 10h6l2 6.5h2L17 8h-3m-3 8.5H5.5L8 10m11 6.5L16 5h-3"/></svg>骑小蓝</button>
+  <button id="ride" title="骑车，或在骑行时切换起点 (4)" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="5.3" cy="16.5" r="3.6"/><circle cx="18.7" cy="16.5" r="3.6"/><path d="M3 10h6l2 6.5h2L17 8h-3m-3 8.5H5.5L8 10m11 6.5L16 5h-3"/></svg>骑车</button>
  </nav>
  <button id="daylight" title="调整广州日照时间" aria-label="调整广州日照时间" aria-expanded="false" aria-controls="solar"><i data-i="sun"></i><span id="readout">15:40</span></button>
  <div id="solar" hidden>
  <label for="hour">五山日照 <output id="altitude"></output></label>
- <input type="range" min="450" max="1020" value="940" step="5" id="hour">
+ <input type="range" min="450" max="1020" value="940" step="1" id="hour">
  <div><button data-time="480">晨光</button><button data-time="745">正午</button><button data-time="940">午后</button><button data-time="1010">斜阳</button></div>
  </div>
 </div>
 <!-- SPDX-License-Identifier: MIT -->
-<section id="ridePanel" aria-label="小蓝骑行" hidden>
+<section id="ridePanel" aria-label="骑行中，当前车辆小蓝" hidden>
  <div id="trail">
-  <button id="atlas" title="更换起点和车漆" aria-label="地图，选择起点和车漆"><canvas id="rmap" width="300" height="300"></canvas></button>
-  <button id="rideName" title="更换起点和车漆"><span id="rideCaption"></span><i data-i="next"></i></button>
+  <button id="atlas" title="更换起点和车辆" aria-label="地图，选择起点和车辆"><canvas id="rmap" width="300" height="300"></canvas></button>
+  <button id="rideName" title="正在骑小蓝，点此换车或选择起点"><span id="rideCaption"></span><i data-i="next"></i></button>
  </div>
  <div id="trip"><span id="ascent" title="与起点的相对高度"><span>相对起点</span><b id="slope">0.0 m</b></span>
   <div><strong id="rate">0</strong><span id="rateUnit">km/h</span></div>
@@ -378,15 +573,18 @@ h2{font:600 29px/1.2 var(--serif);letter-spacing:.12em}
  </div>
  <div id="drivePads">
   <div class="byhand">
-   <button data-key="a" title="左转 (A)" aria-label="左转"><i data-i="prev"></i></button>
-   <button data-key="d" title="右转 (D)" aria-label="右转"><i data-i="next"></i></button>
+   <div id="stick" role="group" aria-label="骑行摇杆，上推前进，下拉倒车，左右转向。键盘可用方向键。">
+    <svg aria-hidden="true" viewBox="0 0 100 100"><path d="m44 16 6-6 6 6M44 84l6 6 6-6M16 44l-6 6 6 6M84 44l6 6-6 6"/></svg>
+    <div id="nub"></div>
+   </div>
   </div>
-  <div class="byfoot">
+  <div class="rideExtras" role="group" aria-label="骑行工具">
    <button id="restart" title="回到骑行起点 (R)" aria-label="回到骑行起点"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/></svg></button>
    <button id="ring" title="按铃 (B)" aria-label="按铃"><svg viewBox="0 0 24 24"><path d="M4 16h16l-2-3V9a6 6 0 0 0-12 0v4l-2 3Zm6 3q2 3 4 0M12 2v1"/></svg></button>
-   <button data-key="s" title="按住倒车" aria-label="按住倒车"><svg viewBox="0 0 24 24"><path d="m5 8 7 7 7-7M5 19h14"/></svg><span>倒车</span></button>
+  </div>
+  <div class="byfoot">
    <button data-key="brake" title="按住刹车 (空格)" aria-label="刹车"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9.5 9v6m5-6v6"/></svg><span>刹车</span></button>
-   <button data-key="w" title="按住加速 (W)" aria-label="按住加速"><svg viewBox="0 0 24 24"><path d="m5 17 7-7 7 7M5 11l7-7 7 7"/></svg><span>加速</span></button>
+   <button data-key="w" title="按住油门 (W)" aria-label="按住油门"><svg viewBox="0 0 24 24"><path d="m5 17 7-7 7 7M5 11l7-7 7 7"/></svg><span>油门</span></button>
   </div>
  </div>
  <div id="haltNote">前方受阻　转向或按 S 退车</div>
@@ -422,14 +620,17 @@ h2{font:600 29px/1.2 var(--serif);letter-spacing:.12em}
  <div id="rides" hidden></div><div id="catalog"></div>
  <article id="info">
   <h3>华南农业大学 · 广州五山</h3>
-  <p>从华农牌坊出发，穿过门洞，去找你记忆中的那段路。点左上角的小地图，可以换车漆，也可以把车停到另一座地标前。</p>
-  <h3>骑上小蓝</h3>
-  <p>点左上角小地图或地名选择起点。右上角的调节按钮可以换画质、隐藏双手。按 W 或 ↑ 加速，A / D 或 ← / → 转向，空格刹车，S 或 ↓ 刹停后退。R 回到起点，B 响铃。拖动转向，右键拖动暂时环顾。长按画面向前骑，手机也能同时按住方向键和加速键，按住倒车键后退。点一下画面可收起控件。</p>
-  <p>按 4 可从步行处上车。再次点「骑小蓝」切换路线起点。目录上方的十二个地点可切换远近景。旅程使用五山本地坐标，借助网页可通行区域和前后轮高程模拟转向和过坎。地形和路权有简化，请勿作为现场导航。</p>
+  <p>从华农牌坊出发，穿过门洞，去找你记忆中的那段路。点左上角的小地图，可以换车，也可以把车停到另一座地标前。</p>
+  <p>还记得哪条小路？<a href="https://github.com/KevinYoung-Kw/scau-four-seasons" target="_blank" rel="noopener noreferrer">在 GitHub 上点个 Star ↗</a>，也欢迎来补一段路，或者给小黄和小蓝添个新玩法。</p>
+  <h3>骑行操作</h3>
+  <p>手机上，左手推摇杆，前进、倒车或左右转弯。右手按住油门或刹车。左右滑动看路边，松手看回前方。想用手指控制车头，可在设置里把「滑动画面」改为「转向」。</p>
+  <p>电脑上，W 加速，S 倒车，A 和 D 转向，空格刹车。按 R 回到起点，按 B 响铃。拖动画面环顾，或按住 Q 看左边、E 看右边。松开回正。右键拖动随时可以环顾。</p>
+  <p>点右侧的季节换景，右上角的设置可以暂停时间、调整画质或隐藏双手。轻点路面或按 H 隐藏操作界面，再点恢复。</p>
+  <p>按 4 可从步行处上车。点小地图或按 4 换车和起点。目录上方的十二个地点可切换远近景。旅程使用五山本地坐标，借助网页可通行区域和前后轮高程模拟转向和过坎。地形和路权有简化，请勿作为现场导航。</p>
   <h3>如何漫游</h3>
   <p>向右拖或横向滚动向右看。竖向滚动或双指捏合控制距离，右键或 Shift 拖动可平移。数字键 1、2、3 切换环绕、步行和飞行。步行从景点附近的地面出发，飞行保留当前视角。长按画面持续前进，拖动转向，松手停下。WASD 移动，按住 Shift 加速，飞行时用 Q 降低、E 升高，或用双指上下滑动升降。点太阳可调日照时间。点地标或目录跳转，点「全校鸟瞰」返回鸟瞰。环绕显示距目标的距离，飞行显示距地形高度。点画面隐藏界面，再点恢复。环绕时左右方向键换景，步行和飞行时方向键控制朝向，空格自动游览。</p>
   <p>校区位置采用以东经 113.353°、北纬 23.160° 为原点的局部米制坐标。地形、部分建筑高度、立面与种植点为近似复原，季节为代表性物候，非实测导航数据。</p>
-  <h3>五山地形 · R74</h3><p>骑行仪表显示相对起点的高差。网页版采用 R74 地形修正，保留原版道路细节，桥上下层、建筑基座与水岸仍有简化。地形参考 Copernicus DEM 和校道资料，结合 <a href="https://zenodo.org/records/15689805" rel="noreferrer" target="_blank">GEDTM30 v1.1</a>（Yufeng Ho、Tom Hengl，OpenGeoHub，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>）重采样并修正。高差是模型估计，非现场测绘。<a href="https://github.com/KevinYoung-Kw/scau-four-seasons" target="_blank" rel="noreferrer">查看开源项目 ↗</a></p><h3>制作与资料</h3>
+  <h3>五山地形 · R74</h3><p>骑行仪表显示相对起点的高差。网页版采用 R74 地形修正，保留原版道路细节，桥上下层、建筑基座与水岸仍有简化。地形参考 Copernicus DEM 和校道资料，结合 <a href="https://zenodo.org/records/15689805" rel="noreferrer" target="_blank">GEDTM30 v1.1</a>（Yufeng Ho、Tom Hengl，OpenGeoHub，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>）重采样并修正。高差是模型估计，非现场测绘。</p><h3>制作与资料</h3>
   <p>音乐《过湖的风》为本地合成器乐。校名题字权利归原权利人。本作品为独立数字重建实验。</p>
   <p>地图数据 © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL 1.0<br>建筑补充数据 · Shi 等，East Asian Buildings，CC BY 4.0 / Overture Maps。材质 · Poly Haven，CC0，含 grass_ground、asphalt_02、Chinese Hackberry Bark、Kloofendal 38d、Qwantani Late Afternoon。<br>Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.</p>
  </article>
@@ -467,14 +668,10 @@ h2{font:600 29px/1.2 var(--serif);letter-spacing:.12em}
   <strong>五山来信</strong>
   <small>华南农业大学 · 四季漫游</small>
   <div id="invite"><div id="options">
- <div class="row">
-  <div id="tiers" role="group" aria-label="渲染画质">
-   <button id="qualityLow" type="button">普通</button>
-   <button id="qualityHigh" type="button">精细</button>
-  </div>
-  <button id="showHands" type="button" title="切换骑行时的手部模型">显示双手</button>
+ <div id="tiers" role="group" aria-label="渲染画质">
+  <button id="qualityLow" type="button">普通</button>
+  <button id="qualityHigh" type="button">精细</button>
  </div>
- <span id="qualityNote"></span>
 </div>
 
    <button type="button" id="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="22" height="22" aria-hidden="true"><circle cx="5" cy="17" r="3.3"/><circle cx="19" cy="17" r="3.3"/><path d="M5 17l4-8 3.2 8H5L15.7 9M19 17l-4-12h-4M6 9h6"/></svg>开始骑行<span aria-hidden="true">→</span></button>
@@ -487,9 +684,12 @@ h2{font:600 29px/1.2 var(--serif);letter-spacing:.12em}
     <g class="spring"><path d="M9 20l4-9h11l3 8h7l3-10-2-4h-5m7 4 5 15M16 24h19l2-4" stroke-linejoin="round" stroke-width="2.7" stroke="#75d3fc"/><path d="M12 10h12m13-4 3-1"/></g>
    </svg>
   </div>
-  <span id="prepare" role="status">骑上小蓝，沿着校道看看五山</span>
+  <span id="prepare" role="status">骑上车，沿着校道看看五山</span>
   <div id="retry" hidden><button type="button">重新载入</button></div>
-  <a id="download" href="https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/ride-v1.0.0/wushan-ride.html" target="_blank" rel="noreferrer">下载离线版 ↗</a>
+  <nav id="projectLinks" aria-label="项目链接">
+   <a id="repository" href="https://github.com/KevinYoung-Kw/scau-four-seasons" target="_blank" rel="noopener noreferrer" title="打开 GitHub 仓库，点 Star 收藏五山来信"><svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3 6.5 7 .9-5 5 .9 7-5.9-3.2-6 3.2 1-7-5-5 7-.9Z"/></svg>在 GitHub 关注项目</a>
+   <a id="download" href="https://kevinyoung-kw.github.io/scau-four-seasons/wushan-ride.zip" download="wushan-ride.zip" rel="noreferrer">下载离线版 ↓</a>
+  </nav>
  </div>
 </div>
 <style>
@@ -555,7 +755,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  -->
-<script>const directManifest={"sources": ["https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/", "https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/"], "files": {"land": {"path": "web/assets/campus.gz", "size": 573215, "sha256": "e3c7477b2fe649fdcc75cf6717f5112d61550b7c704a9d3cfdcd87660a8c196f", "pack": "data/e3c7477b2fe649fdcc75cf67.bin"}, "ambientTex": {"path": "web/assets/ao.webp", "size": 769626, "sha256": "4c00dadcfa52cf6ea088e70873364900197fc48946e7b7635b06f387e3fbf93b", "pack": "data/4c00dadcfa52cf6ea088e708.bin"}, "shoots": {"path": "web/assets/shoots.gz", "size": 74511, "sha256": "50b971788b1cc1ba99601271d64066c30cb616253e3a67ea1ea70d7915f6d103", "pack": "data/50b971788b1cc1ba99601271.bin"}, "leafTex": {"path": "web/assets/leaf.webp", "size": 38552, "sha256": "e06f6f206088326e530888d8514beb92b73cf3d360028f301de9cff45a1107a5", "pack": "data/e06f6f206088326e530888d8.bin"}, "bloomTex": {"path": "web/assets/flower.webp", "size": 40848, "sha256": "36a2bb296262988754a2a85824dd60e9ef3424964bb8a9b6f90609073c6153e6", "pack": "data/36a2bb296262988754a2a858.bin"}, "ground": {"path": "web/assets/area.bin.gz", "size": 649414, "sha256": "a3f7f3554b02cb6f57b68be390b7a4e0f2db68647da07d60fbeafd07ea91cb7c", "pack": "data/a3f7f3554b02cb6f57b68be3.bin"}, "built": {"path": "web/assets/sites.bin.gz", "size": 334545, "sha256": "b3a7dc3c215fa1eefc001943f5969ddd55ea1da946a5330078db6d16c8cd65fe", "pack": "data/b3a7dc3c215fa1eefc001943.bin"}, "fine": {"path": "web/assets/details.bin.gz", "size": 1474015, "sha256": "0ea0f571fb0302a25481452e07268f3a0be98c6c0c62b85feb169e37211fa56f", "pack": "data/0ea0f571fb0302a25481452e.bin"}, "pond": {"path": "web/assets/pond.bin.gz", "size": 1038074, "sha256": "b7c4f047fdf77cefa5bc639bd2e4deb040ca9dbc895553447079709d219a5f7d", "pack": "data/b7c4f047fdf77cefa5bc639b.bin"}, "walls": {"path": "web/assets/walls.bin.gz", "size": 1936123, "sha256": "e6a3a09b4fed21b5ddfc4a536fcfc4c1aa00f4a91dbc9eb27bf63c708adc1ec5", "pack": "data/e6a3a09b4fed21b5ddfc4a53.bin"}, "life": {"path": "web/assets/life.bin.gz", "size": 3678468, "sha256": "dfabacc0e39696f776690966f3d80fd3987ce4739505e3f22a6a383dd4782055", "pack": "data/dfabacc0e39696f776690966.bin"}, "shore": {"path": "web/assets/shore.bin.gz", "size": 785683, "sha256": "54fa107b4cb8b40c03b355057be4b61d460cc59fa9545cf8f2615a74329b700f", "pack": "data/54fa107b4cb8b40c03b35505.bin"}, "colorTex": {"path": "web/assets/color.webp", "size": 277662, "sha256": "74e9edda43251e097d7de7a772d86341b93a154fd892566fe088c132a20a5af8", "pack": "data/74e9edda43251e097d7de7a7.bin"}, "bumpTex": {"path": "web/assets/bump.webp", "size": 457002, "sha256": "44a9ebd4b2271e7e2c260e0fe2c6bda9f79c12b4e5b33a68c671f748e5ff0381", "pack": "data/44a9ebd4b2271e7e2c260e0f.bin"}, "barkTex": {"path": "web/assets/bark.webp", "size": 20894, "sha256": "420a770b76df7c76993c6e83f1bf1b3d8b70f45a4644492ed285c03f2d1281c5", "pack": "data/420a770b76df7c76993c6e83.bin"}, "dayTex": {"path": "web/assets/day.webp", "size": 87792, "sha256": "ad827b2bae20fd6e917981068d365d003a00da1f4e00e51a4a39232fed1dc0eb", "pack": "data/ad827b2bae20fd6e91798106.bin"}, "duskTex": {"path": "web/assets/dusk.webp", "size": 24740, "sha256": "4167eee81420203ae4da1ea917d51b90b1d1452c607d0943bad6989aab87dfde", "pack": "data/4167eee81420203ae4da1ea9.bin"}, "forest": {"path": "web/assets/forest.gz", "size": 192674, "sha256": "a51dd6a86a8e0651533d9faeefa748fe287539435d816555e2a1a6326678857c", "pack": "data/a51dd6a86a8e0651533d9fae.bin"}, "guideMap": {"path": "web/assets/plan.webp", "size": 54856, "sha256": "3b76acd01a911638ff142efd3341b9eeb3bde4c9901a07b4e54704622dfa4d73", "pack": "data/3b76acd01a911638ff142efd.bin"}, "blue": {"path": "web/assets/blue.bin.gz", "size": 478427, "sha256": "9b05b38c504d76c9d9e48a6113096f6aa47c4d89b59fda9760101e666884740e", "pack": "data/9b05b38c504d76c9d9e48a61.bin"}, "streets": {"path": "web/assets/streets.bin.gz", "size": 2472298, "sha256": "8903be13416210b23071ec73b5d4e3eaf91ff24ef596a569b0a30950074907b3", "pack": "data/8903be13416210b23071ec73.bin"}, "urban": {"path": "web/assets/urban.bin.gz", "size": 888465, "sha256": "23c24f0a10e56e5927f096395b677c45b31504359d2fdc6e22dafa506aa76f9b", "pack": "data/23c24f0a10e56e5927f09639.bin"}, "urban_near": {"path": "web/assets/urban_near.bin.gz", "size": 2232928, "sha256": "e76a42e44d6f7a15f28728244c973b2a6fe6734212de32a4471e49266869a8a3", "pack": "data/e76a42e44d6f7a15f2872824.bin"}, "tune": {"path": "web/assets/lake.m4a", "size": 1878701, "sha256": "68bca08873c62e78dec9b07ba50909992c7b86d0b6e995c5e456dbdadb7dbaad", "pack": "data/68bca08873c62e78dec9b07b.bin"}, "thumb.1": {"path": "web/assets/thumbs/1.webp", "size": 6228, "sha256": "73b7f619e85b3467b4166a49aa5e607dc64c1c1a92a20aeaa13d6d94294451b7", "pack": "data/73b7f619e85b3467b4166a49.bin"}, "thumb.2": {"path": "web/assets/thumbs/2.webp", "size": 3628, "sha256": "29d9761f40471f2e3bb5e8ad3e558189284f13a27a3c88fd39051746244638f9", "pack": "data/29d9761f40471f2e3bb5e8ad.bin"}, "thumb.3": {"path": "web/assets/thumbs/3.webp", "size": 6162, "sha256": "6778e2dc232a926a13e6c29959078d384f70f310be690a009fb0e7582c864888", "pack": "data/6778e2dc232a926a13e6c299.bin"}, "thumb.4": {"path": "web/assets/thumbs/4.webp", "size": 6690, "sha256": "48d214a49d9e9485eaa26ef604a160029f8ab02cb2eee27eacf2875cbdb54b52", "pack": "data/48d214a49d9e9485eaa26ef6.bin"}, "thumb.5": {"path": "web/assets/thumbs/5.webp", "size": 6556, "sha256": "e6780d3c8ccaf4cfc2be58cc84462ca57892fda30cc1923b597deb677a181a06", "pack": "data/e6780d3c8ccaf4cfc2be58cc.bin"}, "thumb.6": {"path": "web/assets/thumbs/6.webp", "size": 10510, "sha256": "40b591c925b843eff3eed5dc89ae48fc71efe595624b634df9cd7ef7ffa8f864", "pack": "data/40b591c925b843eff3eed5dc.bin"}, "thumb.7": {"path": "web/assets/thumbs/7.webp", "size": 4944, "sha256": "7dffe4742b013a8fe6c523c6c86153f84df46aa121c17e86f76b8974bc68f210", "pack": "data/7dffe4742b013a8fe6c523c6.bin"}, "thumb.8": {"path": "web/assets/thumbs/8.webp", "size": 9762, "sha256": "910a0cbe1a7844e8e0b1ad6d108bbdf1349bfa1f9f01ebc06541324c9aea1c16", "pack": "data/910a0cbe1a7844e8e0b1ad6d.bin"}, "thumb.9": {"path": "web/assets/thumbs/9.webp", "size": 10244, "sha256": "e0960a02f3911daa501986d2d5c886a3596129c19a9d3e4b01c91534381d8464", "pack": "data/e0960a02f3911daa501986d2.bin"}, "thumb.10": {"path": "web/assets/thumbs/10.webp", "size": 8868, "sha256": "745dfd78110ffe505b191409de9337562f6b01f09f5931680323e66487271d9d", "pack": "data/745dfd78110ffe505b191409.bin"}, "thumb.11": {"path": "web/assets/thumbs/11.webp", "size": 2536, "sha256": "897549293555221df324d128c943f2e83572f425630dade2d6ff63a0f3f98044", "pack": "data/897549293555221df324d128.bin"}, "thumb.12": {"path": "web/assets/thumbs/12.webp", "size": 3802, "sha256": "c678bfdf265a885169765c07dda5a0165fe6aea7b56de11fc3b04ef0ba1f9a17", "pack": "data/c678bfdf265a885169765c07.bin"}, "thumb.13": {"path": "web/assets/thumbs/13.webp", "size": 7246, "sha256": "6dcf88c5cbae52a3a21465b3bba4acd3ae0f3c4a6f69cc1438ab52fa91a83678", "pack": "data/6dcf88c5cbae52a3a21465b3.bin"}, "thumb.14": {"path": "web/assets/thumbs/14.webp", "size": 6232, "sha256": "8ddf5012876f2de90a26debdf2d2abeac005a84692fead74e84dc297fb0c6725", "pack": "data/8ddf5012876f2de90a26debd.bin"}, "thumb.15": {"path": "web/assets/thumbs/15.webp", "size": 6960, "sha256": "715199939e33c40ec9fa939f0576e5f9ed7857a6da7272f4d92fc6b725466b86", "pack": "data/715199939e33c40ec9fa939f.bin"}, "thumb.16": {"path": "web/assets/thumbs/16.webp", "size": 8230, "sha256": "b9edd1e3bfce4ef7ab604408d102bb1c397be1d3f44ee893aa58d2bc7b802356", "pack": "data/b9edd1e3bfce4ef7ab604408.bin"}, "thumb.17": {"path": "web/assets/thumbs/17.webp", "size": 5784, "sha256": "7c539a90f8b18cf9f8f66c1f67e315e1d9855e2f1be07fe8339c38c512e01ca3", "pack": "data/7c539a90f8b18cf9f8f66c1f.bin"}, "thumb.18": {"path": "web/assets/thumbs/18.webp", "size": 9278, "sha256": "17cd52cc3d016fa124cd105a4be69cb506ce46c2140658a7c28770105eeba239", "pack": "data/17cd52cc3d016fa124cd105a.bin"}, "thumb.19": {"path": "web/assets/thumbs/19.webp", "size": 8426, "sha256": "90c3b602ca8bdac894154cb4619d75965aa63e038d147018c4cbbb3946ccb533", "pack": "data/90c3b602ca8bdac894154cb4.bin"}, "thumb.20": {"path": "web/assets/thumbs/20.webp", "size": 10188, "sha256": "415609b0c82cc71dbf95a5badd8a5e3aeae025c8ebce887a0fc2abd419be1eac", "pack": "data/415609b0c82cc71dbf95a5ba.bin"}, "thumb.21": {"path": "web/assets/thumbs/21.webp", "size": 9112, "sha256": "505d86852539c49d247747a5f1010122ecace778b686f7ac965951ddb15c8b39", "pack": "data/505d86852539c49d247747a5.bin"}, "thumb.22": {"path": "web/assets/thumbs/22.webp", "size": 4320, "sha256": "3e0e46373392c384f0a71f89ea424129e0f72acb2940127d027302106b2dd2f2", "pack": "data/3e0e46373392c384f0a71f89.bin"}, "thumb.23": {"path": "web/assets/thumbs/23.webp", "size": 9366, "sha256": "77c4cc5380d9bd72a6a7d8561b4d34a6bf26bbc012784b77c0c7ab12483e79a6", "pack": "data/77c4cc5380d9bd72a6a7d856.bin"}, "thumb.24": {"path": "web/assets/thumbs/24.webp", "size": 11126, "sha256": "b7759c7815f3c52e24010ed9954c3afaa2cdc90aa2f7ea8f7e3301bc1a5e4941", "pack": "data/b7759c7815f3c52e24010ed9.bin"}, "thumb.25": {"path": "web/assets/thumbs/25.webp", "size": 8116, "sha256": "acc73d6fd4567380a7d6fa8b3ae35520c7e2195d1f5e960e30b639627225bcac", "pack": "data/acc73d6fd4567380a7d6fa8b.bin"}, "thumb.26": {"path": "web/assets/thumbs/26.webp", "size": 6882, "sha256": "f80d5ec2a10f74cbee75407a798421138d25c8fd1111365ea7f13dcedbdf0bb9", "pack": "data/f80d5ec2a10f74cbee75407a.bin"}, "thumb.27": {"path": "web/assets/thumbs/27.webp", "size": 4540, "sha256": "16cec8d9043d4d0b036d271b88bb7a0f8949f35687048d1abcfe9918864bc92a", "pack": "data/16cec8d9043d4d0b036d271b.bin"}, "thumb.28": {"path": "web/assets/thumbs/28.webp", "size": 10322, "sha256": "b4c596b957a60f2202d25b6cd4960801e51b34491f48263168253e690c216159", "pack": "data/b4c596b957a60f2202d25b6c.bin"}, "thumb.29": {"path": "web/assets/thumbs/29.webp", "size": 7854, "sha256": "a6d005d9b8d37407bd698066f7bf8d27d6abec686c3bb026d3f1f25ea8f541bc", "pack": "data/a6d005d9b8d37407bd698066.bin"}, "thumb.30": {"path": "web/assets/thumbs/30.webp", "size": 3670, "sha256": "491cfe483feb5b26b542b1d6fddf329aaeaed90357ff15fca3746a317eed1c2b", "pack": "data/491cfe483feb5b26b542b1d6.bin"}, "thumb.31": {"path": "web/assets/thumbs/31.webp", "size": 6192, "sha256": "ec27f0cf8f0e7d75e96d678b33fdb006a517def8a7146e5612e2745490a4bca1", "pack": "data/ec27f0cf8f0e7d75e96d678b.bin"}, "thumb.32": {"path": "web/assets/thumbs/32.webp", "size": 4052, "sha256": "f5bfa25b0ef3fdef08dcc3b4ccf60d102d3156ee9be51bc72f71998899797ea5", "pack": "data/f5bfa25b0ef3fdef08dcc3b4.bin"}, "profile": {"path": "web/src/profile.js", "size": 133807, "sha256": "d35b218952eeff571adfa988866d701772e54281b7780d11c362ab4763d98c5a", "pack": "data/d35b218952eeff571adfa988.bin"}, "grade": {"path": "web/grade.gz", "size": 1060818, "sha256": "cf8c3e470f51ea89fd53ed7e4db885b163b81b14ab94be0e34e2130469cc7538", "pack": "data/cf8c3e470f51ea89fd53ed7e.bin"}, "grip": {"path": "web/grip.gz", "size": 141672, "sha256": "2b675e6d63cf7a2739f42e3094e6811d6b0436e0c663deb5be4ae0cec2c5b944", "pack": "data/2b675e6d63cf7a2739f42e30.bin"}}, "sections": {"asphalt": [290, 2035], "sites": [2050, 131321]}, "localFirst": false};
+<script>const directManifest={"sources": ["https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/", "https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/"], "files": {"land": {"path": "web/assets/campus.gz", "size": 573215, "sha256": "e3c7477b2fe649fdcc75cf6717f5112d61550b7c704a9d3cfdcd87660a8c196f", "pack": "data/e3c7477b2fe649fdcc75cf67.bin"}, "ambientTex": {"path": "web/assets/ao.webp", "size": 769626, "sha256": "4c00dadcfa52cf6ea088e70873364900197fc48946e7b7635b06f387e3fbf93b", "pack": "data/4c00dadcfa52cf6ea088e708.bin"}, "shoots": {"path": "web/assets/shoots.gz", "size": 74511, "sha256": "50b971788b1cc1ba99601271d64066c30cb616253e3a67ea1ea70d7915f6d103", "pack": "data/50b971788b1cc1ba99601271.bin"}, "leafTex": {"path": "web/assets/leaf.webp", "size": 38552, "sha256": "e06f6f206088326e530888d8514beb92b73cf3d360028f301de9cff45a1107a5", "pack": "data/e06f6f206088326e530888d8.bin"}, "bloomTex": {"path": "web/assets/flower.webp", "size": 40848, "sha256": "36a2bb296262988754a2a85824dd60e9ef3424964bb8a9b6f90609073c6153e6", "pack": "data/36a2bb296262988754a2a858.bin"}, "ground": {"path": "web/assets/area.bin.gz", "size": 649414, "sha256": "a3f7f3554b02cb6f57b68be390b7a4e0f2db68647da07d60fbeafd07ea91cb7c", "pack": "data/a3f7f3554b02cb6f57b68be3.bin"}, "built": {"path": "web/assets/sites.bin.gz", "size": 334545, "sha256": "b3a7dc3c215fa1eefc001943f5969ddd55ea1da946a5330078db6d16c8cd65fe", "pack": "data/b3a7dc3c215fa1eefc001943.bin"}, "fine": {"path": "web/assets/details.bin.gz", "size": 1474015, "sha256": "0ea0f571fb0302a25481452e07268f3a0be98c6c0c62b85feb169e37211fa56f", "pack": "data/0ea0f571fb0302a25481452e.bin"}, "pond": {"path": "web/assets/pond.bin.gz", "size": 1038074, "sha256": "b7c4f047fdf77cefa5bc639bd2e4deb040ca9dbc895553447079709d219a5f7d", "pack": "data/b7c4f047fdf77cefa5bc639b.bin"}, "walls": {"path": "web/assets/walls.bin.gz", "size": 1936123, "sha256": "e6a3a09b4fed21b5ddfc4a536fcfc4c1aa00f4a91dbc9eb27bf63c708adc1ec5", "pack": "data/e6a3a09b4fed21b5ddfc4a53.bin"}, "life": {"path": "web/assets/life.bin.gz", "size": 3678468, "sha256": "dfabacc0e39696f776690966f3d80fd3987ce4739505e3f22a6a383dd4782055", "pack": "data/dfabacc0e39696f776690966.bin"}, "shore": {"path": "web/assets/shore.bin.gz", "size": 785683, "sha256": "54fa107b4cb8b40c03b355057be4b61d460cc59fa9545cf8f2615a74329b700f", "pack": "data/54fa107b4cb8b40c03b35505.bin"}, "colorTex": {"path": "web/assets/color.webp", "size": 277662, "sha256": "74e9edda43251e097d7de7a772d86341b93a154fd892566fe088c132a20a5af8", "pack": "data/74e9edda43251e097d7de7a7.bin"}, "bumpTex": {"path": "web/assets/bump.webp", "size": 457002, "sha256": "44a9ebd4b2271e7e2c260e0fe2c6bda9f79c12b4e5b33a68c671f748e5ff0381", "pack": "data/44a9ebd4b2271e7e2c260e0f.bin"}, "barkTex": {"path": "web/assets/bark.webp", "size": 20894, "sha256": "420a770b76df7c76993c6e83f1bf1b3d8b70f45a4644492ed285c03f2d1281c5", "pack": "data/420a770b76df7c76993c6e83.bin"}, "dayTex": {"path": "web/assets/day.webp", "size": 87792, "sha256": "ad827b2bae20fd6e917981068d365d003a00da1f4e00e51a4a39232fed1dc0eb", "pack": "data/ad827b2bae20fd6e91798106.bin"}, "duskTex": {"path": "web/assets/dusk.webp", "size": 24740, "sha256": "4167eee81420203ae4da1ea917d51b90b1d1452c607d0943bad6989aab87dfde", "pack": "data/4167eee81420203ae4da1ea9.bin"}, "forest": {"path": "web/assets/forest.gz", "size": 192674, "sha256": "a51dd6a86a8e0651533d9faeefa748fe287539435d816555e2a1a6326678857c", "pack": "data/a51dd6a86a8e0651533d9fae.bin"}, "guideMap": {"path": "web/assets/plan.webp", "size": 54856, "sha256": "3b76acd01a911638ff142efd3341b9eeb3bde4c9901a07b4e54704622dfa4d73", "pack": "data/3b76acd01a911638ff142efd.bin"}, "blue": {"path": "web/assets/blue.bin.gz", "size": 478427, "sha256": "9b05b38c504d76c9d9e48a6113096f6aa47c4d89b59fda9760101e666884740e", "pack": "data/9b05b38c504d76c9d9e48a61.bin"}, "streets": {"path": "web/assets/streets.bin.gz", "size": 2472298, "sha256": "8903be13416210b23071ec73b5d4e3eaf91ff24ef596a569b0a30950074907b3", "pack": "data/8903be13416210b23071ec73.bin"}, "urban": {"path": "web/assets/urban.bin.gz", "size": 888465, "sha256": "23c24f0a10e56e5927f096395b677c45b31504359d2fdc6e22dafa506aa76f9b", "pack": "data/23c24f0a10e56e5927f09639.bin"}, "urban_near": {"path": "web/assets/urban_near.bin.gz", "size": 2232928, "sha256": "e76a42e44d6f7a15f28728244c973b2a6fe6734212de32a4471e49266869a8a3", "pack": "data/e76a42e44d6f7a15f2872824.bin"}, "tune": {"path": "web/assets/lake.m4a", "size": 1878701, "sha256": "68bca08873c62e78dec9b07ba50909992c7b86d0b6e995c5e456dbdadb7dbaad", "pack": "data/68bca08873c62e78dec9b07b.bin"}, "thumb.1": {"path": "web/assets/thumbs/1.webp", "size": 6228, "sha256": "73b7f619e85b3467b4166a49aa5e607dc64c1c1a92a20aeaa13d6d94294451b7", "pack": "data/73b7f619e85b3467b4166a49.bin"}, "thumb.2": {"path": "web/assets/thumbs/2.webp", "size": 3628, "sha256": "29d9761f40471f2e3bb5e8ad3e558189284f13a27a3c88fd39051746244638f9", "pack": "data/29d9761f40471f2e3bb5e8ad.bin"}, "thumb.3": {"path": "web/assets/thumbs/3.webp", "size": 6162, "sha256": "6778e2dc232a926a13e6c29959078d384f70f310be690a009fb0e7582c864888", "pack": "data/6778e2dc232a926a13e6c299.bin"}, "thumb.4": {"path": "web/assets/thumbs/4.webp", "size": 6690, "sha256": "48d214a49d9e9485eaa26ef604a160029f8ab02cb2eee27eacf2875cbdb54b52", "pack": "data/48d214a49d9e9485eaa26ef6.bin"}, "thumb.5": {"path": "web/assets/thumbs/5.webp", "size": 6556, "sha256": "e6780d3c8ccaf4cfc2be58cc84462ca57892fda30cc1923b597deb677a181a06", "pack": "data/e6780d3c8ccaf4cfc2be58cc.bin"}, "thumb.6": {"path": "web/assets/thumbs/6.webp", "size": 10510, "sha256": "40b591c925b843eff3eed5dc89ae48fc71efe595624b634df9cd7ef7ffa8f864", "pack": "data/40b591c925b843eff3eed5dc.bin"}, "thumb.7": {"path": "web/assets/thumbs/7.webp", "size": 4944, "sha256": "7dffe4742b013a8fe6c523c6c86153f84df46aa121c17e86f76b8974bc68f210", "pack": "data/7dffe4742b013a8fe6c523c6.bin"}, "thumb.8": {"path": "web/assets/thumbs/8.webp", "size": 9762, "sha256": "910a0cbe1a7844e8e0b1ad6d108bbdf1349bfa1f9f01ebc06541324c9aea1c16", "pack": "data/910a0cbe1a7844e8e0b1ad6d.bin"}, "thumb.9": {"path": "web/assets/thumbs/9.webp", "size": 10244, "sha256": "e0960a02f3911daa501986d2d5c886a3596129c19a9d3e4b01c91534381d8464", "pack": "data/e0960a02f3911daa501986d2.bin"}, "thumb.10": {"path": "web/assets/thumbs/10.webp", "size": 8868, "sha256": "745dfd78110ffe505b191409de9337562f6b01f09f5931680323e66487271d9d", "pack": "data/745dfd78110ffe505b191409.bin"}, "thumb.11": {"path": "web/assets/thumbs/11.webp", "size": 2536, "sha256": "897549293555221df324d128c943f2e83572f425630dade2d6ff63a0f3f98044", "pack": "data/897549293555221df324d128.bin"}, "thumb.12": {"path": "web/assets/thumbs/12.webp", "size": 3802, "sha256": "c678bfdf265a885169765c07dda5a0165fe6aea7b56de11fc3b04ef0ba1f9a17", "pack": "data/c678bfdf265a885169765c07.bin"}, "thumb.13": {"path": "web/assets/thumbs/13.webp", "size": 7246, "sha256": "6dcf88c5cbae52a3a21465b3bba4acd3ae0f3c4a6f69cc1438ab52fa91a83678", "pack": "data/6dcf88c5cbae52a3a21465b3.bin"}, "thumb.14": {"path": "web/assets/thumbs/14.webp", "size": 6232, "sha256": "8ddf5012876f2de90a26debdf2d2abeac005a84692fead74e84dc297fb0c6725", "pack": "data/8ddf5012876f2de90a26debd.bin"}, "thumb.15": {"path": "web/assets/thumbs/15.webp", "size": 6960, "sha256": "715199939e33c40ec9fa939f0576e5f9ed7857a6da7272f4d92fc6b725466b86", "pack": "data/715199939e33c40ec9fa939f.bin"}, "thumb.16": {"path": "web/assets/thumbs/16.webp", "size": 8230, "sha256": "b9edd1e3bfce4ef7ab604408d102bb1c397be1d3f44ee893aa58d2bc7b802356", "pack": "data/b9edd1e3bfce4ef7ab604408.bin"}, "thumb.17": {"path": "web/assets/thumbs/17.webp", "size": 5784, "sha256": "7c539a90f8b18cf9f8f66c1f67e315e1d9855e2f1be07fe8339c38c512e01ca3", "pack": "data/7c539a90f8b18cf9f8f66c1f.bin"}, "thumb.18": {"path": "web/assets/thumbs/18.webp", "size": 9278, "sha256": "17cd52cc3d016fa124cd105a4be69cb506ce46c2140658a7c28770105eeba239", "pack": "data/17cd52cc3d016fa124cd105a.bin"}, "thumb.19": {"path": "web/assets/thumbs/19.webp", "size": 8426, "sha256": "90c3b602ca8bdac894154cb4619d75965aa63e038d147018c4cbbb3946ccb533", "pack": "data/90c3b602ca8bdac894154cb4.bin"}, "thumb.20": {"path": "web/assets/thumbs/20.webp", "size": 10188, "sha256": "415609b0c82cc71dbf95a5badd8a5e3aeae025c8ebce887a0fc2abd419be1eac", "pack": "data/415609b0c82cc71dbf95a5ba.bin"}, "thumb.21": {"path": "web/assets/thumbs/21.webp", "size": 9112, "sha256": "505d86852539c49d247747a5f1010122ecace778b686f7ac965951ddb15c8b39", "pack": "data/505d86852539c49d247747a5.bin"}, "thumb.22": {"path": "web/assets/thumbs/22.webp", "size": 4320, "sha256": "3e0e46373392c384f0a71f89ea424129e0f72acb2940127d027302106b2dd2f2", "pack": "data/3e0e46373392c384f0a71f89.bin"}, "thumb.23": {"path": "web/assets/thumbs/23.webp", "size": 9366, "sha256": "77c4cc5380d9bd72a6a7d8561b4d34a6bf26bbc012784b77c0c7ab12483e79a6", "pack": "data/77c4cc5380d9bd72a6a7d856.bin"}, "thumb.24": {"path": "web/assets/thumbs/24.webp", "size": 11126, "sha256": "b7759c7815f3c52e24010ed9954c3afaa2cdc90aa2f7ea8f7e3301bc1a5e4941", "pack": "data/b7759c7815f3c52e24010ed9.bin"}, "thumb.25": {"path": "web/assets/thumbs/25.webp", "size": 8116, "sha256": "acc73d6fd4567380a7d6fa8b3ae35520c7e2195d1f5e960e30b639627225bcac", "pack": "data/acc73d6fd4567380a7d6fa8b.bin"}, "thumb.26": {"path": "web/assets/thumbs/26.webp", "size": 6882, "sha256": "f80d5ec2a10f74cbee75407a798421138d25c8fd1111365ea7f13dcedbdf0bb9", "pack": "data/f80d5ec2a10f74cbee75407a.bin"}, "thumb.27": {"path": "web/assets/thumbs/27.webp", "size": 4540, "sha256": "16cec8d9043d4d0b036d271b88bb7a0f8949f35687048d1abcfe9918864bc92a", "pack": "data/16cec8d9043d4d0b036d271b.bin"}, "thumb.28": {"path": "web/assets/thumbs/28.webp", "size": 10322, "sha256": "b4c596b957a60f2202d25b6cd4960801e51b34491f48263168253e690c216159", "pack": "data/b4c596b957a60f2202d25b6c.bin"}, "thumb.29": {"path": "web/assets/thumbs/29.webp", "size": 7854, "sha256": "a6d005d9b8d37407bd698066f7bf8d27d6abec686c3bb026d3f1f25ea8f541bc", "pack": "data/a6d005d9b8d37407bd698066.bin"}, "thumb.30": {"path": "web/assets/thumbs/30.webp", "size": 3670, "sha256": "491cfe483feb5b26b542b1d6fddf329aaeaed90357ff15fca3746a317eed1c2b", "pack": "data/491cfe483feb5b26b542b1d6.bin"}, "thumb.31": {"path": "web/assets/thumbs/31.webp", "size": 6192, "sha256": "ec27f0cf8f0e7d75e96d678b33fdb006a517def8a7146e5612e2745490a4bca1", "pack": "data/ec27f0cf8f0e7d75e96d678b.bin"}, "thumb.32": {"path": "web/assets/thumbs/32.webp", "size": 4052, "sha256": "f5bfa25b0ef3fdef08dcc3b4ccf60d102d3156ee9be51bc72f71998899797ea5", "pack": "data/f5bfa25b0ef3fdef08dcc3b4.bin"}, "profile": {"path": "web/src/profile.js", "size": 133807, "sha256": "d35b218952eeff571adfa988866d701772e54281b7780d11c362ab4763d98c5a", "pack": "data/d35b218952eeff571adfa988.bin"}, "yellow": {"path": "web/yellow.gz", "size": 716986, "sha256": "cac6040169aa84df56788f2b09ca5cb8169786f0c5d3d1b7a29ae70a54f03c1d", "pack": "data/cac6040169aa84df56788f2b.bin"}, "grade": {"path": "web/grade.gz", "size": 1060818, "sha256": "cf8c3e470f51ea89fd53ed7e4db885b163b81b14ab94be0e34e2130469cc7538", "pack": "data/cf8c3e470f51ea89fd53ed7e.bin"}, "grip": {"path": "web/grip.gz", "size": 141672, "sha256": "2b675e6d63cf7a2739f42e3094e6811d6b0436e0c663deb5be4ae0cec2c5b944", "pack": "data/2b675e6d63cf7a2739f42e30.bin"}}, "sections": {"asphalt": [290, 2035], "sites": [2050, 131321]}, "localFirst": false, "offline": false};
 
 // SPDX-License-Identifier: MIT
 // The pinned commit supplies data only. No fetched string is evaluated as JavaScript.
@@ -565,7 +765,7 @@ const wushanNet = (() => {
   const status = document.querySelector('#prepare');
   const meter = document.querySelector('#received');
   const retry = document.querySelector('#retry');
-  const required = Object.keys(files).filter(k => k !== 'tune' && !k.startsWith('thumb.'));
+  const required = Object.keys(files).filter(k => k !== 'tune' && k !== 'yellow' && !k.startsWith('thumb.'));
   const size = required.reduce((sum,k) => sum + files[k].size, 0);
   let completed = 0, cache, preferred = 0;
   retry.onclick = () => location.reload();
@@ -600,7 +800,7 @@ const wushanNet = (() => {
       if(!await verified(data,info)) throw Error(info.path);
       return data;
     }
-    const bundled = id === 'grade' || id === 'grip';
+    const bundled = id === 'grade' || id === 'grip' || id === 'yellow';
     const order = bundled ? [2] : id === 'tune' ? [0] : [preferred, 1 - preferred];
     if (info.pack && !bundled) {
       if(directManifest.localFirst) order.unshift(2);
@@ -645,11 +845,11 @@ const wushanNet = (() => {
       fail('请用支持 WebGL 2 的新版浏览器打开，在线部署需使用 HTTPS。');
       return;
     }
-    try { cache = await caches.open('wushan-public-assets-v1'); } catch {}
+    if(!directManifest.offline)try { cache = await caches.open('wushan-public-assets-v1'); } catch {}
     meter.max = size;
     const mb = n => (n/1e6).toFixed(n<1e5?2:1);
     try {
-      await pool(required, 6, async id => {
+      await pool(required, matchMedia('(pointer:coarse)').matches?4:6, async id => {
         const bytes = await read(id);
         payload.set(id, bytes);
         completed += bytes.byteLength;
@@ -717,7 +917,7 @@ const wushanNet = (() => {
   function init(){
     const go=document.getElementById('go');
     const box=document.getElementById('invite');
-    status.textContent = '首次骑行约 ' + (size/1e6).toFixed(1) + ' MB，已缓存的资源会直接复用';
+    status.textContent = directManifest.offline?'离线版 · 校园和车辆已就绪':'首次加载约 ' + (size/1e6).toFixed(1) + ' MB';
     go.onclick = () => {
       go.disabled=true;
       box.hidden=true;
@@ -726,7 +926,7 @@ const wushanNet = (() => {
       start().catch(error=>{console.error(error);fail('校园数据未能展开，请重新载入。')});
     };
   }
-  return {init,fail,take,image,thumbnails,music,has:id => payload.has(id)};
+  return {init,fail,take,image,thumbnails,music,read,has:id => payload.has(id)};
 })();
 
 // SPDX-License-Identifier: MIT
@@ -842,39 +1042,92 @@ function readGrade(buffer) {
 // SPDX-License-Identifier: MIT
 const preferences=(()=>{
   const by=id=>document.getElementById(id);
-  const box=by('options'),home=by('invite'),toggle=by('gear'),menu=by('settings');
+  const box=by('options'),toggle=by('gear'),menu=by('settings');
+  const dock=by('seasonDock'),seasons=by('season'),tab=by('seasonSwitch');
+  const current=tab.querySelector('span');
+  function expand(open,returnFocus=false){
+    seasons.hidden=!open;
+    tab.setAttribute('aria-expanded',open);
+    tab.setAttribute('aria-label',open?'收起季节':'切换季节，当前为'+current.textContent+'季');
+    tab.title=open?'收起季节':'切换季节';
+    if(returnFocus)tab.focus({preventScroll:true});
+  }
+  tab.onclick=()=>expand(seasons.hidden);
+  seasons.addEventListener('click',e=>{
+    if(e.target.closest('button'))expand(false,e.detail===0);
+  });
+  for(const event of ['pointerdown','focusin'])document.addEventListener(event,e=>{
+    if(!seasons.hidden&&!dock.contains(e.target))expand(false);
+  },true);
+  document.addEventListener('keydown',e=>{
+    if(seasons.hidden)return;
+    if(e.key==='Escape'){
+      expand(false,true);e.stopPropagation();e.preventDefault();
+    }else if(e.key.toLowerCase()==='h')expand(false);
+  },true);
+  const hiddenByGate=[...document.querySelectorAll('body > :is(header,main,#scene,#deck,#ridePanel,#seasonDock,#instruments,#guide,#credits)')];
+  const gate=by('landing');
+  const gateState=()=>{
+    for(const node of hiddenByGate)node.inert=!gate.hidden;
+    if(gate.hidden){box.remove()}
+  };
+  gateState();
+  new MutationObserver(gateState).observe(gate,{attributes:true,attributeFilter:['hidden']});
   let saved={};
   try {saved=JSON.parse(localStorage.getItem('wushan-display-v1'))||{}} catch {}
   const model={
     fine:typeof saved.fine==='boolean'?saved.fine:!matchMedia('(pointer:coarse)').matches&&innerWidth>=900,
-    hands:saved.hands!==false
+    hands:saved.hands!==false, look:saved.look!==false
+  };
+  model.season=i=>{
+    current.textContent=seasons.children[i].textContent;
+    if(seasons.hidden)expand(false);
   };
   function repaint(){
+    by('lookMode').setAttribute('aria-pressed',model.look);
+    by('turnMode').setAttribute('aria-pressed',!model.look);
     by('qualityLow').setAttribute('aria-pressed',!model.fine);
     by('qualityHigh').setAttribute('aria-pressed',model.fine);
-    by('showHands').setAttribute('aria-pressed',model.hands);
-    by('showHands').textContent=model.hands?'显示双手':'隐藏双手';
-    by('qualityNote').textContent=model.fine?'更清晰的树影、远景和水面倒影':'减少绘制细节，优先保持骑行流畅';
-    try {localStorage.setItem('wushan-display-v1',JSON.stringify({fine:model.fine,hands:model.hands}))} catch {}
+    by('showHands').setAttribute('aria-checked',model.hands);
+    by('qualityNote').textContent=model.fine?'树影更细，水面倒影更清晰':'优先保持骑行流畅';
+    try {localStorage.setItem('wushan-display-v1',JSON.stringify({fine:model.fine,hands:model.hands,look:model.look}))} catch {}
     model.changed?.();
   }
+  by('lookMode').onclick=()=>{model.look=true;repaint()};
+  by('turnMode').onclick=()=>{model.look=false;repaint()};
   by('qualityLow').onclick=()=>{model.fine=false;repaint()};
   by('qualityHigh').onclick=()=>{model.fine=true;repaint()};
   by('showHands').onclick=()=>{model.hands=!model.hands;repaint()};
+  by('getOff').onclick=()=>by('walk').click();
+  const slider=by('lightTime');
+  by('auxTools').append(by('sound'),by('fullscreen'));
+  by('howto').onclick=()=>{menu.close();by('about').click()};
   toggle.onclick=()=>{
-    if(!menu.hidden){close();return}
-    menu.append(box);menu.hidden=false;
+    model.pause?.();
+    by('graphics').append(box);
+    expand(false);
+    slider.value=by('hour').value;
+    by('clockLabel').textContent=by('readout').textContent;
+    slider.setAttribute('aria-valuetext',by('readout').textContent);
+    menu.showModal();
     toggle.setAttribute('aria-expanded','true');
   };
-  function close(){
-    if(menu.hidden)return;
-    menu.hidden=true;toggle.setAttribute('aria-expanded','false');
-    home.prepend(box);
-  }
-  document.addEventListener('pointerdown',e=>{
-    if(!menu.contains(e.target)&&!toggle.contains(e.target))close();
-  },true);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  slider.oninput=slider.onchange=e=>{
+    by('hour').value=slider.value;
+    by('hour').dispatchEvent(new Event(e.type));
+    by('clockLabel').textContent=by('readout').textContent;
+    slider.setAttribute('aria-valuetext',by('readout').textContent);
+  };
+  menu.onclose=()=>{
+    toggle.setAttribute('aria-expanded','false');
+    toggle.focus({preventScroll:true});
+  };
+  by('finishPrefs').onclick=()=>menu.close();
+  menu.onclick=e=>{
+    if(e.target!==menu)return;
+    const r=menu.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)menu.close();
+  };
   repaint();
   return model;
 })();
@@ -959,6 +1212,7 @@ uniform vec3 bikeOrigin,bikeRight,bikeFront,bikeUp;
 uniform vec2 bikeAngles;
 layout(location=5) in vec3 gripDelta;
 uniform float gripRoll,hideHands;
+uniform float yellowRide,yellowMesh,leverPull;
 vec3 twist(vec3 v,vec3 axis,float a){
  float c=cos(a),s=sin(a);
  return v*c+cross(axis,v)*s+axis*dot(v,axis)*(1.-c);
@@ -973,14 +1227,37 @@ void locateBike(inout vec3 w,inout vec3 n,float kind){
    w=hub+twist(w-hub,axis,turn);n=twist(n,axis,turn);
  }
  bool front=kind>28.5;
+ // Lower the cropped upper-arm ends behind the rider's field of view.
+ if(kind>23.5&&kind<26.5){
+   float elbow=1.-smoothstep(-.115,.124,w.y);
+   w.z-=.178*elbow; w.y-=.121*elbow;
+ }
+ if(yellowRide>.5){
+   // Independent bar, rack and brake geometry. Move only the shared rider
+   // into the measured grip sockets, with a gradual shoulder falloff.
+   if(yellowMesh<.5){
+     float h=smoothstep(.1,.215,w.y);
+     w+=vec3(-.009*sign(w.x),-.127-.15*(abs(w.x)-.247)*h,-.061);
+   }else if(abs(kind-28.)<.25){
+     vec3 hinge=vec3(sign(w.x)*.1584,.2046,-.59263);
+     vec3 axis=vec3(0.,0.,1.);
+     float angle=-sign(w.x)*leverPull*.32;
+     w=hinge+twist(w-hinge,axis,angle);n=twist(n,axis,angle);
+   }
+ }
  if(front||abs(kind-21.)<.5){
   vec3 hub=vec3(0.,front?.51072:-.52934,-1.33763);
+  if(yellowRide>.5)hub=vec3(0.,front?.5305:-.5305,-1.33623);
   w=hub+twist(w-hub,vec3(1.,0.,0.),-bikeAngles.y);
   n=twist(n,vec3(1.,0.,0.),-bikeAngles.y);
  }
  if(kind>21.5){
   vec3 pivot=vec3(0.,.40865,-1.11363),axis=normalize(vec3(0.,-.322,.947));
   float steer=-bikeAngles.x*(abs(kind-24.5)<.91?smoothstep(-.142,.105,w.y):1.);
+  if(yellowRide>.5){
+    pivot=vec3(0.,.38,-1.04);axis=normalize(vec3(0.,-.32,.93));
+    if(yellowMesh<.5)steer=-bikeAngles.x*smoothstep(-.269,-.015,w.y);
+  }
   w=pivot+twist(w-pivot,axis,steer);n=twist(n,axis,steer);
  }
  mat3 t=mat3(bikeRight,bikeFront,bikeUp);
@@ -1591,7 +1868,7 @@ layout(location=2) in vec3 normalIn;
 layout(location=3) in vec4 root;
 layout(location=4) in vec4 size;
 uniform highp int pass;
-uniform vec3 origin,unitMetres,bikePaint;
+uniform vec3 origin,unitMetres;
 out vec3 w,normal,col;
 out float kind;
 out vec2 uv;
@@ -1602,12 +1879,10 @@ void main(){
  if(kind>19.5&&kind<29.5){
    if(abs(kind-22.)<.2 && distance(paint.rgb*255.,vec3(29.,58.,73.))<1.&&abs(w.x)<.04&&w.y>.274&&w.y<.355)
      uv=vec2(w.x,(w.y-.31413)*1.077);
-   // Four enamel shades in the exported mesh. Leave dials, cables and sleeves alone.
-   vec3 ink=paint.rgb*255.;
-   if(distance(ink,vec3(3,123,223))<.9)col=bikePaint;
-   if(distance(ink,vec3(3,179,250))<.9)col=min(bikePaint*1.12+2.65*bikePaint*(1.-bikePaint)*(.6-abs(bikePaint-.5))*.45,vec3(1));
-   if(distance(ink,vec3(5,111,203))<.9)col=.91*bikePaint;
-   if(distance(ink,vec3(7,70,132))<.9)col=.59*bikePaint;
+   // The R69 rider is shared. Never draw a blue frame underneath the yellow one.
+   if(yellowRide>.5&&yellowMesh<.5&&(kind<23.5||kind>26.5)){
+     gl_Position=vec4(2.,2.,2.,1.);return;
+   }
    if(hideHands>.5&&kind>23.5&&kind<26.5){gl_Position=vec4(2.,2.,2.,1.);return;}
    locateBike(w,normal,kind);
  }
@@ -2317,7 +2592,7 @@ async function openWorld(canvas){
   const waterZ=grade.water(focus[0],focus[1])-.55;const uniforms={waterZ,screen:[width,height],eye,forward,rightV,upV,sun,lightU,lightV,focus:near.focus,radius,farFocus:far.focus,farRadius:far.radius,farTexel:1/farRes,warmth,clipNear,phase:season,lens,haze,time,light,texel:1/res};
   if(cycle){
     updateGrip?.(cycle.pose);
-    Object.assign(uniforms,cycle.basis,{bikePaint,speedKmh:cycle.speed*3.6});
+    Object.assign(uniforms,cycle.basis,{yellowRide:chosenBike==='yellow'?1:0,leverPull:clamp((cycle.pose-7)/4,0,1),speedKmh:cycle.speed*3.6});
     if(dial&&dial.last!==minutes){
       gl.bindBuffer(gl.ARRAY_BUFFER,dial.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,dial.at,lcdMesh(minutes));dial.last=minutes;
     }
@@ -2343,7 +2618,10 @@ async function openWorld(canvas){
     return z>=-r&&Math.abs(dot(v,rightV))<=z/lens[0]+r*Math.hypot(1,1/lens[0])&&Math.abs(dot(v,upV))<=z/lens[1]+r*Math.hypot(1,1/lens[1]);
    }
    for(let m of meshes){
-     const bike=m.id=='blue';
+     const yellow=m.id==='yellow';
+     if(yellow&&chosenBike!=='yellow')continue;
+     const bike=m.id==='blue'||yellow;
+     if(bike&&u.yellowMesh!=null)gl.uniform1f(u.yellowMesh,yellow?1:0);
      if(bike&&(!cycle||pass==2||pass==1&&uniforms.radius>100))continue;
      gl.bindVertexArray(m.vao);if(u.fine!=null)gl.uniform1f(u.fine,m.level>=2?1:0);
      for(let c of m.cells){
@@ -2423,7 +2701,30 @@ async function openWorld(canvas){
   if(rig||d<190)project.filter=(points,done)=>marker.test(points,clipNear,canvas.clientWidth,canvas.clientHeight,done);
   return project;
  }
- return {draw,rest,land:await groundPromise};
+ // The second, independently exported model is loaded only when selected.
+ let loadingYellow;
+ async function loadYellow(){
+   const gz=await wushanNet.read('yellow');
+   const stream=new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
+   const lanes=new Uint8Array(await new Response(stream).arrayBuffer());
+   const n=lanes.length/14;
+   if(!n||n%3||n>1500000)throw Error('Invalid vehicle buffer');
+   const packed=new Uint8Array(lanes.length);
+   for(let a=0;a<14;a++)for(let v=0;v<n;v++)packed[14*v+a]=lanes[a*n+v];
+   bikeNormals(packed);
+   const vao=gl.createVertexArray();
+   gl.bindVertexArray(vao);send(packed);
+   for(let [a,count,t,o]of [[0,3,gl.SHORT,0],[1,4,gl.UNSIGNED_BYTE,6],[2,3,gl.BYTE,10]]){
+     gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,count,t,a>0,14,o);
+   }
+   const cells=[{first:0,n,origin:[0,0,0],unit:[.00005,.00005,.00005]}];
+   meshes.push({vao,cells,level:-1,id:'yellow'});
+   gl.bindVertexArray(null);
+ }
+ function yellow(){
+   return loadingYellow??=loadYellow().catch(e=>{loadingYellow=null;throw e});
+ }
+ return {draw,rest,yellow,land:await groundPromise};
 }
 
 // SPDX-License-Identifier: MIT
@@ -2551,6 +2852,7 @@ function caption(){
  $('title').textContent=mode?(visit?.[1]||address(station)):p.title;
  $('num').textContent=fmt(route.indexOf(station)+1);$('total').textContent=fmt(reel.length);
  $('desc').textContent=p.description;
+ preferences.season(season);
  $$('[id="season"] button').forEach((b,s)=>a11y(b,s===season));
  for(let b of cards)b.setAttribute('aria-current',+b.dataset.id===station?'true':'false')
 }
@@ -2687,7 +2989,7 @@ function rideClear(x,y,land){return rideTerrain.clear(x,y,land)}
 
 const roadSpawns=[["行政楼", 0, [-452.25, -225.87, -89.96]], ["西南门", 2, [-686.33, -463.9, -9.51]], ["茶山牌坊", 17, [-127.19, -485.21, -178.48]], ["宁荫湖", 9, [-521.3, 298.15, -41.02]], ["洪泽湖", 29, [-779.5, -245.02, -83.29]], ["综合体育馆", 12, [122.99, -487.1, 90.41]], ["紫荆桥", 15, [465.23, -484.55, -90.84]], ["教三", 5, [-673.21, 131.75, -88.91]], ["绿榕园", 5, [-391.11, -106.9, -179.78]], ["三角市", 5, [-357.07, -89.82, 117.44]], ["数信学院", 7, [-678.37, 374.91, -0.3]], ["教五", 18, [678.64, 384.78, 179.74]], ["芷园", 16, [741.71, -388.11, -179.99]], ["泰山九栋", 16, [873.98, -483.81, 89.94]], ["教四钟楼", 16, [620.93, -563.63, -0.47]], ["启林北", 21, [1189.64, 592.76, 90.73]]];
 
-const customize={"start": "gate", "paints": [{"name": "经典蓝", "color": "#037bdf"}, {"name": "紫荆粉", "color": "#f37caa"}, {"name": "风铃黄", "color": "#ffbb27"}, {"name": "榕叶青", "color": "#13b79b"}], "landmarks": [{"id": "gate", "name": "华农牌坊", "station": 17, "position": [-134.48, -556.65, 6.0], "season": 2, "minutes": 560, "tilt": -15}, {"id": "hall", "name": "行政楼花径", "station": 0, "position": [-491, -292, 0], "season": 0, "minutes": 930, "tilt": -6}, {"id": "no5", "name": "五号楼", "station": 4, "position": [-953, -22, 90], "season": 0, "minutes": 955, "tilt": -6}, {"id": "library", "name": "图书馆前", "station": 6, "position": [-490, -51, -5], "season": 0, "minutes": 555, "tilt": -6}, {"id": "red", "name": "红满堂", "station": 5, "position": [-683, -163, 4], "season": 1, "minutes": 580, "tilt": -6}, {"id": "arena", "name": "综合体育馆前", "station": 12, "position": [97, -467, 151], "season": 1, "minutes": 570, "tilt": -6}, {"id": "lake", "name": "惠泽亭", "station": 30, "position": [-822, -233, 0], "season": 3, "minutes": 555, "tilt": -6}]};
+const customize={"start": "gate", "bikes": [{"name": "小蓝", "id": "blue", "color": "#037bdf"}, {"name": "小黄", "id": "yellow", "color": "#ffb400"}], "landmarks": [{"id": "gate", "name": "华农牌坊", "station": 17, "position": [-134.48, -556.65, 6.0], "season": 2, "minutes": 560, "tilt": -15}, {"id": "hall", "name": "行政楼花径", "station": 0, "position": [-491, -292, 0], "season": 0, "minutes": 930, "tilt": -6}, {"id": "no5", "name": "五号楼", "station": 4, "position": [-953, -22, 90], "season": 0, "minutes": 955, "tilt": -6}, {"id": "library", "name": "图书馆前", "station": 6, "position": [-490, -51, -5], "season": 0, "minutes": 555, "tilt": -6}, {"id": "red", "name": "红满堂", "station": 5, "position": [-683, -163, 4], "season": 1, "minutes": 580, "tilt": -6}, {"id": "arena", "name": "综合体育馆前", "station": 12, "position": [97, -467, 151], "season": 1, "minutes": 570, "tilt": -6}, {"id": "lake", "name": "惠泽亭", "station": 30, "position": [-822, -233, 0], "season": 3, "minutes": 555, "tilt": -6}]};
 
 // SPDX-License-Identifier: MIT
 // Bicycle reference is the ground point directly below the R68 eye.
@@ -2702,8 +3004,47 @@ function initialRide(){
  const hash=find(location.hash.slice(1));
  return firstLandmark+(hash<0?find(customize.start):hash);
 }
-let bikePaint;
+let chosenBike='blue';
 const pedals=new Map();
+// The joystick, road and pedals each own their pointers. Losing one touch
+// must never cancel the rider's other thumb or leave the motor running.
+const stickPad=$('stick'),nub=$('nub');
+const stick={id:null,x:0,y:0};
+function releaseStick(){
+ const id=stick.id;
+ stick.id=null;stick.x=stick.y=0;
+ stickPad.classList.remove('held');
+ nub.style.transform='';
+ if(id!==null&&stickPad.hasPointerCapture(id))stickPad.releasePointerCapture(id);
+}
+function moveStick(e){
+ if(stick.id!==e.pointerId||!cycle)return;
+ const dx=e.clientX-stick.cx,dy=e.clientY-stick.cy;
+ const scale=Math.max(1,Math.hypot(dx,dy)/stick.radius);
+ const x=dx/scale,y=dy/scale;
+ nub.style.transform='translate('+x+'px,'+y+'px)';
+ // Independent neutral zones let the rider turn without creeping backwards.
+ const axis=v=>Math.sign(v)*clamp((Math.abs(v)/stick.radius-.16)/.84,0,1);
+ stick.x=axis(x);stick.y=axis(-y);
+ startMotor();
+}
+stickPad.onpointerdown=e=>{
+ if(!cycle||stick.id!==null||e.button!==0)return;
+ e.preventDefault();
+ const rect=stickPad.getBoundingClientRect();
+ stick.cx=rect.left+rect.width/2;stick.cy=rect.top+rect.height/2;
+ stick.radius=.30*rect.width;stick.id=e.pointerId;
+ stickPad.setPointerCapture(stick.id);
+ stickPad.classList.add('held');
+ moveStick(e);
+};
+stickPad.onpointermove=moveStick;
+stickPad.onpointerup=stickPad.onpointercancel=stickPad.onlostpointercapture=e=>{
+ if(e.pointerId===stick.id)releaseStick();
+};
+stickPad.oncontextmenu=e=>e.preventDefault();
+window.addEventListener('orientationchange',()=>{if(cycle){releaseMotion();request()}});
+
 const routeImage=new Image();wushanNet.image(routeImage,'guideMap');
 const pad=$('rmap'),pen=pad.getContext('2d');
 function mapAt(c){
@@ -2736,8 +3077,8 @@ function rideHUD(){
 }
 function haltRide(){
  cancelAnimationFrame(rideFrame);rideFrame=0;rideTick=0;ridePointer=null;coastUntil=0;
- pedals.clear();for(const b of $$('#drivePads button'))b.classList.remove('active');
- if(cycle){cycle.wheelBrake=0;cycle.pose=1;cycle.dip=0;cycle.look=0;cycle.speed=0;cycle.drag=0;cycle.steer=0;cycle.lean=0;cycle.block=false;cycle.spin=0;cycle.repaint=-100;setBikeView(cycle,1);rideHUD()}
+ releaseStick();pedals.clear();for(const b of $$('#drivePads button'))b.classList.remove('active');
+ if(cycle){cycle.headPitch=0;cycle.wheelBrake=0;cycle.pose=1;cycle.dip=0;cycle.look=0;cycle.speed=0;cycle.drag=0;cycle.steer=0;cycle.lean=0;cycle.block=false;cycle.spin=0;cycle.repaint=-100;setBikeView(cycle,1);rideHUD()}
 }
 function leaveRide(){
  if(!cycle)return;
@@ -2760,9 +3101,9 @@ function mountRide(which,custom=null){
  releaseMotion();leaveRide();stopAuto();cancel();panelSun(false);
  rig=3;visit=visits.find(v=>v[0]===which)||null;station=st;inStudy=false;
  const place=customize.landmarks[which-firstLandmark];
- if(place&&!custom){season=place.season;minutes=place.minutes;$('hour').value=minutes}
+ if(place&&!custom){season=place.season;minutes=place.minutes;flowState(runningSun);$('hour').value=minutes}
  const [x,y,yaw]=spot;
- cycle={pose:1,dip:0,startZ:rideSurface(x,y,renderer.land),x,y,yaw,spot,which,label,st,trail:[[x,y]],lean:0,steer:0,speed:0,total:0,drag:0,spin:0,look:0,tilt:place?.tilt??0,wide:!!place,block:false,phase:0,repaint:-100};
+ cycle={pose:1,dip:0,startZ:rideSurface(x,y,renderer.land),x,y,yaw,spot,which,label,st,trail:[[x,y]],lean:0,steer:0,speed:0,total:0,drag:0,spin:0,look:0,headPitch:0,tilt:place?.tilt??0,wide:!!place,block:false,phase:0,repaint:-100};
  showRig();caption();$('ridePanel').hidden=false;
  document.body.classList.remove('clear');document.body.classList.add('riding');
  setBikeView(cycle,1);rideHUD();request();
@@ -2788,8 +3129,10 @@ function resetRide(){
 function setBikeView(c,dt){
  let a=c.yaw*rad,ux=Math.sin(a),uy=Math.cos(a);
  const floor=u=>rideSurface(c.x+ux*u,c.y+uy*u,renderer.land);
- const front=floor(.51072),rear=floor(-.52934),base=rear+(front-rear)*.52934/1.04006;
- const pitch=clamp(Math.atan2(front-rear,1.04),-.25,.25);
+ const yellow=chosenBike==='yellow';
+ const fw=yellow?.5305:.51072,rw=yellow?.5305:.52934;
+ const front=floor(fw),rear=floor(-rw),base=rear+(front-rear)*rw/(fw+rw);
+ const pitch=clamp(Math.atan2(front-rear,fw+rw),-.25,.25);
  const damp=1-Math.exp(-14*dt);
  c.pitch=(c.pitch??pitch)+damp*(pitch-(c.pitch??pitch));
  c.lift=(c.lift??base)+damp*(base-(c.lift??base));
@@ -2798,40 +3141,56 @@ function setBikeView(c,dt){
  const F=[ux*Math.cos(slope),uy*Math.cos(slope),Math.sin(slope)],R=[uy,-ux,0],Z=cross(R,F);
  const right=R.map((r,i)=>r*Math.cos(c.lean)-Z[i]*Math.sin(c.lean)),up=cross(right,F);
  const origin=up.map((v,i)=>[c.x,c.y,base][i]+v*1.52763);
- c.front=front;c.rear=rear;
+ c.front=front;c.rear=rear;c.axles=fw+rw;
  c.basis={bikeRight:right,bikeFront:F,bikeUp:up,bikeOrigin:origin,bikeAngles:[c.steer,c.phase],gripRoll:Math.max(0,1-c.pose),hideHands:preferences.hands?0:1};
  const slim=clamp((.91-innerWidth/innerHeight)*2.24,0,1);
- const eye=origin.map((v,i)=>v-(.154+.089*slim)*F[i]-.066*(1.-slim)*up[i]);
+ const eye=origin.map((v,i)=>v-(.154+(.18+.085*clamp((720-innerHeight)/160,0,1))*slim)*F[i]-.066*(1.-slim)*up[i]);
  eye[2]+=(c.lift-base)*.8;
  if(!reduce){for(let i=0;i<3;i++)eye[i]-=F[i]*c.dip;eye[2]+=Math.min(c.dip,0)*.26}
  // At the gate start high enough to read the inscription. Lower the gaze
  // gradually over the first few metres, retaining the user's look offset.
+ if(yellow)for(let i=0;i<3;i++)eye[i]-=.119*F[i]+.055*up[i];
  const progress=clamp(c.total/10,0,1);
  const intro=c.wide?Math.max(0,-customize.landmarks[c.which-firstLandmark].tilt-6):0;
  const tilt=clamp(18.85-10.75*slim-(reduce?0:c.dip*31)+(c.wide?6*slim:0)+c.tilt-c.pitch*35+
    intro*progress*progress*(3-2*progress),-35,54);
  const yaw=c.yaw+c.look;
- view=[...direction(yaw,tilt).map((v,i)=>eye[i]+v*18),18,yaw,tilt];
+ const gaze=clamp(tilt+c.headPitch,-40,54);
+ view=[...direction(yaw,gaze).map((v,i)=>eye[i]+v*18),18,yaw,gaze];
 }
 function integrateRide(c,dt){
  const on=k=>keys.has(k)||Array.from(pedals.values()).includes(k);
- const brake=on(' ')||on('brake'),back=on('s')||on('arrowdown'),power=on('w')||on('arrowup')||stride||performance.now()<coastUntil;
+ const brake=on(' ')||on('brake');
+ const gas=on('w')||on('arrowup')||stride||performance.now()<coastUntil;
+ const reverse=on('s')||on('arrowdown')?1:gas?0:Math.max(0,-stick.y);
+ const throttle=gas?1:Math.max(0,stick.y);
+ const back=reverse>0,power=throttle>0&&!back;
  pedalPose(c,brake||back&&c.speed>.1||performance.now()<(c.wheelBrake||0),power,dt);
- const axis=Number(on('d')||on('arrowright'))-Number(on('a')||on('arrowleft'));
+ const axis=Number(on('d')||on('arrowright'))-Number(on('a')||on('arrowleft'))+stick.x;
  const maxTurn=.575/(1+Math.abs(c.speed)*.195);
  const target=clamp(axis+c.drag,-1,1)*maxTurn;
  c.steer+=(target-c.steer)*(1-Math.exp(-9.5*dt));
  const v0=c.speed;
  if(brake)c.speed=Math.sign(v0)*Math.max(0,Math.abs(v0)-5.5*dt);
- else if(back)c.speed=Math.max(-1.6,v0-(v0>0?3.65:1.56)*dt);
- else if(power)c.speed=Math.min(6.65,v0+dt*(v0<0?3.7:2.19-.032*v0*v0));
+ else if(back)c.speed=Math.max(-1.6,v0-(v0>0?3.65:1.56)*dt*reverse);
+ else if(power)c.speed=Math.min(6.65,v0+dt*(v0<0?3.7:2.19-.032*v0*v0)*throttle);
  else c.speed=Math.sign(v0)*Math.max(0,Math.abs(v0)-dt*(.59+.20*Math.abs(v0)));
  if(Math.abs(c.speed)<.008&&!power&&!back)c.speed=0;
- const strideM=(c.speed+v0)*.5*dt,curve=Math.tan(c.steer)/1.04;
+ const strideM=(c.speed+v0)*.5*dt,curve=Math.tan(c.steer)/c.axles;
  let spin=curve*strideM/rad;
  if(Math.abs(v0)<.12&&!power&&!back)spin+=clamp(axis+c.drag,-1,1)*50*dt;
  spin+=c.spin*dt;c.spin*=Math.exp(-14*dt);
  c.yaw+=spin;
+ // Looking around affects the camera only. The map, bicycle and wheel
+ // contacts follow the heading, even while holding the throttle.
+ if(!ridePointer?.inspect){
+   const desired=(Number(keys.has('e'))-Number(keys.has('q')))*82;
+   const damping=reduce?1:1-Math.exp(-11*dt);
+   c.look+=(desired-c.look)*damping;
+   c.headPitch*=1-damping;
+   if(Math.abs(c.look-desired)<.06)c.look=desired;
+   if(Math.abs(c.headPitch)<.06)c.headPitch=0;
+ }
  let roll=clamp(Math.atan(c.speed*c.speed*curve/9.81)*.46,-.146,.146);
  c.lean+=(roll-c.lean)*(1-Math.exp(-6.6*dt));
  const sn=Math.sin(c.yaw*rad),cs=Math.cos(c.yaw*rad);
@@ -2840,7 +3199,7 @@ function integrateRide(c,dt){
  if(Math.abs(strideM)>.000001){
   if(rideClear(x,y,land)&&rideClear(x+sn*ahead,y+cs*ahead,land)){
    c.x=x;c.y=y;c.block=false;c.total+=Math.abs(strideM);
-   c.phase=(c.phase+strideM/.19)%(2*Math.PI);
+   c.phase=(c.phase+strideM/(chosenBike==='yellow'?.1914:.19))%(2*Math.PI);
    let last=c.trail[c.trail.length-1];
    if(Math.hypot(x-last[0],y-last[1])>1.4){c.trail.push([x,y]);if(c.trail.length>360)c.trail.shift()}
   }else{c.block=true;c.speed=0;coastUntil=0}
@@ -2861,31 +3220,43 @@ function rideStep(t){
  for(let k=0;k<n;k++)integrateRide(cycle,dt/n);
  rideHUD();
  const c=cycle;
- if(c.pose!==1||c.dip!==0||Math.abs(c.speed)>.003||Math.abs(c.steer)>.0003||Math.abs(c.lean)>.0003||c.spin||stride||keys.size||pedals.size||Math.abs(c.pitch-clamp(Math.atan2(c.front-c.rear,1.04),-.25,.25))>.001||performance.now()<coastUntil){
+ if(c.pose!==1||c.dip!==0||Math.abs(c.speed)>.003||Math.abs(c.steer)>.0003||Math.abs(c.lean)>.0003||c.spin||(!ridePointer?.inspect&&(c.look||c.headPitch))||stick.x||stick.y||stride||keys.size||pedals.size||Math.abs(c.pitch-clamp(Math.atan2(c.front-c.rear,c.axles),-.25,.25))>.001||performance.now()<coastUntil){
    request(true);rideFrame=requestAnimationFrame(rideStep)
  }else{request();rideTick=0}
 }
 function rideDown(e){
  if(ridePointer)return;
  panelSun(false);canv.setPointerCapture(e.pointerId);
- const p=ridePointer={x:e.clientX,y:e.clientY,id:e.pointerId,at:performance.now(),look:cycle.look,tilt:cycle.tilt,inspect:e.button==2||e.shiftKey,used:false};
+ const p=ridePointer={x:e.clientX,y:e.clientY,id:e.pointerId,at:performance.now(),look:cycle.look,tilt:cycle.tilt,pitch:cycle.headPitch,inspect:preferences.look||e.button===2||e.shiftKey,used:false};
  clearTimeout(hold);
- if(!p.inspect)hold=setTimeout(()=>{if(ridePointer===p&&!p.used){stride=true;p.used=true;startMotor()}},245)
+ if(!p.inspect&&e.pointerType!=='touch')hold=setTimeout(()=>{if(ridePointer===p&&!p.used){stride=true;p.used=true;startMotor()}},245)
 }
 function rideMove(e){
  const p=ridePointer;if(!p||p.id!=e.pointerId)return;
  const dx=e.clientX-p.x,dy=e.clientY-p.y;
  if(!p.used&&Math.hypot(dx,dy)<4)return;
  p.used=true;clearTimeout(hold);
- if(p.inspect){cycle.look=clamp(p.look+dx*.3,-118,118);cycle.tilt=clamp(p.tilt+dy*.18,-48,45)}
+ if(p.inspect){
+   const scale=e.pointerType==='touch'?clamp(222/innerWidth,.34,.72):.32;
+   cycle.look=clamp(cycle.look+(e.clientX-(p.lastX??p.x))*scale,-106,106);
+   p.lastX=e.clientX;
+   cycle.headPitch=clamp(p.pitch+dy*.16,-45,40);
+ }
+ else if(e.pointerType==='touch'){
+   // Relative movement, not distance from the initial press. Reversing a
+   // swipe reverses the turn immediately, even on the same side of the start.
+   cycle.yaw+=(e.clientX-(p.lastX??p.x))*clamp(112/innerWidth,.17,.32);
+   p.lastX=e.clientX;
+   cycle.drag=0;
+   cycle.tilt=clamp(p.tilt+dy*.15,-30,34);
+ }
  else{cycle.drag=clamp(dx/(coarse?62:116),-1,1);cycle.tilt=clamp(p.tilt+dy*.11,-30,34)}
  startMotor();request(true)
 }
 function rideUp(e){
  const p=ridePointer;if(!p||p.id!=e.pointerId)return;
  clearTimeout(hold);stride=false;
- if(!p.used&&!p.inspect&&e.type=='pointerup'&&performance.now()-p.at<300)document.body.classList.toggle('clear');
- if(p.inspect){cycle.look=0;cycle.tilt=p.tilt}
+ if(!pedals.size&&stick.id===null&&!p.used&&e.button===0&&e.type=='pointerup'&&performance.now()-p.at<300)document.body.classList.toggle('clear');
  cycle.drag=0;ridePointer=null;startMotor()
 }
 function scrollBike(x,y){
@@ -2907,33 +3278,52 @@ function ring(){
 for(const b of $$('#drivePads button[data-key]')){
  b.oncontextmenu=e=>e.preventDefault();
  b.onpointerdown=e=>{if(!cycle)return;e.preventDefault();b.setPointerCapture(e.pointerId);pedals.set(e.pointerId,b.dataset.key);b.classList.add('active');startMotor()};
- b.onpointercancel=b.onpointerup=b.onlostpointercapture=e=>{pedals.delete(e.pointerId);b.classList.remove('active');startMotor()};
+ b.onpointercancel=b.onpointerup=b.onlostpointercapture=e=>{if(!pedals.delete(e.pointerId))return;
+  if(!Array.from(pedals.values()).includes(b.dataset.key))b.classList.remove('active');
+  startMotor()};
  b.onclick=e=>{if(!e.detail&&cycle){pedals.set(-1,b.dataset.key);startMotor();setTimeout(()=>pedals.delete(-1),350)}}
 }
-if(coarse||innerWidth<900)$('haltNote').textContent='前方受阻　转向或按住倒车';
+if(coarse||innerWidth<900)$('haltNote').textContent='前方受阻　向下拉摇杆倒车';
 $('ring').onclick=ring;$('restart').onclick=resetRide;
 function openRides(){
  stopAuto();releaseMotion();panelSun(false);$('info').hidden=true;$('catalog').hidden=true;$('rides').hidden=false;
- $('paneltitle').textContent='小蓝车站';dialog.showModal();dialog.scrollTop=0;
+ $('paneltitle').textContent='校园车站';dialog.showModal();dialog.scrollTop=0;
  $$('#rides [data-ride]').forEach(b=>a11y(b,cycle?.which===Number(b.dataset.ride)))
 }
 $('rideName').onclick=$('atlas').onclick=openRides;
 function rideSection(title){
  const h=document.createElement('h3');h.textContent=title;$('rides').append(h);
 }
-function paintBike(paint){
- bikePaint=paint.color.slice(1).match(/../g).map(hex=>parseInt(hex,16)/255);
- $$('#paints button').forEach(b=>a11y(b,b.dataset.color===paint.color));
- if(cycle)request();
-}
-rideSection('给小蓝换个颜色');
-const paints=document.createElement('div');paints.id='paints';$('rides').append(paints);
-for(const paint of customize.paints){
+rideSection('选一辆车');
+const bikes=document.createElement('div');bikes.id='bikes';$('rides').append(bikes);
+const bikeStatus=document.createElement('div');bikeStatus.id='bikeStatus';bikeStatus.setAttribute('role','status');
+$('rides').append(bikeStatus);
+let bikeRequest=0;
+for(const vehicle of customize.bikes){
  const b=document.createElement('button');
- b.textContent=paint.name;b.dataset.color=paint.color;b.style.setProperty('--coat',paint.color);
- b.onclick=()=>{paintBike(paint);dialog.close()};paints.append(b);
+ b.textContent=vehicle.name;b.dataset.bike=vehicle.id;b.style.setProperty('--coat',vehicle.color);
+ a11y(b,chosenBike===vehicle.id);
+ b.onclick=async()=>{
+   const attempt=++bikeRequest;
+   bikeStatus.textContent='';
+   if(vehicle.id==='yellow'){
+     bikeStatus.textContent='正在把小黄推过来…';
+     try{await renderer.yellow()}
+     catch(e){if(attempt===bikeRequest)bikeStatus.textContent='小黄没能载入，请再点一次。';return}
+   }
+   if(attempt!==bikeRequest||!dialog.open||$('rides').hidden)return;
+   chosenBike=vehicle.id;
+   $('rideName').style.setProperty('--vehicle',vehicle.color);
+   $('rideName').title='正在骑'+vehicle.name+'，点此换车或选择起点';
+   $('ridePanel').setAttribute('aria-label','骑行中，当前车辆'+vehicle.name);
+   bikeStatus.textContent='';
+   $$('#bikes button').forEach(item=>a11y(item,b===item));
+   if(cycle){setBikeView(cycle,1);request();dialog.close()}
+   else bikeStatus.textContent='选好了，接下来点一个起点。';
+ };
+ bikes.append(b);
 }
-paintBike(customize.paints[0]);
+dialog.addEventListener('close',()=>{bikeRequest++;bikeStatus.textContent=''});
 function rideButton(i,number){
  const b=document.createElement('button'),s=document.createElement('span'),arrow=document.createElement('i');
  s.textContent=fmt(number);arrow.innerHTML=icon('next');
@@ -2945,6 +3335,7 @@ customize.landmarks.forEach((p,i)=>rideButton(firstLandmark+i,i+1));
 rideSection('校园各处');
 for(let i=0;i<firstLandmark;i++)rideButton(i,i+1);
 
+preferences.pause=()=>{stopAuto();releaseMotion();panelSun(false)};
 preferences.changed=()=>{
   if(cycle)setBikeView(cycle,0);
   if(mode)request();
@@ -3008,7 +3399,7 @@ function aim(eye,yaw,pitch){
 function showRig(){
  rigs.forEach((b,i)=>a11y(b,i==rig));
  $('hint').textContent=rig?(coarse?'长按前进 · 拖动转向'+(rig==2?' · 双指升降':''):'长按前进 · 拖动转向 · WASD 移动'+(rig==2?' · Q / E 升降':'')):(coarse?'拖动转向 · 双指缩放':'拖动转向 · 滚轮缩放 · 右键平移');
- if(rig===3)$('hint').textContent=(coarse||innerWidth<690)?'长按前进 · 拖动转向 · 点地图换起点':'W 前进　A / D 转向　空格刹车　S 倒车　R 复位　B 铃声';
+ if(rig===3)$('hint').textContent=(coarse||innerWidth<690)?'摇杆骑行 · 滑动环顾':'W / S 前后　A / D 转向　Q / E 环顾　空格刹车';
  ['in','out'].forEach((id,i)=>{let label=(rig?['前进','后退']:['拉近','拉远'])[i];$(id).title=label;$(id).setAttribute('aria-label',label)});
 }
 function releaseMotion(){
@@ -3143,9 +3534,11 @@ canv.addEventListener('wheel',e=>{
 canv.oncontextmenu=e=>e.preventDefault();
 canv.ondblclick=()=>{document.body.classList.remove('clear');zoom(.61)};
 document.onkeydown=e=>{
- if(dialog.open||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(dialog.open||$('settings').open||!$('landing').hidden||e.metaKey||e.ctrlKey||e.altKey)return;
  if(e.key=='Escape'){releaseMotion();panelSun(false);document.body.classList.remove('clear');if(mode)request();return}
+ if(e.code==='Space'&&e.target.closest('#seasonDock'))return;
  if(e.target.tagName=='INPUT'&&!$('solar').hidden)return;
+ if(e.key.toLowerCase()==='h'&&!e.repeat){document.body.classList.toggle('clear');return}
  if(!rig){
    if(e.key=='ArrowRight')$('next').click();
    if(e.key=='ArrowLeft')$('prev').click();
@@ -3158,7 +3551,10 @@ document.onkeydown=e=>{
    if(k=='r'&&!e.repeat){resetRide();return}
    if(k=='b'&&!e.repeat){ring();return}
    if(k=='4'&&!e.repeat){openRides();return}
-   if(['q','e','shift'].includes(k))return
+   if(k==='q'||k==='e'){
+     e.preventDefault();keys.add(k);startMotor();return
+   }
+   if(k==='shift')return
  }
  if(e.code=='Space'&&e.target.tagName!='BUTTON'){e.preventDefault();auto()}
  if(!mode)return;
@@ -3177,10 +3573,35 @@ function panelSun(open){
 function displaySun(){
  $('readout').textContent=fmt(Math.floor(minutes/60))+':'+fmt(minutes%60);
  $('altitude').textContent=labels[season]+' · 太阳高度 '+Math.round(Math.asin(solarPosition(season,minutes)[2])/rad)+'°';
- $('hour').setAttribute('aria-valuetext',$('readout').textContent)
+ $('hour').setAttribute('aria-valuetext',$('readout').textContent);
+ $('clockLabel').textContent=$('readout').textContent;
+ $('lightTime').value=$('hour').value=String(minutes);
+ $('lightTime').setAttribute('aria-valuetext',$('readout').textContent)
 }
+// One minute of simulated sunlight per second of visible play. Stop at
+// the evening limit instead of making shadows jump back to morning.
+let runningSun=!reduce;
+function flowState(active){
+ runningSun=active;
+ const b=$('flow'),end=minutes>=1020;
+ b.title=active?'暂停时间':end?'从早晨开始':'继续时间';
+ b.setAttribute('aria-label',b.title);
+ b.querySelector('path').setAttribute('d',active?'M6 5h4v14H6zm8 0h4v14h-4z':'M6 4l13 8-13 8Z');
+ $('flowNote').textContent=active?'每秒推进 1 分钟，17:00 暂停':end?'已到傍晚，点播放从 07:30 开始':'时间已暂停，拖动可调整日照';
+}
+$('flow').onclick=()=>{
+ if(!runningSun&&minutes>=1020){minutes=450;displaySun();request()}
+ flowState(!runningSun);
+};
+flowState(runningSun);
+setInterval(()=>{
+ if(!runningSun||!mode||!renderer||document.hidden||dialog.open||!$('landing').hidden)return;
+ minutes=Math.min(minutes+1,1020);displaySun();
+ if(minutes>=1020)flowState(false);
+ request(moving);
+},1000);
 function adjustTime(mins,motion){
- stopAuto();cancel();minutes=+mins;$('hour').value=minutes;displaySun();if(motion)manual();else request()
+ stopAuto();cancel();minutes=+mins;flowState(false);$('hour').value=minutes;displaySun();if(motion)manual();else request()
 }
 $('daylight').onclick=()=>{displaySun();panelSun($('solar').hidden)};
 $('hour').oninput=e=>adjustTime(e.target.value,true);
@@ -3203,7 +3624,7 @@ $('prev').onclick=()=>{stopAuto();gotoNeighbor(-1)};$('play').onclick=auto;
 $('logo').onclick=()=>{stopAuto();season=0;choose(0)};
 $('close').onclick=()=>dialog.close();dialog.onclick=e=>{if(e.target===dialog){let r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}};
 const extraGroup=document.createElement('section');extraGroup.id='newTour';
- const rideEntry=document.createElement('button');rideEntry.textContent='小蓝车站 · 选起点和车漆';
+ const rideEntry=document.createElement('button');rideEntry.textContent='校园车站 · 选车和起点';
  rideEntry.onclick=async()=>{dialog.close();if(!mode)await toggle(true);if(mode)openRides()};
  extraGroup.append(rideEntry);addVisits(extraGroup);const tag=document.createElement('h3');tag.textContent='本次更新 · 实时三维';$('catalog').prepend(tag,extraGroup);
 function openPanel(isInfo){
