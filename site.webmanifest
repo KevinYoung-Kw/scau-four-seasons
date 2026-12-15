@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "lang": "zh-CN",
+  "name": "五山来信 · 华南农业大学四季漫游",
+  "short_name": "五山来信",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#123f34",
+  "background_color": "#123f34",
+  "icons": [
+    {"src":"./wushan-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"./wushan-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}
