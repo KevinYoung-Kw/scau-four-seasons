@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-Srk311sgEPfC8CugZ278jzJ4a3oQEABBP1e1Gnz76Sc=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;self&#x27; https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/ https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/; img-src &#x27;self&#x27; data: blob:; media-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;;"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172523">
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-AawWqG3cvEtZljyUtPsMpxeQMKPo8Y8edMLHUFqxCg0=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;self&#x27; https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/ https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/; img-src &#x27;self&#x27; data: blob:; media-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;;"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172523">
 <meta name="description" content="华南农业大学五山校区的三维共建项目。打开全景地图，看华农四季，骑上小蓝，沿着校园的路自由漫游。">
 <meta name="apple-mobile-web-app-title" content="五山来信"><link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="./favicon.ico"><link rel="apple-touch-icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png"><link rel="manifest" type="application/manifest+json" href="./site.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png"><link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg"><meta name="referrer" content="no-referrer"><title>五山来信 · 华南农业大学全景地图与四季漫游</title>
 <style>/* SPDX-License-Identifier: MIT */
@@ -506,8 +506,8 @@ body.riding #drivePads .rideExtras button:active{background:#ffffff30}
  #settings #auxTools{padding-top:10px;margin-top:12px}
 }
 #rideName:before{content:"";background:var(--vehicle,#299fff);width:8px;height:8px;border:1px solid #fff8;border-radius:50%;flex:none;margin-right:2px}
-@media(max-height:540px) and (min-width:620px){
- #settings{width:min(620px,95vw)}
+@media(max-height:540px) and (min-width:560px){
+ #settings{width:min(620px,96vw)}
  #settings[open]{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;align-items:center}
  #settings .prefsTop{grid-area:1/1/2/3;margin:0}
  #settings .prefsTop+.prefRow{grid-area:2/1}
@@ -614,6 +614,116 @@ body.riding #drivePads .rideExtras button:active{background:#ffffff30}
    opacity:0;translate:0 4px;transition:none
  }
 }
+
+/* Time can be set with the scene in view. Keep the ride button inside the
+   existing toolbar and draw the sun's actual elevation over the range. */
+body:not(.riding) #rideSun{display:none}
+[data-under-sun]{visibility:hidden}
+.riding .tools #rideSun{width:auto;padding:0 12px;min-height:42px;gap:6px;font-size:14px;font-variant-numeric:tabular-nums}
+#rideSun i,#rideSun i svg{width:18px;height:18px;color:#ffdda0}
+#rideSun[aria-expanded=true],#deck #daylight[aria-expanded=true]{color:#ffdfa5;border-color:#ffdfa5;background:#15342f}
+@media(max-width:374px){
+ .riding .tools #rideSun{padding:0}
+ #rideSun #rideTime{display:none}
+}
+#solar{
+ position:fixed;inset:auto;z-index:7;width:min(330px,100vw - 20px);
+ max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;
+ background:#102924f2;color:var(--cream);font-size:14px;font-weight:500;line-height:1.35;font-variant-numeric:tabular-nums;
+ padding:12px 14px 14px;border:1px solid #ffffff47;border-radius:24px;
+ box-shadow:0 8px 26px #06181133,0 1px 5px #071c1726;
+}
+#solar .sunTop{gap:6px}
+#sunSummary{display:none}
+#solar .sunTop label{margin-inline-end:auto;font-size:15px;font-weight:600;letter-spacing:.05em;white-space:nowrap}
+#solar button{min-height:40px;min-width:40px;border-radius:50%;touch-action:manipulation}
+#solar button i,#solar button svg{width:20px;height:20px}
+#solar #sunFlow{background:#ffdfa51c;color:#ffe2aa;border:1px solid #ffdfa57a}
+#solar #sunClose{background:transparent;color:#eef5ed}
+.sunInput{
+ appearance:none;-webkit-appearance:none;box-sizing:border-box;
+ color-scheme:dark;color:#ffdfa5;background:#071d19;min-height:40px;
+ border:1px solid #b9d3c188;border-radius:12px;
+ font:600 17px/1.15 system-ui,sans-serif;font-variant-numeric:tabular-nums;
+ cursor:pointer;text-align:center;padding:4px 8px;min-width:0;max-width:137px;
+}
+.sunInput::-webkit-date-and-time-value{margin:0;min-height:22px;line-height:22px}
+.sunInput::-webkit-calendar-picker-indicator{cursor:pointer;padding:1px;margin-inline-start:3px}
+.sunInput[aria-invalid=true]{border-color:#ffbeac}
+.sunError:not(:empty){display:block;color:#ffd5c9;font-size:13px;margin-top:6px;line-height:1.4}
+#flowNote:has(.sunError:not(:empty)) #flowHint{display:none}
+#solar .sunPlot{position:relative;height:44px;margin-top:6px;display:block}
+#sunPoint{
+ position:absolute;aspect-ratio:1;width:14px;border-radius:50%;transform:translate(-50%,-50%);
+ background:#ffcf74;border:1.5px solid #fffce8;box-shadow:0 0 0 4px #ffdd9133;pointer-events:none
+}
+#solar .sunPlot:active #sunPoint{background:#fff8dd;box-shadow:0 0 0 5px #ffdd914a}
+#solar .sunPlot svg{position:absolute;inset:0 12px;width:calc(100% - 24px);height:100%;overflow:visible;pointer-events:none}
+#solar #hour{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;appearance:none;touch-action:pan-y}
+#hour::-webkit-slider-thumb{appearance:none;width:24px;height:100%}
+#hour::-moz-range-thumb{width:24px;height:100%;border:0}
+#solar #sunHelp{margin-top:3px;font-size:12px;line-height:17px;color:#d2e3dc}
+#solar #altitude{font-size:12px;color:#fbe3bb}
+#solar .sunStops{gap:2px;margin-top:10px;background:#061c196e;padding:3px;border-radius:15px}
+#solar .sunStops button{flex:1;flex-direction:column;font-size:14px;line-height:1.15;gap:3px;min-height:45px;padding:4px;border-radius:12px;background:transparent;color:var(--cream)}
+#solar .sunStops button span{font-size:12px;color:#cee0d9}
+#solar .sunStops button[aria-pressed=true]{background:#ffdfa5;color:#132d29;font-weight:650}
+#solar .sunStops button[aria-pressed=true] span{color:#193f38}
+#solar :focus-visible,#solar .sunPlot:has(:focus-visible),#rideSun:focus-visible,#daylight:focus-visible{outline:3px solid #ffe1a7;outline-offset:2px;box-shadow:0 0 0 5px #17342b}
+@media(hover:hover){
+ #solar .sunStops button:not([aria-pressed=true]):hover,#solar #sunClose:hover{background:#ffffff24}
+ #solar #sunFlow:hover{background:#ffdfa537}
+ .sunInput:hover{border-color:#fff3d7}
+}
+@media(max-width:500px) and (orientation:portrait){
+ #solar{padding:8px 12px 10px;width:min(298px,100vw - 20px);border-radius:20px}
+ #solar .sunPlot{height:34px;margin-top:5px}
+ #solar .sunStops{margin-top:6px}
+ #solar .sunStops button{min-height:40px}
+ #solar .sunError:not(:empty){margin-top:3px;line-height:17px;text-align:center}
+ #solar:has(.sunError:not(:empty)) #sunHelp{display:none}
+}
+/* On a short screen, put the endpoints beside the arc. The time field,
+   play/close pair and all four stops stay one tap away. */
+@media(max-height:500px) and (orientation:landscape){
+ #solar{display:grid;grid-template-columns:minmax(0,1fr);row-gap:4px;width:min(320px,100vw - 20px);padding:6px 10px;border-radius:19px}
+ #solar :is(.sunInput,button){min-height:36px}
+ #solar button{min-width:36px}
+ #solar .sunTop label{display:block;font-size:14px;line-height:18px}
+ #sunSummary{display:block;color:#fbe3bb;letter-spacing:0;font-size:12px;font-weight:500;line-height:15px}
+ #solar .sunPlot,#solar #sunHelp{grid-area:2/1;margin:0;align-self:center}
+ #solar #sunHelp{pointer-events:none}
+ #solar #altitude{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+ #solar .sunPlot{height:32px;margin-inline:37px}
+ #solar .sunStops{margin:0;padding:2px;border-radius:13px}
+ #solar .sunStops button{min-height:30px;padding:0 4px;border-radius:11px}
+ #solar .sunStops button span{display:none}
+ #solar .sunError{position:absolute}
+ #solar:has(.sunError:not(:empty)) .sunTop label{visibility:hidden}
+ #solar .sunError:not(:empty){top:9px;left:10px;max-width:84px;margin:0;font-size:12px;line-height:15px;text-align:left;pointer-events:none}
+}
+@media(max-width:350px){
+ #solar{padding-inline:12px}
+ #solar .sunTop{gap:3px}
+ #solar .sunTop label{font-size:14px}
+ .sunInput{font-size:16px;padding-inline:5px;max-width:120px}
+}
+@media(forced-colors:active){
+ #solar #hour{opacity:1;appearance:auto}
+ #solar .sunPlot svg,#sunPoint{display:none}
+ #solar button[aria-pressed=true]{outline:2px solid Highlight}
+}
+
+/* Short landscape phones: keep both thumbs below the wrists. */
+@media(orientation:landscape) and (min-width:560px) and (max-width:619px) and (max-height:390px){
+ #settings[open]{padding:10px 14px;column-gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #settings .prefRow{margin-top:6px}
+ #settings #howto{margin:8px 0 0}
+ body.riding #drivePads .byfoot button[data-key]{width:54px;height:54px}
+ body.riding #drivePads .rideExtras{bottom:calc(var(--pad-base) + 60px);right:var(--pad-right)}
+ body.riding #drivePads .rideExtras :is(#ring,#restart){height:36px}
+}
+#settings,#panel,#beforePrefs,#journal{overscroll-behavior:contain}
 </style></head>
 <body>
 <!-- Official GitHub mark, https://github.com/primer/octicons/blob/main/icons/mark-github-24.svg
@@ -682,6 +792,7 @@ SOFTWARE.
  </div>
  <nav aria-label="浏览模式" id="modes"><button id="photos" aria-pressed="true"><i data-i="overview"></i>全景地图</button><button id="map" aria-pressed="false"><i data-i="cube"></i>景点漫游</button></nav>
  <div class="tools">
+ <button id="rideSun" type="button" title="调整日照时间" aria-label="调整日照时间" aria-expanded="false" aria-controls="solar"><i data-i="sun"></i><span id="rideTime">15:40</span></button>
  <button id="getOff" aria-keyshortcuts="F" type="button" title="下车步行 (F)">下车<kbd aria-hidden="true">F</kbd></button><button id="grid" aria-label="景点目录" title="景点目录"><i data-i="grid"></i><span>目录</span></button>
  <button id="gear" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings" title="光照、画质与声音" aria-label="漫游设置"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h3m5 0h8M4 12h9m5 0h2M4 18h4m5 0h7"/><circle cx="9.5" cy="6" r="2.2"/><circle cx="15.5" cy="12" r="2.2"/><circle cx="10.5" cy="18" r="2.2"/></svg></button>
 <button id="sound" aria-pressed="false" title="播放音乐" aria-label="播放音乐"><i data-i="quiet"></i></button>
@@ -689,9 +800,9 @@ SOFTWARE.
  </div>
 </header><dialog id="settings" aria-labelledby="prefsTitle">
  <div class="prefsTop"><h2 id="prefsTitle">漫游设置</h2><button id="finishPrefs" type="button" aria-label="关闭设置"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
- <div class="prefRow"><label for="lightTime">日照时间</label><div class="dayCtrl"><span id="clockLabel"></span><button id="flow" type="button" aria-label="暂停时间"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button></div></div>
+ <div class="prefRow"><label for="lightTime">日照时间</label><div class="dayCtrl"><span id="clockLabel" hidden></span><input type="time" class="sunInput" id="settingsTime" aria-label="日照时间" aria-describedby="flowNote prefsError" min="07:30" max="17:00" step="60" value="15:40" required><button id="flow" type="button" aria-label="暂停时间"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button></div></div>
  <input id="lightTime" min="450" max="1020" step="1" type="range" aria-label="日照时间">
- <div id="flowNote"></div>
+ <div id="flowNote"><span id="flowHint"></span><span id="prefsError" class="sunError" role="alert"></span></div>
  <div class="prefRow"><span id="dragLabel">骑行滑动</span><div id="dragModes" role="group" aria-labelledby="dragLabel"><button id="lookMode" type="button">环顾</button><button id="turnMode" type="button">转向</button></div></div>
  <div class="prefRow" id="graphics"><span>画质</span></div>
  <span id="qualityNote"></span>
@@ -724,12 +835,36 @@ SOFTWARE.
 </svg><span id="rideText">骑车</span><kbd aria-hidden="true">F</kbd></button>
  </nav>
  <button id="daylight" title="调整广州日照时间" aria-label="调整广州日照时间" aria-expanded="false" aria-controls="solar"><i data-i="sun"></i><span id="readout">15:40</span></button>
- <div id="solar" hidden>
- <label for="hour">五山日照 <output id="altitude"></output></label>
- <input type="range" min="450" max="1020" value="940" step="1" id="hour">
- <div><button data-time="480">晨光</button><button data-time="745">正午</button><button data-time="940">午后</button><button data-time="1010">斜阳</button></div>
- </div>
 </div>
+<section id="solar" aria-label="五山日照" hidden>
+ <div class="sunTop">
+  <label for="sunTime">日照时间<span id="sunSummary" aria-hidden="true"></span></label><input type="time" class="sunInput" id="sunTime" aria-label="调整日照时间" aria-describedby="sunHelp sunError" min="07:30" max="17:00" step="60" value="15:40" required>
+  <button id="sunFlow" type="button" aria-label="暂停时间"><i></i></button>
+  <button id="sunClose" type="button" aria-label="收起日照面板"><i data-i="close"></i></button>
+ </div>
+ <div class="sunPlot">
+  <svg viewBox="0 0 280 46" preserveAspectRatio="none" aria-hidden="true">
+   <defs><clipPath id="sunPast"><rect id="sunCut" width="0" height="46"/></clipPath><linearGradient id="sunTint" x2="0" y2="1"><stop stop-color="#ffd284" stop-opacity=".3"/><stop offset="1" stop-color="#ffd284" stop-opacity=".03"/></linearGradient></defs>
+   <path id="sunPath" fill="none" stroke="#d9e6cb" stroke-width="1.35" stroke-dasharray="2 3" stroke-opacity=".8"/>
+   <g clip-path="url(#sunPast)">
+    <path id="sunFill" fill="url(#sunTint)"/>
+    <path id="sunLine" fill="none" stroke="#ffda95" stroke-width="1.7"/>
+   </g>
+   <path id="sunTicks" stroke="#e5ecdc" stroke-width="1" stroke-opacity=".6"/>
+   <path id="sunAxis" stroke="#fff8dc" stroke-width="1.25" stroke-dasharray="2 2"/>
+  </svg>
+  <span id="sunPoint" aria-hidden="true"></span>
+  <input type="range" min="450" max="1020" value="940" step="1" id="hour" aria-label="拖动调整日照时间" aria-describedby="sunHelp">
+ </div>
+ <div id="sunHelp" aria-live="off"><span>07:30</span><span id="altitude"></span><span>17:00</span></div>
+ <span class="sunError" id="sunError" role="alert"></span>
+ <div class="sunStops">
+  <button type="button" data-time="480" aria-label="晨光，08:00">晨光<span>08:00</span></button>
+  <button type="button" data-time="745" aria-label="正午，12:25">正午<span>12:25</span></button>
+  <button type="button" data-time="940" aria-label="午后，15:40">午后<span>15:40</span></button>
+  <button type="button" data-time="1010" aria-label="斜阳，16:50">斜阳<span>16:50</span></button>
+ </div>
+</section>
 <!-- SPDX-License-Identifier: MIT -->
 <section id="ridePanel" aria-label="骑行中，当前车辆小蓝" hidden>
  <div id="trail">
@@ -866,7 +1001,7 @@ SOFTWARE.
  </div>
 </div>
 
-   <div class="slip"><span id="prepare" role="status">正在准备校园</span><a id="download" href="https://kevinyoung-kw.github.io/scau-four-seasons/wushan-ride.zip" download="wushan-ride.zip" rel="noreferrer">下载离线版 ↓</a></div>
+   <div class="slip"><span id="prepare" role="status">正在准备校园</span><a id="download" href="https://kevinyoung-kw.github.io/scau-four-seasons/wushan-ride.zip" download="wushan-ride.zip" rel="noreferrer" title="解压后打开 wushan-ride.html 即可游玩">离线版约 35 MB ↓</a></div>
   </div>
   <div class="sheet">
    <section class="postmark" aria-labelledby="letterTitle">
@@ -1727,7 +1862,7 @@ SOFTWARE.
  }
  try{history.replaceState(history.state,'',pageURL.pathname+pageURL.search+pageURL.hash)}catch{}
 })();
-const directManifest={"sources": ["https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/", "https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/"], "files": {"land": {"path": "web/assets/campus.gz", "size": 573215, "sha256": "e3c7477b2fe649fdcc75cf6717f5112d61550b7c704a9d3cfdcd87660a8c196f", "pack": "data/e3c7477b2fe649fdcc75cf67.bin"}, "ambientTex": {"path": "web/assets/ao.webp", "size": 769626, "sha256": "4c00dadcfa52cf6ea088e70873364900197fc48946e7b7635b06f387e3fbf93b", "pack": "data/4c00dadcfa52cf6ea088e708.bin"}, "shoots": {"path": "web/assets/shoots.gz", "size": 74511, "sha256": "50b971788b1cc1ba99601271d64066c30cb616253e3a67ea1ea70d7915f6d103", "pack": "data/50b971788b1cc1ba99601271.bin"}, "leafTex": {"path": "web/assets/leaf.webp", "size": 38552, "sha256": "e06f6f206088326e530888d8514beb92b73cf3d360028f301de9cff45a1107a5", "pack": "data/e06f6f206088326e530888d8.bin"}, "bloomTex": {"path": "web/assets/flower.webp", "size": 40848, "sha256": "36a2bb296262988754a2a85824dd60e9ef3424964bb8a9b6f90609073c6153e6", "pack": "data/36a2bb296262988754a2a858.bin"}, "ground": {"path": "web/assets/area.bin.gz", "size": 649414, "sha256": "a3f7f3554b02cb6f57b68be390b7a4e0f2db68647da07d60fbeafd07ea91cb7c", "pack": "data/a3f7f3554b02cb6f57b68be3.bin"}, "built": {"path": "web/assets/sites.bin.gz", "size": 334545, "sha256": "b3a7dc3c215fa1eefc001943f5969ddd55ea1da946a5330078db6d16c8cd65fe", "pack": "data/b3a7dc3c215fa1eefc001943.bin"}, "fine": {"path": "web/assets/details.bin.gz", "size": 1474015, "sha256": "0ea0f571fb0302a25481452e07268f3a0be98c6c0c62b85feb169e37211fa56f", "pack": "data/0ea0f571fb0302a25481452e.bin"}, "pond": {"path": "web/assets/pond.bin.gz", "size": 1038074, "sha256": "b7c4f047fdf77cefa5bc639bd2e4deb040ca9dbc895553447079709d219a5f7d", "pack": "data/b7c4f047fdf77cefa5bc639b.bin"}, "walls": {"path": "web/assets/walls.bin.gz", "size": 1936123, "sha256": "e6a3a09b4fed21b5ddfc4a536fcfc4c1aa00f4a91dbc9eb27bf63c708adc1ec5", "pack": "data/e6a3a09b4fed21b5ddfc4a53.bin"}, "life": {"path": "web/assets/life.bin.gz", "size": 3678468, "sha256": "dfabacc0e39696f776690966f3d80fd3987ce4739505e3f22a6a383dd4782055", "pack": "data/dfabacc0e39696f776690966.bin"}, "shore": {"path": "web/assets/shore.bin.gz", "size": 785683, "sha256": "54fa107b4cb8b40c03b355057be4b61d460cc59fa9545cf8f2615a74329b700f", "pack": "data/54fa107b4cb8b40c03b35505.bin"}, "colorTex": {"path": "web/assets/color.webp", "size": 277662, "sha256": "74e9edda43251e097d7de7a772d86341b93a154fd892566fe088c132a20a5af8", "pack": "data/74e9edda43251e097d7de7a7.bin"}, "bumpTex": {"path": "web/assets/bump.webp", "size": 457002, "sha256": "44a9ebd4b2271e7e2c260e0fe2c6bda9f79c12b4e5b33a68c671f748e5ff0381", "pack": "data/44a9ebd4b2271e7e2c260e0f.bin"}, "barkTex": {"path": "web/assets/bark.webp", "size": 20894, "sha256": "420a770b76df7c76993c6e83f1bf1b3d8b70f45a4644492ed285c03f2d1281c5", "pack": "data/420a770b76df7c76993c6e83.bin"}, "dayTex": {"path": "web/assets/day.webp", "size": 87792, "sha256": "ad827b2bae20fd6e917981068d365d003a00da1f4e00e51a4a39232fed1dc0eb", "pack": "data/ad827b2bae20fd6e91798106.bin"}, "duskTex": {"path": "web/assets/dusk.webp", "size": 24740, "sha256": "4167eee81420203ae4da1ea917d51b90b1d1452c607d0943bad6989aab87dfde", "pack": "data/4167eee81420203ae4da1ea9.bin"}, "forest": {"path": "web/assets/forest.gz", "size": 192674, "sha256": "a51dd6a86a8e0651533d9faeefa748fe287539435d816555e2a1a6326678857c", "pack": "data/a51dd6a86a8e0651533d9fae.bin"}, "guideMap": {"path": "web/assets/plan.webp", "size": 54856, "sha256": "3b76acd01a911638ff142efd3341b9eeb3bde4c9901a07b4e54704622dfa4d73", "pack": "data/3b76acd01a911638ff142efd.bin"}, "blue": {"path": "web/assets/blue.bin.gz", "size": 478427, "sha256": "9b05b38c504d76c9d9e48a6113096f6aa47c4d89b59fda9760101e666884740e", "pack": "data/9b05b38c504d76c9d9e48a61.bin"}, "streets": {"path": "web/assets/streets.bin.gz", "size": 2472298, "sha256": "8903be13416210b23071ec73b5d4e3eaf91ff24ef596a569b0a30950074907b3", "pack": "data/8903be13416210b23071ec73.bin"}, "urban": {"path": "web/assets/urban.bin.gz", "size": 888465, "sha256": "23c24f0a10e56e5927f096395b677c45b31504359d2fdc6e22dafa506aa76f9b", "pack": "data/23c24f0a10e56e5927f09639.bin"}, "urban_near": {"path": "web/assets/urban_near.bin.gz", "size": 2232928, "sha256": "e76a42e44d6f7a15f28728244c973b2a6fe6734212de32a4471e49266869a8a3", "pack": "data/e76a42e44d6f7a15f2872824.bin"}, "tune": {"path": "web/assets/lake.m4a", "size": 1878701, "sha256": "68bca08873c62e78dec9b07ba50909992c7b86d0b6e995c5e456dbdadb7dbaad", "pack": "data/68bca08873c62e78dec9b07b.bin"}, "thumb.1": {"path": "web/assets/thumbs/1.webp", "size": 6228, "sha256": "73b7f619e85b3467b4166a49aa5e607dc64c1c1a92a20aeaa13d6d94294451b7", "pack": "data/73b7f619e85b3467b4166a49.bin"}, "thumb.2": {"path": "web/assets/thumbs/2.webp", "size": 3628, "sha256": "29d9761f40471f2e3bb5e8ad3e558189284f13a27a3c88fd39051746244638f9", "pack": "data/29d9761f40471f2e3bb5e8ad.bin"}, "thumb.3": {"path": "web/assets/thumbs/3.webp", "size": 6162, "sha256": "6778e2dc232a926a13e6c29959078d384f70f310be690a009fb0e7582c864888", "pack": "data/6778e2dc232a926a13e6c299.bin"}, "thumb.4": {"path": "web/assets/thumbs/4.webp", "size": 6690, "sha256": "48d214a49d9e9485eaa26ef604a160029f8ab02cb2eee27eacf2875cbdb54b52", "pack": "data/48d214a49d9e9485eaa26ef6.bin"}, "thumb.5": {"path": "web/assets/thumbs/5.webp", "size": 6556, "sha256": "e6780d3c8ccaf4cfc2be58cc84462ca57892fda30cc1923b597deb677a181a06", "pack": "data/e6780d3c8ccaf4cfc2be58cc.bin"}, "thumb.6": {"path": "web/assets/thumbs/6.webp", "size": 10510, "sha256": "40b591c925b843eff3eed5dc89ae48fc71efe595624b634df9cd7ef7ffa8f864", "pack": "data/40b591c925b843eff3eed5dc.bin"}, "thumb.7": {"path": "web/assets/thumbs/7.webp", "size": 4944, "sha256": "7dffe4742b013a8fe6c523c6c86153f84df46aa121c17e86f76b8974bc68f210", "pack": "data/7dffe4742b013a8fe6c523c6.bin"}, "thumb.8": {"path": "web/assets/thumbs/8.webp", "size": 9762, "sha256": "910a0cbe1a7844e8e0b1ad6d108bbdf1349bfa1f9f01ebc06541324c9aea1c16", "pack": "data/910a0cbe1a7844e8e0b1ad6d.bin"}, "thumb.9": {"path": "web/assets/thumbs/9.webp", "size": 10244, "sha256": "e0960a02f3911daa501986d2d5c886a3596129c19a9d3e4b01c91534381d8464", "pack": "data/e0960a02f3911daa501986d2.bin"}, "thumb.10": {"path": "web/assets/thumbs/10.webp", "size": 8868, "sha256": "745dfd78110ffe505b191409de9337562f6b01f09f5931680323e66487271d9d", "pack": "data/745dfd78110ffe505b191409.bin"}, "thumb.11": {"path": "web/assets/thumbs/11.webp", "size": 2536, "sha256": "897549293555221df324d128c943f2e83572f425630dade2d6ff63a0f3f98044", "pack": "data/897549293555221df324d128.bin"}, "thumb.12": {"path": "web/assets/thumbs/12.webp", "size": 3802, "sha256": "c678bfdf265a885169765c07dda5a0165fe6aea7b56de11fc3b04ef0ba1f9a17", "pack": "data/c678bfdf265a885169765c07.bin"}, "thumb.13": {"path": "web/assets/thumbs/13.webp", "size": 7246, "sha256": "6dcf88c5cbae52a3a21465b3bba4acd3ae0f3c4a6f69cc1438ab52fa91a83678", "pack": "data/6dcf88c5cbae52a3a21465b3.bin"}, "thumb.14": {"path": "web/assets/thumbs/14.webp", "size": 6232, "sha256": "8ddf5012876f2de90a26debdf2d2abeac005a84692fead74e84dc297fb0c6725", "pack": "data/8ddf5012876f2de90a26debd.bin"}, "thumb.15": {"path": "web/assets/thumbs/15.webp", "size": 6960, "sha256": "715199939e33c40ec9fa939f0576e5f9ed7857a6da7272f4d92fc6b725466b86", "pack": "data/715199939e33c40ec9fa939f.bin"}, "thumb.16": {"path": "web/assets/thumbs/16.webp", "size": 8230, "sha256": "b9edd1e3bfce4ef7ab604408d102bb1c397be1d3f44ee893aa58d2bc7b802356", "pack": "data/b9edd1e3bfce4ef7ab604408.bin"}, "thumb.17": {"path": "web/assets/thumbs/17.webp", "size": 5784, "sha256": "7c539a90f8b18cf9f8f66c1f67e315e1d9855e2f1be07fe8339c38c512e01ca3", "pack": "data/7c539a90f8b18cf9f8f66c1f.bin"}, "thumb.18": {"path": "web/assets/thumbs/18.webp", "size": 9278, "sha256": "17cd52cc3d016fa124cd105a4be69cb506ce46c2140658a7c28770105eeba239", "pack": "data/17cd52cc3d016fa124cd105a.bin"}, "thumb.19": {"path": "web/assets/thumbs/19.webp", "size": 8426, "sha256": "90c3b602ca8bdac894154cb4619d75965aa63e038d147018c4cbbb3946ccb533", "pack": "data/90c3b602ca8bdac894154cb4.bin"}, "thumb.20": {"path": "web/assets/thumbs/20.webp", "size": 10188, "sha256": "415609b0c82cc71dbf95a5badd8a5e3aeae025c8ebce887a0fc2abd419be1eac", "pack": "data/415609b0c82cc71dbf95a5ba.bin"}, "thumb.21": {"path": "web/assets/thumbs/21.webp", "size": 9112, "sha256": "505d86852539c49d247747a5f1010122ecace778b686f7ac965951ddb15c8b39", "pack": "data/505d86852539c49d247747a5.bin"}, "thumb.22": {"path": "web/assets/thumbs/22.webp", "size": 4320, "sha256": "3e0e46373392c384f0a71f89ea424129e0f72acb2940127d027302106b2dd2f2", "pack": "data/3e0e46373392c384f0a71f89.bin"}, "thumb.23": {"path": "web/assets/thumbs/23.webp", "size": 9366, "sha256": "77c4cc5380d9bd72a6a7d8561b4d34a6bf26bbc012784b77c0c7ab12483e79a6", "pack": "data/77c4cc5380d9bd72a6a7d856.bin"}, "thumb.24": {"path": "web/assets/thumbs/24.webp", "size": 11126, "sha256": "b7759c7815f3c52e24010ed9954c3afaa2cdc90aa2f7ea8f7e3301bc1a5e4941", "pack": "data/b7759c7815f3c52e24010ed9.bin"}, "thumb.25": {"path": "web/assets/thumbs/25.webp", "size": 8116, "sha256": "acc73d6fd4567380a7d6fa8b3ae35520c7e2195d1f5e960e30b639627225bcac", "pack": "data/acc73d6fd4567380a7d6fa8b.bin"}, "thumb.26": {"path": "web/assets/thumbs/26.webp", "size": 6882, "sha256": "f80d5ec2a10f74cbee75407a798421138d25c8fd1111365ea7f13dcedbdf0bb9", "pack": "data/f80d5ec2a10f74cbee75407a.bin"}, "thumb.27": {"path": "web/assets/thumbs/27.webp", "size": 4540, "sha256": "16cec8d9043d4d0b036d271b88bb7a0f8949f35687048d1abcfe9918864bc92a", "pack": "data/16cec8d9043d4d0b036d271b.bin"}, "thumb.28": {"path": "web/assets/thumbs/28.webp", "size": 10322, "sha256": "b4c596b957a60f2202d25b6cd4960801e51b34491f48263168253e690c216159", "pack": "data/b4c596b957a60f2202d25b6c.bin"}, "thumb.29": {"path": "web/assets/thumbs/29.webp", "size": 7854, "sha256": "a6d005d9b8d37407bd698066f7bf8d27d6abec686c3bb026d3f1f25ea8f541bc", "pack": "data/a6d005d9b8d37407bd698066.bin"}, "thumb.30": {"path": "web/assets/thumbs/30.webp", "size": 3670, "sha256": "491cfe483feb5b26b542b1d6fddf329aaeaed90357ff15fca3746a317eed1c2b", "pack": "data/491cfe483feb5b26b542b1d6.bin"}, "thumb.31": {"path": "web/assets/thumbs/31.webp", "size": 6192, "sha256": "ec27f0cf8f0e7d75e96d678b33fdb006a517def8a7146e5612e2745490a4bca1", "pack": "data/ec27f0cf8f0e7d75e96d678b.bin"}, "thumb.32": {"path": "web/assets/thumbs/32.webp", "size": 4052, "sha256": "f5bfa25b0ef3fdef08dcc3b4ccf60d102d3156ee9be51bc72f71998899797ea5", "pack": "data/f5bfa25b0ef3fdef08dcc3b4.bin"}, "profile": {"path": "web/src/profile.js", "size": 133807, "sha256": "d35b218952eeff571adfa988866d701772e54281b7780d11c362ab4763d98c5a", "pack": "data/d35b218952eeff571adfa988.bin"}, "fleet": {"path": "web/fleet.gz", "size": 778320, "sha256": "4d5b9a7d20ec150aa1888dec1c004d76e983a29ef02320ca82dddc5e68028f0a", "pack": "data/4d5b9a7d20ec150aa1888dec.bin"}, "yellow": {"path": "web/yellow.gz", "size": 716986, "sha256": "cac6040169aa84df56788f2b09ca5cb8169786f0c5d3d1b7a29ae70a54f03c1d", "pack": "data/cac6040169aa84df56788f2b.bin"}, "grade": {"path": "web/grade.gz", "size": 1061056, "sha256": "876fabdb7a7dac322a744051c71d1d74b44c41e83ee250702374c537e21c75b8", "pack": "data/876fabdb7a7dac322a744051.bin"}, "detail744": {"path": "web/detail744.gz", "size": 1886461, "sha256": "e292501dc64e849a444ccec24c5001b65f911357a19c12b57955349d72733f70", "pack": "data/e292501dc64e849a444ccec2.bin"}, "grip": {"path": "web/grip.gz", "size": 141672, "sha256": "2b675e6d63cf7a2739f42e3094e6811d6b0436e0c663deb5be4ae0cec2c5b944", "pack": "data/2b675e6d63cf7a2739f42e30.bin"}}, "sections": {"asphalt": [290, 2035], "sites": [2050, 131321]}, "localFirst": false, "offline": false, "films": {"spring": {"path": "data/c0f4ea58e2f8f91372613f17.mp4"}, "summer": {"path": "data/0dc5a2c0d4efeadd25ce85a4.mp4"}, "autumn": {"path": "data/abbab249b362f11b8b8e2bf6.mp4"}, "winter": {"path": "data/2685121401df7c7026129121.mp4"}, "making": {"path": "data/12950b6e63a15b21b4beb575.mp4"}}, "album": {"07": {"path": "data/55e2edc592cda25d788be1bb.webp"}, "23": {"path": "data/e210a0953627b492a755721a.webp"}, "06": {"path": "data/0e21619b38d422643eac26be.webp"}, "08": {"path": "data/3702f7cd6f144e46546dacaa.webp"}, "09": {"path": "data/dff5f91016e28a1e50d046b2.webp"}, "10": {"path": "data/be8771101249d540a321a76f.webp"}, "24": {"path": "data/0dd498896ebca6d168fcb561.webp"}, "34": {"path": "data/34ec37c800c093bb59ebc9bb.webp"}}, "starts": [["gate", ["华农牌坊", 2]], ["hall", ["行政楼花径", 0]], ["no5", ["五号楼", 0]], ["library", ["图书馆前", 0]], ["red", ["红满堂", 1]], ["arena", ["综合体育馆前", 1]], ["lake", ["惠泽亭", 3]], ["ningyin", ["宁荫湖畔", 1]], ["zijing", ["紫荆桥西", 0]], ["engineering", ["工程学院侧阶", 1]], ["library-north", ["图书馆后座", 0]], ["faculty", ["教师发展中心", 2]]], "defaultStart": "hall"};
+const directManifest={"sources": ["https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/", "https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/"], "files": {"land": {"path": "web/assets/campus.gz", "size": 573215, "sha256": "e3c7477b2fe649fdcc75cf6717f5112d61550b7c704a9d3cfdcd87660a8c196f", "pack": "data/e3c7477b2fe649fdcc75cf67.bin"}, "ambientTex": {"path": "web/assets/ao.webp", "size": 769626, "sha256": "4c00dadcfa52cf6ea088e70873364900197fc48946e7b7635b06f387e3fbf93b", "pack": "data/4c00dadcfa52cf6ea088e708.bin"}, "shoots": {"path": "web/assets/shoots.gz", "size": 74511, "sha256": "50b971788b1cc1ba99601271d64066c30cb616253e3a67ea1ea70d7915f6d103", "pack": "data/50b971788b1cc1ba99601271.bin"}, "leafTex": {"path": "web/assets/leaf.webp", "size": 38552, "sha256": "e06f6f206088326e530888d8514beb92b73cf3d360028f301de9cff45a1107a5", "pack": "data/e06f6f206088326e530888d8.bin"}, "bloomTex": {"path": "web/assets/flower.webp", "size": 40848, "sha256": "36a2bb296262988754a2a85824dd60e9ef3424964bb8a9b6f90609073c6153e6", "pack": "data/36a2bb296262988754a2a858.bin"}, "ground": {"path": "web/assets/area.bin.gz", "size": 649414, "sha256": "a3f7f3554b02cb6f57b68be390b7a4e0f2db68647da07d60fbeafd07ea91cb7c", "pack": "data/a3f7f3554b02cb6f57b68be3.bin"}, "built": {"path": "web/assets/sites.bin.gz", "size": 334545, "sha256": "b3a7dc3c215fa1eefc001943f5969ddd55ea1da946a5330078db6d16c8cd65fe", "pack": "data/b3a7dc3c215fa1eefc001943.bin"}, "fine": {"path": "web/assets/details.bin.gz", "size": 1474015, "sha256": "0ea0f571fb0302a25481452e07268f3a0be98c6c0c62b85feb169e37211fa56f", "pack": "data/0ea0f571fb0302a25481452e.bin"}, "pond": {"path": "web/assets/pond.bin.gz", "size": 1038074, "sha256": "b7c4f047fdf77cefa5bc639bd2e4deb040ca9dbc895553447079709d219a5f7d", "pack": "data/b7c4f047fdf77cefa5bc639b.bin"}, "walls": {"path": "web/assets/walls.bin.gz", "size": 1936123, "sha256": "e6a3a09b4fed21b5ddfc4a536fcfc4c1aa00f4a91dbc9eb27bf63c708adc1ec5", "pack": "data/e6a3a09b4fed21b5ddfc4a53.bin"}, "life": {"path": "web/assets/life.bin.gz", "size": 3678468, "sha256": "dfabacc0e39696f776690966f3d80fd3987ce4739505e3f22a6a383dd4782055", "pack": "data/dfabacc0e39696f776690966.bin"}, "shore": {"path": "web/assets/shore.bin.gz", "size": 785683, "sha256": "54fa107b4cb8b40c03b355057be4b61d460cc59fa9545cf8f2615a74329b700f", "pack": "data/54fa107b4cb8b40c03b35505.bin"}, "colorTex": {"path": "web/assets/color.webp", "size": 277662, "sha256": "74e9edda43251e097d7de7a772d86341b93a154fd892566fe088c132a20a5af8", "pack": "data/74e9edda43251e097d7de7a7.bin"}, "bumpTex": {"path": "web/assets/bump.webp", "size": 457002, "sha256": "44a9ebd4b2271e7e2c260e0fe2c6bda9f79c12b4e5b33a68c671f748e5ff0381", "pack": "data/44a9ebd4b2271e7e2c260e0f.bin"}, "barkTex": {"path": "web/assets/bark.webp", "size": 20894, "sha256": "420a770b76df7c76993c6e83f1bf1b3d8b70f45a4644492ed285c03f2d1281c5", "pack": "data/420a770b76df7c76993c6e83.bin"}, "dayTex": {"path": "web/assets/day.webp", "size": 87792, "sha256": "ad827b2bae20fd6e917981068d365d003a00da1f4e00e51a4a39232fed1dc0eb", "pack": "data/ad827b2bae20fd6e91798106.bin"}, "duskTex": {"path": "web/assets/dusk.webp", "size": 24740, "sha256": "4167eee81420203ae4da1ea917d51b90b1d1452c607d0943bad6989aab87dfde", "pack": "data/4167eee81420203ae4da1ea9.bin"}, "forest": {"path": "web/assets/forest.gz", "size": 192674, "sha256": "a51dd6a86a8e0651533d9faeefa748fe287539435d816555e2a1a6326678857c", "pack": "data/a51dd6a86a8e0651533d9fae.bin"}, "guideMap": {"path": "web/assets/plan.webp", "size": 54856, "sha256": "3b76acd01a911638ff142efd3341b9eeb3bde4c9901a07b4e54704622dfa4d73", "pack": "data/3b76acd01a911638ff142efd.bin"}, "blue": {"path": "web/assets/blue.bin.gz", "size": 478427, "sha256": "9b05b38c504d76c9d9e48a6113096f6aa47c4d89b59fda9760101e666884740e", "pack": "data/9b05b38c504d76c9d9e48a61.bin"}, "streets": {"path": "web/assets/streets.bin.gz", "size": 2472298, "sha256": "8903be13416210b23071ec73b5d4e3eaf91ff24ef596a569b0a30950074907b3", "pack": "data/8903be13416210b23071ec73.bin"}, "urban": {"path": "web/assets/urban.bin.gz", "size": 888465, "sha256": "23c24f0a10e56e5927f096395b677c45b31504359d2fdc6e22dafa506aa76f9b", "pack": "data/23c24f0a10e56e5927f09639.bin"}, "urban_near": {"path": "web/assets/urban_near.bin.gz", "size": 2232928, "sha256": "e76a42e44d6f7a15f28728244c973b2a6fe6734212de32a4471e49266869a8a3", "pack": "data/e76a42e44d6f7a15f2872824.bin"}, "tune": {"path": "web/assets/lake.m4a", "size": 1878701, "sha256": "68bca08873c62e78dec9b07ba50909992c7b86d0b6e995c5e456dbdadb7dbaad", "pack": "data/68bca08873c62e78dec9b07b.bin"}, "thumb.1": {"path": "web/assets/thumbs/1.webp", "size": 6228, "sha256": "73b7f619e85b3467b4166a49aa5e607dc64c1c1a92a20aeaa13d6d94294451b7", "pack": "data/73b7f619e85b3467b4166a49.bin"}, "thumb.2": {"path": "web/assets/thumbs/2.webp", "size": 3628, "sha256": "29d9761f40471f2e3bb5e8ad3e558189284f13a27a3c88fd39051746244638f9", "pack": "data/29d9761f40471f2e3bb5e8ad.bin"}, "thumb.3": {"path": "web/assets/thumbs/3.webp", "size": 6162, "sha256": "6778e2dc232a926a13e6c29959078d384f70f310be690a009fb0e7582c864888", "pack": "data/6778e2dc232a926a13e6c299.bin"}, "thumb.4": {"path": "web/assets/thumbs/4.webp", "size": 6690, "sha256": "48d214a49d9e9485eaa26ef604a160029f8ab02cb2eee27eacf2875cbdb54b52", "pack": "data/48d214a49d9e9485eaa26ef6.bin"}, "thumb.5": {"path": "web/assets/thumbs/5.webp", "size": 6556, "sha256": "e6780d3c8ccaf4cfc2be58cc84462ca57892fda30cc1923b597deb677a181a06", "pack": "data/e6780d3c8ccaf4cfc2be58cc.bin"}, "thumb.6": {"path": "web/assets/thumbs/6.webp", "size": 10510, "sha256": "40b591c925b843eff3eed5dc89ae48fc71efe595624b634df9cd7ef7ffa8f864", "pack": "data/40b591c925b843eff3eed5dc.bin"}, "thumb.7": {"path": "web/assets/thumbs/7.webp", "size": 4944, "sha256": "7dffe4742b013a8fe6c523c6c86153f84df46aa121c17e86f76b8974bc68f210", "pack": "data/7dffe4742b013a8fe6c523c6.bin"}, "thumb.8": {"path": "web/assets/thumbs/8.webp", "size": 9762, "sha256": "910a0cbe1a7844e8e0b1ad6d108bbdf1349bfa1f9f01ebc06541324c9aea1c16", "pack": "data/910a0cbe1a7844e8e0b1ad6d.bin"}, "thumb.9": {"path": "web/assets/thumbs/9.webp", "size": 10244, "sha256": "e0960a02f3911daa501986d2d5c886a3596129c19a9d3e4b01c91534381d8464", "pack": "data/e0960a02f3911daa501986d2.bin"}, "thumb.10": {"path": "web/assets/thumbs/10.webp", "size": 8868, "sha256": "745dfd78110ffe505b191409de9337562f6b01f09f5931680323e66487271d9d", "pack": "data/745dfd78110ffe505b191409.bin"}, "thumb.11": {"path": "web/assets/thumbs/11.webp", "size": 2536, "sha256": "897549293555221df324d128c943f2e83572f425630dade2d6ff63a0f3f98044", "pack": "data/897549293555221df324d128.bin"}, "thumb.12": {"path": "web/assets/thumbs/12.webp", "size": 3802, "sha256": "c678bfdf265a885169765c07dda5a0165fe6aea7b56de11fc3b04ef0ba1f9a17", "pack": "data/c678bfdf265a885169765c07.bin"}, "thumb.13": {"path": "web/assets/thumbs/13.webp", "size": 7246, "sha256": "6dcf88c5cbae52a3a21465b3bba4acd3ae0f3c4a6f69cc1438ab52fa91a83678", "pack": "data/6dcf88c5cbae52a3a21465b3.bin"}, "thumb.14": {"path": "web/assets/thumbs/14.webp", "size": 6232, "sha256": "8ddf5012876f2de90a26debdf2d2abeac005a84692fead74e84dc297fb0c6725", "pack": "data/8ddf5012876f2de90a26debd.bin"}, "thumb.15": {"path": "web/assets/thumbs/15.webp", "size": 6960, "sha256": "715199939e33c40ec9fa939f0576e5f9ed7857a6da7272f4d92fc6b725466b86", "pack": "data/715199939e33c40ec9fa939f.bin"}, "thumb.16": {"path": "web/assets/thumbs/16.webp", "size": 8230, "sha256": "b9edd1e3bfce4ef7ab604408d102bb1c397be1d3f44ee893aa58d2bc7b802356", "pack": "data/b9edd1e3bfce4ef7ab604408.bin"}, "thumb.17": {"path": "web/assets/thumbs/17.webp", "size": 5784, "sha256": "7c539a90f8b18cf9f8f66c1f67e315e1d9855e2f1be07fe8339c38c512e01ca3", "pack": "data/7c539a90f8b18cf9f8f66c1f.bin"}, "thumb.18": {"path": "web/assets/thumbs/18.webp", "size": 9278, "sha256": "17cd52cc3d016fa124cd105a4be69cb506ce46c2140658a7c28770105eeba239", "pack": "data/17cd52cc3d016fa124cd105a.bin"}, "thumb.19": {"path": "web/assets/thumbs/19.webp", "size": 8426, "sha256": "90c3b602ca8bdac894154cb4619d75965aa63e038d147018c4cbbb3946ccb533", "pack": "data/90c3b602ca8bdac894154cb4.bin"}, "thumb.20": {"path": "web/assets/thumbs/20.webp", "size": 10188, "sha256": "415609b0c82cc71dbf95a5badd8a5e3aeae025c8ebce887a0fc2abd419be1eac", "pack": "data/415609b0c82cc71dbf95a5ba.bin"}, "thumb.21": {"path": "web/assets/thumbs/21.webp", "size": 9112, "sha256": "505d86852539c49d247747a5f1010122ecace778b686f7ac965951ddb15c8b39", "pack": "data/505d86852539c49d247747a5.bin"}, "thumb.22": {"path": "web/assets/thumbs/22.webp", "size": 4320, "sha256": "3e0e46373392c384f0a71f89ea424129e0f72acb2940127d027302106b2dd2f2", "pack": "data/3e0e46373392c384f0a71f89.bin"}, "thumb.23": {"path": "web/assets/thumbs/23.webp", "size": 9366, "sha256": "77c4cc5380d9bd72a6a7d8561b4d34a6bf26bbc012784b77c0c7ab12483e79a6", "pack": "data/77c4cc5380d9bd72a6a7d856.bin"}, "thumb.24": {"path": "web/assets/thumbs/24.webp", "size": 11126, "sha256": "b7759c7815f3c52e24010ed9954c3afaa2cdc90aa2f7ea8f7e3301bc1a5e4941", "pack": "data/b7759c7815f3c52e24010ed9.bin"}, "thumb.25": {"path": "web/assets/thumbs/25.webp", "size": 8116, "sha256": "acc73d6fd4567380a7d6fa8b3ae35520c7e2195d1f5e960e30b639627225bcac", "pack": "data/acc73d6fd4567380a7d6fa8b.bin"}, "thumb.26": {"path": "web/assets/thumbs/26.webp", "size": 6882, "sha256": "f80d5ec2a10f74cbee75407a798421138d25c8fd1111365ea7f13dcedbdf0bb9", "pack": "data/f80d5ec2a10f74cbee75407a.bin"}, "thumb.27": {"path": "web/assets/thumbs/27.webp", "size": 4540, "sha256": "16cec8d9043d4d0b036d271b88bb7a0f8949f35687048d1abcfe9918864bc92a", "pack": "data/16cec8d9043d4d0b036d271b.bin"}, "thumb.28": {"path": "web/assets/thumbs/28.webp", "size": 10322, "sha256": "b4c596b957a60f2202d25b6cd4960801e51b34491f48263168253e690c216159", "pack": "data/b4c596b957a60f2202d25b6c.bin"}, "thumb.29": {"path": "web/assets/thumbs/29.webp", "size": 7854, "sha256": "a6d005d9b8d37407bd698066f7bf8d27d6abec686c3bb026d3f1f25ea8f541bc", "pack": "data/a6d005d9b8d37407bd698066.bin"}, "thumb.30": {"path": "web/assets/thumbs/30.webp", "size": 3670, "sha256": "491cfe483feb5b26b542b1d6fddf329aaeaed90357ff15fca3746a317eed1c2b", "pack": "data/491cfe483feb5b26b542b1d6.bin"}, "thumb.31": {"path": "web/assets/thumbs/31.webp", "size": 6192, "sha256": "ec27f0cf8f0e7d75e96d678b33fdb006a517def8a7146e5612e2745490a4bca1", "pack": "data/ec27f0cf8f0e7d75e96d678b.bin"}, "thumb.32": {"path": "web/assets/thumbs/32.webp", "size": 4052, "sha256": "f5bfa25b0ef3fdef08dcc3b4ccf60d102d3156ee9be51bc72f71998899797ea5", "pack": "data/f5bfa25b0ef3fdef08dcc3b4.bin"}, "profile": {"path": "web/src/profile.js", "size": 133807, "sha256": "d35b218952eeff571adfa988866d701772e54281b7780d11c362ab4763d98c5a", "pack": "data/d35b218952eeff571adfa988.bin"}, "fleet": {"path": "web/fleet.gz", "size": 778320, "sha256": "4d5b9a7d20ec150aa1888dec1c004d76e983a29ef02320ca82dddc5e68028f0a", "pack": "data/4d5b9a7d20ec150aa1888dec.bin"}, "yellow": {"path": "web/yellow.gz", "size": 716986, "sha256": "cac6040169aa84df56788f2b09ca5cb8169786f0c5d3d1b7a29ae70a54f03c1d", "pack": "data/cac6040169aa84df56788f2b.bin"}, "grade": {"path": "web/grade.gz", "size": 1061056, "sha256": "876fabdb7a7dac322a744051c71d1d74b44c41e83ee250702374c537e21c75b8", "pack": "data/876fabdb7a7dac322a744051.bin"}, "pavement": {"path": "web/pavement.gz", "size": 656598, "sha256": "4bd7201efae0c061e878060eba71a82906e2a76eaee3469a95be6f684b618eb2", "pack": "data/4bd7201efae0c061e878060e.bin"}, "detail744": {"path": "web/detail744.gz", "size": 1886461, "sha256": "e292501dc64e849a444ccec24c5001b65f911357a19c12b57955349d72733f70", "pack": "data/e292501dc64e849a444ccec2.bin"}, "grip": {"path": "web/grip.gz", "size": 141672, "sha256": "2b675e6d63cf7a2739f42e3094e6811d6b0436e0c663deb5be4ae0cec2c5b944", "pack": "data/2b675e6d63cf7a2739f42e30.bin"}}, "sections": {"asphalt": [290, 2035], "sites": [2050, 131321]}, "localFirst": false, "offline": false, "films": {"spring": {"path": "data/c0f4ea58e2f8f91372613f17.mp4"}, "summer": {"path": "data/0dc5a2c0d4efeadd25ce85a4.mp4"}, "autumn": {"path": "data/abbab249b362f11b8b8e2bf6.mp4"}, "winter": {"path": "data/2685121401df7c7026129121.mp4"}, "making": {"path": "data/12950b6e63a15b21b4beb575.mp4"}}, "album": {"07": {"path": "data/55e2edc592cda25d788be1bb.webp"}, "23": {"path": "data/e210a0953627b492a755721a.webp"}, "06": {"path": "data/0e21619b38d422643eac26be.webp"}, "08": {"path": "data/3702f7cd6f144e46546dacaa.webp"}, "09": {"path": "data/dff5f91016e28a1e50d046b2.webp"}, "10": {"path": "data/be8771101249d540a321a76f.webp"}, "24": {"path": "data/0dd498896ebca6d168fcb561.webp"}, "34": {"path": "data/34ec37c800c093bb59ebc9bb.webp"}}, "starts": [["gate", ["华农牌坊", 2]], ["hall", ["行政楼花径", 0]], ["no5", ["五号楼", 0]], ["library", ["图书馆前", 0]], ["red", ["红满堂", 1]], ["arena", ["综合体育馆前", 1]], ["lake", ["惠泽亭", 3]], ["ningyin", ["宁荫湖畔", 1]], ["zijing", ["紫荆桥西", 0]], ["engineering", ["工程学院侧阶", 1]], ["library-north", ["图书馆后座", 0]], ["faculty", ["教师发展中心", 2]]], "defaultStart": "hall"};
 
 // SPDX-License-Identifier: MIT
 // Each spread uses the cover still and two prints loaded only when opened.
@@ -1877,7 +2012,7 @@ const wushanNet = (() => {
       if(!await verified(data,info)) throw Error(info.path);
       return data;
     }
-    const bundled = id === 'fleet' || id === 'grade' || id === 'detail744' || id === 'grip' || id === 'yellow';
+    const bundled = id === 'pavement' || id === 'fleet' || id === 'grade' || id === 'detail744' || id === 'grip' || id === 'yellow';
     const order = bundled ? [2] : id === 'tune' ? [0] : [preferred, 1 - preferred];
     if (info.pack && !bundled) {
       if(directManifest.localFirst) order.unshift(2);
@@ -1948,9 +2083,10 @@ const wushanNet = (() => {
     }
     try{
       const unpack=k=>new Response(new Blob([take(k)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-      const [grid,local]=await Promise.all([unpack('grade'),unpack('detail744')]);
+      const [grid,local,profileGrid]=await Promise.all([unpack('grade'),unpack('detail744'),unpack('pavement')]);
       const grade=readGrade(grid);
       grade.detail=readDetails744(local,grade);
+      grade.pavement=readPavement(profileGrid);
       runCampus(grade);
     }catch(error){
       console.error(error);
@@ -2155,7 +2291,7 @@ const wushanNet = (() => {
       if(e.key.toLowerCase()==='m'){e.preventDefault();goMap.click()}
     }
     document.addEventListener('keydown',quickStart);
-    status.textContent=directManifest.offline?'离线版 · 资源已内置':'首次进入约 '+(size/1e6).toFixed(1)+' MB';
+    status.textContent=directManifest.offline?'离线版 · 资源已内置':'在线首载约 '+(size/1e6).toFixed(1)+' MB';
     function enter(wanted){
       if(starting)return;
       starting=true;startMode=wanted;
@@ -2409,6 +2545,7 @@ function readGrade(buffer) {
     return data.subarray(0,end);
   }
   function elevate(id,groups,packed) {
+    const pave=this?.pavement;
     const p=new DataView(packed.buffer,packed.byteOffset,packed.byteLength);
     let first=0;
     for(const g of groups) {
@@ -2442,6 +2579,22 @@ function readGrade(buffer) {
           if(id==='walls'||base>6.5||p.getUint8(o+9)===11)lift=-2.491356-4.489610;
         }
         let z=base+lift;
+        if(pave&&(id==='ground'||id==='urban_near'||id==='built')){
+          const kind=p.getUint8(o+9),rgb=p.getUint32(o+6,false)>>>8;
+          const hall=x>-514&&x< -468&&y> -301&&y< -231;
+          if(id==='ground'){
+            if(kind===5||kind===0&&(rgb===0xb5ad99||rgb===0xaa947a||hall&&rgb===0xaeaa99))
+              z=pave.surface(x,y,z,rgb===0xaeaa99?-.035:0);
+            else if(kind===4||kind===7||kind===8||kind===9)
+              z=pave.surface(x,y,z,-.028,true);
+          }else if(id==='urban_near'&&rgb===0xe2dfa9)z=pave.surface(x,y,z,.012);
+          else if(id==='built'){
+            if(rgb===0x727575)z=pave.surface(x,y,z,.007);
+            if(rgb===0xcfbfac)z=pave.surface(x,y,z,.010);
+            if(rgb===0x585155)z=pave.surface(x,y,z,.016+Math.min(.003,Math.max(0,base-.137)));
+            if(rgb===0x8c8478)z=pave.surface(x,y,z,.020);
+          }
+        }
         // R60 教四东坪. Cut only turf below the 0.38 m treads, leaving
         // the carriageway and pavement on the R74.3 grade.
         if(id==='ground'&&p.getUint8(o+9)===4&&x>795&&x<814&&y>-629&&y<-544){
@@ -2485,6 +2638,150 @@ function readGrade(buffer) {
     if(first!==packed.length)throw Error('Bad terrain cell size');
   }
   return {rise,water,elevate,split,relocate,zijing,zijingPost};
+}
+
+// SPDX-License-Identifier: MIT
+// R74.4 road surface in local metres. The same cubic patch is evaluated at
+// mesh vertices, foot positions and both tyre contacts, independent of FPS.
+function readPavement(buffer){
+ const head=new DataView(buffer),nx=1780,ny=1140,n=nx*ny;
+ if(head.getUint32(0)!==0x50433530||head.getUint16(4,true)!==nx||head.getUint16(6,true)!==ny)
+   throw Error('Invalid pavement grid');
+ const count=head.getUint32(8,true);
+ if(count>n||buffer.byteLength!==12+n+2*count)throw Error('Incomplete pavement grid');
+ const mask=new Uint8Array(buffer,12,n),lo=new Uint8Array(buffer,12+n,count);
+ const hi=new Int8Array(buffer,12+n+count,count),knots=new Int16Array(n);
+ let k=0;
+ for(let j=0;j<ny;j++){
+   let z=0;
+   for(let i=0;i<nx;i++){
+     const h=j*nx+i;
+     if(mask[h]){z+=lo[k]+256*hi[k++];knots[h]=z}else z=0;
+   }
+ }
+ if(k!==count)throw Error('Pavement mask does not match profile');
+ // Cubic basis weights sum to 6 per axis. The mask is filtered together
+ // with height; unoccupied grid knots therefore never pull a road to zero.
+ function surface(x,y,old,offset=0,soil=false,refit=false){
+   const u=(x+1779)*.5,v=(1269-y)*.5,i=Math.floor(u),j=Math.floor(v);
+   if(i<1||i>=nx-2||j<1||j>=ny-2)return old;
+   const s=u-i,t=v-j,r=1-s,a=r*r*r,d=s*s*s,b=4-6*s*s+3*d,c=6-a-b-d;
+   let weight=0,z=0;
+   for(let row=-1,h=(j-1)*nx+i-1;row<=2;row++,h+=nx){
+     const A=a*mask[h],B=b*mask[h+1],C=c*mask[h+2],D=d*mask[h+3];
+     if(A+B+C+D===0)continue;
+     const f=1-t;
+     const w=row===-1?f*f*f:row===0?4-6*t*t+3*t*t*t:row===1?4-6*f*f+3*f*f*f:t*t*t;
+     weight+=w*(A+B+C+D);
+     z+=w*(A*knots[h]+B*knots[h+1]+C*knots[h+2]+D*knots[h+3]);
+   }
+   if(weight<.001||(refit&&weight<9120))return old;
+   const diff=z*.001/weight+offset-old;
+   if(soil&&diff>0)return old;
+   // Keep overpasses, retaining walls and underground paths at their
+   // engineered level. Avoid a hard switch at the edge of the lower deck.
+   const fade=Math.min(1,Math.max(0,(3.25-Math.abs(diff))/.95));
+   return old+diff*(weight/9180)*fade*fade*(3-2*fade);
+ }
+ // Split after legacy face-indexed terrain and lamp edits. An edge test
+ // depends only on its two endpoints, so adjacent faces agree on the split.
+ // Only the replacement triangles need a finer horizontal packing scale.
+ function refine(id,groups,packed){
+   const p=new DataView(packed.buffer,packed.byteOffset,packed.byteLength);
+   let src=0,copy=0,cursor=0,count=0;
+   const batches=[];
+   function flush(stop){
+     if(cursor!==copy)packed.copyWithin(cursor,copy,stop);
+     cursor+=stop-copy;copy=stop;
+   }
+   for(const g of groups){
+     const end=src+14*g[0];
+     if(g.absolute){src=end;continue}
+     let stash=null,color,lift,fine;
+     function point(o){
+       return [g[2]+p.getInt16(o,true)*g[5],g[3]+p.getInt16(o+2,true)*g[6],g[4]+p.getInt16(o+4,true)*g[7]];
+     }
+     function mid(a,b){
+       const x=(a[0]+b[0])*.5,y=(a[1]+b[1])*.5,z=(a[2]+b[2])*.5;
+       const dx=a[0]-b[0],dy=a[1]-b[1],len=dx*dx+dy*dy;
+       if(len<(fine?.5:1.35))return null;
+       const h=surface(x,y,z,lift,false,true);
+       if(len<=(fine?4:36)&&Math.abs(h-z)<(fine?.003:.011))return null;
+       return [x,y,h,len];
+     }
+     function bisect(a,b,c,dep){
+       const ab=dep<10&&mid(a,b),bc=dep<10&&mid(b,c),ca=dep<10&&mid(c,a);
+       const size=Math.max(ab?ab[3]:0,bc?bc[3]:0,ca?ca[3]:0);
+       if(!size){
+         if(!dep)return false;
+         if(!stash)stash=[];
+         stash.push(a,b,c,color);
+         count++;
+       }else{
+         let m=ab;
+         if(bc&&bc[3]===size){m=bc;const t=a;a=b;b=c;c=t}
+         else if(ca&&ca[3]===size){m=ca;const t=c;c=b;b=a;a=t}
+         bisect(a,m,c,dep+1);bisect(m,b,c,dep+1);
+       }
+       return true;
+     }
+     for(;src<end;src+=42){
+       const rgb=p.getUint32(src+6,false)>>>8;
+       if(id==='ground'){
+         if(rgb!==0x797b77)continue;
+         lift=0;fine=false;
+       }else if(id==='built'){
+         if(rgb===0x727575)lift=.007;
+         else if(rgb===0xcfbfac)lift=.010;
+         else if(rgb===0x585155)lift=.016;
+         else if(rgb===0x8c8478)lift=.020;
+         else continue;
+         fine=true;
+       }else{
+         if(rgb!==0xe2dfa9)continue;
+         lift=.012;fine=false;
+       }
+       color=p.getUint32(src+6,true);
+       if(!bisect(point(src),point(src+14),point(src+28),0))continue;
+       flush(src);copy+=42;g[0]-=3;
+     }
+     if(stash)batches.push([g,stash]);
+   }
+   if(!count)return packed;
+   flush(src);
+   const data=new Uint8Array(cursor+count*42),out=new DataView(data.buffer);
+   data.set(packed.subarray(0,cursor));
+   for(const [g,faces] of batches){
+     const next=g.slice();next[0]=faces.length/4*3;
+     for(let k=0;k<3;k++){
+       let low=Infinity,high=-Infinity;
+       for(let a=0;a<faces.length;a+=4)for(let i=a;i<a+3;i++){
+         const v=faces[i][k];low=Math.min(low,v);high=Math.max(high,v);
+       }
+       const quantum=g[5+k];
+       next[2+k]=g[2+k]+quantum*Math.round(((low+high)*.5-g[2+k])/quantum);
+       const unit=(high-low+quantum*2)/65528;
+       // Preserve XY positions shared with the old triangles. A fresh
+       // non-commensurate quantization grid opens pinholes along boundaries.
+       next[5+k]=k===2?Math.max(.00005,unit):quantum/Math.pow(2,Math.min(10,Math.floor(Math.log2(quantum/unit))));
+     }
+     for(let i=0;i<faces.length;i+=4){
+       const a=faces[i],b=faces[i+1],c=faces[i+2];
+       const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],ex=c[0]-a[0],ey=c[1]-a[1],ez=c[2]-a[2];
+       const nx=dy*ez-dz*ey,ny=dz*ex-dx*ez,nz=dx*ey-dy*ex;
+       const inv=(nz<0?-127:127)/(Math.hypot(nx,ny,nz)||1);
+       for(let j=i;j<i+3;j++){
+         for(let k=0;k<3;k++)out.setInt16(cursor+2*k,Math.round((faces[j][k]-next[2+k])/next[5+k]),true);
+         out.setUint32(cursor+6,faces[i+3],true);
+         out.setInt8(cursor+10,Math.round(nx*inv));out.setInt8(cursor+11,Math.round(ny*inv));out.setInt8(cursor+12,Math.round(nz*inv));
+         cursor+=14;
+       }
+     }
+     groups.push(next);
+   }
+   return data;
+ }
+ return {surface,refine};
 }
 
 // SPDX-License-Identifier: MIT
@@ -3119,15 +3416,18 @@ function readDetails744(buffer,grade) {
     if(id==='ground'){
       packed=relief.apply(groups,packed);
       packed=lamps.apply(id,groups,packed);
+      if(grade.pavement)packed=grade.pavement.refine(id,groups,packed);
       return steps.append(groups,packed);
     }
-    if(id==='urban_near'||id==='streets')return lamps.apply(id,groups,packed);
+    if(id==='urban_near'||id==='streets')packed=lamps.apply(id,groups,packed);
+    if(grade.pavement&&(id==='built'||id==='urban_near'))return grade.pavement.refine(id,groups,packed);
     return packed;
   }
   function support(x,y,z) {
     const tread=steps.height(x,y);
     if(tread!=null)return tread;
-    return relief.contact(x,y,z);
+    const road=grade.pavement?grade.pavement.surface(x,y,z):z;
+    return relief.contact(x,y,road);
   }
   return {apply,roots,support,lamps,steps,relief};
 }
@@ -4177,6 +4477,8 @@ precision highp float;
 in vec2 screenUV;
 out vec4 result;
 uniform highp sampler2D depth;
+uniform sampler2D diffusion;
+uniform float scatterGain;
 uniform sampler2D color,sky,evening,glint,noise;
 uniform vec3 eye;
 uniform float elapsed,warmth;
@@ -4225,12 +4527,15 @@ float wake(vec2 xy,vec2 anchor,vec2 head,float phase,float broken){
 // Compact edge resolve. Sample along slanted contrast contours only, retaining
 // subpixel instrument lettering and low-contrast texture in the road surface.
 float yOf(vec3 x){return dot(x,vec3(.241,.64,.119));}
-vec3 resolveEdge(vec2 p,vec3 centre){
+vec3 resolveEdge(vec2 p,vec3 centre,float depthM){
  vec3 tl=texture(color,p+pixel*vec2(-1.,1.)).rgb,tr=texture(color,p+pixel).rgb;
  vec3 bl=texture(color,p-pixel).rgb,br=texture(color,p+pixel*vec2(1.,-1.)).rgb;
  vec4 y=vec4(yOf(tl),yOf(tr),yOf(bl),yOf(br));
  float lo=min(min(y.x,y.y),min(y.z,y.w)),hi=max(max(y.x,y.y),max(y.z,y.w));
  float contrast=hi-lo;
+ // A single outlying pixel can fall between the four diagonal taps.
+ float yc=yOf(centre),outside=abs(yc-clamp(yc,lo,hi));
+ centre=mix(centre,(tl+tr+bl+br)*.25,.284*smoothstep(4.,19.,depthM)*smoothstep(.054,.26,outside));
  if(contrast<max(.084,hi*.17))return centre;
  vec2 edge=vec2(-dot(y,vec4(1.,1.,-1.,-1.)),dot(y,vec4(-1.,1.,-1.,1.)));
  float spread=min(abs(edge.x),abs(edge.y))+.018+.048*hi;
@@ -4244,7 +4549,7 @@ void main(){
  vec2 t=screenUV;
  vec4 sampleC=texture(color,t);
  vec3 p=positionAt(t),col=sampleC.rgb;
- if(sampleC.a>.9&&p.z>1.12&&p.z<2300.)col=resolveEdge(t,col);
+ if(sampleC.a>.9&&p.z>1.12&&p.z<2300.)col=resolveEdge(t,col,p.z);
  if(sampleC.a<.5){
    // Rays meet the model's actual water plane. Only the reflection lookup moves.
    vec3 ptWorld=eye+rightV*p.x+upV*p.y+front*p.z;
@@ -4264,7 +4569,7 @@ void main(){
    }
    vec2 duv=vec2(a+l*.6+.58*wave,j+l+.88*wave)*vec2(.009,.019)*(.25+amp);
    vec3 r=texture(glint,clamp(t+duv,.001,.999)).rgb;
-   col=mix(col,r*vec3(.76,.87,.83),.14+amp*.21)+vec3(.033,.044,.042)*(a+l+.4*j+1.28*wave)+vec3(.074,.083,.083)*smoothstep(.66,1.35,wave);
+   col=mix(col,r*vec3(.76,.87,.83),.082+amp*.12+.086*abs(wave))+vec3(.033,.044,.042)*(a+l+.4*j+1.28*wave)+vec3(.074,.083,.083)*smoothstep(.66,1.35,wave);
  }
 
  float seed=rnd(gl_FragCoord.xy);
@@ -4285,7 +4590,7 @@ void main(){
    int count=fast==1?4:12;
    for(int i=0;i<12;i++){
      if(i>=count)break;
-     float u=(float(i)+seed+.5)/float(count);
+     float u=(float(i)+mix(.2,.8,seed))/float(count);
      vec3 delta=positionAt(t+dir*pixel*(1.35+u*u*radPx))-p;
      float d2=dot(delta,delta);
      ao+=max(0.,dot(delta,n)*inversesqrt(.00000001+d2)-.085)*max(0.,1.-d2/(r*r));
@@ -4301,6 +4606,15 @@ void main(){
    col*=1.-clamp(ao*1.08/float(count),0.,.36)*(1.-smoothstep(450.,880.,p.z));
    if(weight>0.)col=mix(col,lensColor/weight,smoothstep(.75,5.,blur)*.82);
  }
+ // The handlebar, dashboard and rider stay in sharp focus. Use a soft
+ // shoulder for backlit leaves, sky openings and water glints only.
+ if(scatterGain>0.&&p.z>1.35){
+   vec3 glow=texture(diffusion,t).rgb;
+   vec3 ray=normalize(front+rightV*(2.*t.x-1.)/lens.x+upV*(2.*t.y-1.)/lens.y);
+   float forwardScatter=pow(max(0.,dot(ray,sun)),5.);
+   float gain=scatterGain*(.68+.62*warmth+.84*forwardScatter);
+   col+=glow*(1.-min(col,vec3(1.)))*gain*smoothstep(1.35,4.,p.z);
+ }
  // Subtle filmic shoulder, preservation of warm highlights.
  vec3 a=max(vec3(0.),col-.72);
  col=min(col,vec3(.72))+a/(1.+a*1.03);
@@ -4310,6 +4624,29 @@ void main(){
  col*=1.03-.078*dot(t-.5,t-.5);
  col+=.009*(seed-.5);
  result=vec4(col,1.);
+}`;
+
+// Quarter-resolution optical diffusion. Fold the +/-1,2 and +/-3,4 Gaussian
+// samples into bilinear pairs. Filter light from bright regions, never text.
+const diffusionFS=`#version 300 es
+precision highp float;
+uniform sampler2D sourceLight;
+uniform vec2 stepUV;
+uniform bool extractLight;
+in vec2 screenUV;
+out vec4 result;
+vec3 lightAt(vec2 coords){
+ vec3 c=texture(sourceLight,coords).rgb;
+ if(!extractLight)return c;
+ float y=dot(c,vec3(.2126,.7152,.0722));
+ return c*c*smoothstep(.64,.97,y);
+}
+void main(){
+ vec2 a=stepUV*1.38461538,b=stepUV*3.23076923;
+ vec3 sum=.22702703*lightAt(screenUV);
+ sum+=.31621622*(lightAt(screenUV+a)+lightAt(screenUV-a));
+ sum+=.07027027*(lightAt(screenUV+b)+lightAt(screenUV-b));
+ result=vec4(sum,1.);
 }`;
 
 // SPDX-License-Identifier: MIT
@@ -4707,7 +5044,7 @@ in vec2 uv;
 uniform sampler2D foliage,leafTex,bloomTex;
 void main(){if(uv.x>=0.){
    float cover=uv.x>3.?texture(bloomTex,vec2(uv.x-4.,uv.y)).a:uv.x>1.5?texture(leafTex,vec2(uv.x-2.,uv.y)).a:texture(foliage,uv).a;
-   if(cover<.31)discard;
+   if(cover<(uv.x>1.5?.392:.262))discard;
  }}`;
 const litFS=basic+`
 in vec3 w,col,normal;
@@ -4806,6 +5143,7 @@ void main(){
  vec3 field=texture(ambientMap,(p+vec2(1728.,960.))/vec2(3456.,2208.)).rgb;
  float localHeight=initialZ-(32.*field.g-5.);
  int k=int(kind+.5);
+ bool lakeReflection=(k==3&&hasMirror==1&&pass==0&&abs(w.z-waterZ)<.3);
  bool tree=k==10;
  if(!tree && dot(ray,n)<0.)n=-n;
  vec3 geomN=n; // keep facade modules locked to the slab, independent of bump normals
@@ -4851,6 +5189,28 @@ void main(){
      float worn=.115*noise(p*.5)+.063*noise(p*2.7);
      rgb*=1.+(worn+.185*(gravel.r-.45))*(1.-smoothstep(46.,112.,dist));
    }
+   // Restrict the aggregate to the original horizontal paving materials.
+   // Local facade, vehicle and clothing colours share other kind=0 codes.
+   if(k==0&&n.z>.86&&dist<96.){
+     ivec3 code=ivec3(col*255.+.5);
+     int swatch=(code.r<<16)+(code.g<<8)+code.b;
+     if(swatch==0xcfbfac||swatch==0xaeaa99||swatch==0xb5ad99||swatch==0xaa947a){
+       float fade=1.-smoothstep(21.,91.,dist);
+       vec2 stone=p*mat2(.976,.218,-.218,.976);
+       vec3 grit=texture(detail,vec3(stone*.79,1.)).rgb;
+       float coarse=texture(surface,vec3(p*.37,1.)).g-.5;
+       float pores=noise(stone*91.)*(1.-smoothstep(3.,11.,dist));
+       float wear=noise(stone*.57)+.58*noise(stone*4.3);
+       rgb*=1.+fade*(.158*coarse+.105*pores+.121*wear+.147*(grit.b-.5));
+       n=normalize(n+vec3(grit.rg-.5,0.)*(.32*fade));
+       l=max(0.,dot(n,sun));
+       spec+=fade*.046*pow(max(0.,dot(reflect(-ray,n),sun)),15.);
+     }
+   }
+   if(k==0&&distance(col,vec3(88.,81.,85.)/255.)<.002&&n.z>.75){
+     // Narrow expansion joints become subpixel at grazing incidence.
+     rgb=mix(rgb,vec3(.755,.684,.609),.84*smoothstep(.025,.17,max(fwidth(p.x),fwidth(p.y))));
+   }
    // R74.4 dressed stone. Anchor the material in metres and band-limit
    // the fine aggregate in the distance. Dark inserts are separate faces.
    if(k>=40&&k<=42&&dist<86.){
@@ -4873,7 +5233,7 @@ void main(){
      if(length(n.xy)<.01)U=vec3(1,0,0);
      vec3 V=cross(n,U);
      int layer=brick?3:(tile?2:(k==5?1:0));
-     vec2 st=vec2(dot(w,U),dot(w,V))/(brick?2.27:tile?2.12:k==5?3.:2.);
+     vec2 st=(ground?p:vec2(dot(w,U),dot(w,V)))/(brick?2.27:tile?2.12:k==5?3.:2.);
      vec3 albedo=texture(surface,vec3(st,float(layer))).rgb;
      vec3 normalRGH=texture(detail,vec3(st,float(layer))).rgb;
      vec2 delta=(normalRGH.rg*2.-1.);
@@ -4931,12 +5291,15 @@ void main(){
      float rim=pow(1.-abs(ray.z),3.);
      rgb=mix(vec3(.176,.461,.455),vec3(.63,.786,.79),.22+rim*.63+.18*wave+.088*noise(p*.055));
      rgb*=.91+wave*.095;
-     if(hasMirror==1 && pass==0 && abs(w.z-waterZ)<.3){
+     if(lakeReflection){
        vec2 uv=gl_FragCoord.xy/screen+vec2(wave2,wave+ripples*.48)*vec2(.004,.011);
        vec3 env=texture(reflection,clamp(uv,.003,.997)).rgb;
-       float F=.052+.948*pow(1.-max(0.,dot(ray,nw)),5.);
+       float F=.020+.980*pow(1.-clamp(dot(ray,nw),0.,1.),5.);
        rgb=mix(rgb*vec3(.53,.63,.56),env,.2+.76*F);
        rgb+=.016*wave2;
+     }else{
+       vec3 skyWater=glassLight(nw,ray);
+       rgb=mix(rgb,skyWater*vec3(1.16,1.23,1.29),.22+.48*rim);
      }
      spec=pow(max(0.,dot(reflect(-ray,nw),sun)),148.)*.8;
    }else if((k==1||(k==11&&dist>142.&&smoothstep(142.,184.,dist)>hash12(floor(gl_FragCoord.xy))))&&abs(n.z)<.3){
@@ -4987,6 +5350,8 @@ void main(){
  vec3 bounce=mix(vec3(.208,.168,.133),vec3(.257,.343,.456),v);
  bounce*=mix(1.12,.965,warmth)*(.84+.16*sun.z);
  vec3 indirect=bounce*sky;
+ // A small diffuse return from sunlit paving under low canopies and eaves.
+ indirect+=vec3(.052,.038,.021)*low*(.4+.6*warmth)*(1.-s)*sky;
  // Warm transmitted light in backlit leaves, weaker response in a shaded crown.
  float transmitted=0.;
  if(tree&&uv.x>=0.){
@@ -5032,7 +5397,7 @@ void main(){
  }
  vec3 tint=rgb*pow(max(vec3(.001),radiation),vec3(.45455))*occ;
  tint+=sheen*(.56+.44*sky);
- if(k==3&&hasMirror==1)tint=mix(rgb,tint,.33);
+ if(lakeReflection)tint=mix(rgb,tint,.33);
  if(k==2&&dist>53.&&abs(n.z)>.48){
    float rough=smoothstep(53.,159.,dist);
    tint=mix(tint,rgb*(.56+.55*max(sun.z,.25))*(.59+.41*s),rough*.32);
@@ -5040,8 +5405,9 @@ void main(){
  tint+=light*s*spec*.74;
  `+ bikeFS +`
  tint=min(tint,vec3(.77))+max(tint-.77,0.)*.61;
- float air=1.-exp(-max(0.,dist-25.)/(1330.+radius*3.9));
+ float air=1.-exp(-max(0.,dist-18.)/(1090.+radius*4.2));
  float sunward=pow(max(0.,dot(-ray,sun)),6.);
+ air=1.-pow(max(.00001,1.-air),1.+.44*sunward+.13*warmth);
  vec3 veil=mix(haze,vec3(1.,.918,.758),sunward*(.25+.6*warmth));
  // Thin the haze high over the campus without brightening the road view.
  float overview=smoothstep(460.,1850.,eye.z);
@@ -5051,7 +5417,7 @@ void main(){
  tint=mix(tint,haze,fadeout*smoothstep(450.,2200.,dist));
  tint=(tint-.46)*1.055+.464;
  tint+=.009*(hash12(gl_FragCoord.xy)-.5);
- outColor=vec4(tint,(k==3&&hasMirror==1&&pass==0)?.0:1.);
+ outColor=vec4(tint,lakeReflection?.0:1.);
 }`;
 // Seeded branchlets and folded leaves. The atlas holds coverage and fine normal variation, never a camera view.
 function randStream(seed){return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)}
@@ -5383,7 +5749,7 @@ async function openWorld(canvas){
    gl.texSubImage3D(A,0,0,0,j,W,W,1,gl.RGBA,gl.UNSIGNED_BYTE,c)
   }
   gl.texParameteri(A,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(A,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.generateMipmap(A);
-  let ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(A,ext.TEXTURE_MAX_ANISOTROPY_EXT,4);
+  let ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(A,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(compact?4:8,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
   c.width=1;img.removeAttribute('src')
  }
  atlases=null;
@@ -5404,6 +5770,31 @@ async function openWorld(canvas){
  const lakes=[[-505,358,195],[-343,241,108],[-711,-186,135],[-262,-224,106],[-1190,339,139],[156,326,101],[-431,-428,88]];
 
  const post=program(fullscreenVS,postFS),postFB=gl.createFramebuffer();
+ // Texture units 4/5 hold 2D arrays in the world pass. The overlay uses
+ // separate TEXTURE_2D bindings on those units and needs no extra slots.
+ const diffuse=program(fullscreenVS,diffusionFS);
+ const optics=[4,5].map(slot=>({map:tex(slot),fb:gl.createFramebuffer()}));
+ let dw=0,dh=0;
+ function scatter(w,h){
+   const sw=Math.ceil(w/4),sh=Math.ceil(h/4);
+   gl.viewport(0,0,sw,sh);gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(null);
+   gl.useProgram(diffuse.p);
+   for(let i=0;i<2;i++){
+     const {map,fb}=optics[i];
+     gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+     if(sw!==dw||sh!==dh){
+       gl.activeTexture(gl.TEXTURE4+i);gl.bindTexture(T,map);
+       gl.texImage2D(T,0,gl.RGBA,sw,sh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+       gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,T,map,0);
+     }
+     gl.uniform1i(diffuse.u.sourceLight,i===0?10:4);
+     gl.uniform1i(diffuse.u.extractLight,i===0?1:0);
+     gl.uniform2f(diffuse.u.stepUV,i===0?1/sw:0,i===1?1/sh:0);
+     gl.drawArrays(gl.TRIANGLES,0,3);
+   }
+   dw=sw;dh=sh;
+   gl.viewport(0,0,w,h);gl.activeTexture(gl.TEXTURE10);
+ }
  const screenColor=tex(10),screenDepth=tex(11);
  gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(T,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
  let postWidth=-1,postHeight=-1;
@@ -5489,7 +5880,7 @@ async function openWorld(canvas){
   // shadow footprint stable. Never recenter both cascades on the head motion.
   const drive=cycle?[cycle.x+Math.sin(cycle.yaw*rad)*10,cycle.y+Math.cos(cycle.yaw*rad)*10,cycle.lift]:rig?eye.map((v,i)=>v+forward[i]*Math.min(d*.86,Math.max(15,eye[2]*.7))):focus;
   const near=cascade(clamp(d*.81,cycle?27:rig?44:Math.min(35,7+d*1.69),1630),res,drive);
-  const far=cascade(clamp(near.radius*3.9,244,4096),farRes,drive,farSun,farU,farV);
+  const far=cascade(clamp(near.radius*3.9,cycle||rig===1?158:244,4096),farRes,drive,farSun,farU,farV);
   const {radius}=near;
   const hasMirror=((high||!moving)&&!(moving&&d>(compact?95:level?140:340))&&d<470&&lakes.some(([x,y,r])=>Math.hypot(focus[0]-x,focus[1]-y)<r+Math.min(98,d*.54)))?1:0;
   const waterZ=grade.water(focus[0],focus[1])-.55;const uniforms={waterZ,screen:[width,height],eye,forward,rightV,upV,sun,lightU,lightV,focus:near.focus,radius,farFocus:far.focus,farRadius:far.radius,farTexel:1/farRes,warmth,clipNear,phase:season,lens,haze,time,light,texel:1/res};
@@ -5687,9 +6078,13 @@ async function openWorld(canvas){
   drawing(0);
   {
    gl.activeTexture(gl.TEXTURE10);gl.bindTexture(T,screenColor);
+   const softLight=high&&level<2;
+   if(softLight)scatter(width,height);
    function polish(){
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
    gl.useProgram(post.p);const u=post.u;
+   gl.uniform1i(u.diffusion,softLight?5:10);
+   gl.uniform1f(u.scatterGain,softLight?.097:0.);
    gl.uniform1f(u.elapsed,performance.now()/1000);
    gl.uniform3fv(u.eye,eye);gl.uniform1i(u.glint,6);
    gl.uniform1i(u.noise,2);
@@ -6943,7 +7338,7 @@ function dolly(logFactor){
  if(rig)translate(-logFactor*(rig==1?6:Math.max(7,view[3]*.72)),0);
  else{view[3]=clamp(view[3]*Math.exp(logFactor),.39,4400);if(view[3]<2)view[2]=Math.max(view[2],grade.rise(...view)-.39)}
 }
-function zoom(f){stopSaddle();if(cycle){scrollBike(0,Math.log(f)*450);return}dolly(Math.log(f));manual()}
+function zoom(f){if(cycle)return;stopSaddle();dolly(Math.log(f));manual()}
 function pan(dx,dy){
  let m=(rig==1?8:view[3])*.85/innerHeight;
  if(rig==2)translate(0,m*dx,-dy*m);
@@ -7010,7 +7405,7 @@ canv.onlostpointercapture=canv.onpointerup=canv.onpointercancel=e=>{
  clearTimeout(hold);stride=false;press=null;ptr.delete(e.pointerId);request()
 };
 canv.addEventListener('wheel',e=>{
- e.preventDefault();if(!mode)return;
+ e.preventDefault();if(!mode||cycle&&(e.ctrlKey||e.metaKey))return;
  stopAuto();cancel();
  const scale=e.deltaMode==1?16:e.deltaMode==2?innerHeight:1;
  let x=e.deltaX*scale,y=e.deltaY*scale;
@@ -7036,6 +7431,14 @@ document.addEventListener('keydown',e=>{
 },true);
 document.onkeydown=e=>{
  if(dialog.open||$('settings').open||!$('landing').hidden||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(!$('solar').hidden){
+   if(e.key==='Escape'){
+     e.preventDefault();panelSun(false,true);return
+   }
+   if($('solar').contains(e.target))return;
+   if(e.code==='Space'&&e.target.matches('#daylight,#rideSun'))return;
+   if(!e.target.closest('#rideSun,#daylight')||!['Space','Enter','Tab'].includes(e.code))panelSun(false);
+ }
  if(e.key=='Escape'){releaseMotion();panelSun(false);document.body.classList.remove('clear');if(mode)request();return}
  if(e.target.tagName!=='INPUT'&&mode&&['f','g','l','t'].includes(e.key.toLowerCase())){
    e.preventDefault();
@@ -7047,7 +7450,6 @@ document.onkeydown=e=>{
  }
  if(e.code==='Space'&&e.target.closest('#seasonDock'))return;
  if(mode&&tabFocus&&e.code==='Space'&&e.target.matches('button:focus-visible:not([data-key]),a:focus-visible'))return;
- if(e.target.tagName=='INPUT'&&!$('solar').hidden)return;
  if(mode&&rig===1&&!cycle&&(e.code==='Space'||e.key===' ')){
    // Leave native Space activation to keyboard-focused controls.
    if(e.target.closest('input,select,textarea,[contenteditable]'))return;
@@ -7084,13 +7486,82 @@ document.onkeydown=e=>{
 };
 document.onkeyup=e=>keys.delete(e.key.toLowerCase());
 window.addEventListener('blur',()=>{releaseMotion();if(mode)request()});
-function panelSun(open){
- $('solar').hidden=!open;$('daylight').setAttribute('aria-expanded',String(open))
+const sunButtons=[$('daylight'),$('rideSun')],sunFields=[$('sunTime'),$('settingsTime')];
+const sunStops=$$('#solar button[data-time]');
+function timeString(minute){return fmt(Math.floor(minute/60))+':'+fmt(Math.floor(minute%60))}
+function clearTimeError(field){
+ field.removeAttribute('aria-invalid');
+ $(field.id==='sunTime'?'sunError':'prefsError').textContent='';
 }
+function resetTimeField(field){
+ clearTimeError(field);
+ field.value=timeString(minutes);
+}
+function panelSun(open,restore=false){
+ const panel=$('solar');
+ if(open===!panel.hidden)return;
+ const anchor=cycle?$('rideSun'):$('daylight');
+ if(open){
+   stopAuto();releaseMotion();resetTimeField($('sunTime'));
+   request();
+ }
+ panel.hidden=!open;
+ for(const b of sunButtons)b.setAttribute('aria-expanded',String(open&&b===anchor));
+ if(open){displaySun();positionSun()}
+ else{
+   for(const el of $$('[data-under-sun]'))el.removeAttribute('data-under-sun');
+   if(restore)anchor.focus({preventScroll:true})
+ }
+}
+// Anchor to the actual time chip, allowing for the HUD and iOS safe areas.
+function positionSun(){
+ const panel=$('solar');
+ if(panel.hidden)return;
+ const button=(cycle?$('rideSun'):$('daylight')).getBoundingClientRect();
+ const align=cycle?$('gear').getBoundingClientRect().right-panel.offsetWidth:(innerWidth-panel.offsetWidth)*.5;
+ const y=button.top<innerHeight/2?button.bottom+8:button.top-panel.offsetHeight-8;
+ panel.style.left=clamp(align,10,innerWidth-panel.offsetWidth-10)+'px';
+ panel.style.top=clamp(y,8,innerHeight-panel.offsetHeight-8)+'px';
+ // Keep steering, bell, reset and pedals in their usual positions. Hide only
+ // HUD groups the open sheet would clip, restoring them when it closes.
+ const a=panel.getBoundingClientRect();
+ for(const el of $$('#seasonDock,#trail,#trip,#instruments')){
+   const r=el.getBoundingClientRect();
+   el.toggleAttribute('data-under-sun',r.width>0&&r.left<a.right+3&&r.right>a.left-3&&r.top<a.bottom+3&&r.bottom>a.top-3);
+ }
+}
+window.addEventListener('resize',positionSun);
+new ResizeObserver(positionSun).observe($('solar'));
+let curveSeason=-1;
 function displaySun(){
- const whole=Math.floor(minutes),text=fmt(Math.floor(whole/60))+':'+fmt(whole%60);
- $('readout').textContent=$('clockLabel').textContent=text;
- $('altitude').textContent=labels[season]+' · 太阳高度 '+Math.round(Math.asin(solarPosition(season,whole)[2])/rad)+'°';
+ const whole=Math.floor(minutes),text=timeString(whole);
+ $('readout').textContent=$('clockLabel').textContent=$('rideTime').textContent=text;
+ for(const b of sunButtons)b.setAttribute('aria-label','调整日照时间，当前 '+text);
+ for(const field of sunFields)if(document.activeElement!==field&&!field.hasAttribute('aria-invalid'))field.value=text;
+ if(!$('solar').hidden){
+   const height=t=>Math.asin(solarPosition(season,t)[2])/rad;
+   const x=t=>(t-450)*280/570,y=t=>45-36*height(t)/90;
+   if(curveSeason!==season){
+     const path='M'+Array.from({length:39},(_,i)=>450+i*15).map(t=>x(t).toFixed(2)+' '+y(t).toFixed(2)).join('L');
+     $('sunPath').setAttribute('d',path);
+     $('sunLine').setAttribute('d',path);
+     // Half-hour marks fit the same solar range as the draggable graph.
+     const ticks=Array.from({length:20},(_,i)=>'M'+x(450+i*30).toFixed(2)+' 45v-'+(i%2?5:2));
+     $('sunTicks').setAttribute('d',ticks.join(''));
+     $('sunFill').setAttribute('d',path+'L280 45H0Z');
+     curveSeason=season;
+   }
+   $('sunCut').setAttribute('width',x(whole));
+   $('sunAxis').setAttribute('d','M'+x(whole)+' 45V'+y(whole));
+   // A CSS disc stays round even when a short viewport flattens the SVG.
+   const marker=$('sunPoint'),progress=x(whole)/280;
+   marker.style.left='calc('+progress*100+'% + '+(12-progress*24)+'px)';
+   marker.style.top=y(whole)/46*100+'%';
+   const elevation=Math.round(height(whole))+'°';
+   $('altitude').textContent=labels[season]+' · 太阳高度 '+elevation;
+   $('sunSummary').textContent=labels[season]+' · '+elevation;
+   for(const b of sunStops)a11y(b,whole===+b.dataset.time);
+ }
  for(const slider of [$('hour'),$('lightTime')]){
    if(slider.valueAsNumber!==whole)slider.value=String(whole);
    slider.setAttribute('aria-valuetext',text)
@@ -7139,36 +7610,84 @@ function flowState(active){
  b.title=active?'暂停时间':end?'从早晨开始':'继续时间';
  b.setAttribute('aria-label',b.title);
  b.querySelector('path').setAttribute('d',active?'M6 5h4v14H6zm8 0h4v14h-4z':'M6 4l13 8-13 8Z');
- $('flowNote').textContent=active?'每秒推进 1 分钟，17:00 暂停':end?'已到傍晚，点播放从 07:30 开始':'时间已暂停，拖动可调整日照';
+ const play=$('sunFlow');
+ play.setAttribute('aria-label',b.title);
+ play.title=b.title;
+ play.querySelector('i').innerHTML=icon(active?'pause':'play');
+ $('flowHint').textContent=active?'每秒推进 1 分钟，17:00 暂停':end?'已到傍晚，点播放从 07:30 开始':'时间已暂停，可输入 07:30 至 17:00';
 }
-$('flow').onclick=()=>{
+$('flow').onclick=$('sunFlow').onclick=()=>{
+ for(const field of sunFields)resetTimeField(field);
  const play=!runningSun,from=sunMinute(),restart=play&&minutes>=1020;
  if(restart){minutes=450;displaySun()}
  const pending=sunTween;
  flowState(play);
- sunTween=restart&&!reduce?{at:sunEpoch,from,duration:620,jump:true}:pending;
+ sunTween=restart&&!quietMotion.matches?{at:sunEpoch,from,duration:620,jump:true}:pending;
  request(moving)
 };
 flowState(runningSun);
+quietMotion.addEventListener('change',()=>{
+ if(quietMotion.matches){flowState(false);request()}
+});
 function adjustTime(mins,preset=false){
  const target=clamp(+mins,450,1020);
- if(!Number.isFinite(target)||(!runningSun&&minutes===target))return;
+ if(!Number.isFinite(target))return;
+ for(const field of sunFields)if(field.hasAttribute('aria-invalid')&&field!==document.activeElement){
+   clearTimeError(field);field.value=timeString(target);
+ }
+ if(!runningSun&&minutes===target)return;
  const now=performance.now(),from=sunMinute(now),gap=Math.abs(target-from);
  const jump=preset||(gap>40&&!sunTween);
  stopAuto();cancel();minutes=target;flowState(false);displaySun();
  // Retarget the in-flight light, never the previous slider value. The
  // handle and label follow input immediately while the light catches up.
- if(!reduce&&gap>.001){
+ if(!quietMotion.matches&&gap>.001){
    const duration=preset?clamp(300+gap*.75,340,680):jump?235:115;
    sunTween={at:now,from,duration,jump}
  }
  request()
 }
 preferences.adjustTime=adjustTime;
-$('daylight').onclick=()=>{displaySun();panelSun($('solar').hidden)};
+for(const b of sunButtons)b.onclick=e=>{
+ const open=$('solar').hidden;
+ panelSun(open);
+ if(open&&!e.detail)$('sunTime').focus({preventScroll:true});
+ if(!open&&e.detail)b.blur();
+};
+$('sunClose').onclick=e=>panelSun(false,!e.detail);
+for(const event of ['pointerdown','focusin'])document.addEventListener(event,e=>{
+ if(!$('solar').hidden&&!e.target.closest('#daylight,#rideSun,#solar'))panelSun(false)
+},true);
+for(const field of sunFields){
+ function setExact(validate){
+   if(!field.validity.valid){
+     if(validate){
+       field.setAttribute('aria-invalid','true');
+       const compact=field.id==='sunTime'&&matchMedia('(max-height:500px) and (orientation:landscape)').matches;
+       $(field.id==='sunTime'?'sunError':'prefsError').textContent=compact?'可选时间 07:30–17:00':'请输入 07:30 至 17:00 之间的时间';
+       positionSun();
+     }
+     return;
+   }
+   clearTimeError(field);
+   adjustTime(field.valueAsNumber/60000,true);
+ }
+ field.oninput=()=>setExact(false);
+ field.onchange=()=>setExact(true);
+ field.onblur=()=>{if(!field.validity.valid)setExact(true);else resetTimeField(field)};
+ field.onkeydown=e=>{
+   if(e.key==='Enter'){
+     e.preventDefault();setExact(true);
+     if(field.validity.valid){
+       if(field.id==='sunTime')panelSun(false,true);
+       else field.blur();
+     }
+   }
+ };
+}
+$('settings').addEventListener('close',()=>resetTimeField($('settingsTime')));
 $('hour').oninput=$('hour').onchange=e=>adjustTime(e.target.value);
-$$('#solar button[data-time]').forEach(b=>b.onclick=()=>adjustTime(b.dataset.time,true));
-document.addEventListener('pointerdown',e=>{if(!$('deck').contains(e.target))panelSun(false)});
+for(const b of sunStops)b.onclick=()=>adjustTime(b.dataset.time,true);
 showRig();displaySun();
 
 canv.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer?.rest();releaseMotion();leaveRide();renderer=null;toggle(false);$('prepare').textContent='浏览器释放了显存，请重新打开本页。'});
