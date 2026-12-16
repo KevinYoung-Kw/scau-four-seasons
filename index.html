@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-e2uHVvRZCAz48csSWkrfqQEEKqd8AJfexKcSPiTmPH0=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;self&#x27; https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/ https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/; img-src &#x27;self&#x27; data: blob:; media-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;;"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172523">
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-zcgSeSY8w5U7eUZp6Ref69t8M1Mq1WFVRqzg7AxKX5M=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;self&#x27; https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/ https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/; img-src &#x27;self&#x27; data: blob:; media-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;;"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172523">
 <meta name="description" content="华南农业大学五山校区的三维共建项目。打开全景地图，看华农四季，骑上小蓝，沿着校园的路自由漫游。">
 <meta name="apple-mobile-web-app-title" content="五山来信"><link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="./favicon.ico"><link rel="apple-touch-icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png"><link rel="manifest" type="application/manifest+json" href="./site.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png"><link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg"><meta name="referrer" content="no-referrer"><title>五山来信 · 华南农业大学全景地图与四季漫游</title>
 <style>/* SPDX-License-Identifier: MIT */
@@ -343,6 +343,17 @@ h2{font:600 29px/1.2 var(--serif);letter-spacing:.12em}
 #rides #bikes button[aria-pressed=true]{border-color:currentColor}
 @media(max-width:600px){#rides h3{font-size:15px}#rides #bikes button{padding:6px 10px;gap:6px}}
 @media(min-width:1131px){.riding #deck{bottom:18px}}
+body.spilled>:not(#scene):not(#spill),body.spilled #pins,body.spilled .wash {visibility:hidden!important;pointer-events:none!important}
+#spill,.spray {position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#spill {z-index:120;pointer-events:auto;touch-action:none;background:radial-gradient(ellipse at 50% 44%,transparent 39%,#2a1b1666)}
+#spill[hidden],#spill button[hidden]{display:none!important}
+#spill.wet{background:linear-gradient(164deg,rgba(78,157,144,calc(.83 * var(--dip))),rgba(16,63,66,calc(.99 * var(--dip))))}
+#spill.wet:before {content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 43% 0%,#abdfbb4d,transparent 57%,#103c3fb8);opacity:var(--dip);backdrop-filter:blur(5px)}
+#spill button{position:absolute;left:50%;transform:translateX(-50%);bottom:max(10%,calc(env(safe-area-inset-bottom) + 18px));display:flex;align-items:center;gap:13px;padding:0 19px;height:46px;background:#f6f5e9;color:#163732;font-size:15px;letter-spacing:.05em;font-weight:600;border-radius:26px;box-shadow:0 4px 24px #0b201e47;pointer-events:auto}
+#spill kbd{border:1px solid #254a4552;border-radius:5px;padding:1px 5px;font:12px system-ui}
+.spray i{position:absolute;border-radius:49% 54% 61% 50%;box-shadow:inset 1px -2px 2px #fff9,inset -1px 2px 2px #1d3b464a,0 1px 4px #34495259;background:radial-gradient(ellipse at 32% 18%,#fffe,transparent 20%);backdrop-filter:blur(1.5px);animation:drip 1.4s ease-in both}
+@keyframes drip{0%{opacity:0;transform:translateY(4vh)}16%{opacity:1;transform:translateY(-1vh)}100%{opacity:0;transform:translateY(16vh) scale(.68,1.1)}}
+@media(pointer:coarse){#spill kbd{display:none}}
 </style><style>/* The road stays clear during the ride. Secondary actions share a single dialog. */
 #tiers{display:flex;align-items:center;gap:2px;border:1px solid #ffffff32;background:#0f2825c9;padding:3px;border-radius:28px}
 #tiers button{height:35px;font-size:14px;border-radius:22px;letter-spacing:.04em;padding:0 20px;color:#f7f7eb;opacity:1}
@@ -657,6 +668,11 @@ body:not(.riding) #rideSun{display:none}
  position:absolute;aspect-ratio:1;width:14px;border-radius:50%;transform:translate(-50%,-50%);
  background:#ffcf74;border:1.5px solid #fffce8;box-shadow:0 0 0 4px #ffdd9133;pointer-events:none
 }
+#solar.afterDark #sunPoint{background:#d5ecff;border-color:white;box-shadow:0 0 0 4px #acd7ff3f,0 0 12px #9cceff88}
+#solar.afterDark #sunLine{stroke:#b5ddff}
+#solar.afterDark #sunTint stop{stop-color:#abd3ff}
+#solar.afterDark :is(.sunInput,#sunFlow,#altitude,#sunSummary){color:#c8e7ff}
+body #solar.afterDark .sunStops button[aria-pressed=true]{background:#c8e7ff}
 #solar .sunPlot:active #sunPoint{background:#fff8dd;box-shadow:0 0 0 5px #ffdd914a}
 #solar .sunPlot svg{position:absolute;inset:0 12px;width:calc(100% - 24px);height:100%;overflow:visible;pointer-events:none}
 #solar #hour{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;appearance:none;touch-action:pan-y}
@@ -665,7 +681,7 @@ body:not(.riding) #rideSun{display:none}
 #solar #sunHelp{margin-top:3px;font-size:12px;line-height:17px;color:#d2e3dc}
 #solar #altitude{font-size:12px;color:#fbe3bb}
 #solar .sunStops{gap:2px;margin-top:10px;background:#061c196e;padding:3px;border-radius:15px}
-#solar .sunStops button{flex:1;flex-direction:column;font-size:14px;line-height:1.15;gap:3px;min-height:45px;padding:4px;border-radius:12px;background:transparent;color:var(--cream)}
+#solar .sunStops button{flex:1;min-width:0;white-space:nowrap;flex-direction:column;font-size:14px;line-height:1.15;gap:3px;min-height:45px;padding:4px;border-radius:12px;background:transparent;color:var(--cream)}
 #solar .sunStops button span{font-size:12px;color:#cee0d9}
 #solar .sunStops button[aria-pressed=true]{background:#ffdfa5;color:#132d29;font-weight:650}
 #solar .sunStops button[aria-pressed=true] span{color:#193f38}
@@ -792,7 +808,7 @@ SOFTWARE.
  </div>
  <nav aria-label="浏览模式" id="modes"><button id="photos" aria-pressed="true"><i data-i="overview"></i>全景地图</button><button id="map" aria-pressed="false"><i data-i="cube"></i>景点漫游</button></nav>
  <div class="tools">
- <button id="rideSun" type="button" title="调整日照时间" aria-label="调整日照时间" aria-expanded="false" aria-controls="solar"><i data-i="sun"></i><span id="rideTime">15:40</span></button>
+ <button id="rideSun" type="button" title="调整校园时间" aria-label="调整校园时间" aria-expanded="false" aria-controls="solar"><i data-i="sun"></i><span id="rideTime">15:40</span></button>
  <button id="getOff" aria-keyshortcuts="F" type="button" title="下车步行 (F)">下车<kbd aria-hidden="true">F</kbd></button><button id="grid" aria-label="景点目录" title="景点目录"><i data-i="grid"></i><span>目录</span></button>
  <button id="gear" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings" title="光照、画质与声音" aria-label="漫游设置"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h3m5 0h8M4 12h9m5 0h2M4 18h4m5 0h7"/><circle cx="9.5" cy="6" r="2.2"/><circle cx="15.5" cy="12" r="2.2"/><circle cx="10.5" cy="18" r="2.2"/></svg></button>
 <button id="sound" aria-pressed="false" title="播放音乐" aria-label="播放音乐"><i data-i="quiet"></i></button>
@@ -800,8 +816,8 @@ SOFTWARE.
  </div>
 </header><dialog id="settings" aria-labelledby="prefsTitle">
  <div class="prefsTop"><h2 id="prefsTitle">漫游设置</h2><button id="finishPrefs" type="button" aria-label="关闭设置"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
- <div class="prefRow"><label for="lightTime">日照时间</label><div class="dayCtrl"><span id="clockLabel" hidden></span><input type="time" class="sunInput" id="settingsTime" aria-label="日照时间" aria-describedby="flowNote prefsError" min="07:30" max="17:00" step="60" value="15:40" required><button id="flow" type="button" aria-label="暂停时间"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button></div></div>
- <input id="lightTime" min="450" max="1020" step="1" type="range" aria-label="日照时间">
+ <div class="prefRow"><label for="lightTime">校园时间</label><div class="dayCtrl"><span id="clockLabel" hidden></span><input type="time" class="sunInput" id="settingsTime" aria-label="校园时间" aria-describedby="flowNote prefsError" min="07:30" max="23:00" step="60" value="15:40" required><button id="flow" type="button" aria-label="暂停时间"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button></div></div>
+ <input id="lightTime" min="450" max="1380" step="1" type="range" aria-label="校园时间">
  <div id="flowNote"><span id="flowHint"></span><span id="prefsError" class="sunError" role="alert"></span></div>
  <div class="prefRow"><span id="dragLabel">骑行滑动</span><div id="dragModes" role="group" aria-labelledby="dragLabel"><button id="lookMode" type="button">环顾</button><button id="turnMode" type="button">转向</button></div></div>
  <div class="prefRow" id="graphics"><span>画质</span></div>
@@ -834,17 +850,18 @@ SOFTWARE.
     M81 31Q82 25 89 24L108 22Q118 21 118 30V35H82Q79 35 81 31"/>
 </svg><span id="rideText">骑车</span><kbd aria-hidden="true">F</kbd></button>
  </nav>
- <button id="daylight" title="调整广州日照时间" aria-label="调整广州日照时间" aria-expanded="false" aria-controls="solar"><i data-i="sun"></i><span id="readout">15:40</span></button>
+ <button id="daylight" title="调整校园时间" aria-label="调整校园时间" aria-expanded="false" aria-controls="solar"><i data-i="sun"></i><span id="readout">15:40</span></button>
 </div>
-<section id="solar" aria-label="五山日照" hidden>
+<section id="solar" aria-label="校园时光" hidden>
  <div class="sunTop">
-  <label for="sunTime">日照时间<span id="sunSummary" aria-hidden="true"></span></label><input type="time" class="sunInput" id="sunTime" aria-label="调整日照时间" aria-describedby="sunHelp sunError" min="07:30" max="17:00" step="60" value="15:40" required>
+  <label for="sunTime">校园时间<span id="sunSummary" aria-hidden="true"></span></label><input type="time" class="sunInput" id="sunTime" aria-label="调整校园时间" aria-describedby="sunHelp sunError" min="07:30" max="23:00" step="60" value="15:40" required>
   <button id="sunFlow" type="button" aria-label="暂停时间"><i></i></button>
-  <button id="sunClose" type="button" aria-label="收起日照面板"><i data-i="close"></i></button>
+  <button id="sunClose" type="button" aria-label="收起时间面板"><i data-i="close"></i></button>
  </div>
  <div class="sunPlot">
   <svg viewBox="0 0 280 46" preserveAspectRatio="none" aria-hidden="true">
    <defs><clipPath id="sunPast"><rect id="sunCut" width="0" height="46"/></clipPath><linearGradient id="sunTint" x2="0" y2="1"><stop stop-color="#ffd284" stop-opacity=".3"/><stop offset="1" stop-color="#ffd284" stop-opacity=".03"/></linearGradient></defs>
+   <path d="M0 28H280" stroke="#e6e4d8" stroke-opacity=".25"/>
    <path id="sunPath" fill="none" stroke="#d9e6cb" stroke-width="1.35" stroke-dasharray="2 3" stroke-opacity=".8"/>
    <g clip-path="url(#sunPast)">
     <path id="sunFill" fill="url(#sunTint)"/>
@@ -854,15 +871,16 @@ SOFTWARE.
    <path id="sunAxis" stroke="#fff8dc" stroke-width="1.25" stroke-dasharray="2 2"/>
   </svg>
   <span id="sunPoint" aria-hidden="true"></span>
-  <input type="range" min="450" max="1020" value="940" step="1" id="hour" aria-label="拖动调整日照时间" aria-describedby="sunHelp">
+  <input type="range" min="450" max="1380" value="940" step="1" id="hour" aria-label="拖动调整校园时间" aria-describedby="sunHelp">
  </div>
- <div id="sunHelp" aria-live="off"><span>07:30</span><span id="altitude"></span><span>17:00</span></div>
+ <div id="sunHelp" aria-live="off"><span>07:30</span><span id="altitude"></span><span>23:00</span></div>
  <span class="sunError" id="sunError" role="alert"></span>
  <div class="sunStops">
   <button type="button" data-time="480" aria-label="晨光，08:00">晨光<span>08:00</span></button>
   <button type="button" data-time="745" aria-label="正午，12:25">正午<span>12:25</span></button>
   <button type="button" data-time="940" aria-label="午后，15:40">午后<span>15:40</span></button>
-  <button type="button" data-time="1010" aria-label="斜阳，16:50">斜阳<span>16:50</span></button>
+  <button type="button" data-time="1110" id="eveningStop" aria-label="暮色，18:30">暮色<span>18:30</span></button>
+  <button type="button" data-time="1230" aria-label="夜游，20:30">夜游<span>20:30</span></button>
  </div>
 </section>
 <!-- SPDX-License-Identifier: MIT -->
@@ -940,6 +958,7 @@ SOFTWARE.
    <p class="findNotes">链接打不开时，可在小红书搜「水的离子积 华农」。</p>
   </section>
   <h3>骑行操作</h3>
+  <p>轻擦障碍物时可以沿边滑行。高速正撞会摔下车，驶出湖岸会落水。按 R 或点「起身」「回到岸边」恢复，走到车旁按 F 再骑。</p>
   <p>手机左手用摇杆控制方向，右手滑动看四周。步行时点右侧跳跃键，骑行时按住油门或刹车。骑行时松手看回前方。想用手指控制车头，可在设置里把「骑行滑动」改为「转向」。</p>
   <p>电脑上，W 加速，S 倒车，A 和 D 转向，空格刹车。按 R 回到起点，按 B 响铃。拖动画面环顾，或按住 Q 看左边、E 看右边。松开回正。右键拖动随时可以环顾。</p>
   <p>点右侧的季节换景，右上角的设置可以暂停时间、调整画质或隐藏手臂和腿。轻点路面或按 H 隐藏操作界面，再点恢复。</p>
@@ -948,7 +967,7 @@ SOFTWARE.
   <p>路边藏着五款电动车和一辆薄荷单车，只有走近才能骑走。离开后，车留在你停车的地方。刷新页面会重置车辆。</p>
   <p>骑上彩蛋电动车，按 T 或点灯图标开灯。带牌的通勤版固定在 25 km/h。有些车能按 L 或点时速旁的档位切换极速，最高 50 km/h。试着找找同款车的区别。</p>
   <p>车型为原创演绎，挂牌和速度档位是游戏设定。校园道路与高差有简化，请勿用作现场导航。</p>
-  <p>向右拖或横向滚动向右看。竖向滚动或双指捏合控制距离，右键或 Shift 拖动可平移。数字键 1、2、3 切换环绕、步行和飞行。步行从景点附近的地面出发，飞行保留当前视角。手机用摇杆步行，飞行时长按画面前进，滑动转向。WASD 移动，按住 Shift 加速，飞行时用 Q 降低、E 升高，或用双指上下滑动升降。点太阳可调日照时间。点地标或目录跳转，点「全景地图」返回鸟瞰。环绕显示距目标的距离，飞行显示距地形高度。点画面隐藏界面，再点恢复。环绕时左右方向键换景，步行和飞行时方向键控制朝向。步行按空格跳跃，骑行按空格刹车，环绕和飞行时按空格切换自动游览。</p>
+  <p>向右拖或横向滚动向右看。竖向滚动或双指捏合控制距离，右键或 Shift 拖动可平移。数字键 1、2、3 切换环绕、步行和飞行。步行从景点附近的地面出发，飞行保留当前视角。手机用摇杆步行，飞行时长按画面前进，滑动转向。WASD 移动，按住 Shift 加速，飞行时用 Q 降低、E 升高，或用双指上下滑动升降。点时钟可拖动或输入 07:30 至 23:00 的时间。四季日落时间各不相同，入夜后路灯和小蓝、小黄的近光灯会自动亮起。点地标或目录跳转，点「全景地图」返回鸟瞰。环绕显示距目标的距离，飞行显示距地形高度。点画面隐藏界面，再点恢复。环绕时左右方向键换景，步行和飞行时方向键控制朝向。步行按空格跳跃，骑行按空格刹车，环绕和飞行时按空格切换自动游览。</p>
   <p>校区位置采用以东经 113.353°、北纬 23.160° 为原点的局部米制坐标。地形、部分建筑高度、立面与种植点为近似复原，季节为代表性物候，非实测导航数据。</p>
   <h3>五山地形 · R74.4</h3><p>骑行仪表显示相对起点的高差。网页版沿用全校高程网格，并从 R74.4 导入局部坡脚、门前平台、台阶和路灯。远景和部分校园模型为轻量版本。地形参考 Copernicus DEM 和校道资料，结合 <a href="https://zenodo.org/records/15689805" rel="noreferrer" target="_blank">GEDTM30 v1.1</a>（Yufeng Ho、Tom Hengl，OpenGeoHub，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>）重采样并修正。高差是模型估计，非现场测绘。</p><h3>制作与资料</h3>
   <p>音乐《过湖的风》为本地合成器乐。校名题字权利归原权利人。本作品为独立数字重建实验。</p>
@@ -1862,7 +1881,7 @@ SOFTWARE.
  }
  try{history.replaceState(history.state,'',pageURL.pathname+pageURL.search+pageURL.hash)}catch{}
 })();
-const directManifest={"sources": ["https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/", "https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/"], "files": {"land": {"path": "web/assets/campus.gz", "size": 573215, "sha256": "e3c7477b2fe649fdcc75cf6717f5112d61550b7c704a9d3cfdcd87660a8c196f", "pack": "data/e3c7477b2fe649fdcc75cf67.bin"}, "ambientTex": {"path": "web/assets/ao.webp", "size": 769626, "sha256": "4c00dadcfa52cf6ea088e70873364900197fc48946e7b7635b06f387e3fbf93b", "pack": "data/4c00dadcfa52cf6ea088e708.bin"}, "shoots": {"path": "web/assets/shoots.gz", "size": 74511, "sha256": "50b971788b1cc1ba99601271d64066c30cb616253e3a67ea1ea70d7915f6d103", "pack": "data/50b971788b1cc1ba99601271.bin"}, "leafTex": {"path": "web/assets/leaf.webp", "size": 38552, "sha256": "e06f6f206088326e530888d8514beb92b73cf3d360028f301de9cff45a1107a5", "pack": "data/e06f6f206088326e530888d8.bin"}, "bloomTex": {"path": "web/assets/flower.webp", "size": 40848, "sha256": "36a2bb296262988754a2a85824dd60e9ef3424964bb8a9b6f90609073c6153e6", "pack": "data/36a2bb296262988754a2a858.bin"}, "ground": {"path": "web/assets/area.bin.gz", "size": 649414, "sha256": "a3f7f3554b02cb6f57b68be390b7a4e0f2db68647da07d60fbeafd07ea91cb7c", "pack": "data/a3f7f3554b02cb6f57b68be3.bin"}, "built": {"path": "web/assets/sites.bin.gz", "size": 334545, "sha256": "b3a7dc3c215fa1eefc001943f5969ddd55ea1da946a5330078db6d16c8cd65fe", "pack": "data/b3a7dc3c215fa1eefc001943.bin"}, "fine": {"path": "web/assets/details.bin.gz", "size": 1474015, "sha256": "0ea0f571fb0302a25481452e07268f3a0be98c6c0c62b85feb169e37211fa56f", "pack": "data/0ea0f571fb0302a25481452e.bin"}, "pond": {"path": "web/assets/pond.bin.gz", "size": 1038074, "sha256": "b7c4f047fdf77cefa5bc639bd2e4deb040ca9dbc895553447079709d219a5f7d", "pack": "data/b7c4f047fdf77cefa5bc639b.bin"}, "walls": {"path": "web/assets/walls.bin.gz", "size": 1936123, "sha256": "e6a3a09b4fed21b5ddfc4a536fcfc4c1aa00f4a91dbc9eb27bf63c708adc1ec5", "pack": "data/e6a3a09b4fed21b5ddfc4a53.bin"}, "life": {"path": "web/assets/life.bin.gz", "size": 3678468, "sha256": "dfabacc0e39696f776690966f3d80fd3987ce4739505e3f22a6a383dd4782055", "pack": "data/dfabacc0e39696f776690966.bin"}, "shore": {"path": "web/assets/shore.bin.gz", "size": 785683, "sha256": "54fa107b4cb8b40c03b355057be4b61d460cc59fa9545cf8f2615a74329b700f", "pack": "data/54fa107b4cb8b40c03b35505.bin"}, "colorTex": {"path": "web/assets/color.webp", "size": 277662, "sha256": "74e9edda43251e097d7de7a772d86341b93a154fd892566fe088c132a20a5af8", "pack": "data/74e9edda43251e097d7de7a7.bin"}, "bumpTex": {"path": "web/assets/bump.webp", "size": 457002, "sha256": "44a9ebd4b2271e7e2c260e0fe2c6bda9f79c12b4e5b33a68c671f748e5ff0381", "pack": "data/44a9ebd4b2271e7e2c260e0f.bin"}, "barkTex": {"path": "web/assets/bark.webp", "size": 20894, "sha256": "420a770b76df7c76993c6e83f1bf1b3d8b70f45a4644492ed285c03f2d1281c5", "pack": "data/420a770b76df7c76993c6e83.bin"}, "dayTex": {"path": "web/assets/day.webp", "size": 87792, "sha256": "ad827b2bae20fd6e917981068d365d003a00da1f4e00e51a4a39232fed1dc0eb", "pack": "data/ad827b2bae20fd6e91798106.bin"}, "duskTex": {"path": "web/assets/dusk.webp", "size": 24740, "sha256": "4167eee81420203ae4da1ea917d51b90b1d1452c607d0943bad6989aab87dfde", "pack": "data/4167eee81420203ae4da1ea9.bin"}, "forest": {"path": "web/assets/forest.gz", "size": 192674, "sha256": "a51dd6a86a8e0651533d9faeefa748fe287539435d816555e2a1a6326678857c", "pack": "data/a51dd6a86a8e0651533d9fae.bin"}, "guideMap": {"path": "web/assets/plan.webp", "size": 54856, "sha256": "3b76acd01a911638ff142efd3341b9eeb3bde4c9901a07b4e54704622dfa4d73", "pack": "data/3b76acd01a911638ff142efd.bin"}, "blue": {"path": "web/assets/blue.bin.gz", "size": 478427, "sha256": "9b05b38c504d76c9d9e48a6113096f6aa47c4d89b59fda9760101e666884740e", "pack": "data/9b05b38c504d76c9d9e48a61.bin"}, "streets": {"path": "web/assets/streets.bin.gz", "size": 2472298, "sha256": "8903be13416210b23071ec73b5d4e3eaf91ff24ef596a569b0a30950074907b3", "pack": "data/8903be13416210b23071ec73.bin"}, "urban": {"path": "web/assets/urban.bin.gz", "size": 888465, "sha256": "23c24f0a10e56e5927f096395b677c45b31504359d2fdc6e22dafa506aa76f9b", "pack": "data/23c24f0a10e56e5927f09639.bin"}, "urban_near": {"path": "web/assets/urban_near.bin.gz", "size": 2232928, "sha256": "e76a42e44d6f7a15f28728244c973b2a6fe6734212de32a4471e49266869a8a3", "pack": "data/e76a42e44d6f7a15f2872824.bin"}, "tune": {"path": "web/assets/lake.m4a", "size": 1878701, "sha256": "68bca08873c62e78dec9b07ba50909992c7b86d0b6e995c5e456dbdadb7dbaad", "pack": "data/68bca08873c62e78dec9b07b.bin"}, "thumb.1": {"path": "web/assets/thumbs/1.webp", "size": 6228, "sha256": "73b7f619e85b3467b4166a49aa5e607dc64c1c1a92a20aeaa13d6d94294451b7", "pack": "data/73b7f619e85b3467b4166a49.bin"}, "thumb.2": {"path": "web/assets/thumbs/2.webp", "size": 3628, "sha256": "29d9761f40471f2e3bb5e8ad3e558189284f13a27a3c88fd39051746244638f9", "pack": "data/29d9761f40471f2e3bb5e8ad.bin"}, "thumb.3": {"path": "web/assets/thumbs/3.webp", "size": 6162, "sha256": "6778e2dc232a926a13e6c29959078d384f70f310be690a009fb0e7582c864888", "pack": "data/6778e2dc232a926a13e6c299.bin"}, "thumb.4": {"path": "web/assets/thumbs/4.webp", "size": 6690, "sha256": "48d214a49d9e9485eaa26ef604a160029f8ab02cb2eee27eacf2875cbdb54b52", "pack": "data/48d214a49d9e9485eaa26ef6.bin"}, "thumb.5": {"path": "web/assets/thumbs/5.webp", "size": 6556, "sha256": "e6780d3c8ccaf4cfc2be58cc84462ca57892fda30cc1923b597deb677a181a06", "pack": "data/e6780d3c8ccaf4cfc2be58cc.bin"}, "thumb.6": {"path": "web/assets/thumbs/6.webp", "size": 10510, "sha256": "40b591c925b843eff3eed5dc89ae48fc71efe595624b634df9cd7ef7ffa8f864", "pack": "data/40b591c925b843eff3eed5dc.bin"}, "thumb.7": {"path": "web/assets/thumbs/7.webp", "size": 4944, "sha256": "7dffe4742b013a8fe6c523c6c86153f84df46aa121c17e86f76b8974bc68f210", "pack": "data/7dffe4742b013a8fe6c523c6.bin"}, "thumb.8": {"path": "web/assets/thumbs/8.webp", "size": 9762, "sha256": "910a0cbe1a7844e8e0b1ad6d108bbdf1349bfa1f9f01ebc06541324c9aea1c16", "pack": "data/910a0cbe1a7844e8e0b1ad6d.bin"}, "thumb.9": {"path": "web/assets/thumbs/9.webp", "size": 10244, "sha256": "e0960a02f3911daa501986d2d5c886a3596129c19a9d3e4b01c91534381d8464", "pack": "data/e0960a02f3911daa501986d2.bin"}, "thumb.10": {"path": "web/assets/thumbs/10.webp", "size": 8868, "sha256": "745dfd78110ffe505b191409de9337562f6b01f09f5931680323e66487271d9d", "pack": "data/745dfd78110ffe505b191409.bin"}, "thumb.11": {"path": "web/assets/thumbs/11.webp", "size": 2536, "sha256": "897549293555221df324d128c943f2e83572f425630dade2d6ff63a0f3f98044", "pack": "data/897549293555221df324d128.bin"}, "thumb.12": {"path": "web/assets/thumbs/12.webp", "size": 3802, "sha256": "c678bfdf265a885169765c07dda5a0165fe6aea7b56de11fc3b04ef0ba1f9a17", "pack": "data/c678bfdf265a885169765c07.bin"}, "thumb.13": {"path": "web/assets/thumbs/13.webp", "size": 7246, "sha256": "6dcf88c5cbae52a3a21465b3bba4acd3ae0f3c4a6f69cc1438ab52fa91a83678", "pack": "data/6dcf88c5cbae52a3a21465b3.bin"}, "thumb.14": {"path": "web/assets/thumbs/14.webp", "size": 6232, "sha256": "8ddf5012876f2de90a26debdf2d2abeac005a84692fead74e84dc297fb0c6725", "pack": "data/8ddf5012876f2de90a26debd.bin"}, "thumb.15": {"path": "web/assets/thumbs/15.webp", "size": 6960, "sha256": "715199939e33c40ec9fa939f0576e5f9ed7857a6da7272f4d92fc6b725466b86", "pack": "data/715199939e33c40ec9fa939f.bin"}, "thumb.16": {"path": "web/assets/thumbs/16.webp", "size": 8230, "sha256": "b9edd1e3bfce4ef7ab604408d102bb1c397be1d3f44ee893aa58d2bc7b802356", "pack": "data/b9edd1e3bfce4ef7ab604408.bin"}, "thumb.17": {"path": "web/assets/thumbs/17.webp", "size": 5784, "sha256": "7c539a90f8b18cf9f8f66c1f67e315e1d9855e2f1be07fe8339c38c512e01ca3", "pack": "data/7c539a90f8b18cf9f8f66c1f.bin"}, "thumb.18": {"path": "web/assets/thumbs/18.webp", "size": 9278, "sha256": "17cd52cc3d016fa124cd105a4be69cb506ce46c2140658a7c28770105eeba239", "pack": "data/17cd52cc3d016fa124cd105a.bin"}, "thumb.19": {"path": "web/assets/thumbs/19.webp", "size": 8426, "sha256": "90c3b602ca8bdac894154cb4619d75965aa63e038d147018c4cbbb3946ccb533", "pack": "data/90c3b602ca8bdac894154cb4.bin"}, "thumb.20": {"path": "web/assets/thumbs/20.webp", "size": 10188, "sha256": "415609b0c82cc71dbf95a5badd8a5e3aeae025c8ebce887a0fc2abd419be1eac", "pack": "data/415609b0c82cc71dbf95a5ba.bin"}, "thumb.21": {"path": "web/assets/thumbs/21.webp", "size": 9112, "sha256": "505d86852539c49d247747a5f1010122ecace778b686f7ac965951ddb15c8b39", "pack": "data/505d86852539c49d247747a5.bin"}, "thumb.22": {"path": "web/assets/thumbs/22.webp", "size": 4320, "sha256": "3e0e46373392c384f0a71f89ea424129e0f72acb2940127d027302106b2dd2f2", "pack": "data/3e0e46373392c384f0a71f89.bin"}, "thumb.23": {"path": "web/assets/thumbs/23.webp", "size": 9366, "sha256": "77c4cc5380d9bd72a6a7d8561b4d34a6bf26bbc012784b77c0c7ab12483e79a6", "pack": "data/77c4cc5380d9bd72a6a7d856.bin"}, "thumb.24": {"path": "web/assets/thumbs/24.webp", "size": 11126, "sha256": "b7759c7815f3c52e24010ed9954c3afaa2cdc90aa2f7ea8f7e3301bc1a5e4941", "pack": "data/b7759c7815f3c52e24010ed9.bin"}, "thumb.25": {"path": "web/assets/thumbs/25.webp", "size": 8116, "sha256": "acc73d6fd4567380a7d6fa8b3ae35520c7e2195d1f5e960e30b639627225bcac", "pack": "data/acc73d6fd4567380a7d6fa8b.bin"}, "thumb.26": {"path": "web/assets/thumbs/26.webp", "size": 6882, "sha256": "f80d5ec2a10f74cbee75407a798421138d25c8fd1111365ea7f13dcedbdf0bb9", "pack": "data/f80d5ec2a10f74cbee75407a.bin"}, "thumb.27": {"path": "web/assets/thumbs/27.webp", "size": 4540, "sha256": "16cec8d9043d4d0b036d271b88bb7a0f8949f35687048d1abcfe9918864bc92a", "pack": "data/16cec8d9043d4d0b036d271b.bin"}, "thumb.28": {"path": "web/assets/thumbs/28.webp", "size": 10322, "sha256": "b4c596b957a60f2202d25b6cd4960801e51b34491f48263168253e690c216159", "pack": "data/b4c596b957a60f2202d25b6c.bin"}, "thumb.29": {"path": "web/assets/thumbs/29.webp", "size": 7854, "sha256": "a6d005d9b8d37407bd698066f7bf8d27d6abec686c3bb026d3f1f25ea8f541bc", "pack": "data/a6d005d9b8d37407bd698066.bin"}, "thumb.30": {"path": "web/assets/thumbs/30.webp", "size": 3670, "sha256": "491cfe483feb5b26b542b1d6fddf329aaeaed90357ff15fca3746a317eed1c2b", "pack": "data/491cfe483feb5b26b542b1d6.bin"}, "thumb.31": {"path": "web/assets/thumbs/31.webp", "size": 6192, "sha256": "ec27f0cf8f0e7d75e96d678b33fdb006a517def8a7146e5612e2745490a4bca1", "pack": "data/ec27f0cf8f0e7d75e96d678b.bin"}, "thumb.32": {"path": "web/assets/thumbs/32.webp", "size": 4052, "sha256": "f5bfa25b0ef3fdef08dcc3b4ccf60d102d3156ee9be51bc72f71998899797ea5", "pack": "data/f5bfa25b0ef3fdef08dcc3b4.bin"}, "profile": {"path": "web/src/profile.js", "size": 133807, "sha256": "d35b218952eeff571adfa988866d701772e54281b7780d11c362ab4763d98c5a", "pack": "data/d35b218952eeff571adfa988.bin"}, "fleet": {"path": "web/fleet.gz", "size": 778320, "sha256": "4d5b9a7d20ec150aa1888dec1c004d76e983a29ef02320ca82dddc5e68028f0a", "pack": "data/4d5b9a7d20ec150aa1888dec.bin"}, "yellow": {"path": "web/yellow.gz", "size": 716986, "sha256": "cac6040169aa84df56788f2b09ca5cb8169786f0c5d3d1b7a29ae70a54f03c1d", "pack": "data/cac6040169aa84df56788f2b.bin"}, "grade": {"path": "web/grade.gz", "size": 1061056, "sha256": "876fabdb7a7dac322a744051c71d1d74b44c41e83ee250702374c537e21c75b8", "pack": "data/876fabdb7a7dac322a744051.bin"}, "pavement": {"path": "web/pavement.gz", "size": 656598, "sha256": "4bd7201efae0c061e878060eba71a82906e2a76eaee3469a95be6f684b618eb2", "pack": "data/4bd7201efae0c061e878060e.bin"}, "districts": {"path": "web/districts.gz", "size": 296045, "sha256": "dfcd9f15fdc6129fcdaf23342e0775c529dfe9e507da2a57f8ada5731bf53e01", "pack": "data/dfcd9f15fdc6129fcdaf2334.bin"}, "detail744": {"path": "web/detail744.gz", "size": 1886461, "sha256": "e292501dc64e849a444ccec24c5001b65f911357a19c12b57955349d72733f70", "pack": "data/e292501dc64e849a444ccec2.bin"}, "grip": {"path": "web/grip.gz", "size": 141672, "sha256": "2b675e6d63cf7a2739f42e3094e6811d6b0436e0c663deb5be4ae0cec2c5b944", "pack": "data/2b675e6d63cf7a2739f42e30.bin"}}, "sections": {"asphalt": [290, 2035], "sites": [2050, 131321]}, "localFirst": false, "offline": false, "films": {"spring": {"path": "data/c0f4ea58e2f8f91372613f17.mp4"}, "summer": {"path": "data/0dc5a2c0d4efeadd25ce85a4.mp4"}, "autumn": {"path": "data/abbab249b362f11b8b8e2bf6.mp4"}, "winter": {"path": "data/2685121401df7c7026129121.mp4"}, "making": {"path": "data/12950b6e63a15b21b4beb575.mp4"}}, "album": {"07": {"path": "data/55e2edc592cda25d788be1bb.webp"}, "23": {"path": "data/e210a0953627b492a755721a.webp"}, "06": {"path": "data/0e21619b38d422643eac26be.webp"}, "08": {"path": "data/3702f7cd6f144e46546dacaa.webp"}, "09": {"path": "data/dff5f91016e28a1e50d046b2.webp"}, "10": {"path": "data/be8771101249d540a321a76f.webp"}, "24": {"path": "data/0dd498896ebca6d168fcb561.webp"}, "34": {"path": "data/34ec37c800c093bb59ebc9bb.webp"}}, "starts": [["gate", ["华农牌坊", 2]], ["hall", ["行政楼花径", 0]], ["no5", ["五号楼", 0]], ["library", ["图书馆前", 0]], ["red", ["红满堂", 1]], ["arena", ["综合体育馆前", 1]], ["lake", ["惠泽亭", 3]], ["ningyin", ["宁荫湖畔", 1]], ["zijing", ["紫荆桥西", 0]], ["engineering", ["工程学院侧阶", 1]], ["library-north", ["图书馆后座", 0]], ["faculty", ["教师发展中心", 2]], ["liuyi", ["六一运动场东看台", 0]], ["chashan", ["茶山教工住宅", 2]], ["teach1", ["教一南侧", 0]], ["teach2", ["教二北侧", 1]]], "defaultStart": "hall"};
+const directManifest={"sources": ["https://raw.githubusercontent.com/KevinYoung-Kw/scau-four-seasons/2d285f9d8d55dd13026788c2fb4eb59dc8478a0b/", "https://cdn.jsdelivr.net/gh/KevinYoung-Kw/scau-four-seasons@535e1c713874f413a546c00936a96581f53f7992/"], "files": {"land": {"path": "web/assets/campus.gz", "size": 573215, "sha256": "e3c7477b2fe649fdcc75cf6717f5112d61550b7c704a9d3cfdcd87660a8c196f", "pack": "data/e3c7477b2fe649fdcc75cf67.bin"}, "ambientTex": {"path": "web/assets/ao.webp", "size": 769626, "sha256": "4c00dadcfa52cf6ea088e70873364900197fc48946e7b7635b06f387e3fbf93b", "pack": "data/4c00dadcfa52cf6ea088e708.bin"}, "shoots": {"path": "web/assets/shoots.gz", "size": 74511, "sha256": "50b971788b1cc1ba99601271d64066c30cb616253e3a67ea1ea70d7915f6d103", "pack": "data/50b971788b1cc1ba99601271.bin"}, "leafTex": {"path": "web/assets/leaf.webp", "size": 38552, "sha256": "e06f6f206088326e530888d8514beb92b73cf3d360028f301de9cff45a1107a5", "pack": "data/e06f6f206088326e530888d8.bin"}, "bloomTex": {"path": "web/assets/flower.webp", "size": 40848, "sha256": "36a2bb296262988754a2a85824dd60e9ef3424964bb8a9b6f90609073c6153e6", "pack": "data/36a2bb296262988754a2a858.bin"}, "ground": {"path": "web/assets/area.bin.gz", "size": 649414, "sha256": "a3f7f3554b02cb6f57b68be390b7a4e0f2db68647da07d60fbeafd07ea91cb7c", "pack": "data/a3f7f3554b02cb6f57b68be3.bin"}, "built": {"path": "web/assets/sites.bin.gz", "size": 334545, "sha256": "b3a7dc3c215fa1eefc001943f5969ddd55ea1da946a5330078db6d16c8cd65fe", "pack": "data/b3a7dc3c215fa1eefc001943.bin"}, "fine": {"path": "web/assets/details.bin.gz", "size": 1474015, "sha256": "0ea0f571fb0302a25481452e07268f3a0be98c6c0c62b85feb169e37211fa56f", "pack": "data/0ea0f571fb0302a25481452e.bin"}, "pond": {"path": "web/assets/pond.bin.gz", "size": 1038074, "sha256": "b7c4f047fdf77cefa5bc639bd2e4deb040ca9dbc895553447079709d219a5f7d", "pack": "data/b7c4f047fdf77cefa5bc639b.bin"}, "walls": {"path": "web/assets/walls.bin.gz", "size": 1936123, "sha256": "e6a3a09b4fed21b5ddfc4a536fcfc4c1aa00f4a91dbc9eb27bf63c708adc1ec5", "pack": "data/e6a3a09b4fed21b5ddfc4a53.bin"}, "life": {"path": "web/assets/life.bin.gz", "size": 3678468, "sha256": "dfabacc0e39696f776690966f3d80fd3987ce4739505e3f22a6a383dd4782055", "pack": "data/dfabacc0e39696f776690966.bin"}, "shore": {"path": "web/assets/shore.bin.gz", "size": 785683, "sha256": "54fa107b4cb8b40c03b355057be4b61d460cc59fa9545cf8f2615a74329b700f", "pack": "data/54fa107b4cb8b40c03b35505.bin"}, "colorTex": {"path": "web/assets/color.webp", "size": 277662, "sha256": "74e9edda43251e097d7de7a772d86341b93a154fd892566fe088c132a20a5af8", "pack": "data/74e9edda43251e097d7de7a7.bin"}, "bumpTex": {"path": "web/assets/bump.webp", "size": 457002, "sha256": "44a9ebd4b2271e7e2c260e0fe2c6bda9f79c12b4e5b33a68c671f748e5ff0381", "pack": "data/44a9ebd4b2271e7e2c260e0f.bin"}, "barkTex": {"path": "web/assets/bark.webp", "size": 20894, "sha256": "420a770b76df7c76993c6e83f1bf1b3d8b70f45a4644492ed285c03f2d1281c5", "pack": "data/420a770b76df7c76993c6e83.bin"}, "dayTex": {"path": "web/assets/day.webp", "size": 87792, "sha256": "ad827b2bae20fd6e917981068d365d003a00da1f4e00e51a4a39232fed1dc0eb", "pack": "data/ad827b2bae20fd6e91798106.bin"}, "duskTex": {"path": "web/assets/dusk.webp", "size": 24740, "sha256": "4167eee81420203ae4da1ea917d51b90b1d1452c607d0943bad6989aab87dfde", "pack": "data/4167eee81420203ae4da1ea9.bin"}, "forest": {"path": "web/assets/forest.gz", "size": 192674, "sha256": "a51dd6a86a8e0651533d9faeefa748fe287539435d816555e2a1a6326678857c", "pack": "data/a51dd6a86a8e0651533d9fae.bin"}, "guideMap": {"path": "web/assets/plan.webp", "size": 54856, "sha256": "3b76acd01a911638ff142efd3341b9eeb3bde4c9901a07b4e54704622dfa4d73", "pack": "data/3b76acd01a911638ff142efd.bin"}, "blue": {"path": "web/assets/blue.bin.gz", "size": 478427, "sha256": "9b05b38c504d76c9d9e48a6113096f6aa47c4d89b59fda9760101e666884740e", "pack": "data/9b05b38c504d76c9d9e48a61.bin"}, "streets": {"path": "web/assets/streets.bin.gz", "size": 2472298, "sha256": "8903be13416210b23071ec73b5d4e3eaf91ff24ef596a569b0a30950074907b3", "pack": "data/8903be13416210b23071ec73.bin"}, "urban": {"path": "web/assets/urban.bin.gz", "size": 888465, "sha256": "23c24f0a10e56e5927f096395b677c45b31504359d2fdc6e22dafa506aa76f9b", "pack": "data/23c24f0a10e56e5927f09639.bin"}, "urban_near": {"path": "web/assets/urban_near.bin.gz", "size": 2232928, "sha256": "e76a42e44d6f7a15f28728244c973b2a6fe6734212de32a4471e49266869a8a3", "pack": "data/e76a42e44d6f7a15f2872824.bin"}, "tune": {"path": "web/assets/lake.m4a", "size": 1878701, "sha256": "68bca08873c62e78dec9b07ba50909992c7b86d0b6e995c5e456dbdadb7dbaad", "pack": "data/68bca08873c62e78dec9b07b.bin"}, "thumb.1": {"path": "web/assets/thumbs/1.webp", "size": 6228, "sha256": "73b7f619e85b3467b4166a49aa5e607dc64c1c1a92a20aeaa13d6d94294451b7", "pack": "data/73b7f619e85b3467b4166a49.bin"}, "thumb.2": {"path": "web/assets/thumbs/2.webp", "size": 3628, "sha256": "29d9761f40471f2e3bb5e8ad3e558189284f13a27a3c88fd39051746244638f9", "pack": "data/29d9761f40471f2e3bb5e8ad.bin"}, "thumb.3": {"path": "web/assets/thumbs/3.webp", "size": 6162, "sha256": "6778e2dc232a926a13e6c29959078d384f70f310be690a009fb0e7582c864888", "pack": "data/6778e2dc232a926a13e6c299.bin"}, "thumb.4": {"path": "web/assets/thumbs/4.webp", "size": 6690, "sha256": "48d214a49d9e9485eaa26ef604a160029f8ab02cb2eee27eacf2875cbdb54b52", "pack": "data/48d214a49d9e9485eaa26ef6.bin"}, "thumb.5": {"path": "web/assets/thumbs/5.webp", "size": 6556, "sha256": "e6780d3c8ccaf4cfc2be58cc84462ca57892fda30cc1923b597deb677a181a06", "pack": "data/e6780d3c8ccaf4cfc2be58cc.bin"}, "thumb.6": {"path": "web/assets/thumbs/6.webp", "size": 10510, "sha256": "40b591c925b843eff3eed5dc89ae48fc71efe595624b634df9cd7ef7ffa8f864", "pack": "data/40b591c925b843eff3eed5dc.bin"}, "thumb.7": {"path": "web/assets/thumbs/7.webp", "size": 4944, "sha256": "7dffe4742b013a8fe6c523c6c86153f84df46aa121c17e86f76b8974bc68f210", "pack": "data/7dffe4742b013a8fe6c523c6.bin"}, "thumb.8": {"path": "web/assets/thumbs/8.webp", "size": 9762, "sha256": "910a0cbe1a7844e8e0b1ad6d108bbdf1349bfa1f9f01ebc06541324c9aea1c16", "pack": "data/910a0cbe1a7844e8e0b1ad6d.bin"}, "thumb.9": {"path": "web/assets/thumbs/9.webp", "size": 10244, "sha256": "e0960a02f3911daa501986d2d5c886a3596129c19a9d3e4b01c91534381d8464", "pack": "data/e0960a02f3911daa501986d2.bin"}, "thumb.10": {"path": "web/assets/thumbs/10.webp", "size": 8868, "sha256": "745dfd78110ffe505b191409de9337562f6b01f09f5931680323e66487271d9d", "pack": "data/745dfd78110ffe505b191409.bin"}, "thumb.11": {"path": "web/assets/thumbs/11.webp", "size": 2536, "sha256": "897549293555221df324d128c943f2e83572f425630dade2d6ff63a0f3f98044", "pack": "data/897549293555221df324d128.bin"}, "thumb.12": {"path": "web/assets/thumbs/12.webp", "size": 3802, "sha256": "c678bfdf265a885169765c07dda5a0165fe6aea7b56de11fc3b04ef0ba1f9a17", "pack": "data/c678bfdf265a885169765c07.bin"}, "thumb.13": {"path": "web/assets/thumbs/13.webp", "size": 7246, "sha256": "6dcf88c5cbae52a3a21465b3bba4acd3ae0f3c4a6f69cc1438ab52fa91a83678", "pack": "data/6dcf88c5cbae52a3a21465b3.bin"}, "thumb.14": {"path": "web/assets/thumbs/14.webp", "size": 6232, "sha256": "8ddf5012876f2de90a26debdf2d2abeac005a84692fead74e84dc297fb0c6725", "pack": "data/8ddf5012876f2de90a26debd.bin"}, "thumb.15": {"path": "web/assets/thumbs/15.webp", "size": 6960, "sha256": "715199939e33c40ec9fa939f0576e5f9ed7857a6da7272f4d92fc6b725466b86", "pack": "data/715199939e33c40ec9fa939f.bin"}, "thumb.16": {"path": "web/assets/thumbs/16.webp", "size": 8230, "sha256": "b9edd1e3bfce4ef7ab604408d102bb1c397be1d3f44ee893aa58d2bc7b802356", "pack": "data/b9edd1e3bfce4ef7ab604408.bin"}, "thumb.17": {"path": "web/assets/thumbs/17.webp", "size": 5784, "sha256": "7c539a90f8b18cf9f8f66c1f67e315e1d9855e2f1be07fe8339c38c512e01ca3", "pack": "data/7c539a90f8b18cf9f8f66c1f.bin"}, "thumb.18": {"path": "web/assets/thumbs/18.webp", "size": 9278, "sha256": "17cd52cc3d016fa124cd105a4be69cb506ce46c2140658a7c28770105eeba239", "pack": "data/17cd52cc3d016fa124cd105a.bin"}, "thumb.19": {"path": "web/assets/thumbs/19.webp", "size": 8426, "sha256": "90c3b602ca8bdac894154cb4619d75965aa63e038d147018c4cbbb3946ccb533", "pack": "data/90c3b602ca8bdac894154cb4.bin"}, "thumb.20": {"path": "web/assets/thumbs/20.webp", "size": 10188, "sha256": "415609b0c82cc71dbf95a5badd8a5e3aeae025c8ebce887a0fc2abd419be1eac", "pack": "data/415609b0c82cc71dbf95a5ba.bin"}, "thumb.21": {"path": "web/assets/thumbs/21.webp", "size": 9112, "sha256": "505d86852539c49d247747a5f1010122ecace778b686f7ac965951ddb15c8b39", "pack": "data/505d86852539c49d247747a5.bin"}, "thumb.22": {"path": "web/assets/thumbs/22.webp", "size": 4320, "sha256": "3e0e46373392c384f0a71f89ea424129e0f72acb2940127d027302106b2dd2f2", "pack": "data/3e0e46373392c384f0a71f89.bin"}, "thumb.23": {"path": "web/assets/thumbs/23.webp", "size": 9366, "sha256": "77c4cc5380d9bd72a6a7d8561b4d34a6bf26bbc012784b77c0c7ab12483e79a6", "pack": "data/77c4cc5380d9bd72a6a7d856.bin"}, "thumb.24": {"path": "web/assets/thumbs/24.webp", "size": 11126, "sha256": "b7759c7815f3c52e24010ed9954c3afaa2cdc90aa2f7ea8f7e3301bc1a5e4941", "pack": "data/b7759c7815f3c52e24010ed9.bin"}, "thumb.25": {"path": "web/assets/thumbs/25.webp", "size": 8116, "sha256": "acc73d6fd4567380a7d6fa8b3ae35520c7e2195d1f5e960e30b639627225bcac", "pack": "data/acc73d6fd4567380a7d6fa8b.bin"}, "thumb.26": {"path": "web/assets/thumbs/26.webp", "size": 6882, "sha256": "f80d5ec2a10f74cbee75407a798421138d25c8fd1111365ea7f13dcedbdf0bb9", "pack": "data/f80d5ec2a10f74cbee75407a.bin"}, "thumb.27": {"path": "web/assets/thumbs/27.webp", "size": 4540, "sha256": "16cec8d9043d4d0b036d271b88bb7a0f8949f35687048d1abcfe9918864bc92a", "pack": "data/16cec8d9043d4d0b036d271b.bin"}, "thumb.28": {"path": "web/assets/thumbs/28.webp", "size": 10322, "sha256": "b4c596b957a60f2202d25b6cd4960801e51b34491f48263168253e690c216159", "pack": "data/b4c596b957a60f2202d25b6c.bin"}, "thumb.29": {"path": "web/assets/thumbs/29.webp", "size": 7854, "sha256": "a6d005d9b8d37407bd698066f7bf8d27d6abec686c3bb026d3f1f25ea8f541bc", "pack": "data/a6d005d9b8d37407bd698066.bin"}, "thumb.30": {"path": "web/assets/thumbs/30.webp", "size": 3670, "sha256": "491cfe483feb5b26b542b1d6fddf329aaeaed90357ff15fca3746a317eed1c2b", "pack": "data/491cfe483feb5b26b542b1d6.bin"}, "thumb.31": {"path": "web/assets/thumbs/31.webp", "size": 6192, "sha256": "ec27f0cf8f0e7d75e96d678b33fdb006a517def8a7146e5612e2745490a4bca1", "pack": "data/ec27f0cf8f0e7d75e96d678b.bin"}, "thumb.32": {"path": "web/assets/thumbs/32.webp", "size": 4052, "sha256": "f5bfa25b0ef3fdef08dcc3b4ccf60d102d3156ee9be51bc72f71998899797ea5", "pack": "data/f5bfa25b0ef3fdef08dcc3b4.bin"}, "profile": {"path": "web/src/profile.js", "size": 133807, "sha256": "d35b218952eeff571adfa988866d701772e54281b7780d11c362ab4763d98c5a", "pack": "data/d35b218952eeff571adfa988.bin"}, "fleet": {"path": "web/fleet.gz", "size": 778320, "sha256": "4d5b9a7d20ec150aa1888dec1c004d76e983a29ef02320ca82dddc5e68028f0a", "pack": "data/4d5b9a7d20ec150aa1888dec.bin"}, "yellow": {"path": "web/yellow.gz", "size": 716986, "sha256": "cac6040169aa84df56788f2b09ca5cb8169786f0c5d3d1b7a29ae70a54f03c1d", "pack": "data/cac6040169aa84df56788f2b.bin"}, "grade": {"path": "web/grade.gz", "size": 1061056, "sha256": "876fabdb7a7dac322a744051c71d1d74b44c41e83ee250702374c537e21c75b8", "pack": "data/876fabdb7a7dac322a744051.bin"}, "pavement": {"path": "web/pavement.gz", "size": 656598, "sha256": "4bd7201efae0c061e878060eba71a82906e2a76eaee3469a95be6f684b618eb2", "pack": "data/4bd7201efae0c061e878060e.bin"}, "districts": {"path": "web/districts.gz", "size": 4029882, "sha256": "6c495177047e3f073fffeffdbae30a6f92e7f9f3505180e8040f3b40fc1d4ccb", "pack": "data/6c495177047e3f073fffeffd.bin"}, "detail744": {"path": "web/detail744.gz", "size": 1886461, "sha256": "e292501dc64e849a444ccec24c5001b65f911357a19c12b57955349d72733f70", "pack": "data/e292501dc64e849a444ccec2.bin"}, "grip": {"path": "web/grip.gz", "size": 141672, "sha256": "2b675e6d63cf7a2739f42e3094e6811d6b0436e0c663deb5be4ae0cec2c5b944", "pack": "data/2b675e6d63cf7a2739f42e30.bin"}}, "sections": {"asphalt": [290, 2035], "sites": [2050, 131321]}, "localFirst": false, "offline": false, "films": {"spring": {"path": "data/c0f4ea58e2f8f91372613f17.mp4"}, "summer": {"path": "data/0dc5a2c0d4efeadd25ce85a4.mp4"}, "autumn": {"path": "data/abbab249b362f11b8b8e2bf6.mp4"}, "winter": {"path": "data/2685121401df7c7026129121.mp4"}, "making": {"path": "data/12950b6e63a15b21b4beb575.mp4"}}, "album": {"07": {"path": "data/55e2edc592cda25d788be1bb.webp"}, "23": {"path": "data/e210a0953627b492a755721a.webp"}, "06": {"path": "data/0e21619b38d422643eac26be.webp"}, "08": {"path": "data/3702f7cd6f144e46546dacaa.webp"}, "09": {"path": "data/dff5f91016e28a1e50d046b2.webp"}, "10": {"path": "data/be8771101249d540a321a76f.webp"}, "24": {"path": "data/0dd498896ebca6d168fcb561.webp"}, "34": {"path": "data/34ec37c800c093bb59ebc9bb.webp"}}, "starts": [["gate", ["华农牌坊", 2]], ["hall", ["行政楼花径", 0]], ["no5", ["五号楼", 0]], ["library", ["图书馆前", 0]], ["red", ["红满堂", 1]], ["arena", ["综合体育馆前", 1]], ["lake", ["惠泽亭", 3]], ["ningyin", ["宁荫湖畔", 1]], ["zijing", ["紫荆桥西", 0]], ["engineering", ["工程学院侧阶", 1]], ["library-north", ["图书馆后座", 0]], ["faculty", ["教师发展中心", 2]], ["liuyi", ["六一运动场东看台", 0]], ["chashan", ["茶山教工住宅", 2]], ["teach1", ["教一南侧", 0]], ["teach2", ["教二北侧", 1]], ["sixth", ["教六 · 圆厅与宽阶", 0]], ["bamboo", ["竹园宾馆", 1]], ["yogurt", ["华农酸奶文化馆", 0]], ["q34", ["启林南 · 34 栋", 2]], ["ts13", ["泰山 · 校园超市", 1]], ["ts7", ["泰山 · 七栋穿堂", 3]], ["cafe", ["芷园食堂", 1]]], "defaultStart": "hall"};
 
 // SPDX-License-Identifier: MIT
 // Each spread uses the cover still and two prints loaded only when opened.
@@ -2591,9 +2610,34 @@ function readGrade(buffer) {
     }
     return data.subarray(0,end);
   }
+  // Ground material boundaries share exact XYZ on the original decimetre /
+  // centimetre grid, including across culling cells. A shoulder anchored to
+  // only its own sample may end metres below the paving when that paving
+  // moves up. Resolve common vertices *before* changing any cell's Z scale.
+  // Only the original ground stream uses this datum. Never join by XY alone
+  // (overpasses), or pull a separate deck / prop into a terrain adjustment.
+  function groundJoins(groups,p){
+    const table=new Map();
+    let o=0;
+    for(const g of groups){
+      const end=o+g[0]*14;
+      if(g.absolute||g[2]!==0||g[3]!==0||g[4]!==0||g[5]!==.1||g[6]!==.1||g[7]!==.01){o=end;continue}
+      for(;o<end;o+=42){
+        const col=p.getUint32(o+6,false),apron=col===0xaeaa9900;
+        if(!apron&&col!==0xb5ad9900&&col!==0xaa947a00&&col!==0x797b7705)continue;
+        for(let j=o;j<o+42;j+=14){
+          const key=p.getUint32(j,true)*65536+p.getUint16(j+4,true);
+          if(!apron||!table.has(key))table.set(key,apron?1:2);
+        }
+      }
+    }
+    return table;
+  }
+
   function elevate(id,groups,packed) {
     const pave=this?.pavement;
     const p=new DataView(packed.buffer,packed.byteOffset,packed.byteLength);
+    const joins=pave&&id==='ground'?groundJoins(groups,p):null;
     let first=0;
     for(const g of groups) {
       const end=first+g[0]*14, dx=g[5],dy=g[6],dz=g[7], ox=g[2],oy=g[3],oz=g[4];
@@ -2605,22 +2649,6 @@ function readGrade(buffer) {
       const dormShell=(id==='walls'||id==='ground')&&Math.abs(g[8]-918)<29+g[11]&&Math.abs(g[9]+542)<15+g[11];
       const shell=rigidFacadeOffset(id,g,p,first);
       if(shell&&id==='walls')g.rigidFacade=shell;
-      // The grass slope, the apron and the road edge share vertices at the
-      // Chashan corner. Keep the original shoulder on the apron and use the
-      // road profile at the kerb. Differing material offsets here tear seams.
-      let joins=null;
-      if(pave&&id==='ground'&&((Math.abs(g[8]+175)<g[11]+10&&Math.abs(g[9]+645)<g[11]+15)||(Math.abs(g[8]+822)<g[11]+26&&Math.abs(g[9]-177)<g[11]+5))){
-        joins=new Map();
-        for(let u=first;u<end;u+=14){
-          const x=ox+p.getInt16(u,true)*dx,y=oy+p.getInt16(u+2,true)*dy;
-          if((x< -183||x> -165||y< -660||y> -629)&&(x< -846||x> -790||y<172||y>181))continue;
-          const color=p.getUint32(u+6,false);
-          if(color===0xaeaa9900||color===0xb5ad9900||color===0x797b7705){
-            const key=p.getUint32(u,true)*65536+p.getUint16(u+4,true);
-            joins.set(key,color);
-          }
-        }
-      }
       const heights=new Float32Array(g[0]);
       let lo=Infinity,hi=-Infinity;
       for(let o=first,j=0;o<end;o+=14,j++){
@@ -2654,12 +2682,15 @@ function readGrade(buffer) {
           const kind=p.getUint8(o+9),rgb=p.getUint32(o+6,false)>>>8;
           const hall=x>-514&&x< -468&&y> -301&&y< -231;
           if(id==='ground'){
-            if(kind===5||kind===0&&(rgb===0xb5ad99||rgb===0xaa947a||hall&&rgb===0xaeaa99))
-              z=pave.surface(x,y,z,rgb===0xaeaa99?-.035:0);
-            else if(kind===4||kind===7||kind===8||kind===9){
-              const join=joins?.get(p.getUint32(o,true)*65536+p.getUint16(o+4,true));
-              if(join!==0xaeaa9900)z=join?pave.surface(x,y,z):pave.surface(x,y,z,-.028,true);
-            }
+            const soil=kind===4||kind===7||kind===8||kind===9;
+            const apron=kind===0&&rgb===0xaeaa99;
+            const join=(soil||apron)&&ox===0&&oy===0&&oz===0&&dx===.1&&dy===.1&&dz===.01?
+              joins.get(p.getUint32(o,true)*65536+p.getUint16(o+4,true)):0;
+            if(kind===5||kind===0&&(rgb===0xb5ad99||rgb===0xaa947a)||join===2)
+              z=pave.surface(x,y,z);
+            else if(join===1||apron){
+              if(hall)z=pave.surface(x,y,z,-.035);
+            }else if(soil)z=pave.surface(x,y,z,-.028,true);
           }else if(id==='urban_near'&&rgb===0xe2dfa9)z=pave.surface(x,y,z,.012);
           else if(id==='built'){
             if(rgb===0x727575)z=pave.surface(x,y,z,.007);
@@ -3055,6 +3086,18 @@ function createSteps(buffer) {
   // A small XY index stores only walkable top faces. Preserve the diagonal
   // where a sloping landing meets a footway. No sloping ramp approximation.
   function key(u,v){return u+16384*v}
+  const clips=new Map();
+  function register(a,b,c){
+    const l=Math.min(a[0],b[0],c[0]),r=Math.max(a[0],b[0],c[0]);
+    const t=Math.max(a[1],b[1],c[1]),u=Math.min(a[1],b[1],c[1]);
+    const f=[a,b,c,l,r,u,t];
+    for(let j=Math.floor(u/4);j<=Math.floor(t/4);j++)
+      for(let i=Math.floor(l/4);i<=Math.floor(r/4);i++){
+        const id=key(i,j);
+        if(!clips.has(id))clips.set(id,[]);
+        clips.get(id).push(f);
+      }
+  }
   function insert(ax,ay,az,bx,by,bz,cx,cy,cz) {
     const dx=bx-ax,dy=by-ay,ex=cx-ax,ey=cy-ay,det=dx*ey-dy*ex;
     if(det<=0)throw Error('Invalid S744 tread');
@@ -3091,6 +3134,12 @@ function createSteps(buffer) {
       const tag=word();
       if(!rock[tag])throw Error('Invalid S744 finish');
       triangles+=tag===1?2:tag===3||tag===7?12:10;
+      if(tag===0||tag===4){
+        const points=[];
+        for(let k=0;k<4;k++)points.push([x+view.getInt16(off+4*k,true)*.001,
+          y+view.getInt16(off+4*k+2,true)*.001,z+view.getInt16(off+24+2*k,true)*.001]);
+        register(points[0],points[1],points[2]);register(points[0],points[2],points[3]);
+      }
       if(tag===2||tag===6){
         // The same obsolete sloping plate continues inside the base walls
         // along the sides of an entrance. Include wall centres in the cut.
@@ -3166,6 +3215,85 @@ function createSteps(buffer) {
     }
     return host;
   }
+  // A doorway or a single tread is often much narrower than the old
+  // pavement triangle. Intersect the *top* of each prism in the XY plane.
+  // Keep the original slope and coverage outside the overlap. A piece
+  // already below the stone needs no cut, including under spanning flights.
+  // Retain both halves of sloped treads (they need not be coplanar).
+  const trims=new Map();
+  let extra=0;
+  function splitFace(poly,f){
+    const outside=[];
+    let inside=poly;
+    for(let k=0;k<3;k++){
+      const a=f[k],b=f[(k+1)%3],dx=b[0]-a[0],dy=b[1]-a[1];
+      const side=q=>dx*(q[1]-a[1])-dy*(q[0]-a[0]);
+      const right=[],left=[];
+      let p=inside[inside.length-1],u=side(p);
+      for(const q of inside){
+        const v=side(q);
+        if((u>0&&v<0)||(u<0&&v>0)){
+          const s=u/(u-v);
+          const m=[p[0]+s*(q[0]-p[0]),p[1]+s*(q[1]-p[1]),p[2]+s*(q[2]-p[2])];
+          right.push(m);left.push(m);
+        }
+        if(v>=0)left.push(q);
+        if(v<=0)right.push(q);
+        p=q;u=v;
+      }
+      if(left.length<3)return null;
+      if(right.length>=3)outside.push(right);
+      inside=left;
+    }
+    // Only cut if a portion of the old apron crosses the visible stone.
+    const [a,b,c]=f,dx=b[0]-a[0],dy=b[1]-a[1],ex=c[0]-a[0],ey=c[1]-a[1];
+    const det=dx*ey-dy*ex;
+    if(det<=1e-10)return null;
+    let drop=0;
+    for(const [x,y,z] of inside){
+      const i=((x-a[0])*ey-(y-a[1])*ex)/det,j=(dx*(y-a[1])-dy*(x-a[0]))/det;
+      drop=Math.max(drop,z+.012-a[2]-i*(b[2]-a[2])-j*(c[2]-a[2]));
+    }
+    return drop?[outside,drop]:null;
+  }
+  function trim(src){
+    const xs=src.map(p=>p[0]),ys=src.map(p=>p[1]);
+    const lo=Math.min(...xs),hi=Math.max(...xs),bot=Math.min(...ys),top=Math.max(...ys);
+    const mid=(src[0][2]+src[1][2]+src[2][2])/3;
+    let pieces=[src],drop=0;
+    for(let j=Math.floor(bot/4);j<=Math.floor(top/4);j++)
+      for(let i=Math.floor(lo/4);i<=Math.floor(hi/4);i++){
+        const bin=clips.get(key(i,j));
+        if(!bin)continue;
+        for(const f of bin){
+          // One test per face, even when it straddles two broad-phase bins.
+          if(f[3]>hi||f[4]<lo||f[5]>top||f[6]<bot||Math.abs(mid-f[0][2])>3||
+             i!==Math.floor(Math.max(lo,f[3])/4)||j!==Math.floor(Math.max(bot,f[5])/4))continue;
+          for(let k=pieces.length-1;k>=0;k--){
+            const out=splitFace(pieces[k],f);
+            if(out){drop=Math.max(drop,out[1]);pieces.splice(k,1,...out[0])}
+          }
+        }
+      }
+    if(pieces[0]===src)return false;
+    // A millimetre grid in small cells preserves the new tread intersections
+    // while the rest of the legacy paving retains its original packing.
+    const x=Math.floor(lo/24)*24+12,y=Math.floor(bot/24)*24+12,z=Math.round(mid);
+    const id=key(x,y);
+    let cell=trims.get(id);
+    if(!cell)trims.set(id,cell=[x,y,z,[]]);
+    for(const piece of pieces){
+      const pts=piece.map(p=>p.map((v,j)=>Math.round((v-cell[j])*1000)));
+      for(let k=2;k<pts.length;k++){
+        const [a,b,c]=[pts[0],pts[k-1],pts[k]];
+        const d=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+        if(!d)continue;
+        if(d<0)cell[3].push(a,c,b);else cell[3].push(a,b,c);
+        extra++;
+      }
+    }
+    return drop;
+  }
   function fit(id,groups,packed,rise){
     if(id!=='ground'&&id!=='walls')return;
     const p=new DataView(packed.buffer,packed.byteOffset,packed.byteLength);
@@ -3180,11 +3308,18 @@ function createSteps(buffer) {
         const c=p.getUint32(o+6,false)>>>8;
         if(id==='ground'){
           if(c!==0xaeaa99)continue;
-          // Chashan: these retained apron faces sit entirely below the actual treads.
-          const cx=(X(o)+X(o+14)+X(o+28))/3,cy=(Y(o)+Y(o+14)+Y(o+28))/3;
-          if(cx>-173&&cx<-155&&cy>-640.2&&cy<-637.6)continue;
           if(!intersects(X(o),Y(o),X(o+14),Y(o+14),X(o+28),Y(o+28),
                         (Z(o)+Z(o+14)+Z(o+28))/3))continue;
+          const src=[[X(o),Y(o),Z(o)],[X(o+14),Y(o+14),Z(o+14)],[X(o+28),Y(o+28),Z(o+28)]];
+          const drop=trim(src);
+          if(drop){
+            // Keep the original triangle as bedding underneath the cut.
+            // This also spans sub-mm rounding slivers at cell boundaries
+            // and remains a closed surface when distant steps are culled.
+            const dz=Math.ceil((drop+.02)/g[7]);
+            for(let j=o;j<o+42;j+=14)p.setInt16(j+4,Math.max(-32768,p.getInt16(j+4,true)-dz),true);
+          }
+          continue;
         }else{
           if(c!==0xc9baa7&&c!==0x8f8679&&c!==0xdad5c8&&c!==0xe2ddd0)continue;
           const d=entrance((X(o)+X(o+14)+X(o+28))/3,(Y(o)+Y(o+14)+Y(o+28))/3);
@@ -3211,7 +3346,7 @@ function createSteps(buffer) {
   }
 
   function append(groups,packed){
-    const result=new Uint8Array(packed.byteLength+42*triangles);
+    const result=new Uint8Array(packed.byteLength+42*(triangles+extra));
     result.set(packed);
     const dst=new DataView(result.buffer);
     let cursor=packed.byteLength;
@@ -3285,6 +3420,16 @@ function createSteps(buffer) {
       g.absolute=true;
       groups.push(g);
     }
+    for(const [x,y,z,points] of trims.values()){
+      if(!points.length)continue;
+      for(let i=0;i<points.length;i+=3){
+        for(let j=0;j<3;j++)p.set(points[i+j],3*j);
+        triangle(0,1,2,[174,170,153,0]);
+      }
+      const g=[points.length,0,x,y,z,.001,.001,.001,x,y,z,48];
+      g.absolute=true;groups.push(g);
+    }
+    trims.clear();extra=0;
     if(cursor!==result.length)throw Error('Invalid S744 count');
     return result;
   }
@@ -3474,7 +3619,7 @@ function createLamps(buffer) {
       for (const p of tile) {
         box(p,p.axis,.127,.127,0,0,5.98,0x565e5f00);
         box(p,p.arm,.215,1.06,.45,5.9255,6.0545,0xa9afad00);
-        box(p,p.arm,.293,.58,.76,5.865,5.941,0xf3f1e800);
+        box(p,p.arm,.293,.58,.76,5.865,5.941,0xf3f1e81e);
       }
       for (const p of tile) {
         if(!p.base)continue;
@@ -3487,7 +3632,12 @@ function createLamps(buffer) {
     if(at!==out.length) throw Error('Bad street light vertex count');
     return out;
   }
-  return {apply,blocked};
+  // Bottom of the LED housing. Light and geometry share the arm's azimuth,
+  // setback and absolute grade, including poles on sloping road shoulders.
+  const lights=[];
+  for(const tile of tiles.values())for(const p of tile)
+    lights.push([p.x-.76*Math.cos(p.arm),p.y-.76*Math.sin(p.arm),p.z+5.865]);
+  return {apply,blocked,lights};
 }
 
 // SPDX-License-Identifier: MIT
@@ -4608,7 +4758,8 @@ uniform sampler2D diffusion;
 uniform float scatterGain;
 uniform sampler2D color,sky,evening,glint,noise;
 uniform vec3 eye;
-uniform float elapsed,warmth,lakeZ;
+uniform float elapsed,warmth,lakeZ,night;
+uniform vec3 westGlow;
 uniform int fast;
 uniform vec2 pixel,lens;
 uniform vec3 front,rightV,upV,sun,haze;
@@ -4631,7 +4782,27 @@ vec3 skyRay(vec2 uv){
  vec3 dome=mix(textureLod(sky,st,0.).rgb,textureLod(evening,st,0.).rgb,smoothstep(.08,.86,warmth));
  float h=max(0.,dot(dir,sun));
  vec3 corona=vec3(1.,.856,.599)*(.26*pow(h,18.)+.74*pow(h,548.)+1.35*smoothstep(.99994,.999996,h));
- return mix(haze,dome,smoothstep(-.032,.185,dir.z))+corona;
+ if(night>0.){
+   // Use dusk cloud detail in a cool dome with warm city light near the horizon.
+   float cloud=dot(dome,vec3(.26,.56,.18));
+   vec3 blue=mix(vec3(.107,.163,.27),vec3(.017,.04,.114),smoothstep(.07,.78,dir.z));
+   blue+=vec3(.044,.057,.073)*(cloud-.38)*2.;
+   vec3 violet=mix(vec3(.76,.408,.314),vec3(.19,.274,.508),smoothstep(.014,.28,dir.z));
+   violet=mix(violet,vec3(.076,.148,.32),smoothstep(.24,.71,dir.z));
+   violet+=vec3(.17,.126,.18)*(cloud-.43);
+   dome=mix(mix(dome,blue,night),violet,westGlow.r*1.81);
+   // A nearly full moon opposite the setting sun. The sky is sampled by
+   // direction, so panning and zooming preserve its position and angular size.
+   vec3 moon=normalize(-sun+vec3(-.08,-.2,.1));
+   float sep=length(dir-moon);
+   float aa=1.35*pixel.y/lens.y;
+   float glow=.112*exp(-sep*6.)+.24*exp(-sep*32.);
+   float disc=1.-smoothstep(.006-aa,.006+aa,sep);
+   dome+=vec3(.79,.87,1.)*(glow+disc)*night*(1.-.44*cloud);
+   corona*=smoothstep(-.014,.048,sun.z);
+ }
+ vec3 dusk=westGlow*(.14+.86*pow(h,7.))*(1.-smoothstep(.01,.43,abs(dir.z)));
+ return mix(haze,dome,smoothstep(-.032,.185,dir.z))+corona+dusk;
 }
 // The four waterline centres are measured on the swan meshes. A bird at rest
 // displaces the water locally; the wave reaches a wider radius over time.
@@ -4921,11 +5092,30 @@ function setDigits(packed, mins) {
 }
 
 // SPDX-License-Identifier: MIT
+// R78 replacement spans. Indexed after grade + detail, before encodePanes.
+// Only old shells for the ten replaced footprints and the former Zhuyuan lobby; library and Zhiyuan retain
+// their backing meshes. Original roadway, stairs and the other parcels stay.
+const formerBuildings={"ground":[2887072,[[562735,388],[564969,12],[565005,2],[565021,10],[565033,16],[777691,494],[778977,80],[779093,8],[779107,44],[779153,16],[787300,166],[787518,1],[787577,3],[787588,5],[787597,1],[787672,2],[787678,2],[788377,2],[788409,2],[788437,32],[788485,36],[788619,320],[789387,88],[789487,4],[789497,18],[789539,182],[789955,24],[1488773,346],[1490217,591],[1490812,2],[1490878,92],[1491078,46],[1491142,22],[1491166,18],[1491246,12],[1491290,32],[1498119,224],[1498399,2],[1498412,2],[1519466,16],[1519669,204],[1520388,214],[1520605,1],[1520626,16],[1520666,48],[1520718,8],[1520730,4],[1520748,26],[1594322,96],[1594823,33],[1595060,12],[1595128,2],[1595298,1],[1595335,22],[1602149,80],[1602401,1],[1602411,4],[1622668,16],[1623248,182],[1623431,1],[1623448,16],[1623510,4]]],"walls":[1137366,[[253982,2],[254012,12],[254030,84],[254136,20],[256614,80],[284468,16],[284490,4],[284524,24],[284566,112],[284681,1],[284683,2],[284686,1],[284704,132],[284846,27],[284877,2],[284885,2],[284894,1],[284897,43],[288432,270],[435528,375],[435906,1],[435908,2],[435911,1],[435929,1320],[437253,2],[437261,2],[437269,2],[437273,6980],[444256,3],[444260,6],[444316,44],[444518,266],[444810,211],[445031,36],[445139,27],[445175,875],[446062,136],[446200,20],[446232,14],[446252,12],[446276,21],[446299,12],[446325,28],[446355,19],[446388,27],[446421,177],[446604,2],[446612,2],[446620,2],[446628,2],[446636,102],[446748,124],[446902,48],[446960,14],[446976,4],[447048,2],[447054,12],[447068,10],[447154,1743],[448902,2],[448947,22],[449177,25],[449207,1],[449228,132],[449876,12],[449900,92],[450235,6],[450275,10],[450316,12],[450350,1],[450352,13],[450393,2],[450397,10],[450431,8],[450539,88],[450823,22],[450941,66],[451175,8],[451205,2],[451334,2],[451342,2],[451350,2],[451358,2],[451366,2],[451382,4],[451388,10],[451588,18],[451608,2],[451612,2],[451616,2],[451620,2],[451784,312],[453000,132],[453492,36],[453736,180],[491655,9477],[501135,1],[501137,2],[501148,2002],[503154,2],[503160,2],[503166,2530],[505698,8],[505717,2],[505737,12],[505764,86],[505898,176],[506304,16],[506322,6],[506334,82],[506458,134],[506804,22],[506844,10],[506858,10],[506889,2],[506895,4],[506909,6],[506925,12],[506943,20],[506973,8],[506985,6],[507007,18],[507049,64],[507161,4],[507171,16],[507199,12],[507229,48],[507313,6],[507321,14],[507354,2],[507358,20],[507388,210],[507718,414],[508680,108],[508836,156],[509210,36],[509262,40],[509358,122],[509560,200],[510040,10],[566993,452],[567463,24],[567645,2],[567655,26],[567841,2],[567868,4],[568023,4],[568039,66],[568397,30],[568545,6],[568579,30],[838077,940],[839018,1],[839020,2],[839030,688],[839720,2],[839724,2],[839728,439],[840203,304],[840523,692],[841216,1],[841218,2],[841228,698],[841928,2],[841932,2],[841936,924],[856236,108],[856352,1130],[857484,1],[857495,1352],[858859,373],[859388,488],[859980,144],[860140,1122],[861264,1],[861275,1364],[862651,1358],[864043,1150],[865205,224],[865443,290],[865753,109],[865865,1],[865867,2],[865878,218],[866110,24],[866140,146],[866316,90],[866454,20],[866486,20],[866518,60],[866614,60],[866710,30],[866744,2],[866750,2],[866757,153],[867090,316],[867598,98],[867816,220],[868156,206],[889072,1116],[890191,1],[890193,2],[890196,1],[890214,1278],[891496,2],[891504,2],[891512,2],[891516,3042],[894561,1],[894563,2],[894566,1],[894584,1288],[895876,2],[895884,2],[895892,2],[895896,1896],[897970,4],[897998,12],[898014,2],[898086,30],[898330,248],[898674,96],[899230,520],[899984,226],[900236,28],[900281,6],[900492,1],[900501,238],[900860,2],[900863,1],[900873,92],[900995,24],[901035,12],[901067,26],[901110,11],[901135,26],[901170,20],[901242,36],[901290,10],[901334,26],[901366,8],[901404,28],[901447,11],[901578,160],[901818,40],[901888,40],[901948,10],[902048,120],[902228,30],[902274,38],[902320,13],[902343,18],[902369,8],[902389,2],[902400,2],[902413,2],[902419,4],[902439,16],[902885,602],[903765,256],[904045,24],[904076,17],[904373,400],[904953,212],[905167,4],[905220,70],[905416,430],[906526,23],[906617,1],[906627,202],[907197,28],[907284,17],[907323,21],[907387,40],[907485,22],[907550,30],[907661,150],[908063,40],[908199,120],[908503,25],[908585,9],[908671,402],[909921,16],[909969,260],[910841,186],[928970,4],[929044,70],[929384,270],[930214,572],[930825,34],[931111,276],[931409,28],[931466,27],[931536,22],[931592,44],[931656,42],[931735,23],[931958,200],[932208,50],[932408,150],[932596,29],[932635,14],[933209,580],[933814,45],[934239,380],[959708,1294],[961005,1],[961007,2],[961010,1],[961028,1322],[962354,2],[962362,2],[962371,1],[962374,1650]]]};
+function installFrontage(id,groups,packed){
+ const entry=formerBuildings[id];
+ if(!entry)return packed;
+ if(entry[0]*42!==packed.length)throw Error('Recheck R78 district replacements: '+id);
+ return compactCampusFaces(groups,packed,entry[1])
+}
+
+const shellCounts=[0, 0, 0, 0, 0, 0, 46602, 9936, 21072, 30588, 31140, 29808, 31308, 1164, 10164, 14016, 9459, 0, 0, 0];
+
+// SPDX-License-Identifier: MIT
 // All spans count triangles in the original decoded R69 layers. The build
 // verifies their SHA-256 before loading these ranges. Do not reindex urban_near.
 // life.bin.gz: 34 legacy R28 bikes occupy the same bays as the new R57 fleet.
 // Matched by all three vertices and material against finish_raw.npz.
 const oldCycleFaces=[[108568,5799],[117267,5798],[273817,2897],[566425,2897],[622405,11596],[645971,5797],[654666,5798],[683224,5798],[691922,5798],[803983,11595],[818477,2899],[995623,2899],[1001422,8570],[1010150,127],[1013019,2898],[1035406,5800],[1070502,5798],[1079200,5796]];
+// R28 static figures only, identified by quantized face correspondence with
+// finish_raw.npz and the four extra copies on the administration steps.
+// Compact these in the same pass as old bicycles to preserve all other IDs.
+const visitorFaces=[[5304,11798],[67272,41296],[215212,17698],[276714,153384],[431997,29498],[462111,47197],[537745,23597],[569322,29497],[637173,5900],[671426,11798],[704814,11798],[721391,82592],[830792,5900],[934840,11798],[948428,47195],[1017707,17699],[1050069,17697]];
+const retiredFaces=oldCycleFaces.concat(visitorFaces).sort((a,b)=>a[0]-b[0]);
 // urban.bin.gz: exact R60 hands in south, east, north, west order (hour, minute).
 const clockFaces=[[359174,610],[359784,611],[361240,610],[361850,611],[363307,610],[363917,611],[357107,610],[357717,611]];
 
@@ -5097,6 +5287,7 @@ layout(location=1) in vec4 paint;
 layout(location=2) in vec3 normalIn;
 layout(location=3) in vec4 root;
 layout(location=4) in vec4 size;
+layout(location=6) in float paneCode;
 uniform highp int pass;
 uniform vec3 origin,unitMetres;
 uniform vec2 ungrip;
@@ -5109,6 +5300,9 @@ out float ao;
 void main(){
  w=origin+pos*unitMetres; col=paint.rgb;normal=normalIn;kind=paint.a*255.;uv=vec2(-1.);ao=1.;
  #ifndef TREE
+ if(abs(kind-6.)<.2&&paneCode>0.){
+   uv=vec2(-2.-floor(paneCode*.25)-.5*mod(paneCode,2.),mod(floor(paneCode*.5),2.));
+ }
  if(kind>19.5&&kind<29.5){
    if(abs(kind-22.)<.2 && distance(paint.rgb*255.,vec3(29.,58.,73.))<1.&&abs(w.x)<.04&&w.y>.274&&w.y<.355)
      uv=vec2(w.x,(w.y-.31413)*1.077);
@@ -5255,7 +5449,9 @@ uniform vec3 farU,farV,farSun,riderFocus;
 uniform float riderTexel;
 uniform sampler2D ambientMap,environment,eveningEnvironment;
 uniform vec3 farFocus;
-uniform float farRadius,farTexel,warmth;
+uniform float farRadius,farTexel,warmth,night,lightsOn,beamPower,curfew;
+uniform highp sampler2DArray sidewalks;
+uniform vec3 westGlow;
 uniform vec3 haze,light;
 uniform highp sampler2DArray surface,detail;
 uniform sampler2D reflection, bark;
@@ -5317,13 +5513,46 @@ float shadow(vec3 n){
  float distant=border<1.&&fp.z<1.?mix(filtered(sunFar,fp,farTexel),1.,border):1.;
  return mix(local,distant,blend);
 }
+// A bounded list of light sources per 12 m tile, shared by every camera.
+// Fetch the nearest bulbs in local coordinates to preserve sub-metre precision.
+vec3 streetLight(vec3 n,bool leaf){
+ vec2 tile=floor(w.xy/12.);
+ vec2 local=w.xy-(tile+.5)*12.;
+ ivec2 cell=ivec2(tile)+ivec2(128,80);
+ if(any(lessThan(cell,ivec2(0)))||any(greaterThanEqual(cell,ivec2(256,192))))return vec3(0.);
+ vec3 sum=vec3(0.);
+ for(int i=0;i<4;i++){
+   vec4 src=texelFetch(sidewalks,ivec3(cell,i),0);
+   if(src.w<.01)break;
+   vec3 q=src.xyz-vec3(local,w.z);
+   float r2=dot(q,q);
+   if(r2>=196.||q.z< -3.)continue;
+   vec3 l=q*inversesqrt(.02+r2);
+   float cone=.055+.945*smoothstep(-.13,.63,l.z);
+   float facing=dot(n,l);
+   float diffuse=.115+max(0.,facing)+(leaf?.38*abs(facing):0.);
+   float fade=(1.-smoothstep(84.,196.,r2))*smoothstep(-3.,-.32,q.z);
+   vec3 bulb=mix(vec3(1.,.55,.235),vec3(.97,.826,.624),src.w);
+   sum+=bulb*diffuse*cone*fade*35./(r2+7.);
+ }
+ return sum;
+}
+// Groups of adjoining panes switch on together, independently by wing and floor.
+vec3 room(vec2 module,float visibility){
+ float key=hash12(floor(module)+vec2(81.,23.));
+ float on=smoothstep(key-.065,key+.065,lightsOn*mix(.61,.29,curfew));
+ vec3 bulb=mix(vec3(1.,.63,.31),vec3(.90,.89,.765),smoothstep(.20,.59,key));
+ return bulb*visibility*on*lightsOn*(.48+.38*hash12(floor(module)-42.));
+}
 vec3 glassLight(vec3 n,vec3 ray){
  vec3 r=reflect(-ray,n);
  vec2 st=vec2(.60+(atan(r.y,r.x)-atan(sun.y,sun.x))/6.2831853,.5-asin(clamp(r.z,-1.,1.))/3.141593);
  vec3 env=mix(textureLod(environment,st,2.).rgb,textureLod(eveningEnvironment,st,2.).rgb,smoothstep(.08,.86,warmth));
+ env=mix(env,env*vec3(.096,.16,.27)+.56*westGlow*pow(max(0.,dot(r,sun)),6.),night);
  vec3 sky=mix(haze,env,smoothstep(.02,.29,r.z));
  float fresnel=pow(1.-abs(dot(ray,n)),4.);
  vec3 ground=mix(vec3(.19,.265,.232),haze*.64,smoothstep(-.36,.008,r.z));
+ ground*=1.-.65*night;
  return mix(ground,sky,smoothstep(-.045,.063,r.z))*(.19+.44*fresnel);
 }
 `+dashboardFS+`
@@ -5376,11 +5605,11 @@ void main(){
    }
  }
  float l=max(dot(n,sun),0.);
- float s=shadow(n);
+ float s=sun.z>.0?shadow(n)*smoothstep(0.,.035,sun.z):0.;
  if(s>.015&&pass==0)s=min(s,movingShadow(n));
  if(tree&&uv.x>=0.)s=mix(s,.52,.105);
  float v=clamp(n.z*.52+.48,0.,1.);
- float spec=0.;vec3 sheen=vec3(0.);
+ float spec=0.;vec3 sheen=vec3(0.),emission=vec3(0.);
  if(distance(w.xy,vec2(-461.,219.))<4.&&initialZ<1.&&rgb.r>.78&&rgb.b>.47){
    rgb*=vec3(.897,.82,.869);
    float scatter=.44*max(dot(-n,sun),0.);
@@ -5538,6 +5767,10 @@ void main(){
      sheen=glassLight(n,ray)*win*(.42+.91*blind);glass*=.84;
      if(blind>.89)glass=mix(glass,vec3(.85,.775,.66),.68);
      glass+=vec3(.16)*pane(fract(u.x),.5,.018,b);
+     if(lightsOn>0.){
+       float mullion=pane(fract(u.x),.5,.018,b);
+       emission=room(u+vec2(id*15.,id*50.),win*(1.-.72*mullion)*(.76+.24*fract(u.y)));
+     }
      rgb=mix(rgb,glass,win);
      rgb=mix(rgb,vec3(.91,.842,.69),.55*trim);
      occ*=1.-.13*pane(fract(u.y),.09,.051,b);
@@ -5545,6 +5778,16 @@ void main(){
      float a=pow(1.-abs(dot(ray,n)),2.);
      sheen=glassLight(n,ray);float paneID=hash12(floor(vec2(dot(n.xy,p)*2.+dot(vec2(n.y,-n.x),p)*.4,w.z*.287)));
      sheen*=.57+.58*paneID;
+     if(lightsOn>0.&&abs(n.z)<.3&&uv.x< -1.9){
+       float key=floor(-uv.x+.1);
+       vec2 windowUV=vec2((-uv.x-key)*2.,uv.y);
+       float ceiling=smoothstep(.51,.91,windowUV.y);
+       float curtain=smoothstep(.26,.5,abs(windowUV.x-.50));
+       float edge=smoothstep(.39,.49,abs(windowUV.y-.5));
+       float interior=.62+.26*ceiling-.11*curtain-.12*edge;
+       interior+=.33*pane(windowUV.y,.83,.027,.02)*pane(windowUV.x,.5,.27,.025)*(1.-smoothstep(28.,110.,dist));
+       emission=room(vec2(key+.5,9.5),interior);
+     }
      rgb*=.683+.08*a+.292*paneID;
      if(paneID>.77)rgb=mix(rgb,vec3(.684,.599,.455),.25);
      spec=.24*pow(max(0.,dot(reflect(-ray,n),sun)),32.);
@@ -5584,6 +5827,11 @@ void main(){
    l=l*.76+.16;
    indirect*=1.21;
  }
+ if(night>0.)indirect=mix(indirect,vec3(.031,.055,.108)*sky*(.53+.59*v),night);
+ if(lightsOn>0.){
+   indirect+=streetLight(n,tree&&uv.x>=0.)*lightsOn;
+   if(k==30)emission=lightsOn*vec3(1.,.82,.56);
+ }
  float direct=(l+transmitted)*s*mix(1.,sky,.115);
  if(k==19&&dist<45.){
    vec2 st=(w.xy+vec2(w.z*.76,w.z*.42))*255.;
@@ -5612,27 +5860,29 @@ void main(){
     if(depth>.0&&depth<lampRange){
       vec3 lateral=normalize(vec3(lampAxis.y,-lampAxis.x,0.));
       vec2 xy=vec2(dot(q,lateral),dot(q,cross(lateral,lampAxis)));
-      vec2 lensSpace=xy/(vec2(.15,.06)+vec2(.39,.19)*depth);
-      float cone=1.-smoothstep(.41,1.09,dot(lensSpace,lensSpace));
-      float cut=(1.-smoothstep(.35,.68,lensSpace.y))*(1.-smoothstep(lampRange*.68,lampRange,depth));
+      // Broad dipped LED distribution, faint shoulders and a soft cutoff.
+      vec2 lensSpace=xy/(vec2(.16,.07)+vec2(.43,.135)*depth);
+      float cone=.74*exp(-dot(lensSpace,lensSpace)*1.80)+.26*exp(-dot(lensSpace,lensSpace)*.47);
+      float cut=(1.-smoothstep(.28,.74,lensSpace.y))*(1.-smoothstep(lampRange*.52,lampRange,depth));
       float spot=cone*cut*max(.0,dot(n,normalize(-q)));
-      radiation+=vec3(1.,.91,.72)*spot*13./(1.+.065*dot(q,q));
+      radiation+=mix(vec3(1.,.91,.72),vec3(.93,.96,1.),night)*spot*beamPower*mix(13.,4.6,night)/(1.+.044*dot(q,q));
     }
  }
  vec3 tint=rgb*pow(max(vec3(.001),radiation),vec3(.45455))*occ;
  tint+=sheen*(.56+.44*sky);
- if(lakeReflection)tint=mix(rgb,tint,.33);
+ if(lakeReflection)tint=mix(rgb,tint,.33+.59*night);
  if(k==2&&dist>53.&&abs(n.z)>.48){
    float rough=smoothstep(53.,159.,dist);
-   tint=mix(tint,rgb*(.56+.55*max(sun.z,.25))*(.59+.41*s),rough*.32);
+   tint=mix(tint,rgb*(.56+.55*max(sun.z,.25))*(.59+.41*s),rough*.32*(1.-night));
  }
- tint+=light*s*spec*.74;
+ tint+=light*s*spec*.74+emission;
  `+ bikeFS +`
  tint=min(tint,vec3(.77))+max(tint-.77,0.)*.61;
  float air=1.-exp(-max(0.,dist-18.)/(1090.+radius*4.2));
  float sunward=pow(max(0.,dot(-ray,sun)),6.);
  air=1.-pow(max(.00001,1.-air),1.+.44*sunward+.13*warmth);
- vec3 veil=mix(haze,vec3(1.,.918,.758),sunward*(.25+.6*warmth));
+ vec3 veil=mix(haze,vec3(1.,.918,.758),sunward*(.25+.6*warmth)*(1.-night));
+ veil+=sunward*westGlow*.46;
  // Thin the haze high over the campus without brightening the road view.
  float overview=smoothstep(460.,1850.,eye.z);
  tint=mix(tint,veil,air*mix(.95,.47,overview));
@@ -5762,7 +6012,7 @@ async function unpack(id){
 // second terrain offset. A CPU copy exists only while uploading the mesh.
 function districtBuffer(raw){
  const src=new DataView(raw),end=8+src.getUint32(4,true),n=(raw.byteLength-end)/14;
- if(src.getUint32(0)!==0x44533031||end<10||n<=0||n%3||n>3000000)throw Error('Invalid district mesh');
+ if(src.getUint32(0)!==0x44533031||end<10||n<=0||n%3||n>3800000)throw Error('Invalid district mesh');
  const bytes=new Uint8Array(raw.byteLength-4);
  bytes.set(new Uint8Array(raw,4,end-4));
  const column=new Uint8Array(raw,end);
@@ -5902,39 +6152,74 @@ async function openWorld(canvas){
      if(next<end)runs.push(next,end-next);
    }
  }let dial=null,updateGrip=null;
+ // Byte 13 is padding after the packed 3-byte normal. Use it for two
+ // pane-local axes and a stable room ID, never for a position or material.
+ // The two triangles of a rectangular pane have identical bounding boxes.
+ function encodePanes(groups,packed){
+   const data=new DataView(packed.buffer,packed.byteOffset,packed.byteLength);
+   let t=0;
+   for(const g of groups){
+     const end=t+14*g[0];
+     for(;t<end;t+=42){
+       if(packed[t+9]!==6)continue;
+       const ax=data.getInt16(t,true),bx=data.getInt16(t+14,true),cx=data.getInt16(t+28,true);
+       const ay=data.getInt16(t+2,true),by=data.getInt16(t+16,true),cy=data.getInt16(t+30,true);
+       const az=data.getInt16(t+4,true),bz=data.getInt16(t+18,true),cz=data.getInt16(t+32,true);
+       const x0=Math.min(ax,bx,cx),x1=Math.max(ax,bx,cx);
+       const y0=Math.min(ay,by,cy),y1=Math.max(ay,by,cy);
+       const z0=Math.min(az,bz,cz),z1=Math.max(az,bz,cz);
+       if((z1-z0)*g[7]<.14)continue;
+       const x=Math.floor((g[2]+(x0+x1)*g[5]*.5)/5.8);
+       const y=Math.floor((g[3]+(y0+y1)*g[6]*.5)/5.8);
+       const z=Math.floor((g[4]+(z0+z1)*g[7]*.5)/3.25);
+       const key=(1+(((x*73856093)^(y*19349663)^(z*83492791))>>>0)%63)*4;
+       const alongX=(x1-x0)*g[5]>(y1-y0)*g[6];
+       for(let i=t;i<t+42;i+=14){
+         const right=alongX?2*data.getInt16(i,true)>x0+x1:2*data.getInt16(i+2,true)>y0+y1;
+         packed[i+13]=key+2*(2*data.getInt16(i+4,true)>z0+z1)+Number(right);
+       }
+     }
+   }
+ }
  let campusClock;
  async function decode(id,level){
   const bytes=(id==='districts'?districtBuffer:expandCells)(await unpack(id)),len=new DataView(bytes).getUint32(0,true);
   const groups=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,4,len)));
   let packed=new Uint8Array(bytes,4+len);
   if(id!=='districts'){
-  if(id==='life')packed=compactCampusFaces(groups,packed,oldCycleFaces);
+  if(id==='life')packed=compactCampusFaces(groups,packed,retiredFaces);
   if(id==='ground')packed=grade.split(groups,packed);
   if(id==='fine')packed=gatePlanters(groups,gateStones(groups,packed));
   if(id!=='blue')grade.elevate(id,groups,packed);
   packed=grade.detail.apply(id,groups,packed);
   if(id==='ground')planDistricts(groups,packed);
+  packed=installFrontage(id,groups,packed);
   }
   if(id==='urban'){
     campusClock=installCampusClock(gl,meshes,groups,packed,grade);
     if(campusClock)packed=compactCampusFaces(groups,packed,[...clockFaces].sort((a,b)=>a[0]-b[0]));
   }
+  contacts.bake(id,groups,packed);
   if(id==='pond')petalNormals(packed,groups);
   if(id==='blue'){bikeNormals(packed);fitSleeves(packed,groups[0])}
+  const glass=['built','walls','fine','urban','urban_near','districts'].includes(id);
+  if(glass)encodePanes(groups,packed);
   let vao=gl.createVertexArray();gl.bindVertexArray(vao);
   if(id==="blue"){let at=setDigits(packed,940);dial={at,vbo:send(packed),last:940}}else if(id==='urban_near')stockVbo=send(packed);else send(packed);
   for(let [a,n,t,o]of [[0,3,gl.SHORT,0],[1,4,gl.UNSIGNED_BYTE,6],[2,3,gl.BYTE,10]]){
    gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,t,a>0,14,o)
   }
+  if(glass){gl.enableVertexAttribArray(6);gl.vertexAttribPointer(6,1,gl.UNSIGNED_BYTE,false,14,13)}
   if(id==='blue')updateGrip=bindGrip(gl,await unpack('grip'),packed.length/14);
   let first=0;
-  const cells=groups.map(g=>{
+  const cells=groups.map((g,index)=>{
    let cell={n:g[0],summer:g[1],origin:g.slice(2,5),unit:g.slice(5,8),center:g.slice(8,11),r:g[11],cut:g[12]||0,first};
-   first+=cell.n;return cell;
+   if(id==='districts')cell.shell=shellCounts[index];first+=cell.n;return cell;
   });
   if(first*14!=packed.length)throw Error('Unexpected cell size');
   meshes.push({vao,cells,level,id});
  }
+ contacts=campusContacts(grade,await groundPromise);
  for(let [i,id]of ['ground','built','fine','pond','walls','shore','life'].entries())await decode(id,i);
  for(const id of ['urban','urban_near','streets','blue'])if(wushanNet.has(id))await decode(id,id=='blue'?-1:id=='urban_near'?2:1);
  await decode('districts',2);
@@ -5953,12 +6238,14 @@ async function openWorld(canvas){
   if(!tile||tile.k!=k||tile.l!=l||tile.variant!=variant){tile={k,l,variant,palm:t==5,center:[(k+.5)*47,(l+.5)*47,11+grade.rise(x,y)],start:i/12,count:0};tiles.push(tile)}
   tile.count++;
   let r=widths[t]*p.getUint8(i+8)/110;
+  contacts.trunk(x,y,z,r,heights[t]*p.getUint8(i+10)/110);
   nursery.set([x,y,z,t,r,widths[t]*p.getUint8(i+9)/110,heights[t]*p.getUint8(i+10)/110,p.getUint8(i+7)/255+p.getUint8(i+11)/65400],i/12*8);
   let w=r*1.84;ink.drawImage(spot,1024+x*.5-w*.5,800+y*.5-w*.5,w,w);
  }
  // The AO map's green channel contains pre-R74 ground elevations. Carry
  // R74 offsets in the two unused channels of the existing tree-shadow atlas.
  // Pixel centres coincide with the 2 m terrain grid so no new sampler is needed.
+ contacts.finish();
  const occlusion=ink.getImageData(0,0,2048,2048).data;
  for(let y=0,i=0;y<2048;y++)for(let x=0;x<2048;x++,i+=4){
    const cm=clamp(Math.round(grade.rise(2*x-2047,2*y-1599)*100)+3000,0,6399);
@@ -6007,6 +6294,81 @@ async function openWorld(canvas){
    gl.generateMipmap(T);gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);img.removeAttribute('src');
  }
  skies=null;
+ // World slot 11 uses a 2D array. Its 2D binding stays dedicated to
+ // depth in the post pass. Four RGBA16F layers cost 1.5 MiB at runtime.
+ const bulbs=grade.detail.lamps.lights;
+ function indexLights(){
+   const size=256*192,grid=new Array(size),values=new Float32Array(size*16);
+   for(const [x,y,z] of bulbs){
+     const cx=Math.floor(x/12),cy=Math.floor(y/12);
+     for(let j=cy-2;j<=cy+2;j++)for(let i=cx-2;i<=cx+2;i++){
+       const dx=x-(i+.5)*12,dy=y-(j+.5)*12;
+       const r2=Math.max(Math.abs(dx)-6,0)**2+Math.max(Math.abs(dy)-6,0)**2;
+       if(r2>=196||i< -128||i>=128||j< -80||j>=112)continue;
+       const t=(j+80)*256+i+128;
+       (grid[t]??=[]).push({distance:r2+.01*(dx*dx+dy*dy),dx,dy,z,w:.12+.74*Math.abs(Math.sin(x*1.18+y*.63))});
+     }
+   }
+   grid.forEach((near,i)=>{
+     near.sort((a,b)=>a.distance-b.distance);
+     for(let j=0;j<Math.min(4,near.length);j++){
+       const l=near[j];values.set([l.dx,l.dy,l.z,l.w],(i+j*size)*4);
+     }
+   });
+   const target=gl.TEXTURE_2D_ARRAY;
+   gl.activeTexture(gl.TEXTURE11);gl.bindTexture(target,gl.createTexture());
+   gl.texParameteri(target,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+   gl.texParameteri(target,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+   gl.texImage3D(target,0,gl.RGBA16F,256,192,4,0,gl.RGBA,gl.FLOAT,values);
+ }
+ indexLights();
+ // Depth-tested, energy-scaled point spread. Draw into the world buffer
+ // before optical diffusion, preserving its water mask and original depth.
+ const glow=program(`#version 300 es
+ precision highp float;
+ layout(location=0) in vec3 source;
+ uniform vec3 eye,axis,rightV,upV;
+ uniform vec2 lens;
+ uniform float heightPx,clipNear,lightsOn;
+ out float intensity;
+ void main(){
+   vec3 rel=source-eye;
+   float depth=dot(rel,axis);
+   float ratio=heightPx*lens.y*.5/max(depth,.4);
+   float z=max(depth-.26,clipNear);
+   float scale=(9600.+clipNear)/(9600.-clipNear);
+   gl_Position=vec4(vec2(dot(rel,rightV),dot(rel,upV))*lens*z/max(depth,.02),scale*z-(scale+1.)*clipNear,z);
+   gl_PointSize=clamp(2.52*ratio,9.,140.);
+   float distanceFade=1.-smoothstep(1100.,3700.,depth);
+   intensity=lightsOn*distanceFade*smoothstep(.24,1.,depth)*mix(.74,1.,smoothstep(-3.,3.,rel.z));
+   if(intensity<=.0)gl_Position=vec4(2.,2.,2.,1.);
+ }`,`#version 300 es
+ precision highp float;
+ in float intensity;
+ out vec4 rgba;
+ void main(){
+   vec2 p=gl_PointCoord*2.-1.;
+   float r=dot(p,p);
+   if(r>1.)discard;
+   float halo=.16*exp(-r*5.)+.26*exp(-r*24.);
+   float core=1.18*exp(-r*126.);
+   rgba=vec4((vec3(1.,.66,.27)*halo+vec3(1.,.89,.60)*core)*intensity,0.);
+ }`);
+ const glowVAO=gl.createVertexArray();gl.bindVertexArray(glowVAO);
+ send(new Float32Array(bulbs.flat()));attr(0,3,3,0);
+ gl.bindVertexArray(null);
+ function lampHalos(uniforms,height){
+   const {u,p}=glow;
+   gl.useProgram(p);gl.bindVertexArray(glowVAO);
+   for(const name of ['eye','upV','rightV'])gl.uniform3fv(u[name],uniforms[name]);
+   gl.uniform3fv(u.axis,uniforms.forward);
+   gl.uniform2fv(u.lens,uniforms.lens);
+   gl.uniform1f(u.heightPx,height);gl.uniform1f(u.lightsOn,uniforms.lightsOn);
+   gl.uniform1f(u.clipNear,uniforms.clipNear);
+   gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+   gl.drawArrays(gl.POINTS,0,bulbs.length);
+   gl.disable(gl.BLEND);gl.depthMask(true);gl.bindVertexArray(null);
+ }
  const mirror=tex(6),mirrorFB=gl.createFramebuffer(),mDepth=gl.createRenderbuffer();
  let mw,mh;
  function mirrorSize(){
@@ -6089,13 +6451,24 @@ async function openWorld(canvas){
   const d=view[3],a=view[4]*rad,h=view[5]*rad,focus=view.slice(0,3);
   const forward=[Math.sin(a)*Math.cos(h),Math.cos(a)*Math.cos(h),-Math.sin(h)],eye=focus.map((v,i)=>v-d*forward[i]);
   const R=[Math.cos(a),-Math.sin(a),0],U=cross(R,forward);
-  const roll=cycle?.lean*.53||0;
+  const roll=view.roll||cycle?.lean*.53||0;
   const rightV=R.map((v,i)=>v*Math.cos(roll)-U[i]*Math.sin(roll)),upV=cross(rightV,forward);
   campusClock?.(minutes,eye);
   const sun=solarPosition(season,minutes);
   const warmth=Math.pow(clamp((.90-sun[2])/.79,0,1),1.48);
-  const haze=[[.795,.865,.924],[.706,.823,.905],[.898,.858,.786],[.844,.864,.878]][season].map((c,i)=>c+warmth*[.152,.039,-.099][i]);
-  const light=[1.58+.284*warmth,1.425-.377*warmth,1.222-.63*warmth];
+  // Civil twilight varies by season. No light is projected from below the horizon.
+  function ramp(from,to,x){
+    const a=clamp((x-from)/(to-from),0,1);
+    return a*a*(3-2*a)
+  }
+  const night=ramp(.094,-.132,sun[2]),lightsOn=ramp(.018,-.086,sun[2]);
+  const directSun=ramp(0,.118,sun[2]),curfew=ramp(1290,1380,minutes);
+  const afterglow=ramp(.128,-.009,sun[2])*ramp(-.154,-.026,sun[2]);
+  const westGlow=[.42,.126,.025].map(v=>v*afterglow);
+  const haze=[[.795,.865,.924],[.706,.823,.905],[.898,.858,.786],[.844,.864,.878]][season].map((c,i)=>
+    (c+warmth*[.152,.039,-.099][i])*(1-night)+[.147,.201,.294][i]*night+
+    [.108,-.018,.065][i]*afterglow);
+  const light=[1.58+.284*warmth,1.425-.377*warmth,1.222-.63*warmth].map(c=>c*directSun);
   // The light itself follows fractional minutes. A cascade must use exactly
   // the same axes for drawing and sampling until its depth map is renewed.
   const closeHz=compact?10:16,farHz=compact?2:4;
@@ -6145,6 +6518,7 @@ async function openWorld(canvas){
   const mirrorRange=high?(compact?210:470):(compact?105:185);
   const hasMirror=d<mirrorRange&&lakes.some(([x,y,r])=>Math.hypot(focus[0]-x,focus[1]-y)<r+Math.min(98,d*.54))?1:0;
   const waterZ=grade.water(focus[0],focus[1])-.55;const uniforms={waterZ,screen:[width,height],eye,forward,rightV,upV,sun,lightU,lightV,focus:near.focus,radius,farFocus:far.focus,farRadius:far.radius,farTexel:1/farRes,warmth,clipNear,phase:season,lens,haze,time,light,texel:1/res};
+  Object.assign(uniforms,{night,lightsOn,curfew,westGlow});
   uniforms.breeze=windSeconds;
   uniforms.facadeRange=high?[142,184]:[84,110];
   const person=!!cycle||rig===1;
@@ -6155,12 +6529,14 @@ async function openWorld(canvas){
   sharpRacks(eye);
   // Project a dipped beam in world space. Stop the cone at the first wall.
   uniforms.lampRange=0;
-  if(cycle?.lamp){
+  const automatic=cycle&&(cycle.model==='blue'||cycle.model==='yellow');
+  uniforms.beamPower=automatic?lightsOn:1;
+  if(cycle?.lamp||automatic&&lightsOn>0){
     const b=cycle.basis;
-    const h=models.get(cycle.model).lamp;
+    const h=automatic?(cycle.model==='yellow'?.79:.86):models.get(cycle.model).lamp;
     const angle=cycle.steer;
     const pos=b.bikeOrigin.map((v,i)=>v+b.bikeFront[i]*.53+b.bikeUp[i]*(h-1.52763));
-    const axis=unit(b.bikeFront.map((v,i)=>v*Math.cos(angle)+b.bikeRight[i]*Math.sin(angle)-.16*b.bikeUp[i]));
+    const axis=unit(b.bikeFront.map((v,i)=>v*Math.cos(angle)+b.bikeRight[i]*Math.sin(angle)-.124*b.bikeUp[i]));
     let limit=13;
     for(let d=.7;d<=12;d+=.43){
       if(!rideClear(pos[0]+axis[0]*d,pos[1]+axis[1]*d,renderer.land)){limit=d+.65;break}
@@ -6199,7 +6575,7 @@ async function openWorld(canvas){
      if(typeof v=='number')gl.uniform1f(u[k],v);
      else if(v.length==2)gl.uniform2fv(u[k],v);else gl.uniform3fv(u[k],v)
     }
-    for(let [k,v]of Object.entries({pass,sunMap:0,sunFar:14,sunRider:10,ambientMap:15,environment:8,eveningEnvironment:9,foliage:1,grain:2,shade:3,surface:4,detail:5,reflection:6,bark:7,leafTex:12,bloomTex:13,hasMirror}))if(u[k]!=null)gl.uniform1i(u[k],v);return u
+    for(let [k,v]of Object.entries({pass,sidewalks:11,sunMap:0,sunFar:14,sunRider:10,ambientMap:15,environment:8,eveningEnvironment:9,foliage:1,grain:2,shade:3,surface:4,detail:5,reflection:6,bark:7,leafTex:12,bloomTex:13,hasMirror}))if(u[k]!=null)gl.uniform1i(u[k],v);return u
   }
   function drawing(pass,bikeOnly=false){
    let u=bind(pass,0);
@@ -6265,6 +6641,16 @@ async function openWorld(canvas){
          if((c.center[0]-eye[0])**2+(c.center[1]-eye[1])**2+(c.center[2]-eye[2])**2>limit*limit)continue;
        }
 
+       if(c.shell){
+         if(u.fine!=null)gl.uniform1f(u.fine,0);
+         gl.uniform3fv(u.origin,c.origin);gl.uniform3fv(u.unitMetres,c.unit);
+         gl.drawArrays(gl.TRIANGLES,c.first,c.shell);
+         if(u.fine!=null)gl.uniform1f(u.fine,1);
+         const range=c.r+uniforms.facadeRange[1]+(pass===1?16:0);
+         if((c.center[0]-eye[0])**2+(c.center[1]-eye[1])**2+(c.center[2]-eye[2])**2<=range*range)
+           gl.drawArrays(gl.TRIANGLES,c.first+c.shell,c.n-c.shell);
+         continue;
+       }
        if(m.level>=2){
          const r=c.r+uniforms.facadeRange[1]+(pass===1?16:0);
          const x=c.center[0]-eye[0],y=c.center[1]-eye[1],z=c.center[2]-eye[2];
@@ -6329,10 +6715,10 @@ async function openWorld(canvas){
    shadowKeys[index]=key;
   }
   Object.assign(uniforms,{lightU:farU,lightV:farV,shadowSun:farSun});
-  updateShadow(1,far,farFB,farRes);
+  if(sun[2]>0)updateShadow(1,far,farFB,farRes);
   Object.assign(uniforms,{lightU,lightV,shadowSun});
-  updateShadow(0,near,fbo,res);
-  if(person)shadowPass(riderFB,riderRes,uniforms.riderFocus,2,true);
+  if(sun[2]>0)updateShadow(0,near,fbo,res);
+  if(person&&sun[2]>0)shadowPass(riderFB,riderRes,uniforms.riderFocus,2,true);
   uniforms.focus=near.focus;uniforms.radius=near.radius;
   if(hasMirror){
    gl.activeTexture(gl.TEXTURE10);gl.bindTexture(T,shadows.get(10));
@@ -6346,6 +6732,7 @@ async function openWorld(canvas){
   gl.activeTexture(gl.TEXTURE10);gl.bindTexture(T,shadows.get(10));
   gl.viewport(0,0,width,height);gl.clearColor(...haze,1.);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   drawing(0);
+  if(lightsOn>0)lampHalos(uniforms,height);
   {
    gl.activeTexture(gl.TEXTURE10);gl.bindTexture(T,screenColor);
    const softLight=high&&level<2;
@@ -6354,7 +6741,8 @@ async function openWorld(canvas){
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
    gl.useProgram(post.p);const u=post.u;
    gl.uniform1i(u.diffusion,softLight?5:10);
-   gl.uniform1f(u.scatterGain,softLight?.097:0.);
+   gl.uniform1f(u.scatterGain,softLight?.097+.21*lightsOn:0.);
+   gl.uniform1f(u.night,night);gl.uniform3fv(u.westGlow,westGlow);
    gl.uniform1f(u.elapsed,still.matches?0:performance.now()/1000);
    gl.uniform1f(u.lakeZ,waterZ);
    gl.uniform3fv(u.eye,eye);gl.uniform1i(u.glint,6);
@@ -6589,6 +6977,9 @@ function choose(i,jump=false){
 }
 let frame=0,idle=0,flight=0;
 function drawWorld(lightOnly=false){
+ if(incident){
+   renderer.draw(view,season,true,2,sunMinute(),null,lightOnly);scheduleSun();return
+ }
  if(!lightOnly)updateWalk();
  const motion=saddleFrame(performance.now());
  const project=renderer.draw(motion?.view??view,season,!!motion||moving,rig,sunMinute(),motion?.rider??cycle,lightOnly);
@@ -6717,12 +7108,12 @@ const rideTerrain=(()=>{
  }
  return {surface,clear};
 })();
-function rideSurface(x,y,land){const z=rideTerrain.surface(x,y,land)+grade.rise(x,y);return grade.zijing(x,y)!=null?z:grade.detail.support(x,y,z)}
-function rideClear(x,y,land){return !districtObstacle(x,y)&&!grade.detail.lamps.blocked(x,y)&&rideTerrain.clear(x,y,land)}
+function rideSurface(x,y,land){const z=rideTerrain.surface(x,y,land)+grade.rise(x,y);if(grade.zijing(x,y)!=null)return z;const road=grade.detail.support(x,y,z);return contacts?.surface(x,y,road)??road}
+function rideClear(x,y,land){return onSolid(x,y,land)&&(grade.zijing(x,y)!=null||contacts.bridges.height(x,y)!=null||rideTerrain.clear(x,y,land))}
 
 const roadSpawns=[["行政楼", 0, [-452.25, -225.87, -89.96]], ["西南门", 2, [-686.33, -463.9, -9.51]], ["茶山牌坊", 17, [-127.19, -485.21, -178.48]], ["宁荫湖", 9, [-521.3, 298.15, -41.02]], ["洪泽湖", 29, [-779.5, -245.02, -83.29]], ["综合体育馆", 12, [122.99, -487.1, 90.41]], ["紫荆桥", 15, [465.23, -484.55, -90.84]], ["教三", 5, [-673.21, 131.75, -88.91]], ["绿榕园", 5, [-391.11, -106.9, -179.78]], ["三角市", 5, [-357.07, -89.82, 117.44]], ["数信学院", 7, [-678.37, 374.91, -0.3]], ["教五", 18, [678.64, 384.78, 179.74]], ["芷园", 16, [741.71, -388.11, -179.99]], ["泰山九栋", 16, [873.98, -483.81, 89.94]], ["教四钟楼", 16, [620.93, -563.63, -0.47]], ["启林北", 21, [1189.64, 592.76, 90.73]]];
 
-const customize={"start": "hall", "bikes": [{"name": "小蓝", "id": "blue", "color": "#037bdf"}, {"name": "小黄", "id": "yellow", "color": "#ffb400"}], "landmarks": [{"id": "gate", "name": "华农牌坊", "station": 17, "position": [-134.48, -556.65, 6.0], "season": 2, "minutes": 560, "tilt": -15}, {"id": "hall", "name": "行政楼花径", "station": 0, "position": [-491, -292, 0], "season": 0, "minutes": 930, "tilt": -6}, {"id": "no5", "name": "五号楼", "station": 4, "position": [-953, -22, 90], "season": 0, "minutes": 955, "tilt": -6}, {"id": "library", "name": "图书馆前", "station": 6, "position": [-490, -51, -5], "season": 0, "minutes": 555, "tilt": -6}, {"id": "red", "name": "红满堂", "station": 5, "position": [-683, -163, 4], "season": 1, "minutes": 580, "tilt": -6}, {"id": "arena", "name": "综合体育馆前", "station": 12, "position": [97, -467, 151], "season": 1, "minutes": 570, "tilt": -6}, {"id": "lake", "name": "惠泽亭", "station": 30, "position": [-822, -233, 0], "season": 3, "minutes": 555, "tilt": -6}, {"id": "ningyin", "name": "宁荫湖畔", "station": 9, "position": [-521.3, 298.15, -41.02], "season": 1, "minutes": 460, "tilt": -6}, {"id": "zijing", "name": "紫荆桥西", "station": 15, "position": [289.5, -487.68, 89.161], "season": 0, "minutes": 930, "tilt": -4}, {"id": "engineering", "name": "工程学院侧阶", "station": 7, "position": [-1367.75, 137.25, 142], "season": 1, "minutes": 970, "tilt": -17}, {"id": "library-north", "name": "图书馆后座", "station": 6, "position": [-460.25, 73.5, -15.66], "season": 0, "minutes": 920, "tilt": -9}, {"id": "faculty", "name": "教师发展中心", "station": 17, "position": [-112.4, -336.7, 156.6], "season": 2, "minutes": 965, "tilt": -13}, {"id": "liuyi", "name": "六一运动场东看台", "station": 23, "position": [-248.6, 603.6, 37], "season": 0, "minutes": 920, "tilt": -12}, {"id": "chashan", "name": "茶山教工住宅", "station": 27, "position": [-183.7, -629, 104], "season": 2, "minutes": 950, "tilt": -15}, {"id": "teach1", "name": "教一南侧", "station": 7, "position": [-805, 169.5, -52], "season": 0, "minutes": 940, "tilt": -18}, {"id": "teach2", "name": "教二北侧", "station": 7, "position": [-1167.6, 182.57, -120], "season": 1, "minutes": 885, "tilt": -16}]};
+const customize={"start": "hall", "bikes": [{"name": "小蓝", "id": "blue", "color": "#037bdf"}, {"name": "小黄", "id": "yellow", "color": "#ffb400"}], "landmarks": [{"id": "gate", "name": "华农牌坊", "station": 17, "position": [-134.48, -556.65, 6.0], "season": 2, "minutes": 560, "tilt": -15}, {"id": "hall", "name": "行政楼花径", "station": 0, "position": [-491, -292, 0], "season": 0, "minutes": 930, "tilt": -6}, {"id": "no5", "name": "五号楼", "station": 4, "position": [-953, -22, 90], "season": 0, "minutes": 955, "tilt": -6}, {"id": "library", "name": "图书馆前", "station": 6, "position": [-490, -51, -5], "season": 0, "minutes": 555, "tilt": -6}, {"id": "red", "name": "红满堂", "station": 5, "position": [-683, -163, 4], "season": 1, "minutes": 580, "tilt": -6}, {"id": "arena", "name": "综合体育馆前", "station": 12, "position": [97, -467, 151], "season": 1, "minutes": 570, "tilt": -6}, {"id": "lake", "name": "惠泽亭", "station": 30, "position": [-822, -233, 0], "season": 3, "minutes": 555, "tilt": -6}, {"id": "ningyin", "name": "宁荫湖畔", "station": 9, "position": [-521.3, 298.15, -41.02], "season": 1, "minutes": 460, "tilt": -6}, {"id": "zijing", "name": "紫荆桥西", "station": 15, "position": [289.5, -487.68, 89.161], "season": 0, "minutes": 930, "tilt": -4}, {"id": "engineering", "name": "工程学院侧阶", "station": 7, "position": [-1367.75, 137.25, 142], "season": 1, "minutes": 970, "tilt": -17}, {"id": "library-north", "name": "图书馆后座", "station": 6, "position": [-460.25, 73.5, -15.66], "season": 0, "minutes": 920, "tilt": -9}, {"id": "faculty", "name": "教师发展中心", "station": 17, "position": [-112.4, -336.7, 156.6], "season": 2, "minutes": 965, "tilt": -13}, {"id": "liuyi", "name": "六一运动场东看台", "station": 23, "position": [-248.6, 603.6, 37], "season": 0, "minutes": 920, "tilt": -12}, {"id": "chashan", "name": "茶山教工住宅", "station": 27, "position": [-183.7, -629, 104], "season": 2, "minutes": 950, "tilt": -15}, {"id": "teach1", "name": "教一南侧", "station": 7, "position": [-805, 169.5, -52], "season": 0, "minutes": 940, "tilt": -18}, {"id": "teach2", "name": "教二北侧", "station": 7, "position": [-1167.6, 182.57, -120], "season": 1, "minutes": 885, "tilt": -16}, {"id": "sixth", "name": "教六 · 圆厅与宽阶", "station": 17, "position": [-243.8, -404.8, 14], "season": 0, "minutes": 945, "tilt": -13}, {"id": "bamboo", "name": "竹园宾馆", "station": 24, "position": [-212.7, -246.7, 180], "season": 1, "minutes": 890, "tilt": -10}, {"id": "yogurt", "name": "华农酸奶文化馆", "station": 0, "position": [-601.53, -347.404, -0.539], "season": 0, "minutes": 895, "tilt": -13}, {"id": "q34", "name": "启林南 · 34 栋", "station": 18, "position": [887, 165, 18], "season": 2, "minutes": 970, "tilt": -13}, {"id": "ts13", "name": "泰山 · 校园超市", "station": 15, "position": [1003.8, -504.5, 62], "season": 1, "minutes": 955, "tilt": -13}, {"id": "ts7", "name": "泰山 · 七栋穿堂", "station": 15, "position": [881.8, -537.3, 105], "season": 3, "minutes": 1230, "tilt": -13}, {"id": "cafe", "name": "芷园食堂", "station": 15, "position": [730, -454, 46.806], "season": 1, "minutes": 1080, "tilt": -13}]};
 
 const finds={"types": [{"id": "commute", "name": "深远 T90", "color": "#f0f3ed", "accent": "#b21f32", "top": 50, "drive": 3.54, "lamp": 0.826, "wheelbase": 1.2, "frontR": 0.2032, "rearR": 0.2032, "referenceKmh": 25, "seat": 0.759, "length": 1.68, "width": 0.725, "height": 1.066, "bar": 1.037}, {"id": "round", "name": "雅迪 Omee P", "color": "#ede7d6", "accent": "#4f8b78", "top": 48, "drive": 3.41, "lamp": 1.005, "wheelbase": 1.22, "frontR": 0.22225, "rearR": 0.22225, "referenceKmh": 48, "seat": 0.76, "length": 1.75, "width": 0.69, "height": 1.07, "bar": 1.015}, {"id": "sport", "name": "九号 B110S", "color": "#d83234", "accent": "#292e33", "top": 45, "drive": 3.33, "lamp": 0.595, "wheelbase": 1.125, "frontR": 0.206, "rearR": 0.1905, "referenceKmh": 45, "seat": 0.779, "length": 1.62, "width": 0.725, "height": 1.06, "bar": 0.997}, {"id": "mint", "name": "薄荷单车", "color": "#4f9782", "accent": "#ebcf84", "pedal": true, "wheelbase": 1.04006, "frontR": 0.323, "rearR": 0.323, "referenceKmh": 20, "seat": 0.883, "length": 1.686, "width": 0.632, "height": 1.08, "bar": 1.016}, {"id": "halo", "name": "小牛 NQi Sport", "color": "#b2c2cb", "accent": "#e34528", "top": 45, "drive": 3.629038, "lamp": 0.776, "wheelbase": 1.335, "frontR": 0.2588, "rearR": 0.2658, "referenceKmh": 45, "seat": 0.81, "length": 1.9, "width": 0.774, "height": 1.224, "bar": 1.093}, {"id": "cargo", "name": "雅迪 Ezeego", "color": "#225743", "accent": "#d8bc80", "top": 45, "drive": 3.19, "lamp": 0.628, "wheelbase": 1.305, "frontR": 0.2244, "rearR": 0.2244, "referenceKmh": 45, "seat": 0.788, "length": 1.82, "width": 0.675, "height": 1.21, "bar": 1.052}], "units": [{"key": "commute", "model": "commute", "stop": 9, "side": 2.6, "dist": 8, "fast": true, "plate": null}, {"key": "round", "model": "round", "stop": 5, "side": -2.3, "dist": 9, "fast": true, "plate": "07"}, {"key": "sport", "model": "sport", "stop": 7, "side": -1.65, "dist": 10, "fast": true, "plate": null}, {"key": "mint", "model": "mint", "stop": 17, "side": -2.6, "dist": 8, "fast": false, "plate": null}, {"key": "halo", "model": "halo", "stop": 16, "side": 1.82, "dist": 12, "fast": true, "plate": "23"}, {"key": "cargo", "model": "cargo", "stop": 11, "side": -2.3, "dist": 9, "fast": true, "plate": "41"}, {"key": "c01", "model": "commute", "stop": 3, "side": 2.6, "dist": 12, "fast": false, "plate": "12"}, {"key": "c02", "model": "round", "stop": 2, "side": -2.3, "dist": 11, "fast": false, "plate": "09"}, {"key": "c03", "model": "sport", "stop": 13, "side": 2.45, "dist": 9, "fast": false, "plate": "36"}, {"key": "c04", "model": "halo", "stop": 21, "side": -2.9, "dist": 13, "fast": false, "plate": "52"}, {"key": "c05", "model": "cargo", "stop": 14, "side": 2.3, "dist": 8, "fast": false, "plate": "17"}, {"key": "s01", "model": "commute", "stop": 8, "side": -3.18, "dist": 166, "fast": true, "plate": "63"}, {"key": "s02", "model": "sport", "stop": 12, "side": 1.61, "dist": 12, "fast": true, "plate": null}, {"key": "s03", "model": "round", "stop": 6, "side": 1.22, "dist": 9, "fast": true, "plate": null}]};
 
@@ -6733,7 +7124,7 @@ const parkedStock={"100": {"label": "R57 · 100 · 小黄 · 三角市西翼", "
 // One simulation in metres for keys, touch pedals, steering drag and the live map.
 // The legacy half-metre mask marks sloped bridge segments as walls. Use the
 // actual deck footprint and its rails for both wheel tests and foot traffic.
-// Keep the base terrain and all off-deck exclusions (water, buildings) intact.
+// The bitmap fallback is used by legacy survey tooling only.
 if(typeof grade!=='undefined'&&grade.zijing&&grade.zijingPost){
  const {surface,clear}=rideTerrain;
  rideTerrain.surface=(x,y,land)=>{
@@ -6838,9 +7229,9 @@ function leaveRide(){
  if(!cycle)return;
  haltRide();cycle.lamp=false;park(cycle);cycle=null;document.body.classList.remove('onPedal');document.body.classList.remove('riding');$('ridePanel').hidden=true;
 }
-function bikespot(raw){
+function bikespot(raw,unitOnFoot=false){
  let [x,y,yaw]=raw;const land=renderer.land;
- function check(x,y){return [-.54,0,.51].every(u=>rideClear(x+u*Math.sin(yaw*rad),y+u*Math.cos(yaw*rad),land))}
+ function check(x,y){return [-.54,0,.51].every(u=>(unitOnFoot?onSolid:rideClear)(x+u*Math.sin(yaw*rad),y+u*Math.cos(yaw*rad),land))}
  if(check(x,y))return [x,y,yaw];
  for(let r=.5;r<22;r+=.5)for(let i=0;i<24;i++){
    let a=x+r*Math.sin(i*Math.PI/12),b=y+r*Math.cos(i*Math.PI/12);
@@ -6849,8 +7240,8 @@ function bikespot(raw){
  return null;
 }
 function mountRide(which,custom=null,unit=null){
- if(!renderer||!mode)return;
- const [label,st,raw]=custom||rideStops[which],spot=bikespot(raw);
+ if(!renderer||!mode||incident)return;
+ const [label,st,raw]=custom||rideStops[which],spot=bikespot(raw,!!unit||which>=firstLandmark);
  if(!spot){toast('这里暂时无法起步，请换一个骑行点');return}
  releaseMotion();leaveRide();stopAuto();cancel();panelSun(false);
  rig=3;visit=visits.find(v=>v[0]===which)||null;station=st;inStudy=false;
@@ -6865,7 +7256,7 @@ function mountRide(which,custom=null,unit=null){
    borrowed.add(key);fleetRevision++;
  }
  cycle={pose:1,dip:0,startZ:rideSurface(x,y,renderer.land),x,y,yaw,spot,which,label,st,trail:[[x,y]],lean:0,steer:0,speed:0,total:0,drag:0,spin:0,look:0,headPitch:0,tilt:place?.tilt??0,wide:!!place,block:false,phase:0,frontPhase:0,repaint:-100};
- cycle.key=key;cycle.model=model;cycle.lamp=!!unit?.lamp;cycle.unlocked=unit?.unlocked??false;
+ cycle.bank=[x,y,yaw];cycle.key=key;cycle.model=model;cycle.lamp=!!unit?.lamp;cycle.unlocked=unit?.unlocked??false;
  if(unit?.trail&&unit.total!==undefined){
    cycle.total=unit.total;cycle.trail=unit.trail;cycle.startZ=unit.startZ;cycle.spot=unit.spot;cycle.phase=unit.phase;cycle.frontPhase=unit.frontPhase??0;
  }
@@ -6982,7 +7373,31 @@ function integrateRide(c,dt){
  const reach=Math.max(.55,.5*c.axles+.015);
  const ahead=strideM<0?-reach:reach,land=renderer.land;
  if(Math.abs(strideM)>.000001){
-  if(rideClear(x,y,land)&&rideClear(x+sn*ahead,y+cs*ahead,land)&&clearOfParked(x+sn*ahead,y+cs*ahead,.48)){
+  const hit=bikeContact(c,x,y,sn,cs,ahead);
+  if(hit){
+   const inward=-(sn*hit.nx+cs*hit.ny)*Math.sign(strideM);
+   const impulse=Math.abs(c.speed)*inward;
+   if(c===cycle&&impulse>4.55&&hit.kind!=='edge'){
+     enterSpill(null,c.x,c.y,c.yaw,c.speed,hit,[c.x,c.y,c.yaw]);return
+   }
+   // Glancing contact loses normal speed, retaining tangential travel.
+   if(inward>=0&&inward<.55&&hit.kind!=='edge'){
+     x+=Math.abs(strideM)*inward*hit.nx;y+=Math.abs(strideM)*inward*hit.ny;
+     const angle=Math.atan2((x-c.x)*Math.sign(strideM),(y-c.y)*Math.sign(strideM))/rad;
+     c.yaw+=saddleAngle(c.yaw,angle)*Math.min(1,dt*13);
+     c.speed*=Math.exp(-dt*(.8+inward*8))
+   }
+   if(inward>=.55||hit.kind==='edge'||bikeContact(c,x,y,sn,cs,ahead)){
+     if(Math.abs(c.speed)>1.6)contactSound(false,.12);
+     c.block=true;c.speed=0;coastUntil=0;return
+   }
+  }
+  const water=contacts.lake(x,y);
+  if(water!=null){
+    enterSpill(water,x,y,c.yaw+(strideM<0?180:0),Math.abs(c.speed),null,c.lastBank||c.bank);return
+  }
+  if(contacts.lake(x+sn*ahead,y+cs*ahead)==null)rememberBank(c,x,y,c.yaw);
+  {
    c.x=x;c.y=y;c.block=false;c.total+=Math.abs(strideM);
    // Rolling phase uses road metres, independent of frame count or screen speed.
    const turnRadiusFactor=Math.hypot(1,.5*c.axles*curve);
@@ -6991,7 +7406,7 @@ function integrateRide(c,dt){
    c.frontPhase=spec.frontR?((c.frontPhase??0)+wheelTravel/spec.frontR)%(2*Math.PI):c.phase;
    let last=c.trail[c.trail.length-1];
    if(Math.hypot(x-last[0],y-last[1])>1.4){c.trail.push([x,y]);if(c.trail.length>360)c.trail.shift()}
-  }else{c.block=true;c.speed=0;coastUntil=0}
+  }
  }else if(!power&&!back)c.block=false;
  if(Math.abs(c.spin)<.03)c.spin=0;
 }
@@ -7007,7 +7422,8 @@ function rideStep(t){
  rideFrame=0;if(!cycle||dialog.open||document.hidden||!mode){haltRide();return}
  const dt=clamp((t-rideTick)/1000,.001,.108);rideTick=t;
  const n=Math.ceil(dt*120);
- for(let k=0;k<n;k++)integrateRide(cycle,dt/n);
+ for(let k=0;k<n&&cycle;k++)integrateRide(cycle,dt/n);
+ if(!cycle)return;
  setBikeView(cycle,dt);
  rideHUD();
  const c=cycle;
@@ -7338,7 +7754,7 @@ async function boardNear(){
     await world.yellow();
   }
   if(!mode||world!==renderer||document.hidden||cycle||closestBike()?.key!==b.key||dialog.open||$('settings').open)return;
-  const spot=b.stock?.near?.slice(0,3)??bikespot([b.x,b.y,b.yaw]);
+  const spot=b.stock?.near?.slice(0,3)??bikespot([b.x,b.y,b.yaw],true);
   if(!spot||Math.hypot(spot[0]-b.x,spot[1]-b.y)>3.2){toast('这里不好起步，换旁边那辆试试');return}
   const name=b.label||b.stock?.label.split(' · ').at(-1)||address(station);
   const walk=view.slice(),previous=saddle,midair=!!leap;
@@ -7544,7 +7960,7 @@ function releaseMotion(){
  if(cycle)haltRide();else releaseStick();
  clearTimeout(hold);stride=false;press=null;ptr.clear();keys.clear();cancelAnimationFrame(motor);motor=0;lastTick=0;wheelX=wheelY=0;
 }
-function resetRig(){releaseMotion();leaveRide();rig=0;showRig();panelSun(false)}
+function resetRig(){clearIncident();releaseMotion();leaveRide();rig=0;showRig();panelSun(false)}
 function selectRig(next){
  if(!mode||!renderer)return;
  if(next===3){rideHere();return}
@@ -7580,6 +7996,7 @@ function turn(x,y){
  else{view[4]+=x;view[5]=clamp(view[5]+y,Math.max(-18,-Math.asin(clamp((view[2]-grade.rise(...view)-.39)/view[3],-.99,.99))/rad),89)}
 }
 function translate(f,r,u=0){
+ if(incident)return;
  const land=renderer.land,a=view[4]*rad;
  if(!rig){
    view[0]=clamp(view[0]+r*Math.cos(a)+f*Math.sin(a),-1530,1540);
@@ -7592,21 +8009,23 @@ function translate(f,r,u=0){
  if(rig==1){
    const startX=x,startY=y;
    const safe=(u,v)=>{
-     const detail=grade.detail;
-     if(detail.lamps.blocked(u,v)||!clearOfParked(u,v))return false;
-     if(leap&&rideSurface(u,v,land)>leap.z+.045)return false;
-     const foot=detail.steps.height(u,v);
-     if(foot==null&&detail.steps.height(x,y)==null)return rideClear(u,v,land);
-     // Authored stair tops cross the old occupancy grid at the base of
-     // buildings. Never climb the side wall or leave the steps into a wall.
-     if(foot==null&&!rideClear(u,v,land))return false;
-     return Math.abs(rideSurface(u,v,land)-rideSurface(x,y,land))<.32;
+     const wet=contacts.lake(u,v)!=null;
+     const here=groundAt(x,y),next=wet?here:groundAt(u,v);
+     if(!wet&&next>(leap?leap.z+.045:here+.32))return false;
+     if(obstacle(u,v,leap?Math.max(leap.z,here):here,.225,u-x,v-y))return false;
+     return true
    };
    let steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.17));dx/=steps;dy/=steps;
    for(let i=0;i<steps;i++){
      if(safe(x+dx,y+dy)){x+=dx;y+=dy}
      else if(safe(x+dx,y))x+=dx;
      else if(safe(x,y+dy))y+=dy;
+     const water=contacts.lake(x,y);
+     if(water!=null){
+       const yaw=Math.atan2(dx,dy)/rad;
+       enterSpill(water,x,y,yaw,keys.has('shift')?5:2.35,null,[startX,startY,view[4]]);
+       return
+     }
    }
    if(!leap)gaitPhase=(gaitPhase+Math.sign(f||r)*Math.hypot(x-startX,y-startY)*Math.PI/.71)%(2*Math.PI);
    const floor=rideSurface(x,y,land);
@@ -7642,14 +8061,14 @@ function advance(t){
  if(Math.abs(wheelX)<.02){a+=wheelX;wheelX=0}
  if(Math.abs(wheelY)<.00035){z+=wheelY;wheelY=0}
  turn(a+dt*77*(active('arrowright')-active('arrowleft')),dt*57*(active('arrowdown')-active('arrowup')));
- if(z)dolly(z);
+ if(z)dolly(z);if(incident)return;
  let f=(stride||active('w')?1:0)-active('s'),r=active('d')-active('a'),u=active('e')-active('q');
  if(rig===1){f+=stick.y;r+=stick.x}
  let speed=(rig==1?2.45:rig==2?clamp(view[3]*.38,6,245):clamp(view[3]*.53,1.5,950))*dt*(active('shift')?2.7:1)/Math.max(1,Math.hypot(f,r,u));
  if(leap){
    // Sample fast approaches finely enough to resolve each R74.4 tread.
    const n=Math.ceil(dt*80),h=dt/n;
-   for(let i=0;i<n;i++){
+   for(let i=0;i<n&&!incident;i++){
      if(leap){
        leap.z+=h*(leap.vz-.5*9.81*h);
        leap.vz-=9.81*h;
@@ -7657,6 +8076,7 @@ function advance(t){
      translate(f*speed/n,r*speed/n);
    }
  }else if(f||r||u)translate(f*speed,r*speed,u*speed);
+ if(incident)return;
  manual();
  if(leap||wheelX||wheelY||stride||stick.x||stick.y||keys.size>active('shift'))motor=requestAnimationFrame(advance);
 }
@@ -7714,6 +8134,12 @@ document.addEventListener('keydown',e=>{
  else if(e.code!=='Space'&&!e.metaKey&&!e.altKey&&!e.ctrlKey)tabFocus=false;
 },true);
 document.onkeydown=e=>{
+ if(incident){
+   if(e.metaKey||e.ctrlKey)return;
+   e.preventDefault();
+   if(!e.repeat&&['escape','r','enter',' '].includes(e.key.toLowerCase()))standUp();
+   return
+ }
  if(dialog.open||$('settings').open||!$('landing').hidden||e.metaKey||e.ctrlKey||e.altKey)return;
  if(!$('solar').hidden){
    if(e.key==='Escape'){
@@ -7816,34 +8242,52 @@ function positionSun(){
 }
 window.addEventListener('resize',positionSun);
 new ResizeObserver(positionSun).observe($('solar'));
-let curveSeason=-1;
+// Keep the dusk shortcut and the rate of playback tied to Wushan's solar
+// elevation in the selected season. Compute once, independent of wall clock.
+const sunsets=[0,1,2,3].map(s=>{
+ let t=1050;
+ while(t<1200&&solarPosition(s,t)[2]>0)t++;
+ return t;
+});
+let curveSeason=-1,lastNight=null;
 function displaySun(){
  const whole=Math.floor(minutes),text=timeString(whole);
  $('readout').textContent=$('clockLabel').textContent=$('rideTime').textContent=text;
- for(const b of sunButtons)b.setAttribute('aria-label','调整日照时间，当前 '+text);
+ const afterDark=whole>=sunsets[season];
+ for(const b of sunButtons){
+   b.setAttribute('aria-label','调整校园时间，当前 '+text);
+   if(afterDark!==lastNight)b.querySelector('i').innerHTML=afterDark?
+     svg('<path d="M20.7 14.3A9 9 0 0 1 9.7 3.4a9 9 0 1 0 11 10.9Z"/><path d="M17 3v6m-3-3h6"/>'):icon('sun');
+ }
+ lastNight=afterDark;
+ $('solar').classList.toggle('afterDark',afterDark);
  for(const field of sunFields)if(document.activeElement!==field&&!field.hasAttribute('aria-invalid'))field.value=text;
  if(!$('solar').hidden){
    const height=t=>Math.asin(solarPosition(season,t)[2])/rad;
-   const x=t=>(t-450)*280/570,y=t=>45-36*height(t)/90;
+   const x=t=>(t-450)*280/930,y=t=>28-21*height(t)/90;
    if(curveSeason!==season){
-     const path='M'+Array.from({length:39},(_,i)=>450+i*15).map(t=>x(t).toFixed(2)+' '+y(t).toFixed(2)).join('L');
+     const dusk=$('eveningStop'),moment=sunsets[season]+8;
+     dusk.dataset.time=String(moment);
+     dusk.querySelector('span').textContent=timeString(moment);
+     dusk.setAttribute('aria-label','暮色，'+timeString(moment));
+     const path='M'+Array.from({length:63},(_,i)=>450+i*15).map(t=>x(t).toFixed(2)+' '+y(t).toFixed(2)).join('L');
      $('sunPath').setAttribute('d',path);
      $('sunLine').setAttribute('d',path);
      // Half-hour marks fit the same solar range as the draggable graph.
-     const ticks=Array.from({length:20},(_,i)=>'M'+x(450+i*30).toFixed(2)+' 45v-'+(i%2?5:2));
+     const ticks=Array.from({length:32},(_,i)=>'M'+x(450+i*30).toFixed(2)+' 28v-'+(i%2?4:1.5));
      $('sunTicks').setAttribute('d',ticks.join(''));
-     $('sunFill').setAttribute('d',path+'L280 45H0Z');
+     $('sunFill').setAttribute('d',path+'L280 28H0Z');
      curveSeason=season;
    }
    $('sunCut').setAttribute('width',x(whole));
-   $('sunAxis').setAttribute('d','M'+x(whole)+' 45V'+y(whole));
+   $('sunAxis').setAttribute('d','M'+x(whole)+' 28V'+y(whole));
    // A CSS disc stays round even when a short viewport flattens the SVG.
    const marker=$('sunPoint'),progress=x(whole)/280;
    marker.style.left='calc('+progress*100+'% + '+(12-progress*24)+'px)';
    marker.style.top=y(whole)/46*100+'%';
    const elevation=Math.round(height(whole))+'°';
-   $('altitude').textContent=labels[season]+' · 太阳高度 '+elevation;
-   $('sunSummary').textContent=labels[season]+' · '+elevation;
+   $('altitude').textContent=labels[season]+' · '+(afterDark?'日落 '+timeString(sunsets[season]):'太阳高度 '+elevation);
+   $('sunSummary').textContent=labels[season]+' · '+(afterDark?'夜间':elevation);
    for(const b of sunStops)a11y(b,whole===+b.dataset.time);
  }
  for(const slider of [$('hour'),$('lightTime')]){
@@ -7857,9 +8301,10 @@ let runningSun=!reduce,sunEpoch=performance.now(),sunFrame=0,sunTween=null;
 function sunMinute(now=performance.now()){
  const previous=minutes;
  if(runningSun&&mode&&!document.hidden&&!dialog.open){
-   minutes=Math.min(1020,minutes+Math.max(0,now-sunEpoch)*.001);
+   const q=clamp(1-Math.abs(minutes-sunsets[season])/60,0,1);
+   minutes=Math.min(1380,minutes+Math.max(0,now-sunEpoch)*.001/(1+2*q*q*(3-2*q)));
    if(Math.floor(minutes)!==Math.floor(previous))displaySun();
-   if(minutes>=1020)flowState(false)
+   if(minutes>=1380)flowState(false)
  }
  sunEpoch=now;
  if(!sunTween)return minutes;
@@ -7890,7 +8335,7 @@ document.addEventListener('visibilitychange',resumeSun);
 dialog.addEventListener('close',resumeSun);
 function flowState(active){
  runningSun=active;sunTween=null;resumeSun();
- const b=$('flow'),end=minutes>=1020;
+ const b=$('flow'),end=minutes>=1380;
  b.title=active?'暂停时间':end?'从早晨开始':'继续时间';
  b.setAttribute('aria-label',b.title);
  b.querySelector('path').setAttribute('d',active?'M6 5h4v14H6zm8 0h4v14h-4z':'M6 4l13 8-13 8Z');
@@ -7898,11 +8343,11 @@ function flowState(active){
  play.setAttribute('aria-label',b.title);
  play.title=b.title;
  play.querySelector('i').innerHTML=icon(active?'pause':'play');
- $('flowHint').textContent=active?'每秒推进 1 分钟，17:00 暂停':end?'已到傍晚，点播放从 07:30 开始':'时间已暂停，可输入 07:30 至 17:00';
+ $('flowHint').textContent=active?'日落前后放慢，23:00 暂停':end?'已到夜间，点播放从 07:30 开始':'时间已暂停，可输入 07:30 至 23:00';
 }
 $('flow').onclick=$('sunFlow').onclick=()=>{
  for(const field of sunFields)resetTimeField(field);
- const play=!runningSun,from=sunMinute(),restart=play&&minutes>=1020;
+ const play=!runningSun,from=sunMinute(),restart=play&&minutes>=1380;
  if(restart){minutes=450;displaySun()}
  const pending=sunTween;
  flowState(play);
@@ -7914,7 +8359,7 @@ quietMotion.addEventListener('change',()=>{
  if(quietMotion.matches){flowState(false);request()}
 });
 function adjustTime(mins,preset=false){
- const target=clamp(+mins,450,1020);
+ const target=clamp(+mins,450,1380);
  if(!Number.isFinite(target))return;
  for(const field of sunFields)if(field.hasAttribute('aria-invalid')&&field!==document.activeElement){
    clearTimeError(field);field.value=timeString(target);
@@ -7948,7 +8393,7 @@ for(const field of sunFields){
      if(validate){
        field.setAttribute('aria-invalid','true');
        const compact=field.id==='sunTime'&&matchMedia('(max-height:500px) and (orientation:landscape)').matches;
-       $(field.id==='sunTime'?'sunError':'prefsError').textContent=compact?'可选时间 07:30–17:00':'请输入 07:30 至 17:00 之间的时间';
+       $(field.id==='sunTime'?'sunError':'prefsError').textContent=compact?'可选时间 07:30–23:00':'请输入 07:30 至 23:00 之间的时间';
        positionSun();
      }
      return;
@@ -7974,7 +8419,478 @@ $('hour').oninput=$('hour').onchange=e=>adjustTime(e.target.value);
 for(const b of sunStops)b.onclick=()=>adjustTime(b.dataset.time,true);
 showRig();displaySun();
 
-canv.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer?.rest();releaseMotion();leaveRide();renderer=null;toggle(false);$('prepare').textContent='浏览器释放了显存，请重新打开本页。'});
+// SPDX-License-Identifier: MIT
+// Surface support for the two Ningyin crossings, West Lake and the two
+// south ponds. Select walking materials in the actual elevated mesh.
+function makeWaterDecks(){
+ const grid=new Map(),edges=new Map();
+ const key=(i,j)=>i*2048+j;
+ function bake(id,groups,packed){
+   const stone=id==='fine';
+   if(!stone&&id!=='ground')return;
+   const p=new DataView(packed.buffer,packed.byteOffset,packed.byteLength);
+   let offset=0;
+   for(const g of groups){
+     const end=offset+g[0]*14;
+     for(;offset<end;offset+=42){
+       const o=offset,color=p.getUint32(o+6,false);
+       if(stone?color!==0xcfbfac00:color!==0x777c7c00&&color!==0xd8ceba00)continue;
+       if(p.getInt8(o+12)<75)continue;
+       const x=g[2]+g[5]*p.getInt16(o,true),y=g[3]+g[6]*p.getInt16(o+2,true);
+       if(stone||color===0xd8ceba00){
+         if(x< -597||x> -549||y<333.5||y>337.4)continue;
+       }else if(!(x> -447&&x< -434&&y>196&&y<238||x> -1230&&x< -1217&&y>337&&y<370||
+                  x> -387&&x< -362&&y> -475&&y< -451||x> -349&&x< -325&&y> -463&&y< -451))continue;
+       const z=g[4]+g[7]*p.getInt16(o+4,true);
+       const u=g[2]+g[5]*p.getInt16(o+14,true),v=g[3]+g[6]*p.getInt16(o+16,true);
+       const a=g[2]+g[5]*p.getInt16(o+28,true),b=g[3]+g[6]*p.getInt16(o+30,true);
+       const area=(u-x)*(b-y)-(v-y)*(a-x);
+       if(area<.000001)continue;
+       const t=[x,y,z,u-x,v-y,g[4]+g[7]*p.getInt16(o+18,true)-z,
+                  a-x,b-y,g[4]+g[7]*p.getInt16(o+32,true)-z,1/area];
+       // Retain edge samples only at the landings. The halo blends back
+       // to ground, but never counts as a dry deck for lake classification.
+       if(!stone){
+         const atEnd=(X,Y)=>X< -1000?Y<343||Y>365:X< -500?X< -594||X> -552:
+          Y>0?Y<200||Y>233:X< -360?X< -382||X> -367:X< -345||X> -330;
+         const add=(X,Y,Z,A,B,C)=>{
+           if(!atEnd(X,Y)&&!atEnd(A,B))return;
+           const edge=[X,Y,Z,A-X,B-Y,C-Z,1/((A-X)**2+(B-Y)**2)];
+           for(let i=Math.floor(Math.min(X,A)-2);i<=Math.floor(Math.max(X,A)+2);i++)
+             for(let j=Math.floor(Math.min(Y,B)-2);j<=Math.floor(Math.max(Y,B)+2);j++){
+               const k=key(i,j);if(!edges.has(k))edges.set(k,[]);
+               edges.get(k).push(edge)
+             }
+         };
+         add(x,y,z,u,v,z+t[5]);add(u,v,z+t[5],a,b,z+t[8]);add(a,b,z+t[8],x,y,z)
+       }
+       for(let i=Math.floor(Math.min(x,u,a));i<=Math.floor(Math.max(x,u,a));i++)
+         for(let j=Math.floor(Math.min(y,v,b));j<=Math.floor(Math.max(y,v,b));j++){
+           const k=key(i,j);if(!grid.has(k))grid.set(k,[]);
+           grid.get(k).push(t);
+         }
+     }
+   }
+ }
+ function height(x,y,groundZ){
+   const k=key(Math.floor(x),Math.floor(y)),row=grid.get(k);
+   if(!row&&(!Number.isFinite(groundZ)||!edges.has(k)))return null;
+   let z=-Infinity;
+   if(row)for(const t of row){
+     const a=x-t[0],b=y-t[1],u=(a*t[7]-b*t[6])*t[9],v=(t[3]*b-t[4]*a)*t[9];
+     if(u>=-1e-6&&v>=-1e-6&&u+v<=1.000001)z=Math.max(z,t[2]+u*t[5]+v*t[8]);
+   }
+   if(z!==-Infinity)return z;
+   const bank=edges.get(k);
+   if(!bank||!Number.isFinite(groundZ))return null;
+   let best=4;
+   for(const e of bank){
+     const dx=x-e[0],dy=y-e[1],t=Math.max(0,Math.min(1,(dx*e[3]+dy*e[4])*e[6]));
+     const d=(dx-t*e[3])**2+(dy-t*e[4])**2;
+     if(d<best){best=d;z=e[2]+t*e[5]}
+   }
+   if(best===4)return null;
+   const f=Math.sqrt(best)*.5;
+   return z+(groundZ-z)*f*f*(3-2*f)
+ }
+ return {bake,height}
+}
+
+// SPDX-License-Identifier: MIT
+// Coordinates are metres in the final, elevated WebGL mesh. The old occupancy
+// bitmap conflates water, standing people, tree shadows and actual solid walls.
+function campusContacts(grade,land){
+ const bridges=makeWaterDecks(),landings=new Map();
+ const solids=new Map(),water=new Map(),decks=new Map(),key=(x,y)=>Math.floor(x/8)*4096+Math.floor(y/8);
+ const survey=new Map();
+ let faces=0,trees=0,count=0;
+ const pages=[],kinds=[];
+ // Fixed 13-float records. Bins reference record IDs; even long facades have one copy.
+ const pageSize=4096;
+ function put(map,i,j,item){
+   const k=i*4096+j;
+   let row=map.get(k);if(!row)map.set(k,row=[]);
+   row.push(item)
+ }
+ function patch(map,x,y,z,u,v,w,a,b,c){
+   const d=(u-x)*(b-y)-(a-x)*(v-y);
+   if(Math.abs(d)<.0001)return;
+   const tri=[x,y,z,u-x,v-y,w-z,a-x,b-y,c-z,1/d];
+   for(let i=Math.floor(Math.min(x,u,a)/8);i<=Math.floor(Math.max(x,u,a)/8);i++)
+    for(let j=Math.floor(Math.min(y,v,b)/8);j<=Math.floor(Math.max(y,v,b)/8);j++)put(map,i,j,tri)
+ }
+ function top(map,x,y){
+   const row=map.get(key(x,y));let high=-Infinity;
+   if(row)for(const t of row){
+     const dx=x-t[0],dy=y-t[1],s=(dx*t[7]-dy*t[6])*t[9],q=(dy*t[3]-dx*t[4])*t[9];
+     if(s>=-1e-6&&q>=-1e-6&&s+q<=1.000001)high=Math.max(high,t[2]+s*t[5]+q*t[8]);
+   }
+   return high
+ }
+ function lake(x,y){
+   if(bridges.height(x,y)!=null)return null;
+   const z=top(water,x,y);
+   if(z===-Infinity||grade.zijing(x,y)!=null||top(decks,x,y)>z+.09)return null;
+   return z
+ }
+ // Vertical faces form thin prisms with a local height interval at either
+ // endpoint. A long slanting bridge side cannot obstruct the road below.
+ function wall(x,y,u,v,lo,hi,r,kind,z0=lo,z1=hi,z2=lo,z3=hi){
+   const dx=u-x,dy=v-y,border=r+.46;
+   const index=count++,slot=(index%pageSize)*13;
+   if(!slot)pages.push(new Float32Array(13*pageSize));
+   let code=kinds.indexOf(kind);if(code<0)code=kinds.push(kind)-1;
+   const w=pages[pages.length-1];
+   w[slot]=x;w[slot+1]=y;w[slot+2]=dx;w[slot+3]=dy;w[slot+4]=lo;w[slot+5]=hi;
+   w[slot+6]=r;w[slot+7]=1/(dx*dx+dy*dy||1);w[slot+8]=code;w[slot+9]=z0;
+   w[slot+10]=z1;w[slot+11]=z2-z0;w[slot+12]=z3-z1;
+   for(let i=Math.floor((Math.min(x,u)-border)/8);i<=Math.floor((Math.max(x,u)+border)/8);i++)
+    for(let j=Math.floor((Math.min(y,v)-border)/8);j<=Math.floor((Math.max(y,v)+border)/8);j++)put(solids,i,j,index)
+ }
+ function trunk(x,y,z,r,h){
+   if(h<1.8)return;
+   wall(x,y,x,y,z-.18,z+h*.69,Math.min(.32,Math.max(.067,r*.045)),'tree');trees++
+ }
+ // North-east tunnel: exclude the surface road's grade from the lower
+ // carriageway. These chainages and levels come from the original road
+ // top faces before pavement refinement. Blend to the shared grid at exits.
+ function tunnel(x,y){
+   if(x<604.4||x>675.4||Math.abs(y-248.2+(x-618.6)*.0109)>4.59)return null;
+   const t=(x-604.4)/14.2,i=Math.min(4,Math.floor(t)),v=[-4.24,-3.53,-2.48,-1.44,-.40,.17];
+   return grade.rise(x,y)+v[i]+(v[i+1]-v[i])*(t-i)
+ }
+ function bake(id,groups,packed){
+   bridges.bake(id,groups,packed);
+   if(id==='blue'||id==='pond'||id==='shore')return;
+   const excluded=id==='urban_near'&&typeof stock!=='undefined'?stock.flatMap(b=>b.stock.triangles).sort((a,b)=>a[0]-b[0]):[];
+   let cursor=0;
+   const p=new DataView(packed.buffer,packed.byteOffset,packed.byteLength);
+   const base=id==='ground',hasDeck=base||id==='built'||id==='life'||id==='streets'||id==='urban';
+   // Water must precede every candidate deck, independent of asset ordering.
+   if(base){
+     let pos=0;
+     for(const g of groups){
+       const [,season,X,Y,Z,sx,sy,sz]=g,end=pos+14*g[0];
+       for(;pos<end;pos+=42)if(packed[pos+9]===3)patch(water,
+         X+p.getInt16(pos,true)*sx,Y+p.getInt16(pos+2,true)*sy,Z+p.getInt16(pos+4,true)*sz,
+         X+p.getInt16(pos+14,true)*sx,Y+p.getInt16(pos+16,true)*sy,Z+p.getInt16(pos+18,true)*sz,
+         X+p.getInt16(pos+28,true)*sx,Y+p.getInt16(pos+30,true)*sy,Z+p.getInt16(pos+32,true)*sz);
+     }
+   }
+   let o=0;
+   for(const g of groups){
+     const [,season,X,Y,Z,sx,sy,sz]=g,end=o+14*g[0];
+     if(season){o=end;continue}
+     for(;o<end;o+=42){
+       if(cursor<excluded.length){
+         while(cursor<excluded.length&&o>=(excluded[cursor][0]+excluded[cursor][1])*42)cursor++;
+         if(cursor<excluded.length&&o>=excluded[cursor][0]*42)continue;
+       }
+       const k=packed[o+9];if(k===3)continue;
+       if(id==='districts'&&packed[o+13]===1){
+         patch(landings,
+           X+p.getInt16(o,true)*sx,Y+p.getInt16(o+2,true)*sy,Z+p.getInt16(o+4,true)*sz,
+           X+p.getInt16(o+14,true)*sx,Y+p.getInt16(o+16,true)*sy,Z+p.getInt16(o+18,true)*sz,
+           X+p.getInt16(o+28,true)*sx,Y+p.getInt16(o+30,true)*sy,Z+p.getInt16(o+32,true)*sz)
+       }
+       if(base&&k===5&&Math.abs(g[8]-640)<g[11]+38&&Math.abs(g[9]-248)<g[11]+6){
+         let fitted=0;
+         for(let j=o;j<o+42;j+=14){
+           const xx=X+p.getInt16(j,true)*sx,yy=Y+p.getInt16(j+2,true)*sy,target=tunnel(xx,yy);
+           if(target==null)continue;
+           // Quantization bounds are cell-specific, especially on refined strips.
+           const level=Math.round((target-Z)/sz);
+           if(Math.abs(level)<32767){p.setInt16(j+4,level,true);fitted++}
+         }
+         if(fitted===3){for(let j=o;j<o+42;j+=14){p.setInt8(j+10,-10);p.setInt8(j+11,0);p.setInt8(j+12,127)}}
+       }
+       const nz=Math.abs(p.getInt8(o+12));
+       const floor=hasDeck&&(k===5||base&&k===0)&&nz>112;
+       if(!floor&&(nz>26||k===2||k===4||k===9||k===7||k===8))continue;
+       const z=Z+p.getInt16(o+4,true)*sz,w=Z+p.getInt16(o+18,true)*sz,c=Z+p.getInt16(o+32,true)*sz;
+       const lo=Math.min(z,w,c),hi=Math.max(z,w,c);
+       if(!floor&&hi-lo<.39){
+         if(!(base&&hi-lo>.06&&packed[o+6]===164&&packed[o+7]===176&&packed[o+8]===175))continue;
+       }
+       const x=X+p.getInt16(o,true)*sx,y=Y+p.getInt16(o+2,true)*sy;
+       const u=X+p.getInt16(o+14,true)*sx,v=Y+p.getInt16(o+16,true)*sy;
+       const a=X+p.getInt16(o+28,true)*sx,b=Y+p.getInt16(o+30,true)*sy;
+       if(floor){
+         if(Math.max(x,u,a)-Math.min(x,u,a)>360||Math.max(y,v,b)-Math.min(y,v,b)>360)continue;
+         // Only generate deck coverage in cells that actually contain water.
+         let near=false;
+         for(let i=Math.floor(Math.min(x,u,a)/8);!near&&i<=Math.floor(Math.max(x,u,a)/8);i++)
+          for(let j=Math.floor(Math.min(y,v,b)/8);j<=Math.floor(Math.max(y,v,b)/8);j++)if(water.has(i*4096+j)){near=true;break}
+         if(near)patch(decks,x,y,z,u,v,w,a,b,c);
+         continue
+       }
+       const i=Math.floor((x+u+a)/12),j=Math.floor((y+v+b)/12),cell=i*4096+j;
+       let h=survey.get(cell);
+       if(h===undefined){
+         const cx=i*4+2,cy=j*4+2;
+         h=grade.zijing(cx,cy)??(land.height(cx,cy)+grade.rise(cx,cy));survey.set(cell,h);
+       }
+       if((lo>h+3.6||hi<h-1.6)&&!(base&&x>309&&x<557&&y> -492&&y< -473))continue;
+       if(base&&k===5&&tunnel((x+u+a)/3,(y+v+b)/3)!=null)continue;
+       const r=(u-x)**2+(v-y)**2,s=(a-x)**2+(b-y)**2,t=(u-a)**2+(v-b)**2;
+       const d=Math.max(r,s,t);
+       if(d<.0004||d>500*500)continue;
+       // Choose longest projected edge, carry the third corner's altitude to
+       // the nearest end. A few millimetres of tolerance absorb quantization.
+       let A=x,B=y,C=z,D=u,E=v,F=w,G=c,near=r===d?s<=t:s===d?r<=t:r<=s;
+       if(d!==r){D=a;E=b;F=c;G=w;if(d!==s){A=u;B=v;C=w;G=z}}
+       // The east Ningyin footbridge's old buried pier cap rises into its
+       // deck. Its actual side rails continue to collide on both edges.
+       if(base&&p.getUint32(o+6,false)===0xb5ad9900&&x>-447&&x< -434&&y>200&&y<210&&bridges.height(x,y)!=null)continue;
+       wall(A,B,D,E,lo,hi,.012,id,near?Math.min(C,G):C,near?Math.max(C,G):C,near?F:Math.min(F,G),near?F:Math.max(F,G));faces++
+     }
+   }
+ }
+ // Swept by the integrator in <= 12 cm increments. Always permit separating
+ // motion, including backing out of an imperfect spawn or a tight bike stand.
+ function hit(x,y,z,r,h,dx=0,dy=0){
+   const row=solids.get(key(x,y));
+   if(!row)return null;
+   let best=null,depth=0;
+   for(const index of row){
+     const w=pages[index>>>12],o=(index%pageSize)*13;
+     if(z+.32>w[o+5]||z+h<w[o+4])continue;
+     const rx=x-w[o+0],ry=y-w[o+1],t=Math.min(1,Math.max(0,(rx*w[o+2]+ry*w[o+3])*w[o+7]));
+     const a=rx-w[o+2]*t,b=ry-w[o+3]*t,d2=a*a+b*b,R=w[o+6]+r;
+     if(d2>=R*R||z+.32>w[o+10]+w[o+12]*t+.02||z+h<w[o+9]+w[o+11]*t-.02)continue;
+     if((dx||dy)&&(a*dx+b*dy)>1e-8)continue;
+     const dist=Math.sqrt(d2);
+     if(R-dist>depth){
+       depth=R-dist;
+       best={nx:dist?a/dist:0,ny:dist?b/dist:0,kind:kinds[w[o+8]],depth}
+     }
+   }
+   return best
+ }
+ function finish(){survey.clear();return {faces,trees,wetCells:water.size,solidCells:solids.size}}
+ function surface(x,y,road){
+   const lane=tunnel(x,y);
+   if(lane!=null)return lane;
+   const z=top(landings,x,y);
+   if(z>=road-.13&&z<=road+5.6)return z;
+   return bridges.height(x,y,road)??road
+ }
+ return {bake,trunk,hit,lake,finish,bridges,surface}
+}
+
+// SPDX-License-Identifier: MIT
+// A capsule along each vehicle's wheelbase. Dynamic bays vacate the same
+// position in rendering and in physics when a parked vehicle is picked up.
+let contacts=null,incident=null;
+function bayHit(x,y,z,r,dx,dy){
+ function check(b){
+   if(b.stock&&borrowed.has(b.key)||Math.abs(x-b.x)>1.4||Math.abs(y-b.y)>1.4)return null;
+   const a=b.yaw*rad,s=Math.sin(a),c=Math.cos(a);
+   const u=x-b.x,v=y-b.y,t=clamp(u*s+v*c,-.54,.54),X=u-s*t,Y=v-c*t;
+   if(X*X+Y*Y>(r+.225)**2||X*dx+Y*dy>1e-8)return null;
+   const h=b.lift??rideSurface(b.x,b.y,renderer.land);
+   if(z>h+1.07||z+1.65<h)return null;
+   const d=Math.hypot(X,Y)||1;
+   return {nx:X/d,ny:Y/d,kind:'parked'}
+ }
+ for(const b of parkedBikes){const hit=check(b);if(hit)return hit}
+ for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+   const bay=racks.get(rackCell(x,y)+i*2048+j);
+   if(bay)for(const b of bay){const hit=check(b);if(hit)return hit}
+ }
+ return null
+}
+function outsideMap(x,y){return x< -1565||y< -797||x>1565||y>1117}
+function groundAt(x,y){return rideSurface(x,y,renderer.land)}
+function onSolid(x,y,land){
+ if(outsideMap(x,y)||contacts.lake(x,y)!=null)return false;
+ return !contacts.hit(x,y,rideSurface(x,y,land),.24,1.66)
+}
+function obstacle(x,y,z,r,dx,dy){
+ if(outsideMap(x,y))return {nx:0,ny:0,kind:'edge'};
+ return contacts.hit(x,y,z,r,1.65,dx,dy)||bayHit(x,y,z,r,dx,dy)
+}
+function bikeContact(c,x,y,s,n,reach){
+ const dx=x-c.x,dy=y-c.y;
+ for(const d of [reach,0,-reach]){
+   const u=x+s*d,v=y+n*d;
+   const h=obstacle(u,v,groundAt(u,v),d===0?.276:.224,dx,dy);
+   if(h)return h
+ }
+ return null
+}
+function rememberBank(c,x,y,yaw){
+ const b=c.bank;
+ if(b&&Math.hypot(b[0]-x,b[1]-y)<.55)return;
+ if(!b||Math.abs(groundAt(x,y)-groundAt(...b))<1.4)c.lastBank=b;
+ c.bank=[x,y,yaw]
+}
+// Reuse the bell's context after the user enables music. No sample downloads.
+function contactSound(wet,force){
+ if($('audio').paused||!bellCtx||bellCtx.state!=='running')return;
+ const ac=bellCtx,t=ac.currentTime;
+ const duration=wet?.82:.23;
+ const buffer=ac.createBuffer(1,Math.floor(ac.sampleRate*duration),ac.sampleRate);
+ const data=buffer.getChannelData(0);
+ for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+ const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),amp=ac.createGain();
+ filter.type='lowpass';filter.frequency.setValueAtTime(wet?5100:1470,t);
+ filter.frequency.exponentialRampToValueAtTime(wet?435:78,t+duration);
+ amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(.10+force*.10,t+(wet?.065:.007));
+ amp.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ src.buffer=buffer;src.connect(filter);filter.connect(amp);amp.connect(ac.destination);src.start(t);
+ const o=ac.createOscillator(),g=ac.createGain();
+ o.frequency.setValueAtTime(wet?160:100,t);o.frequency.exponentialRampToValueAtTime(43,t+.19);
+ g.gain.setValueAtTime(.06+force*.045,t);g.gain.exponentialRampToValueAtTime(.0001,t+.23);
+ o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.25)
+}
+$('sound').addEventListener('click',()=>{
+ try{if($('audio').paused){const ac=bellCtx??=new AudioContext();ac.resume().catch(()=>{})}}catch{}
+},true);
+const spill=document.createElement('div');
+spill.id='spill';spill.hidden=true;
+spill.innerHTML='<div class="spray"></div><button type="button" aria-keyshortcuts="R Escape"></button>';
+document.body.append(spill);
+const spray=spill.firstChild,recoverButton=spill.lastChild;
+recoverButton.onclick=standUp;
+function drops(){
+ if(quietMotion.matches)return;
+ const pieces=document.createDocumentFragment();
+ for(let i=0;i<48;i++){
+   const bead=document.createElement('i'),r=Math.random(),size=2+r*r*15;
+   bead.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*92+'%;width:'+size+'px;height:'+size*(1+r*.29)+'px;animation-duration:'+(.45+r*1.7)+'s';
+   pieces.append(bead)
+ }
+ spray.replaceChildren(pieces)
+}
+function clearIncident(){
+ if(!incident)return;
+ cancelAnimationFrame(incident.frame);incident=null;
+ document.body.classList.remove('spilled');spill.hidden=true;spray.replaceChildren();
+ $('scene').inert=false
+}
+function standUp(){
+ const a=incident;if(!a||!renderer)return;
+ const b=a.bike,wet=a.wet;
+ const sprayCopy=wet&&!quietMotion.matches?spray.cloneNode(true):null;
+ clearIncident();releaseMotion();rig=1;
+ // Prefer a position beside the actual bike, within reach of F. Never
+ // respawn the player on a different bank or on the other side of a wall.
+ const [x,y,yaw]=a.bank;
+ let floor=groundAt(x,y),found=null;
+ for(let r=0;r<=4&&!found;r+=.38){
+   for(let j=0;j<(r===0?1:20);j++){
+     const angle=(yaw+180)*rad+j*Math.PI/10,u=x+r*Math.sin(angle),v=y+r*Math.cos(angle),h=groundAt(u,v);
+     if(Math.abs(floor-h)>.58||!onSolid(u,v,renderer.land)||obstacle(u,v,h,.27,0,0))continue;
+     if(r&&Array.from({length:Math.ceil(r/.17)},(_,i)=>(i+1)/Math.ceil(r/.17)).some(t=>{
+        const p=x+(u-x)*t,q=y+(v-y)*t;
+        return !onSolid(p,q,renderer.land)
+     }))continue;
+     found=[u,v,h];break
+   }
+ }
+ const [u,v,h]=found||[x,y,floor];
+ aim([u,v,h+1.65],b?Math.atan2(b.x-u,b.y-v)/rad:yaw,b?24:6);
+ showRig();updateWalk();request();
+ if(sprayCopy)dropsAfterReturn(sprayCopy,performance.now()-a.at)
+}
+function dropsAfterReturn(lens,elapsed){
+ if(!lens.children.length||elapsed>2200)return;
+ for(const bead of lens.children)bead.style.animationDelay=-elapsed+'ms';
+ lens.animate([{opacity:.7},{opacity:0}],{duration:820,fill:'forwards'});
+ lens.classList.add('drain');document.body.append(lens);setTimeout(()=>lens.remove(),950)
+}
+function enterSpill(water,x,y,yaw,speed,hit=null,bank=null){
+ if(incident||!renderer)return;
+ const wet=water!=null,ang=yaw*rad,bike=cycle;
+ // Let the wheel settle back on the last clear approach instead of
+ // leaving it embedded in the steps. Skip stale samples after a teleport.
+ const previous=bike?.lastBank;
+ const rebound=!wet&&previous&&Math.hypot(previous[0]-x,previous[1]-y)<1.2&&
+   onSolid(previous[0],previous[1],renderer.land);
+ const fallback=rebound?previous:bank||[bike?.x??x,bike?.y??y,yaw];
+ const eye=eyeAt(),look=view[4],pitch=view[5];
+ const side=hit?Math.sign(Math.cos(ang)*hit.nx-Math.sin(ang)*hit.ny)||1:1;
+ const force=clamp(Math.abs(speed)/10,0,1);
+ const impulse=wet?clamp(Math.abs(speed)*.85,1.5,7):Math.min(9,Math.abs(speed)*.86);
+ // Clear the throttle before separating the rider. Keep the unit and its
+ // ownership on dry ground, including non-summonable discoveries.
+ releaseMotion();stopAuto();cancel();panelSun(false);
+ if(bike){
+   if(wet||rebound){bike.x=fallback[0];bike.y=fallback[1];bike.yaw=fallback[2]}
+   leaveRide()
+ }
+ rig=1;showRig();
+ const a=incident={wet,bike,bank:fallback,yaw:look,pitch,x:eye[0],y:eye[1],z:eye[2],
+  vx:Math.sin(ang)*impulse,vy:Math.cos(ang)*impulse,vz:wet?-.4:1.2+1.45*force,
+  water,force,side,age:0,clock:performance.now(),landed:false,frame:0};
+ document.body.classList.remove('clear');document.body.classList.add('spilled');
+ $('scene').inert=true;spill.hidden=false;spill.classList.toggle('wet',wet);
+ spill.style.setProperty('--dip','0');
+ recoverButton.hidden=true;
+ recoverButton.innerHTML=(wet?'回到岸边':'起身')+'<kbd>R</kbd>';
+ if(!wet)contactSound(false,force);
+ if(quietMotion.matches){a.x=x;a.y=y;a.z=wet?water+.38:groundAt(x,y)+1.1;a.vx=a.vy=a.vz=0}
+ a.frame=requestAnimationFrame(stepSpill)
+}
+function stepSpill(now){
+ const a=incident;
+ if(!a||!renderer||!mode)return;
+ const dt=clamp((now-a.clock)*.001,.001,.075);a.clock=now;
+ const quiet=quietMotion.matches;
+ if(!a.landed){
+   const n=Math.ceil(dt*100),step=dt/n;
+   for(let j=0;j<n;j++){
+     a.age+=step;
+     const dx=a.vx*step,dy=a.vy*step,x=a.x+dx,y=a.y+dy;
+     // Sweeping only the eye can clear a stair nosing, then descend inside
+     // the solid stair core. Keep the lower body on the approach side too.
+     const hit=contacts.hit(x,y,a.z-.43,.195,.6,dx,dy)||
+       (!a.wet&&contacts.hit(x,y,groundAt(x,y),.28,1.65,dx,dy));
+     if(hit){
+       const k=Math.min(0,a.vx*hit.nx+a.vy*hit.ny)*1.22;
+       a.vx-=k*hit.nx;a.vy-=k*hit.ny;
+       if(!a.reflected){
+         // A short sideways rebound puts the stopped vehicle within view.
+         a.vx-=hit.ny*a.side*2.12;a.vy+=hit.nx*a.side*2.12;
+         a.reflected=true;a.bounce=a.age
+       }
+     }else{a.x=x;a.y=y}
+     const surface=contacts.lake(a.x,a.y);
+     if(surface!=null){a.water=surface;a.wet=true;spill.classList.add('wet');recoverButton.innerHTML='回到岸边<kbd>R</kbd>'}
+     a.z+=step*(a.vz-4.905*step);a.vz-=9.81*step;
+     const floor=a.wet?a.water+.12:groundAt(a.x,a.y)+.58;
+     if(quiet||a.z<=floor||a.age>1.8){
+       a.landed=true;a.at=now;a.floor=floor;
+       if(a.wet){contactSound(true,a.force);drops()}
+       break
+     }
+   }
+ }
+ const t=a.landed?(now-a.at)*.001:0;
+ const dip=Math.sin(clamp(t/.72,0,1)*Math.PI);
+ if(a.landed){
+   a.z=a.floor+(a.wet?(quiet?.29:.26*(1-Math.exp(-3*t))-.37*dip+.044*Math.sin(t*3.45)):quiet?.38:-.10*Math.sin(18*t)*Math.exp(-6*t));
+   if(a.wet)spill.style.setProperty('--dip',quiet?'0':String(dip));
+   if(recoverButton.hidden&&t>.21){recoverButton.hidden=false;recoverButton.focus({preventScroll:true})}
+ }
+ const ease=1-Math.exp(-4.2*(a.age+t));
+ let yaw=a.yaw+(quiet?0:a.side*ease*(a.wet?4:16));
+ let pitch=a.pitch+((a.wet?-2:8)-a.pitch)*ease+(quiet?0:Math.sin(Math.min(a.age+t,.86)*3.65)*19);
+ if(a.reflected&&a.bike&&!a.wet&&!quiet){
+   const u=clamp((a.age+t-a.bounce)/1.03,0,1),blend=u*u*(3-2*u);
+   const target=Math.atan2(a.bike.x-a.x,a.bike.y-a.y)/rad;
+   yaw+=clamp(saddleAngle(yaw,target),-108,108)*blend;
+   pitch+=(-3-pitch)*blend
+ }
+ aim([a.x,a.y,a.z],yaw,pitch);
+ view.roll=quiet?0:a.side*ease*(a.wet?.09*Math.exp(-2*t):.38-.19*Math.min(t,1));
+ request(true);
+ if(t>(quiet?.86:a.wet?4.3:2.6)){standUp();return}
+ a.frame=requestAnimationFrame(stepSpill)
+}
+
+canv.addEventListener('webglcontextlost',e=>{clearIncident();e.preventDefault();renderer?.rest();releaseMotion();leaveRide();renderer=null;toggle(false);$('prepare').textContent='浏览器释放了显存，请重新打开本页。'});
 $('in').onclick=()=>zoom(.7);$('out').onclick=()=>zoom(1.42);
 $('study').onclick=()=>{stopAuto();resetRig();inStudy=!inStudy;detailButton();travel(target(station))};
 $('center').onclick=()=>{stopAuto();if(visit){resetRig();inStudy=false;caption();travel(target(station),true)}else choose(station)};
