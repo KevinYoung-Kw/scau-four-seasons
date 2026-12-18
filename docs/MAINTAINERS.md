@@ -40,7 +40,8 @@
 | --- | --- | --- |
 | 草稿 | 比较合并预览，只做静态检查 | 还缺哪些证据。转为待审会重跑 |
 | 分区建模 | 按受影响的已登记入口生成模型并跑对应测试；Blender-only 嵌套贡献（教三、华山 12、13 栋、泰山 13 栋精装）标为“需人工”，未登记/未覆盖入口标为异常；核对网页网格 | 参考来源、估算、地坪、遮挡、同机位前后图和第二个角度 |
-| Web、网页工具 | 四种页面构建、源码包复建、几何和碰撞样例、离线单文件 ≤100 MB 体积校验、Chromium 入口与错误状态 | 真实骑行、触屏手感、旧链接、断网和恢复后流量 || 综合体育馆（arena） | 改到 `tools/arena/**`、`src/campus/arena/**`、`web/source/web/src/arena*`、`arena-client.js`、`arena-*.gz`、`arena-*.json` 或 `pack_arena*.py` 时，随 Web 复测追加：客户端打包可复建且与提交一致、内景图层与灯光校验、校园侧步行路线 | 内景建模与 HD 外壳（Blender）、馆内浏览器实测、导览与练习效果 |
+| Web、网页工具 | 四种页面构建、源码包复建、几何和碰撞样例、离线单文件 ≤100 MB 体积校验、Chromium 入口与错误状态 | 真实骑行、触屏手感、旧链接、断网和恢复后流量 |
+| 综合体育馆（arena） | 改到 `tools/arena/**`、`src/campus/arena/**`、`web/source/web/src/arena*`、`arena-client.js`、`arena-*.gz`、`arena-*.json` 或 `pack_arena*.py` 时，随 Web 复测追加：客户端打包可复建且与提交一致、内景图层与灯光校验、校园侧步行路线 | 内景建模与 HD 外壳（Blender）、馆内浏览器实测、导览与练习效果 |
 | 站点几何与步行（site-geometry） | 改到 `tools/site-geometry/**`（文档除外）、`web/source/web/site-*`、`web/source/web/src/site-walk.js` 或 `web/source/web/tools/check_contacts.cjs` 时，网页检查（`web-static`）运行 55 条站点路线与北门/门洞检查（该步骤对所有触发网页检查的改动都会运行） | 布局与生成器的 Blender/NumPy/Shapely 重算、`browser.py` 真实 WebGL 旅程、配准与素材许可 |
 | 共建规则和工作流 | 规则自测，工作流变动按影响追加复测 | 权限有没有扩大，测试能否识别错误样例 |
 | 合入 main | 对实际推送范围重新检查 | 记录合并提交和结果，决定何时发布 |
