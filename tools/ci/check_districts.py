@@ -3,6 +3,7 @@
 --list 只列命令。执行会运行工作区代码，请先审阅，PR 只用无密钥的隔离环境。
 """
 import argparse
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -24,6 +25,15 @@ EXTRA_TESTS = {
 # R78 的 package.py 汇总这些区的模型/status 与 fit.json 锚点；改其中任一区都应复测，
 # 否则锚点或“待移除 ID”不一致只能等到整校/手动 --all 才暴露。
 FACADE_DEPENDENCIES = ("south", "center", "taishan", "qilin_south")
+
+# CI 没有 Blender：新的嵌套单楼贡献若只有 Blender 脚本，自动检查跑不了，必须显式
+# 列出，摘要才不会把“未运行”写成通过。纯 Python 测试登记为 EXTRA_TESTS 的嵌套路径
+# （zone/nested/test.py）即自动覆盖该嵌套目录；也可在 NESTED_COVERED 显式登记
+# 已由区内注册入口覆盖的嵌套目录；其余嵌套目录按未覆盖处理。
+# taishan/shop_super62 只被 shop_verify.py / facade78/assemble.py 的 Blender 调用读取，
+# shop_test.py 不读它，故不能算已覆盖。
+NESTED_MANUAL = ("history/jiaosan", "huashan/dorm_12_13", "taishan/shop_super62")
+NESTED_COVERED = ()
 
 
 def paths(*args, scope=(ROOT,)):
@@ -79,6 +89,57 @@ def plan(base, head):
     return tests
 
 
+def _safe(value):
+    return "".join(ch if ch.isalnum() or ch in "._-/" else "?" for ch in str(value))[:48] or "?"
+
+
+def extra_nested():
+    """EXTRA_TESTS 里形如 zone/nested/test.py 的入口覆盖对应嵌套目录。"""
+    covered = set()
+    for zone, tests in EXTRA_TESTS.items():
+        for name in tests:
+            parts = name.split("/")
+            if len(parts) >= 2:
+                covered.add(zone + "/" + parts[0])
+    return covered
+
+
+def coverage(base, head):
+    """返回 (manual, uncovered)：需人工的已知嵌套模块、未登记/未覆盖入口。"""
+    if not base:
+        return sorted(NESTED_MANUAL), []
+    changed = diff(base, head, scope=(ROOT, CAMPUS, *CHECKERS))
+    inputs = sorted({p.removeprefix(ROOT) for p in changed
+                     if p.startswith(ROOT) and p.lower().endswith((".py", ".json", ".json.gz"))})
+    manual, uncovered = set(), set()
+    for rel in inputs:
+        parts = rel.split("/")
+        if len(parts) < 2:
+            continue
+        zone = parts[0]
+        if zone not in DISTRICTS and zone != "facade78":
+            uncovered.add(zone)
+            continue
+        if len(parts) >= 3:
+            nested = zone + "/" + parts[1]
+            covered = set(NESTED_COVERED) | extra_nested()
+            if nested in NESTED_MANUAL:
+                manual.add(nested)
+            elif nested not in covered:
+                uncovered.add(nested)
+    return sorted(manual), sorted(uncovered)
+
+
+def publish(ran, manual, uncovered):
+    target = os.getenv("GITHUB_OUTPUT")
+    if not target:
+        return
+    with open(target, "a", encoding="utf-8") as out:
+        out.write(f"ran={ran}\n")
+        out.write("manual=" + json.dumps(manual, ensure_ascii=False, separators=(",", ":")) + "\n")
+        out.write("uncovered=" + json.dumps(uncovered, ensure_ascii=False, separators=(",", ":")) + "\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -91,6 +152,14 @@ def main():
         parser.error("--head 只与 --base 搭配使用")
     head = args.head or "HEAD"
     commands = plan(args.base, head)
+    manual, uncovered = coverage(args.base, head)
+    if not args.list:
+        publish(len(commands), manual, uncovered)
+    if manual:
+        print("需人工复测的嵌套模块（Blender/本机）：" + "、".join(_safe(x) for x in manual))
+    if uncovered:
+        print("未登记/未自动覆盖的入口（不视为通过）：" + "、".join(_safe(x) for x in uncovered),
+              file=sys.stderr)
     if not commands:
         print("跳过分区建模检查，未涉及已登记的可运行入口。")
         return 0

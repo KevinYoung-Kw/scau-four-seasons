@@ -114,6 +114,10 @@ jobs:
     if: needs.check.outputs.districts == 'true' && !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 8
+    outputs:
+      ran: ${{ steps.districts.outputs.ran }}
+      manual: ${{ steps.districts.outputs.manual }}
+      uncovered: ${{ steps.districts.outputs.uncovered }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -123,6 +127,7 @@ jobs:
         with:
           python-version: '3.13'
       - name: 生成涉及的模型并运行已登记测试
+        id: districts
         env:
           BASE: ${{ needs.check.outputs.base }}
           FULL: ${{ needs.check.outputs.all_districts }}

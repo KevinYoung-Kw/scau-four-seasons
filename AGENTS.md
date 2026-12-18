@@ -31,6 +31,7 @@
 | 网页与复建工具 | `python3 web/pack.py`，再按[网页复测](web/README.md#复测)运行对应检查 |
 | 综合体育馆内景 | `python3 src/campus/arena/indoor/model.py --web`；改了内景或外壳再跑 `python3 web/source/web/pack_arena.py`，改了客户端再跑 `node tools/arena/bundle.mjs` 和 `node tools/arena/walk-check.mjs`，实测见 [tools/arena](tools/arena/USAGE.md) |
 | 分区主模型，以泰山为例 | `python3 -B src/districts/scene.py taishan` 和 `python3 -B src/districts/taishan/test_model.py`，另跑所改模块的独立测试 |
+| 嵌套单楼/Blender 贡献 | 按各 README 本机复建/校验；纯 Blender 项（教三、华山 12/13 栋、泰山 `shop_super62` 精装）在 `tools/ci/check_districts.py` 的 `NESTED_MANUAL` 登记（自动检查会标“需人工”），纯 Python 测试接入 `EXTRA_TESTS`（嵌套路径 `zone/nested/test.py` 自动覆盖该嵌套目录），已知被区内入口覆盖的嵌套目录可列入 `NESTED_COVERED` |
 | R78 试装 | `python3 -B src/districts/facade78/package.py`，装配时按[副本复核步骤](src/districts/facade78/README.md) |
 | 单体地标，以博物馆为例 | `blender --factory-startup -b --python-exit-code 1 -P tools/preview_landmark.py -- exhibit` |
 | 共建检查器 | `python3 -I tools/ci/test_contributions.py -v` |

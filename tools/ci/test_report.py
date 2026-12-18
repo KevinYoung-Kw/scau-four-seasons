@@ -87,6 +87,68 @@ class Summary(unittest.TestCase):
         self.assertFalse(failed)
         self.assertIn("运行已取消", text)
 
+    def test_districts_manual_only_not_called_pass(self):
+        jobs = {"check": job("success", note="n", web="false", districts="true", rules="false"),
+                "rules": job("skipped"),
+                "districts": job("success", ran="0", manual='["history/jiaosan"]', uncovered="[]"),
+                "web": job("skipped")}
+        text, failed = self.render(jobs)
+        self.assertFalse(failed)
+        self.assertIn("未自动运行（需人工：`history/jiaosan`）", text)
+        self.assertNotIn("| 分区建模 | 通过 |", text)
+        self.assertIn("自动检查完成，待人工复核", text)
+
+    def test_districts_ran_and_manual_is_pass_with_note(self):
+        jobs = {"check": job("success", note="n", web="false", districts="true", rules="false"),
+                "rules": job("skipped"),
+                "districts": job("success", ran="2", manual='["huashan/dorm_12_13"]', uncovered="[]"),
+                "web": job("skipped")}
+        text, failed = self.render(jobs)
+        self.assertFalse(failed)
+        self.assertIn("通过 · 另有需人工：`huashan/dorm_12_13`", text)
+
+    def test_districts_uncovered_is_error(self):
+        jobs = {"check": job("success", note="n", web="false", districts="true", rules="false"),
+                "rules": job("skipped"),
+                "districts": job("success", ran="0", manual="[]",
+                                 uncovered='["fake","history/other"]'),
+                "web": job("skipped")}
+        text, failed = self.render(jobs)
+        self.assertTrue(failed)
+        self.assertIn("未自动运行（未登记/未覆盖：`fake`、`history/other`）", text)
+        self.assertIn("请处理检查异常", text)
+        self.assertNotIn("| 分区建模 | 通过 |", text)
+
+    def test_districts_uncovered_after_partial_run_is_error(self):
+        jobs = {"check": job("success", note="n", web="false", districts="true", rules="false"),
+                "rules": job("skipped"),
+                "districts": job("success", ran="2", manual="[]", uncovered='["history/other"]'),
+                "web": job("skipped")}
+        text, failed = self.render(jobs)
+        self.assertTrue(failed)
+        self.assertIn("已运行已登记入口 · 未覆盖：`history/other`", text)
+
+    def test_districts_zero_ran_is_error(self):
+        jobs = {"check": job("success", note="n", web="false", districts="true", rules="false"),
+                "rules": job("skipped"),
+                "districts": job("success", ran="0", manual="[]", uncovered="[]"),
+                "web": job("skipped")}
+        text, failed = self.render(jobs)
+        self.assertTrue(failed)
+        self.assertIn("无已运行入口", text)
+        self.assertNotIn("| 分区建模 | 通过 |", text)
+
+    def test_districts_names_are_sanitized(self):
+        jobs = {"check": job("success", note="n", web="false", districts="true", rules="false"),
+                "rules": job("skipped"),
+                "districts": job("success", ran="0", manual='["bad`name\\n## x"]', uncovered="[]"),
+                "web": job("skipped")}
+        text, failed = self.render(jobs)
+        self.assertFalse(failed)
+        self.assertNotIn("bad`name", text)
+        self.assertNotIn("## x", text)
+        self.assertIn("bad?name", text)
+
     def test_cli_writes_summary_and_exit_code(self):
         with tempfile.TemporaryDirectory() as tmp:
             summary = Path(tmp) / "summary.md"

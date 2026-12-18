@@ -13,6 +13,11 @@ STATUS = {"failure": "失败", "success": "通过", "skipped": "未运行", "can
 TASKS = [("check", "源码"), ("rules", "共建规则"), ("districts", "分区建模"), ("web", "网页构建与入口")]
 
 
+def clean_name(value):
+    """路径/模块名来自投稿；写进摘要前限制字符与长度，避免 Markdown 注入。"""
+    return "".join(ch if ch.isalnum() or ch in "._-/" else "?" for ch in str(value))[:48] or "?"
+
+
 def cancelled_only(jobs, preview):
     """真正失败优先；只有存在取消且没有 failure 时，才按“被新运行取代”处理。"""
     keys = [key for key, _ in TASKS] + (["preview"] if preview else [])
@@ -24,6 +29,23 @@ def cancelled_only(jobs, preview):
 def render(jobs, *, draft, preview, event, author_sha="", note=None):
     """返回 (markdown, failed)。纯函数，便于测试取消/失败/草稿/跳过等组合。"""
     data = jobs.get("check", {}).get("outputs") or {}
+    districts_out = jobs.get("districts", {}).get("outputs") or {}
+
+    def output_list(key):
+        try:
+            value = json.loads(districts_out.get(key) or "[]")
+        except (TypeError, ValueError):
+            return []
+        return [str(item) for item in value if item] if isinstance(value, list) else []
+
+    manual = output_list("manual")
+    uncovered = output_list("uncovered")
+    ran = districts_out.get("ran")
+
+    def listed(names):
+        shown = "、".join(f"`{clean_name(name)}`" for name in names[:6])
+        return shown + (f" 等 {len(names)} 个" if len(names) > 6 else "")
+
     superseded = cancelled_only(jobs, preview)
     missing = []
     rows = []
@@ -51,6 +73,22 @@ def render(jobs, *, draft, preview, event, author_sha="", note=None):
             for part, name in (("static", "构建"), ("browser", "入口")):
                 if outputs.get(part):
                     text += " · " + name + STATUS.get(outputs[part], "未知")
+        if key == "districts" and not superseded and result == "success":
+            if uncovered:
+                extra = f"；另有需人工：{listed(manual)}" if manual else ""
+                if ran == "0":
+                    text = f"未自动运行（未登记/未覆盖：{listed(uncovered)}{extra}）"
+                else:
+                    text = f"已运行已登记入口 · 未覆盖：{listed(uncovered)}{extra}"
+                missing.append("分区建模（未登记/未覆盖入口）")
+            elif manual:
+                if ran == "0":
+                    text = f"未自动运行（需人工：{listed(manual)}）"
+                else:
+                    text = f"通过 · 另有需人工：{listed(manual)}"
+            elif ran == "0":
+                text = "未运行（无已运行入口）"
+                missing.append("分区建模（无已运行入口）")
         rows.append(f"| {label} | {text} |")
     if superseded:
         title = "运行已取消，以最新运行为准"
