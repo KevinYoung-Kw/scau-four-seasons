@@ -29,7 +29,7 @@ python3 tools/site-geometry/browser.py --map --trace --size 394 852
 python3 tools/site-geometry/browser.py --trace --block
 ```
 
-浏览器复测需要 Python Playwright 和支持 WebGL 2 的 Chromium，可用 `TEST_BROWSER` 指定程序。附加 `--out ../inspection` 保存截图和 JSON。`--trace` 只在本机测试副本中接入真实的移动函数。`--block` 在本地模拟西园精细网格加载失败。实际站点可用 `--url https://wushan.kw-aigc.cn/ --map` 检查，自动关闭注入和资源模拟。
+浏览器复测需要 Python Playwright 和支持 WebGL 2 的 Chromium，可用 `TEST_BROWSER` 指定程序。附加 `--out ../inspection` 保存截图和 JSON（示例写到仓库外的同级目录；要留在仓库内可改为 `--out inspection`，勿提交截图）。`--trace` 只在本机测试副本中接入真实的移动函数。`--block` 在本地模拟西园精细网格加载失败。实际站点可用 `--url https://wushan.kw-aigc.cn/ --map` 检查，自动关闭注入和资源模拟。
 
 `check.cjs` 用两种步幅双向检查 55 条路线。`portal.cjs` 检查北门直进直出、斜向退出、两侧门框、门廊、外墙和上层通道。浏览器再用实际的步行逻辑往返门口和楼内，包括中断跳跃、切换场馆、手动车辆下车和路线投影前的状态。运动客户端复测参见[场馆说明](../arena/USAGE.md)。
 
@@ -38,6 +38,8 @@ python3 tools/site-geometry/browser.py --trace --block
 网页复建压缩包含已生成的建筑网格和两张 2048 像素的西园招牌图集。重算建筑数据使用完整仓库、三个独立 Blender 工程与固定版本的校园基础素材。按上表的独立来源分别生成华山、教三日光版和西园。每个输入保持单体原有坐标、集合、命名、材质和可见性。在新的工作目录中生成中间文件，不提交 `.blend`、`.npz`、测量缓存或渲染图。
 
 本次使用 Blender 5.2.2 LTS、Node.js 22、Python 3.13、NumPy 2.3.4、Shapely 2.1.2。将 `../models` 换成独立模型实际目录。导出时保留材质和路径的大小写。
+
+> **Blender 版本注意**：三个单楼来源（[西园](../../models/xiyuan/README.md)、[教三](../../src/districts/history/jiaosan/README.md)、[华山 12、13 栋](../../src/districts/huashan/dorm_12_13/README.md)）的 README 要求 **Blender 5.3.1** 复建/打开，而本目录 12-18 的导出/整合记录为 **5.2.2 LTS**。跨版本打开 5.3.1 工程后的网格、接地与 `site-*` 结果未做专门的版本一致性验证；重算前先确认 `.blend` 的来源/保存版本，按对应 README 准备 Blender，并在导出后核对 `check.cjs`/`portal.cjs` 与 `site-*` 摘要。
 
 ```sh
 mkdir -p ../geometry/survey ../geometry/meshes ../geometry/out

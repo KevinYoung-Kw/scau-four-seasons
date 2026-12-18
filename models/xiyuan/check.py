@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Check scaled control lines and vertical clearances along each flight."""
 import json,math,sys
 from pathlib import Path
