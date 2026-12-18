@@ -31,7 +31,7 @@ python3 tools/site-geometry/browser.py --trace --block
 
 浏览器复测需要 Python Playwright 和支持 WebGL 2 的 Chromium，可用 `TEST_BROWSER` 指定程序。附加 `--out ../inspection` 保存截图和 JSON（示例写到仓库外的同级目录；要留在仓库内可改为 `--out inspection`，勿提交截图）。`--trace` 只在本机测试副本中接入真实的移动函数。`--block` 在本地模拟西园精细网格加载失败。实际站点可用 `--url https://wushan.kw-aigc.cn/ --map` 检查，自动关闭注入和资源模拟。
 
-`check.cjs` 用两种步幅双向检查 55 条路线。`portal.cjs` 检查北门直进直出、斜向退出、两侧门框、门廊、外墙和上层通道。浏览器再用实际的步行逻辑往返门口和楼内，包括中断跳跃、切换场馆、手动车辆下车和路线投影前的状态。运动客户端复测参见[场馆说明](../arena/USAGE.md)。
+`check.cjs` 用两种步幅双向检查 55 条路线。`portal.cjs` 检查北门直进直出、斜向退出、两侧门框、门廊、外墙和上层通道。两者只依赖 Node 标准库，已由网页检查的 `web-static` 自动运行（只要触发网页检查就执行；改到本目录非文档、`site-*`、`site-walk.js` 或 `check_contacts.cjs` 会确保触发）。只改单楼来源（如 `models/xiyuan/**`、教三/华山脚本）本身不会触发网页检查，生成/替换 `site-*` 后再复测。浏览器再用实际的步行逻辑往返门口和楼内，包括中断跳跃、切换场馆、手动车辆下车和路线投影前的状态。运动客户端复测参见[场馆说明](../arena/USAGE.md)。
 
 ## 从单体模型重新生成网页数据
 

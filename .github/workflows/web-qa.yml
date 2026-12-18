@@ -64,6 +64,12 @@ jobs:
         working-directory: ${{ runner.temp }}/web-build/web
         run: python3 qa/check_build.py
 
+      - name: Check site geometry and portal routes
+        run: |
+          set -euo pipefail
+          node tools/site-geometry/check.cjs
+          node tools/site-geometry/portal.cjs
+
       - name: Install arena bundler dependencies
         if: inputs.arena == true
         run: npm ci --prefix tools/arena --ignore-scripts

@@ -33,6 +33,7 @@ TIPS = {
     "路面与通行": "沿路线双向试骑，检查桥头、坡口、碰撞与车轮接地。",
     "网页交互": "列出起点及操作，试键盘、触屏、旧链接和退出或复位。",
     "场馆内景与步行": "对照入馆、馆内步行与返回位置；复核 arena 客户端打包、内景图层和灯光。",
+    "站点几何与步行": "核对西园、教三、华山与体育馆北门的布局、步行路线和门洞；布局或生成器改动要同步重建 site-*。",
     "资源加载": "对比正常、断网、慢网恢复时的请求与字节，检查重试、离线和隐私。",
     "复建与发布": "从干净目录复建，核对版本、所需输入、校验值和许可。",
     "说明与资料": "核对链接、来源和进度，确认没有把试装写成已上线。",
@@ -55,9 +56,19 @@ def is_arena(path):
                 and path.endswith(".py")))
 
 
+def is_site(path):
+    """Site-geometry layouts/generators and the web runtime inputs they drive."""
+    lower = path.lower()
+    return ((path.startswith("tools/site-geometry/")
+             and not lower.endswith((".md", ".rst")))
+            or path.startswith("web/source/web/site-")
+            or path in ("web/source/web/src/site-walk.js",
+                        "web/source/web/tools/check_contacts.cjs"))
+
+
 def plan(entries, full=False):
     groups = Counter()
-    web = districts = rules = arena = full
+    web = districts = rules = arena = site = full
     all_districts = full
     for _, path in entries:
         lower = path.lower()
@@ -66,6 +77,9 @@ def plan(entries, full=False):
         if is_arena(path):
             tags.add("场馆内景与步行")
             arena = True
+        if is_site(path):
+            tags.add("站点几何与步行")
+            site = True
         if path.startswith((".github/", ".agents/", "tools/ci/")) or path == "AGENTS.md":
             tags.add("维护规则")
             rules = True
@@ -98,7 +112,7 @@ def plan(entries, full=False):
         if path in ("tools/ci/check_districts.py", "tools/ci/test_districts.py",
                     ".github/workflows/contributions.yml"):
             all_districts = True
-    return dict(web=web or arena, arena=arena,
+    return dict(web=web or arena or site, arena=arena, site=site,
                 districts=districts or all_districts, all_districts=all_districts,
                 rules=rules, counts=dict(groups), files=len(entries),
                 removed=sum(kind == "D" for kind, _ in entries))
@@ -115,6 +129,8 @@ def brief(data, base, head):
             lines.append(f'- **{label}**　{hint}')
     if data["arena"] and "场馆内景与步行" not in data["counts"]:
         lines.append(f'- **场馆内景与步行**　{TIPS["场馆内景与步行"]}')
+    if data["site"] and "站点几何与步行" not in data["counts"]:
+        lines.append(f'- **站点几何与步行**　{TIPS["站点几何与步行"]}')
     if not data["files"]:
         lines.append("未发现文件差异，请核对比较范围。")
     return lines[0] + "\n\n" + "\n".join(lines[1:])

@@ -72,6 +72,31 @@ class Scope(unittest.TestCase):
         full_note = review["brief"](self.plan(full=True), "0" * 40, "1" * 40)
         self.assertIn("场馆内景与步行", full_note)
 
+    def test_site_geometry_paths_set_web_and_manual_hint(self):
+        site = (
+            "tools/site-geometry/check.cjs", "tools/site-geometry/portal.cjs",
+            "tools/site-geometry/layouts/xy.json", "tools/site-geometry/layouts/js.json",
+            "tools/site-geometry/pack.py", "tools/site-geometry/browser.py",
+            "web/source/web/site-base.gz", "web/source/web/site-xy.gz",
+            "web/source/web/site-signs.webp", "web/source/web/site-assets.json",
+            "web/source/web/src/site-walk.js",
+            "web/source/web/tools/check_contacts.cjs",
+        )
+        for item in site:
+            result = self.plan(item)
+            self.assertTrue(result["site"] and result["web"], item)
+            self.assertIn("站点几何与步行", result["counts"])
+            self.assertFalse(result["districts"], item)
+        for item in ("tools/site-geometry/README.md", "models/xiyuan/xiyuan_v11.py",
+                     "web/README.md", "web/复建.md", "web/source/web/src/ride.js",
+                     "src/districts/history/jiaosan/build.py"):
+            self.assertFalse(self.plan(item)["site"], item)
+        self.assertTrue(self.plan(full=True)["site"])
+        note = review["brief"](self.plan("tools/site-geometry/check.cjs"), "0" * 40, "1" * 40)
+        self.assertIn("站点几何与步行", note)
+        full_note = review["brief"](self.plan(full=True), "0" * 40, "1" * 40)
+        self.assertIn("站点几何与步行", full_note)
+
     def test_git_range_deleted_paths_untrusted_names_and_staged_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
