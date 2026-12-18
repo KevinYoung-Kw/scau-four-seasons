@@ -149,7 +149,7 @@ GitHub Pages 版从 GitHub Raw（`2d285f9d`）和 jsDelivr（`535e1c7`）的固�
 | 站点几何与步行（西园、教三、华山、北馆） | 网页检查的 `web-static` 总会运行 `node tools/site-geometry/check.cjs`（55 条路线）和 `node tools/site-geometry/portal.cjs`（北门/门洞）；改到 `tools/site-geometry/**`（文档除外）、`web/source/web/site-*`、`web/source/web/src/site-walk.js`、`web/source/web/tools/check_contacts.cjs` 会确保触发；只改单楼来源（如 `models/xiyuan/**`）不触发，替换 `site-*` 后再复测；本机可单独运行它们 | 真实 WebGL 旅程用 `python3 tools/site-geometry/browser.py --trace`（Python Playwright、WebGL 2 Chromium）；布局重算需 Blender/NumPy/Shapely，见 [tools/site-geometry/README.md](../tools/site-geometry/README.md) |
 | 首载、回退与缓存 | 在 `web/` 下运行 `python3 load_qa.py`（快速门禁：github 健康/卡顿/失败/本地损坏/缓存、static、portable、offline、tune/缩略图/yellow/场馆包/站点懒包）；加 `--full` 测本地与双 CDN 同时卡死的错误路径，加 `--live` 加测真实网络。4 核软件渲染下列表默认约 2–3 分钟、`--full` 约 3–8 分钟，超时建议 ≥600 s | Python Playwright、WebGL 2 Chromium；先运行 `python3 pack.py` |
 
-提交前可在仓库根目录运行 `python3 web/qa/check_build.py` 检查构建产物。Python 浏览器脚本需要 Python Playwright 与支持 WebGL 2 的 Chromium。入口页的测试优先使用 `TEST_BROWSER`，其次使用 Playwright 安装的 Chromium，最后查找系统浏览器。`QA_OUT` 可指定截图与日志目录。
+提交前可在仓库根目录运行 `python3 web/qa/check_build.py` 检查构建产物（含离线单文件 ≤ 100,000,000 字节的体积预算；旧 `arena/build.py` 的 100 MB 上限随合入收回，当前约 87.5 MB）。Python 浏览器脚本需要 Python Playwright 与支持 WebGL 2 的 Chromium。入口页的测试优先使用 `TEST_BROWSER`，其次使用 Playwright 安装的 Chromium，最后查找系统浏览器。`QA_OUT` 可指定截图与日志目录。
 
 Node 的浏览器测试单独安装依赖。下面的命令在仓库根目录运行，用临时目录存依赖，适用于 macOS 和 Linux。
 

@@ -13,6 +13,8 @@ while building. This script checks the *outputs* it does not pin:
   * github/static/offline/portable agree on packs, media, starts and flags;
   * offline inlines every pack/media byte with the manifest's hash and size
     (pack.py does not hash offline/portable inline data);
+  * the offline single-file page stays within the 100,000,000-byte budget
+    (carried over from the removed arena/build.py Web single-file limit);
   * publish/ is exactly the github build; CDN zips carry the static build with
     the expected CSP/cache headers; wushan-ride.zip carries the offline page;
   * the source zip contains the QA scripts and no build outputs;
@@ -37,6 +39,10 @@ from pathlib import Path
 
 MODES = ('github', 'static', 'portable', 'offline')
 PACK_COUNT = 74
+# The removed arena/build.py rejected Web single-file pages over 100 MB. Keep
+# the same budget for the integrated offline page before publishing; 2026-12-18
+# build is ~87.5 MB, so accidental asset growth would otherwise go unnoticed.
+MAX_OFFLINE_BYTES = 100_000_000
 INLINE_PACKS = {'grade', 'pavement', 'districts', 'detail744', 'grip', 'yellow', 'fleet', 'arenaIndoor', 'arenaShell', 'arenaLayer',
                 'site.base', 'site.nav', 'site.hs', 'site.js', 'site.xy', 'site.signs', 'site.facade'}
 ICONS = ('favicon.ico', 'favicon-32.png', 'favicon.svg', 'apple-touch-icon.png',
@@ -168,6 +174,12 @@ class Checker:
             runtime, page = self.read_manifest(index_path, label)
             if runtime is None:
                 continue
+
+            if mode == 'offline':
+                size = index_path.stat().st_size
+                self.check(size <= MAX_OFFLINE_BYTES,
+                           f'{label}: offline single-file page is {size} bytes, '
+                           f'over the {MAX_OFFLINE_BYTES} byte budget')
 
             script = SCRIPT_RE.findall(page)[0]
             script_hash = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()

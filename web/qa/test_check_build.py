@@ -6,8 +6,10 @@ Run after `python3 pack.py` (or in the built output of `wushan.py web --checkout
     python3 qa/test_check_build.py [--root DIR]
 
 Covers: clean output passes; tampered CSP hash, missing pack, flipped localFirst,
-wrong hedgeMs (when present), and a build -> edit asset -> rebuild -> check cycle
-that proves pack.py clears stale hashed files. Files are restored in finally.
+wrong hedgeMs (when present), the offline single-file size budget (proved by
+lowering the limit, not by growing a fixture), and a build -> edit asset ->
+rebuild -> check cycle that proves pack.py clears stale hashed files. Files are
+restored in finally.
 """
 from __future__ import annotations
 
@@ -105,6 +107,17 @@ class Harness:
     def run(self):
         self.expect_pass('clean build')
         self.check_landmarks()
+
+        # Offline single-file budget: lower the limit below the real page size
+        # so the guard fires without building a 100 MB fixture.
+        offline_index = self.root / 'source/web/dist/offline/index.html'
+        original_limit = self.mod.MAX_OFFLINE_BYTES
+        try:
+            self.mod.MAX_OFFLINE_BYTES = offline_index.stat().st_size - 1
+            self.expect_fail('offline single-file page', 'offline size budget')
+        finally:
+            self.mod.MAX_OFFLINE_BYTES = original_limit
+        self.expect_pass('offline budget restored')
 
         # CSP hash in policy.txt no longer matches the inline script/meta.
         policy = self.root / 'source/web/dist/static/policy.txt'
