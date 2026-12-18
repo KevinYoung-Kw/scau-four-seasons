@@ -127,6 +127,7 @@ SOURCE_FILES = (
     'qa/failure/helpers.test.cjs',
     'qa/requirements-ci.txt',
     'qa/test_check_build.py',
+    'qa/test_bundled_lists.py',
     'qa/test_districts_check.py',
     'routes_qa.py',
     'screen_qa.py',

@@ -16,11 +16,12 @@ What it pins:
 - static (localFirst=true): no external requests; local missing falls back to
   the external source.
 - portable/offline: unchanged behavior (portable external-first, offline inline).
-- tune, thumbnails, yellow and profile still load through the verified path.
+- tune, thumbnails, yellow, arena and the five lazy site packs
+  (site.hs/js/xy/signs/facade) still load through the verified path.
 
 Usage (from web/ after `python3 pack.py`, or after `python3 web/pack.py`):
-    python3 load_qa.py            # fast gate (~35 s)
-    python3 load_qa.py --full     # adds both-CDNs-hang with a broken local pack
+    python3 load_qa.py            # fast gate (~35 s data phase; ~2-3 min wall)
+    python3 load_qa.py --full     # adds both-CDNs-hang; allow >=600 s timeout
     TEST_BROWSER=/path/to/chrome python3 load_qa.py
 
 Needs Python Playwright (`playwright.async_api`); the local server and build are
@@ -417,7 +418,7 @@ async def main(args):
                                           expect="ok", max_ms=20000,
                                           check=lambda p, n: _assert(n, external=24, local_ext=0)))
             # --- extras via the same verified read path ---
-            rows.append(await run_one(browser_flat, "github tune/thumbs/yellow/arena", gh, expect="ok", max_ms=15000,
+            rows.append(await run_one(browser_flat, "github tune/thumbs/yellow/arena/site", gh, expect="ok", max_ms=15000,
                                       allow_render_fail=True, check=_extras_check))
             # --- cache reuse + tampered cache ---
             # The row's own bound is generous: its check does two extra reloads and runs
@@ -493,7 +494,7 @@ def _assert(n, **kw):
 
 
 async def _extras_check(page, net):
-    """tune, thumbnails, yellow and the optional arena packs through direct.js's verified read path."""
+    """tune, thumbnails, yellow, arena and the lazy site packs through direct.js's verified read path."""
     res = await page.evaluate("""async () => {
         const out = {};
         const read = async (id) => { try { return (await wushanNet.read(id)).byteLength; } catch (e) { return 'ERR ' + e.message; } };
@@ -503,6 +504,11 @@ async def _extras_check(page, net):
         out.thumb32 = await read('thumb.32');
         out.arenaIndoor = await read('arenaIndoor');
         out.arenaShell = await read('arenaShell');
+        out.siteHs = await read('site.hs');
+        out.siteJs = await read('site.js');
+        out.siteXy = await read('site.xy');
+        out.siteSigns = await read('site.signs');
+        out.siteFacade = await read('site.facade');
         await wushanNet.music(document.getElementById('audio'), document.getElementById('sound'), () => {});
         await new Promise(r => setTimeout(r, 250));
         out.audio = document.getElementById('audio').src.startsWith('blob:');

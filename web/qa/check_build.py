@@ -53,7 +53,7 @@ ZIP_REQUIRED = (
     'collision_qa.py', 'secret_qa.py', 'testfleet.py', 'test47/qa/bridge_qa.py',
     'test47/qa/boarding.py', 'solar-tests/check_daylight.py', 'gpu-tests/regression.py',
     'qa/browser.py', 'qa/check_build.py', 'qa/test_districts_check.py',
-    'qa/test_check_build.py', 'LICENSE-MIT', 'source/LICENSE-MIT',
+    'qa/test_check_build.py', 'qa/test_bundled_lists.py', 'LICENSE-MIT', 'source/LICENSE-MIT',
     'source/web/build_online.py',
     'source/web/arena-client.js', 'source/web/src/arena/app.js',
     'source/web/src/gl.js', 'source/web/tools/check_ground.cjs',
