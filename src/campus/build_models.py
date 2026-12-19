@@ -10,6 +10,7 @@ Blender 不在 PATH 时，可加 --blender 指向可执行文件。
     python3 src/campus/build_models.py clock
     python3 src/campus/build_models.py snow
     python3 src/campus/build_models.py kit
+    python3 src/campus/build_models.py zhanguan --preview
 
 紫荆桥与彩蛋车库只需对应的 Python 脚本和 Blender。
 小蓝与小黄默认从零建模，再合成一间车库。默认文字使用笔画，传 --originals
@@ -35,7 +36,8 @@ import sys
 HERE = Path(__file__).resolve().parent
 BLENDER = os.environ.get('BLENDER') or shutil.which('blender') or '/Applications/Blender.app/Contents/MacOS/Blender'
 ADDONS = {'bridge': 'build_zijing', 'garage': 'garage', 'vehicles': 'vehicles', 'landmarks': 'landmarks',
-          'blue': 'build_blue', 'yellow': 'build_yellow', 'clock': 'clock', 'snow': 'snow', 'kit': 'kit/example'}
+          'blue': 'build_blue', 'yellow': 'build_yellow', 'clock': 'clock', 'snow': 'snow', 'kit': 'kit/example',
+          'zhanguan': 'zhanguan_studio'}
 
 
 def addon(blender, key, out):
@@ -54,7 +56,8 @@ def main():
     base.add_argument('--download', action='store_true', help='整校需要的公开底本，下载到当前目录')
     base.add_argument('--base', type=Path, help='本地公开底本')
     parser.add_argument('--gis', action='store_true', help='另存整校地形、校道与机位的地理数据')
-    parser.add_argument('--preview', action='store_true', help='渲染紫荆桥、双车、钟盘或积雪的预览图')
+    parser.add_argument('--preview', action='store_true', help='渲染紫荆桥、双车、钟盘、积雪、构件示例或展馆的预览图')
+    parser.add_argument('--editable', action='store_true', help='按实物拆分启林 37 栋展馆精细版')
     parser.add_argument('--originals', action='store_true', help='双车场景直接使用仓库的原版车模')
     parser.add_argument('--campus', type=Path, help='导出地标所用的校园 .blend')
     args = parser.parse_args()
@@ -65,10 +68,12 @@ def main():
         parser.error('--base、--download、--gis 仅适用于 campus')
     if args.model != 'landmarks' and args.campus:
         parser.error('--campus 仅适用于 landmarks')
+    if args.editable and args.model != 'zhanguan':
+        parser.error('--editable 只适用于 zhanguan')
     if args.originals and args.model != 'vehicles':
         parser.error('--originals 只适用于 vehicles')
-    if args.preview and args.model not in ('bridge', 'vehicles', 'snow', 'clock', 'kit'):
-        parser.error('--preview 适用于 bridge、vehicles、clock、kit 和 snow')
+    if args.preview and args.model not in ('bridge', 'vehicles', 'snow', 'clock', 'kit', 'zhanguan'):
+        parser.error('--preview 适用于 bridge、vehicles、clock、kit、snow 和 zhanguan')
     default = 'Wushan' if args.model == 'campus' else 'Wushan-parts'
     out = (args.out or Path(default)).expanduser().resolve()
     if args.model == 'campus':
@@ -88,6 +93,8 @@ def main():
             for key, folder in [('blue', 'xiaolan'), ('yellow', 'xiaohuang')]:
                 subprocess.run(addon(blender, key, parts/folder), check=True)
             cmd.extend(['--models', parts])
+        if args.editable:
+            cmd.append('--editable')
         if args.preview:
             cmd.append('--preview')
         if args.model == 'landmarks':

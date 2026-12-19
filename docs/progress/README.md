@@ -93,6 +93,12 @@ A 栋七层有校方记录。其余楼翼层数、桥面所在楼层、端墙窗
 
 上图为 R63 局部实渲。桌椅分配、过道尽头、窗外景物和楼层连接仍有估算。这里没有计入外景分数，也没有据此推算全校室内完成率。
 
+## 启林 37 栋首层社区空间（zhanguan）
+
+[数信学院与软件学院社区空间](zhanguan-studio.md)按两段实拍漫游校准入口、展廊、科创展厅、接待区和计维工作室。最新完整场景为[全馆六模块细节版](zhanguan-detail.md)（含荣誉展陈、维修工具、桌面电子、文具杂物、绿藤装饰与机电五金），另有 [R3.5 同机位对照及逐项核查](zhanguan-r35.md)、[靠偶](zhanguan-plush.md)、[办公椅](zhanguan-chairs.md)、[图书](zhanguan-books.md)与[布艺沙发](zhanguan-sofa.md)等分阶段记录。
+
+可通过[一键全流程复建脚本](../../src/campus/addons/zhanguan/rebuild_all.py)从零串联生成 9 个阶段的 Blender 工程（输出到 Git 忽略的 `Wushan-parts/`）。当前源码已移除室外步行街、花池、景观树、室外步砖与井盖，仅保留建筑主体与门头门槛，方便后续接入校园环境；该工程为独立局部米制室内精细工程，尚未接入整校地形与网页版，不计入上表的整校外模统计。
+
 ## 三角市与绿榕园
 
 - [校园漫步 13:55](https://www.bilibili.com/video/BV18EcFzPEE3/?t=835)同框拍到路两侧的商铺。从[14:07](https://www.bilibili.com/video/BV18EcFzPEE3/?t=847)可看到绿榕园的奇康店入口。三角市 53 号楼的华宏家润在另一侧。
