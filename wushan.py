@@ -42,10 +42,10 @@ import zipfile
 # Pinned release snapshot for runs without --checkout. Bump these only when
 # publishing a new release; every released tag keeps its own pins and behaviour.
 REPO = 'KevinYoung-Kw/scau-four-seasons'
-COMMIT = '2ea62ca32a1460809871892084d919d7891e5914'
-TREE = '556757c0d98a9fd4166de6f950e3dc9f6b5cb36f0ada0c45d4481454bfc02549'
-WEB_COMMIT = '16f7e8373e349635e036c6c3e1c952fe411b59b5'
-WEB_HASH = '06ab0f0fbc30d8715201624d66616138a64549097f7a45f3684d071b723409ce'
+COMMIT = 'd6991615be2ba2b407329827e34f15ae2f6de513'
+TREE = '16c86b9e19146c8654f8a03e1b6c867d5cdbb7fbc2831f46751e8d6a301aa9e1'
+WEB_COMMIT = '51e52ded28ac8fa983b1c1b254c7ff45a4c955b3'
+WEB_HASH = 'fbd32b725063cbe400857b4c72096d00ffe659aac3885997216e7b68dd379619'
 
 
 def fingerprint(root, *, skip=None):
