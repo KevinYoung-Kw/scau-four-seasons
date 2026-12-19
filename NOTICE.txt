@@ -86,6 +86,7 @@ lucide/dist/esm/icons/play.js:
 lucide/dist/esm/icons/radio.js:
 lucide/dist/esm/icons/rotate-3d.js:
 lucide/dist/esm/icons/rotate-ccw.js:
+lucide/dist/esm/icons/rotate-cw-square.js:
 lucide/dist/esm/icons/rotate-cw.js:
 lucide/dist/esm/icons/route.js:
 lucide/dist/esm/icons/save.js:
