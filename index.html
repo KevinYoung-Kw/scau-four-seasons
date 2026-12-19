@@ -464,6 +464,15 @@ a{color:inherit}
 #beforePrefs .slip{padding-top:12px}
 #prepare{font-size:12px}
 #repository{font-weight:600}
+#repository span{margin-right:-.28em}
+#gameGuide{display:inline-flex;min-height:44px;gap:5px;align-items:center;position:relative;font-size:15px;font-weight:550;text-decoration:none;white-space:nowrap;padding-inline-start:17px}
+#gameGuide::before{position:absolute;inset-inline-start:0;width:1px;height:15px;content:"";background:#fffffe59}
+#gameGuide span{font:16px/1 system-ui}
+#gameGuide:hover{text-decoration:underline;text-underline-offset:5px}
+@media(max-width:1000px){.join p{display:none}#gameGuide{font-size:14px;padding-inline-start:12px}.join{gap:12px}}
+@media(max-width:520px){#repository span,#repository svg:last-child,#gameGuide span{display:none}#gameGuide{font-size:13px;padding-inline-start:9px}.join{gap:9px}}
+@media(max-width:375px){#gameGuide{padding-inline-start:6px}.join{gap:6px}#repository{gap:4px}.colophon{gap:4px}}
+@media(max-width:340px){#postcards button{min-width:31px}#postcards{gap:2px}}
 </style></head><body>
 <!-- Official GitHub mark, https://github.com/primer/octicons/blob/main/icons/mark-github-24.svg
 MIT License
@@ -643,7 +652,7 @@ SOFTWARE.
     </div>
     <span id="shotName" aria-live="polite"></span>
    </div>
-   <div class="join"><a id="repository" href="https://github.com/KevinYoung-Kw/scau-four-seasons" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 上给项目点 Star 或参与共建，打开仓库（新标签页）"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#githubMark"/></svg>GitHub 共建<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M3 13 13 3M4 3h9v9"/></svg></a><p>给项目点个 Star，或补上你熟悉的一角。</p></div>
+   <div class="join"><a id="repository" href="https://github.com/KevinYoung-Kw/scau-four-seasons" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 上给项目点 Star 或参与共建，打开仓库（新标签页）"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#githubMark"/></svg><span>GitHub </span>共建<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M3 13 13 3M4 3h9v9"/></svg></a><p>给项目点个 Star</p><a id="gameGuide" href="https://github.com/KevinYoung-Kw/scau-four-seasons/tree/main/game" target="_blank" rel="noopener noreferrer" aria-label="五山引擎玩法开发指南（新标签页）">玩法开发<span aria-hidden="true">↗</span></a></div>
   </div>
  </div>
   <dialog id="fullPhoto" aria-label="四季影集">
@@ -718,6 +727,9 @@ SOFTWARE.
    <h4>行政楼</h4><p>先从斜侧面看屋顶的进深，再转到正面，一排排核对窗户。最后，给红墙、绿瓦和玻璃分别加上材质。</p>
    <div class="contactSheet"><img src="./home/lotus-0010.webp" alt="荷花花瓣网格"><img src="./home/lotus-0047.webp" alt="花瓣层叠与花蕊"><img src="./home/lotus-0092.webp" alt="着色后的荷花"></div>
    <h4>宁荫湖的荷花</h4><p>绕到花的背面，也能看到一层层花瓣。放大花心，你会发现莲蓬周围的花蕊也是一根根建出来的。</p>
+   <h3>在广场加一张能坐的长椅</h3>
+   <p>用一个 JSON 把长椅、手机导航和坐下的动作连起来。你可以在自己的 GitHub Pages 试玩，也可以提 PR，由维护者合入、复测后发布到这里。无需官网部署权限。</p>
+   <a id="journalGameGuide" href="https://github.com/KevinYoung-Kw/scau-four-seasons/tree/main/game" target="_blank" rel="noopener noreferrer">跟着示例开发玩法 ↗</a>
    <h3>还缺你熟悉的那一角</h3>
    <p>五号楼背面有几扇窗？宿舍和食堂之间有没有一条我们漏掉的小路？在 GitHub 留下位置和照片，就能帮我们校准模型。也欢迎拿模型去创作，带着作品回来。</p>
    <a href="https://github.com/KevinYoung-Kw/scau-four-seasons" target="_blank" rel="noopener noreferrer"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#githubMark"/></svg>去 GitHub 看进度和参与方式 ↗</a>
