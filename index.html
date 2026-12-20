@@ -2,17 +2,23 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#172523"><meta name="referrer" content="no-referrer">
-<meta name="description" content="用 Blender 重建华南农业大学五山校区。翻阅四季影集，加入 GitHub 共建，或进入游历五山自由漫游。">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-2BjLuYrRcurI4cO8hlgJFVbwimgddoCMZxdQG8ODGEk=' 'sha256-XdbBf0c1ZKS0gB/Y8QNw1TSqKiESR33qofI99k3OS3M='; img-src 'self' data:; media-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<title>五山来信 · 华南农业大学四季校园与游历五山</title>
+<meta name="description" content="走进华南农业大学五山校区，翻阅四季影集，或进入《游历五山》。游戏引擎、玩法和校园建模源码在 GitHub 一起共建。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-rqkJaaYz0c7LtzIwoMsJZrk4sVw44f+AUJjPhPyt1YA=' 'sha256-XdbBf0c1ZKS0gB/Y8QNw1TSqKiESR33qofI99k3OS3M='; img-src 'self' data:; media-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>游历五山 · 华南农业大学数字校园</title>
 <link rel="icon" href="./favicon.svg"><link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./site.webmanifest">
 <script>function followCampusLink(){
   const h=location.hash;
-  if(/^#[a-z0-9_.-]{1,64}$/i.test(h)&&h!=='#album')location.replace('./play.html'+h);
+  if(/^#[a-z0-9_.-]{1,64}$/i.test(h)&&h!=='#album'){
+    const dest=new URL('./play.html',location.href);
+    if(new URLSearchParams(location.search).get('quality')==='clear')dest.searchParams.set('quality','clear');
+    dest.hash=h;
+    location.replace(dest.href);
+  }
 }
 followCampusLink();
-window.addEventListener('hashchange',followCampusLink);</script>
+window.addEventListener('hashchange',followCampusLink);
+</script>
 <style>/* SPDX-License-Identifier: MIT */
 :root{--x:clamp(24px,4vw,84px);--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;--cream:#fffaf0;--line:#fff5;--thumb:clamp(68px,7.25vw,146px);--foot:calc(var(--thumb)*.61 + 64px + env(safe-area-inset-bottom));color-scheme:dark;font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -47,8 +53,10 @@ i,i svg{display:block;width:21px;height:21px}
 #landing #journal :is(button,a):focus-visible{outline-color:#984020;outline-offset:1px}
 .sheet{margin-block-start:auto;align-items:flex-end;padding-block:clamp(80px,15dvh,300px) clamp(34px,7dvh,122px)}
 .postmark{max-width:51%;min-width:0;pointer-events:none}
+/* Use the brush lettering's ink bounds for alignment. Leave the WebP untouched. */
+#letterTitle .inkTitle{width:var(--brush-width);margin-inline:calc(-.105 * var(--brush-width));flex:none}
 #letterTitle{gap:1.6vw;width:max-content;max-width:100%;filter:drop-shadow(0 3px 12px #05191637)}
-.inkTitle{width:clamp(305px,min(31vw,54vh),716px)}
+.inkTitle{--brush-width:clamp(305px,min(31vw,54vh),716px)}
 .seal{font:600 clamp(15px,1.33vw,26px)/1.25 var(--serif);letter-spacing:.13em;border-radius:4px;writing-mode:vertical-rl;padding:.28em .12em .15em;background:#a5422b;color:#fff8df;outline:1px solid #fff0cb;outline-offset:-3px;box-shadow:0 2px 6px #0c221f30;transform:rotate(2deg)}
 .postmark p{font-size:clamp(15px,1.18vw,22px);letter-spacing:.055em;line-height:1.75;color:#fffef5;text-shadow:0 1px 7px #0018159c;margin-block-start:clamp(12px,2.3dvh,30px)}
 .colophon{border-top:1px solid #ffffff50;padding-block-start:clamp(14px,2.2dvh,32px);color:#f7f5ed}
@@ -154,7 +162,7 @@ i,i svg{display:block;width:21px;height:21px}
  #shotName{font-size:13px;padding-inline-start:16px}
  .join p{display:none}
  .postmark p{font-size:14px;letter-spacing:.02em}
- .inkTitle{width:clamp(251px,30vw,330px)}
+ .inkTitle{--brush-width:clamp(251px,30vw,330px)}
 }
 @media(max-width:840px){
  .masthead{gap:11px;font-size:17px}
@@ -168,7 +176,7 @@ i,i svg{display:block;width:21px;height:21px}
  .sheet{align-items:flex-start;flex-direction:column;gap:clamp(14px,2.5dvh,32px);padding-block:12dvh clamp(16px,3dvh,44px)}
  .postmark{max-width:100%}
  #letterTitle{gap:4.3vw}
- .inkTitle{width:min(63vw,414px)}
+ .inkTitle{--brush-width:min(63vw,414px)}
  .seal{font-size:clamp(12px,3.3vw,20px)}
  .postmark p{font-size:clamp(14px,3.55vw,19px);margin-block-start:1.9dvh}
  #shotName{display:none}
@@ -202,7 +210,7 @@ i,i svg{display:block;width:21px;height:21px}
 @media(max-width:359px){
  .engraving{display:none}
  .links{gap:14px}
- .inkTitle{width:65vw}
+ .inkTitle{--brush-width:65vw}
  #postcards button{min-width:35px}
  .postmark p{font-size:13px}
  #repository svg:last-child{display:none}
@@ -213,7 +221,7 @@ i,i svg{display:block;width:21px;height:21px}
  .engraving{width:60px}
  .links{font-size:13px}
  .sheet{padding-block:24px clamp(16px,5dvh,35px);gap:16px}
- .inkTitle{width:min(33vw,52dvh)}
+ .inkTitle{--brush-width:min(33vw,52dvh)}
  .postmark p{font-size:12px;margin-top:7px}
  .seal{font-size:12px}
  .colophon{padding-block-start:5px}
@@ -276,7 +284,7 @@ i,i svg{display:block;width:21px;height:21px}
  #invite .cut{width:63%;margin-block-end:-.62em}
  #invite small{font-size:10.5px}
  .letter{padding-block-start:max(12px,env(safe-area-inset-top))}
- .inkTitle{width:53vw}
+ .inkTitle{--brush-width:53vw}
  .postmark p{margin-block-start:8px}
  .sheet{gap:9px;padding-block-end:12px}
  .colophon{padding-block-start:4px}
@@ -305,16 +313,6 @@ i,i svg{display:block;width:21px;height:21px}
  #invite span{outline:1px solid ButtonText}
 }
 
-#info .makingNotes .findNotes{font:400 12px/1.65 system-ui,sans-serif;color:#c3d1c9;margin:10px 0 0}
-
-/* Small mark, drawn on the same axes as the full entrance engraving. */
-.engraving .paifang{display:block;width:100%;height:auto}
-#logo{min-height:44px;gap:.46em}
-#logo>.paifang{width:2.8em;display:block}
-#logo .inkTitle{display:block;width:4.6em;filter:drop-shadow(0 1px 3px #0a231e85);height:auto}
-#logo small{font-size:.415em}
-@media(max-width:915px){#logo>.paifang{width:2.35em}}
-@media(max-width:640px) and (max-height:579px),(max-width:385px){#logo>.paifang{display:none}}
 #journal .contactSheet img,#journal video{outline:1px solid oklch(0 0 0 / 0.1);outline-offset:-1px}
 /* Four bound spreads, each with a contact print and two loose photographs. */
 #fullPhoto,#light48{color:var(--paper);background:transparent;border:none;max-width:100vw;max-height:100dvh;padding:0;overflow:visible;overscroll-behavior:contain}
@@ -481,6 +479,9 @@ a{color:inherit}
 @media(max-width:520px){#repository span,#repository svg:last-child,#gameGuide span{display:none}#gameGuide{font-size:13px;padding-inline-start:9px}.join{gap:9px}}
 @media(max-width:375px){#gameGuide{padding-inline-start:6px}.join{gap:6px}#repository{gap:4px}.colophon{gap:4px}}
 @media(max-width:340px){#postcards button{min-width:31px}#postcards{gap:2px}}
+
+#journal .past{border-top:1px solid #20372924;padding-top:1.2em;margin-top:2.2em}
+#engineGuide{margin-inline-start:1.25em}
 </style></head><body>
 <!-- Official GitHub mark, https://github.com/primer/octicons/blob/main/icons/mark-github-24.svg
 MIT License
@@ -542,7 +543,7 @@ SOFTWARE.
    <nav class="links" aria-label="校园影像和制作">
     <button type="button" id="viewAlbum" aria-haspopup="dialog" aria-controls="fullPhoto"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.7"/><path d="m4 18 5-5 4 4 4-6 4 5"/></svg>四季影集</button>
     <button type="button" id="readJournal" aria-haspopup="dialog" aria-controls="journal"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg>建模手记</button>
-    <button type="button" id="openOptions" aria-label="画质与离线下载" aria-expanded="false" aria-controls="beforePrefs" title="画质与离线下载"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 7h10m5 0h3M3 17h3m5 0h10"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button>
+    <button type="button" id="openOptions" aria-label="画质设置" aria-expanded="false" aria-controls="beforePrefs" title="画质设置"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 7h10m5 0h3M3 17h3m5 0h10"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button>
    </nav>
   </div>
   <div id="beforePrefs">
@@ -553,17 +554,12 @@ SOFTWARE.
  </div>
 </div>
 
-   <div class="slip"><span id="prepare" role="status">《五山来信》存档</span><span id="failureAdvice" hidden></span><a id="download" href="https://kevinyoung-kw.github.io/scau-four-seasons/wushan-ride.zip" download="wushan-ride.zip" rel="noreferrer" title="解压后打开 wushan-ride.html 即可游玩">离线版 62 MiB ↓</a></div>
+
   </div>
   <div class="sheet">
    <section class="postmark" aria-labelledby="letterTitle">
-    <div id="letterTitle" role="heading" aria-level="1" aria-label="五山来信"><svg class="inkTitle" viewBox="0 0 458 100" fill="currentColor" aria-hidden="true" focusable="false">
-<path transform="translate(-3 87) scale(0.107000 -0.107000)" d="M929 -1 142 -23H124Q105 -23 93.5 -21.0Q82 -19 74 -12Q69 -7 55.5 7.0Q42 21 42 34Q42 41 49 41Q53 41 55 40Q75 35 98 35Q104 35 109.5 35.5Q115 36 121 36L334 42L390 350L277 345Q267 344 259.0 343.5Q251 343 243 343Q222 343 213 352Q200 365 193.0 380.0Q186 395 186 399Q186 407 193 407Q196 407 198 406Q210 402 221.0 401.0Q232 400 242 400Q249 400 256.0 400.5Q263 401 270 401L400 407L441 631L238 619Q230 618 223.0 618.0Q216 618 209 618Q199 618 191.0 619.0Q183 620 178 624Q165 635 156.5 649.5Q148 664 148 674Q148 681 155 681Q158 681 161 680Q172 677 183.0 676.0Q194 675 205 675H218L729 706Q740 707 752.5 710.0Q765 713 774 716Q776 717 780 717Q788 717 802.0 708.0Q816 699 827.0 687.0Q838 675 838 667Q838 660 830.5 657.0Q823 654 812 653L512 635L470 411L717 423H723Q726 423 738.5 420.5Q751 418 762.5 410.0Q774 402 774 385Q774 378 771.5 371.5Q769 365 767 360L735 54L831 57Q844 58 857.5 60.5Q871 63 881 65Q887 67 891 67Q903 67 917.5 56.5Q932 46 942.5 33.5Q953 21 953 14Q953 1 932 -1ZM699 365 459 354 400 44 670 52Z"/>
-<path transform="translate(116 87) scale(0.107000 -0.107000)" d="M242 -16Q223 -17 212.0 -20.5Q201 -24 192 -24Q181 -24 163.5 -13.0Q146 -2 146 16Q146 23 149 29Q154 46 156.0 58.5Q158 71 158 85L151 426Q151 441 149.0 456.5Q147 472 139 484Q135 489 135 494Q135 501 147 501Q159 501 183 493Q203 486 211.5 479.5Q220 473 220 456L222 45L463 65L459 699Q459 710 456.0 724.5Q453 739 445 749Q440 756 440 760Q440 767 453 767Q453 767 464.5 765.5Q476 764 491.0 760.0Q506 756 517.0 749.0Q528 742 528 731V71L779 91L782 449Q782 466 780.5 481.0Q779 496 771 507Q767 512 767 517Q767 524 778 524Q783 524 790.0 523.0Q797 522 807 518Q831 510 841.0 503.5Q851 497 851 481L845 -49Q845 -74 829 -74Q822 -74 808.5 -68.5Q795 -63 783.5 -53.0Q772 -43 772 -30Q772 -24 773 -21Q774 -18 776.5 -0.5Q779 17 779 30Z"/>
-<path transform="translate(235 87) scale(0.107000 -0.107000)" d="M538 322Q596 262 658.0 211.0Q720 160 792.5 115.5Q865 71 953 27Q969 20 969 12Q969 9 960.5 -0.5Q952 -10 941.0 -19.0Q930 -28 920 -28Q914 -28 886.0 -13.5Q858 1 815.0 28.0Q772 55 721.5 91.5Q671 128 618.5 172.5Q566 217 519 267L517 -84Q517 -109 500 -109Q487 -109 468.0 -98.0Q449 -87 449 -68Q449 -66 449.5 -64.5Q450 -63 450 -61Q452 -46 453.5 -30.5Q455 -15 455 0L456 258Q385 168 315.0 109.0Q245 50 186.5 16.0Q128 -18 90.0 -32.5Q52 -47 44 -47Q34 -47 34 -41Q34 -29 64 -11Q157 45 252.0 127.0Q347 209 428 316L180 304Q172 304 164.0 303.5Q156 303 150 303Q131 303 127 308Q113 324 107.0 337.5Q101 351 101 358Q101 362 106 362Q108 362 109.5 361.5Q111 361 112 361Q127 357 144 357Q148 357 152.0 357.5Q156 358 160 358L457 373L458 620L228 606Q220 605 212.5 605.0Q205 605 199 605Q195 605 191.0 605.0Q187 605 184 606Q175 609 166.5 619.0Q158 629 153.0 641.0Q148 653 148 659Q148 663 154 663Q156 663 157.5 662.5Q159 662 160 662Q175 658 192 658Q196 658 200.0 658.5Q204 659 208 659L459 675V766Q459 789 449 808Q445 815 445 820Q445 828 457 828Q463 828 472.0 826.5Q481 825 491 820Q510 813 516.0 807.0Q522 801 522 789L521 679L736 692Q747 693 757.0 694.0Q767 695 778 699Q781 700 786 700Q796 700 808.0 692.5Q820 685 829.5 674.5Q839 664 839 656Q839 649 832.0 646.0Q825 643 815 642L521 624L520 376L805 390Q816 391 826.0 392.0Q836 393 847 397Q850 398 855 398Q863 398 875.5 390.5Q888 383 898.0 373.0Q908 363 908 353Q908 346 901.0 343.0Q894 340 884 339ZM759 563Q759 555 742.5 535.5Q726 516 700.0 492.0Q674 468 645.5 445.5Q617 423 593.5 408.5Q570 394 558 394Q551 394 551 399Q551 408 569 427Q580 438 598.5 458.5Q617 479 637.5 505.0Q658 531 674.0 558.0Q690 585 695 608Q698 622 708 622Q714 622 726.5 612.5Q739 603 749.0 589.5Q759 576 759 563ZM405 436Q405 429 392.0 414.5Q379 400 367 400Q359 400 348 414Q323 446 293.5 477.5Q264 509 235 534Q226 543 226 551Q226 562 238.5 572.5Q251 583 257 583Q264 583 281.0 570.0Q298 557 319.0 537.5Q340 518 359.5 497.0Q379 476 392.0 459.0Q405 442 405 436Z"/>
-<path transform="translate(354 87) scale(0.107000 -0.107000)" d="M199 451Q192 441 176.0 420.5Q160 400 139.5 376.0Q119 352 98.5 330.0Q78 308 60.5 293.5Q43 279 34 279Q28 279 28 286Q28 296 41 313Q90 377 136.5 452.5Q183 528 221.5 604.0Q260 680 284 745Q286 751 287.5 759.0Q289 767 289 776Q289 780 288.5 783.5Q288 787 287 791Q287 793 286.5 793.5Q286 794 286 795Q286 805 298 805Q304 805 319.5 798.5Q335 792 349.0 782.5Q363 773 363 762Q363 757 353.5 733.0Q344 709 328.0 675.0Q312 641 294.0 605.5Q276 570 259 541V-74Q259 -94 242 -94Q241 -94 228.0 -90.5Q215 -87 202.0 -77.0Q189 -67 189 -50Q189 -44 190 -41Q193 -27 194.0 -13.5Q195 0 195 15ZM412 542Q404 541 396.0 540.5Q388 540 380 540Q365 540 349.0 548.5Q333 557 320 594Q319 596 319 600Q319 605 324 605Q328 605 330 604Q340 602 352.0 600.0Q364 598 377 598H385L662 615Q659 618 656 622Q626 657 593.5 691.0Q561 725 530 754Q516 768 521 780Q522 785 530 793Q543 809 556 803Q562 800 568 794Q605 763 639.5 730.0Q674 697 701 667Q717 649 711 636Q707 626 695 617L847 626Q867 627 884 634Q886 635 888.0 635.5Q890 636 892 636Q902 636 915.0 626.0Q928 616 937.5 604.5Q947 593 947 586Q947 579 940.5 576.0Q934 573 924 572ZM500 414Q491 414 483.0 413.5Q475 413 467 413Q454 413 438.0 420.0Q422 427 408 464Q407 466 407 470Q407 475 412 475Q416 475 418 474Q428 472 440.0 470.0Q452 468 465 468H473L753 483Q764 484 772.5 486.0Q781 488 790 491Q793 492 798 492Q807 492 819.5 483.5Q832 475 841.5 464.0Q851 453 851 445Q851 433 830 431ZM500 288Q491 288 483.0 287.5Q475 287 467 287Q454 287 438.0 294.0Q422 301 408 338Q407 340 407 344Q407 349 412 349Q416 349 418 348Q428 346 440.0 344.0Q452 342 465 342H473L753 357Q764 358 772.5 360.0Q781 362 790 365Q793 366 798 366Q806 366 818.5 358.0Q831 350 841.5 339.0Q852 328 852 319Q852 312 845.0 309.0Q838 306 830 305ZM514 -44 516 -64V-67Q516 -88 496 -88Q489 -88 476.5 -83.5Q464 -79 454.0 -70.5Q444 -62 444 -49V-44Q445 -32 446.0 -21.5Q447 -11 447 -1Q447 3 447.0 6.5Q447 10 446 14L432 154Q429 181 417 204Q416 208 414.5 211.0Q413 214 413 216Q413 225 426 225Q435 225 451.5 221.0Q468 217 493 207L793 219Q816 219 827.5 211.0Q839 203 843.0 194.0Q847 185 847 183Q847 177 844.5 172.5Q842 168 841 163L815 20Q831 4 837.5 -7.0Q844 -18 844 -24Q844 -32 834.5 -33.5Q825 -35 812 -36ZM770 161 497 151 509 15 751 20Z"/>
-</svg><span class="seal" aria-hidden="true">四季</span></div>
-    <p>我们正用 Blender 重建你记忆里的华农。</p>
+    <div id="letterTitle" role="heading" aria-level="1" aria-label="游历五山"><img class="inkTitle" src="./home/brush.webp" width="1360" height="340" alt=""><span class="seal" aria-hidden="true">四季</span></div>
+    <p>从五山出发，逛一逛记忆里的华农。</p>
    </section>
    <div id="invite" role="group" aria-label="选择探索方式">
     <button id="goMap" type="button" aria-label="全景地图，选择地标，规划路线">
@@ -742,12 +738,14 @@ SOFTWARE.
    <h4>行政楼</h4><p>先从斜侧面看屋顶的进深，再转到正面，一排排核对窗户。最后，给红墙、绿瓦和玻璃分别加上材质。</p>
    <div class="contactSheet"><img src="./home/lotus-0010.webp" alt="荷花花瓣网格"><img src="./home/lotus-0047.webp" alt="花瓣层叠与花蕊"><img src="./home/lotus-0092.webp" alt="着色后的荷花"></div>
    <h4>宁荫湖的荷花</h4><p>绕到花的背面，也能看到一层层花瓣。放大花心，你会发现莲蓬周围的花蕊也是一根根建出来的。</p>
-   <h3>在广场加一张能坐的长椅</h3>
-   <p>用一个 JSON 把长椅、手机导航和坐下的动作连起来。你可以在自己的 GitHub Pages 试玩，也可以提 PR，由维护者合入、复测后发布到这里。无需官网部署权限。</p>
-   <a id="journalGameGuide" href="https://github.com/KevinYoung-Kw/scau-four-seasons/tree/main/game" target="_blank" rel="noopener noreferrer">跟着示例开发玩法 ↗</a>
+   <h3>把你的玩法带到五山</h3>
+   <p>用一份 JSON 就能给同学设计一条寻路任务。要让球飞过门线时记一分，可以直接改五山引擎的物理和事件代码。先在自己的 Fork 试玩，再带着复现方法来投稿。</p>
+   <a id="journalGameGuide" href="https://github.com/KevinYoung-Kw/scau-four-seasons/tree/main/game" target="_blank" rel="noopener noreferrer">创建玩法包 ↗</a>
+   <a id="engineGuide" href="https://github.com/KevinYoung-Kw/scau-four-seasons/tree/main/engine" target="_blank" rel="noopener noreferrer">查看引擎源码 ↗</a>
    <h3>还缺你熟悉的那一角</h3>
    <p>五号楼背面有几扇窗？宿舍和食堂之间有没有一条我们漏掉的小路？在 GitHub 留下位置和照片，就能帮我们校准模型。也欢迎拿模型去创作，带着作品回来。</p>
    <a href="https://github.com/KevinYoung-Kw/scau-four-seasons" target="_blank" rel="noopener noreferrer"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#githubMark"/></svg>去 GitHub 看进度和参与方式 ↗</a>
+   <p class="past"><a href="https://github.com/KevinYoung-Kw/scau-four-seasons/blob/main/docs/archive/letters.md" target="_blank" rel="noopener noreferrer">旧作《五山来信》存档 ↗</a></p>
   </div>
  </dialog>
 </div>
