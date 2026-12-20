@@ -139,6 +139,7 @@ three/examples/jsm/libs/fflate.module.js:
 - 历史引擎基线由 KevinYoung-Kw / wushan-engine 提供，版本 c83fb2f84d030c0d739aedb00710d91185a1ba60。保留原 Blender、Python 工具和可运行模型。竞赛馆历史修改可追溯到 4f5c5a8、b29a43f。
 - 校园、建筑、车辆、地形与网页数据来自 KevinYoung-Kw 及 scau-four-seasons 项目贡献者。原始来源、作者记录和各项许可见 https://github.com/KevinYoung-Kw/scau-four-seasons/tree/d6991615be2ba2b407329827e34f15ae2f6de513 。本版用原项目网页构建工具的读取逻辑解码 R74.4、R78 与 DS01 模型，转换坐标与基面、去除被替换的面、按距离层级分块、生成接触面、道路与树群。原始网页脚本适用 MIT。上游 Blender 建模脚本按各文件 SPDX 声明，含 GPL-3.0-only。许可证原文随附。未将源数据或第三方资产改授为引擎代码的许可。
 - Qiongkura 贡献华山 12、13 栋与内院、第三教学楼 V16 及西园饭堂 V11。yc5991 贡献综合体育馆，stlin256 贡献网页、场馆和共建检查。西园店招与灯箱按参考照片近似还原，素材说明见 https://github.com/KevinYoung-Kw/scau-four-seasons/blob/main/models/xiyuan/NOTICE.txt 。
+- long45343 在[六一运动场 #36](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/36)补充东看台、附房和南侧铁皮房。燕山[分区源码](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/e021b661bfbe6b1d72284ab93434ac401ebca154/src/districts/yanshan/model.py)还提供显示屏和东北角器材室。引擎另做接地、通行、座位、球门和比赛显示。出发点预览取自引擎实景。
 - 具体输入版本和 SHA-256 见源码 content/campus/upstream.json。重建所需转换代码见 scripts/campus/。启林南北衔接的两段桥面按 way 694564812 和 896046315 的中心线、估计宽度与模型高程补齐，栏杆尺寸为通行测试推定。原始地图与衍生数据库 © OpenStreetMap 贡献者，https://www.openstreetmap.org/copyright ，遵循 ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/ 。补充建筑来自 Shi 等 East Asian Buildings（CC BY 4.0）与 Overture Maps https://overturemaps.org/ 。
 - 地形参考 Ho, Yufeng 与 Hengl, Tom，OpenGeoHub，GEDTM30 v1.1 https://zenodo.org/records/15689805 （CC BY 4.0，https://creativecommons.org/licenses/by/4.0/ ），经截取、重采样、滤波及场地调整。
 - Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.
@@ -1211,28 +1212,28 @@ For these and/or other purposes and motivations, and without any expectation of 
 {
   "asset": "Zijing-04 / Taishan-9",
   "author": "FeiYi-od",
-  "contribution": "https://github.com/KevinYoung-Kw/scau-four-seasons/pull/29",
-  "source": "https://github.com/FeiYi-od/scau-four-seasons/tree/709742bc77f732f4278d32e343bc9c1f0a8718ca/models/zijing_shuttle",
+  "contribution": "https://github.com/KevinYoung-Kw/scau-four-seasons/pull/35",
+  "source": "https://github.com/FeiYi-od/scau-four-seasons/tree/7a6eef0487b4e8c5c3d593c0b7c738619017511a/models/zijing_shuttle",
   "license": "GPL-3.0-only",
   "licenseFile": "GPL-3.0-only.txt",
-  "adaptation": "Wushan, 2026-12-20. Blender 5.2.2. Local Chinese lettering in STHeiti Medium and Kaiti. Retained shuttle and road sign only. No reference photos, background streets, font files or third-party executables.",
-  "packing": "node scripts/inspection/shuttle76.mjs <Blender output> <empty destination> <report.json>",
+  "adaptation": "Wushan, 2026-12-20. Blender 5.2.2 LTS. Vehicle from PR #35 (STHeiti Medium, Songti). Unchanged station from PR #29. No font files, illustrative street, private references or external resources.",
+  "packing": "node scripts/inspection/shuttle76.mjs <Blender output> <empty destination> <report.json> --bus-only",
   "geometry": "Rotate the separate authored exports 180° around Y. Preserve metres, pivot points, individual rolling wheels and steering. The near vehicle retains the complete geometry. Simplified geometry is used at a distance.",
   "simulation": "975 kg, 8.333 m/s, single-speed 9:1 drivetrain and suspension are gameplay estimates. Seat contacts follow the original anchors. Approach 12 cm wider for capsule clearance. The right-side steps carry the passengers. Rear bench faces backward. No scheduled service or real payments.",
   "inputs": {
-    "Zijing-04.glb": "77558b3bf369c49c3c0c7a13c7894a9bd8f33d4c5c46c8ea31264b56ec8fc964",
+    "Zijing-04.glb": "054c5fc70dcb6651fb3984fba0b3e59aca841fa48773d5154b8ad277867ecebe",
     "Taishan-9.glb": "3ba0a5c941b4eabd06105af403c59f3d45714e8ae8fd4f02d6b584060b4c66d7"
   },
   "outputs": {
     "s76zijing.glb.gz": {
-      "sha256": "f397e7f482adcd05aab2388e00c12c05354d6f855ac2d33fa5dae9802cae7af5",
-      "bytes": 549303,
-      "triangles": 39025
+      "sha256": "2b405f3da6c690d46fd9b2e027816ae11395f21198c87be96c0d8f9cccb2d7ea",
+      "bytes": 955382,
+      "triangles": 60948
     },
     "s76zijing-near.glb.gz": {
-      "sha256": "af5ee649a84b8e6273d3a6b1afed7426608d10a3e9a1e3ef5e211aacde8edfa5",
-      "bytes": 3459703,
-      "triangles": 314572
+      "sha256": "c9c3a5b354e88b86416dfc08cf8b013e43976a023325c537bd8331fea9ff03e8",
+      "bytes": 5901994,
+      "triangles": 456543
     },
     "s76taishan.glb.gz": {
       "sha256": "2d0012e2e1d80c04e39176bec559757d815fa8aa8909df08369b3b7f315bb5ef",
@@ -1241,6 +1242,176 @@ For these and/or other purposes and motivations, and without any expectation of 
     }
   },
   "anchors": {
+    "Belt00Closed": [
+      -0.42,
+      0.82623,
+      -1.635
+    ],
+    "Belt00Open": [
+      -0.42,
+      0.82623,
+      -1.635
+    ],
+    "Belt01Closed": [
+      0.38,
+      0.82623,
+      -1.635
+    ],
+    "Belt01Open": [
+      0.38,
+      0.82623,
+      -1.635
+    ],
+    "Belt02Closed": [
+      -0.42,
+      0.811,
+      -0.79
+    ],
+    "Belt02Open": [
+      -0.42,
+      0.811,
+      -0.79
+    ],
+    "Belt03Closed": [
+      0,
+      0.811,
+      -0.79
+    ],
+    "Belt03Open": [
+      0,
+      0.811,
+      -0.79
+    ],
+    "Belt04Closed": [
+      0.42,
+      0.811,
+      -0.79
+    ],
+    "Belt04Open": [
+      0.42,
+      0.811,
+      -0.79
+    ],
+    "Belt05Closed": [
+      -0.42,
+      0.811,
+      0.055
+    ],
+    "Belt05Open": [
+      -0.42,
+      0.811,
+      0.055
+    ],
+    "Belt06Closed": [
+      0,
+      0.811,
+      0.055
+    ],
+    "Belt06Open": [
+      0,
+      0.811,
+      0.055
+    ],
+    "Belt07Closed": [
+      0.42,
+      0.811,
+      0.055
+    ],
+    "Belt07Open": [
+      0.42,
+      0.811,
+      0.055
+    ],
+    "Belt08Closed": [
+      -0.42,
+      0.811,
+      0.9
+    ],
+    "Belt08Open": [
+      -0.42,
+      0.811,
+      0.9
+    ],
+    "Belt09Closed": [
+      0,
+      0.811,
+      0.9
+    ],
+    "Belt09Open": [
+      0,
+      0.811,
+      0.9
+    ],
+    "Belt10Closed": [
+      0.42,
+      0.811,
+      0.9
+    ],
+    "Belt10Open": [
+      0.42,
+      0.811,
+      0.9
+    ],
+    "Belt11Closed": [
+      -0.42,
+      0.82623,
+      1.68
+    ],
+    "Belt11Open": [
+      -0.42,
+      0.82623,
+      1.68
+    ],
+    "Belt12Closed": [
+      0,
+      0.82623,
+      1.68
+    ],
+    "Belt12Open": [
+      0,
+      0.82623,
+      1.68
+    ],
+    "Belt13Closed": [
+      0.42,
+      0.82623,
+      1.68
+    ],
+    "Belt13Open": [
+      0.42,
+      0.82623,
+      1.68
+    ],
+    "Belt14Closed": [
+      -0.42,
+      0.82623,
+      2.218
+    ],
+    "Belt14Open": [
+      -0.42,
+      0.82623,
+      2.218
+    ],
+    "Belt15Closed": [
+      0,
+      0.82623,
+      2.218
+    ],
+    "Belt15Open": [
+      0,
+      0.82623,
+      2.218
+    ],
+    "Belt16Closed": [
+      0.42,
+      0.82623,
+      2.218
+    ],
+    "Belt16Open": [
+      0.42,
+      0.82623,
+      2.218
+    ],
     "Camera.Chase": {
       "at": [
         0,
@@ -1276,7 +1447,8 @@ For these and/or other purposes and motivations, and without any expectation of 
       "row": 1,
       "rear_facing": false,
       "role": "driver",
-      "anchor": "cushion_top"
+      "anchor": "cushion_top",
+      "系好安全带": false
     },
     "Entry.01": {
       "at": [
@@ -1342,9 +1514,48 @@ For these and/or other purposes and motivations, and without any expectation of 
       0.285,
       1.75
     ],
+    "RadioCable": [
+      -0.014,
+      0.9385,
+      -2.152
+    ],
+    "RadioHandset": [
+      0.104,
+      0.9385,
+      -2.229
+    ],
+    "Radio.Plug": {
+      "at": [
+        0.0566,
+        0.9385,
+        -2.1658
+      ]
+    },
+    "RadioPTT": [
+      0.0898,
+      0.9385,
+      -2.2609
+    ],
+    "RadioRX": [
+      0.1306,
+      0.9555,
+      -2.2728
+    ],
+    "RadioTX": [
+      0.1234,
+      0.9555,
+      -2.2782
+    ],
+    "Radio.Reel": {
+      "at": [
+        -0.014,
+        0.9385,
+        -2.152
+      ]
+    },
     "Seat.01": {
       "at": [
-        0,
+        0.38,
         0.82623,
         -1.635
       ],
@@ -1352,23 +1563,25 @@ For these and/or other purposes and motivations, and without any expectation of 
       "row": 1,
       "rear_facing": false,
       "role": "passenger",
-      "anchor": "cushion_top"
+      "anchor": "cushion_top",
+      "系好安全带": false
     },
     "Seat.02": {
       "at": [
-        0.42,
-        0.82623,
-        -1.635
+        -0.42,
+        0.811,
+        -0.79
       ],
-      "entry": "Entry.01",
-      "row": 1,
+      "entry": "Entry.02",
+      "row": 2,
       "rear_facing": false,
       "role": "passenger",
-      "anchor": "cushion_top"
+      "anchor": "cushion_top",
+      "系好安全带": false
     },
     "Seat.03": {
       "at": [
-        -0.42,
+        0,
         0.811,
         -0.79
       ],
@@ -1376,11 +1589,12 @@ For these and/or other purposes and motivations, and without any expectation of 
       "row": 2,
       "rear_facing": false,
       "role": "passenger",
-      "anchor": "cushion_top"
+      "anchor": "cushion_top",
+      "系好安全带": false
     },
     "Seat.04": {
       "at": [
-        0,
+        0.42,
         0.811,
         -0.79
       ],
@@ -1388,23 +1602,25 @@ For these and/or other purposes and motivations, and without any expectation of 
       "row": 2,
       "rear_facing": false,
       "role": "passenger",
-      "anchor": "cushion_top"
+      "anchor": "cushion_top",
+      "系好安全带": false
     },
     "Seat.05": {
       "at": [
-        0.42,
+        -0.42,
         0.811,
-        -0.79
+        0.055
       ],
-      "entry": "Entry.02",
-      "row": 2,
+      "entry": "Entry.03",
+      "row": 3,
       "rear_facing": false,
       "role": "passenger",
-      "anchor": "cushion_top"
+      "anchor": "cushion_top",
+      "系好安全带": false
     },
     "Seat.06": {
       "at": [
-        -0.42,
+        0,
         0.811,
         0.055
       ],
@@ -1412,11 +1628,12 @@ For these and/or other purposes and motivations, and without any expectation of 
       "row": 3,
       "rear_facing": false,
       "role": "passenger",
-      "anchor": "cushion_top"
+      "anchor": "cushion_top",
+      "系好安全带": false
     },
     "Seat.07": {
       "at": [
-        0,
+        0.42,
         0.811,
         0.055
       ],
@@ -1424,23 +1641,25 @@ For these and/or other purposes and motivations, and without any expectation of 
       "row": 3,
       "rear_facing": false,
       "role": "passenger",
-      "anchor": "cushion_top"
+      "anchor": "cushion_top",
+      "系好安全带": false
     },
     "Seat.08": {
       "at": [
-        0.42,
+        -0.42,
         0.811,
-        0.055
+        0.9
       ],
-      "entry": "Entry.03",
-      "row": 3,
+      "entry": "Entry.04",
+      "row": 4,
       "rear_facing": false,
       "role": "passenger",
-      "anchor": "cushion_top"
+      "anchor": "cushion_top",
+      "系好安全带": false
     },
     "Seat.09": {
       "at": [
-        -0.42,
+        0,
         0.811,
         0.9
       ],
@@ -1448,11 +1667,12 @@ For these and/or other purposes and motivations, and without any expectation of 
       "row": 4,
       "rear_facing": false,
       "role": "passenger",
-      "anchor": "cushion_top"
+      "anchor": "cushion_top",
+      "系好安全带": false
     },
     "Seat.10": {
       "at": [
-        0,
+        0.42,
         0.811,
         0.9
       ],
@@ -1460,23 +1680,25 @@ For these and/or other purposes and motivations, and without any expectation of 
       "row": 4,
       "rear_facing": false,
       "role": "passenger",
-      "anchor": "cushion_top"
+      "anchor": "cushion_top",
+      "系好安全带": false
     },
     "Seat.11": {
       "at": [
-        0.42,
-        0.811,
-        0.9
+        -0.42,
+        0.82623,
+        1.68
       ],
-      "entry": "Entry.04",
-      "row": 4,
+      "entry": "Entry.05",
+      "row": 5,
       "rear_facing": false,
       "role": "passenger",
-      "anchor": "cushion_top"
+      "anchor": "cushion_top",
+      "系好安全带": false
     },
     "Seat.12": {
       "at": [
-        -0.42,
+        0,
         0.82623,
         1.68
       ],
@@ -1484,22 +1706,11 @@ For these and/or other purposes and motivations, and without any expectation of 
       "row": 5,
       "rear_facing": false,
       "role": "passenger",
-      "anchor": "cushion_top"
+      "anchor": "cushion_top",
+      "系好安全带": false
     },
     "Seat.13": {
       "at": [
-        0,
-        0.82623,
-        1.68
-      ],
-      "entry": "Entry.05",
-      "row": 5,
-      "rear_facing": false,
-      "role": "passenger",
-      "anchor": "cushion_top"
-    },
-    "Seat.14": {
-      "at": [
         0.42,
         0.82623,
         1.68
@@ -1508,9 +1719,10 @@ For these and/or other purposes and motivations, and without any expectation of 
       "row": 5,
       "rear_facing": false,
       "role": "passenger",
-      "anchor": "cushion_top"
+      "anchor": "cushion_top",
+      "系好安全带": false
     },
-    "Seat.15": {
+    "Seat.14": {
       "at": [
         -0.42,
         0.82623,
@@ -1520,9 +1732,10 @@ For these and/or other purposes and motivations, and without any expectation of 
       "row": 6,
       "rear_facing": true,
       "role": "passenger",
-      "anchor": "cushion_top"
+      "anchor": "cushion_top",
+      "系好安全带": false
     },
-    "Seat.16": {
+    "Seat.15": {
       "at": [
         0,
         0.82623,
@@ -1532,9 +1745,10 @@ For these and/or other purposes and motivations, and without any expectation of 
       "row": 6,
       "rear_facing": true,
       "role": "passenger",
-      "anchor": "cushion_top"
+      "anchor": "cushion_top",
+      "系好安全带": false
     },
-    "Seat.17": {
+    "Seat.16": {
       "at": [
         0.42,
         0.82623,
@@ -1544,7 +1758,8 @@ For these and/or other purposes and motivations, and without any expectation of 
       "row": 6,
       "rear_facing": true,
       "role": "passenger",
-      "anchor": "cushion_top"
+      "anchor": "cushion_top",
+      "系好安全带": false
     },
     "wheelFL": [
       -0.658,
@@ -1560,7 +1775,232 @@ For these and/or other purposes and motivations, and without any expectation of 
       -0.42,
       1.071,
       -2.06
-    ]
+    ],
+    "Grip.L": {
+      "at": [
+        -0.607,
+        1.071,
+        -2.06
+      ]
+    },
+    "Grip.R": {
+      "at": [
+        -0.233,
+        1.071,
+        -2.06
+      ]
+    }
+  },
+  "station": {
+    "source": "https://github.com/FeiYi-od/scau-four-seasons/tree/709742bc77f732f4278d32e343bc9c1f0a8718ca/models/zijing_shuttle",
+    "contribution": "https://github.com/KevinYoung-Kw/scau-four-seasons/pull/29",
+    "unchanged": true
+  },
+  "mounts": {
+    "Belt00Closed": {
+      "source": "Belt.00.Closed",
+      "seat": "Driver",
+      "buckled": true
+    },
+    "Belt00Open": {
+      "source": "Belt.00.Open",
+      "seat": "Driver",
+      "buckled": false
+    },
+    "Belt01Closed": {
+      "source": "Belt.01.Closed",
+      "seat": "Seat.01",
+      "buckled": true
+    },
+    "Belt01Open": {
+      "source": "Belt.01.Open",
+      "seat": "Seat.01",
+      "buckled": false
+    },
+    "Belt02Closed": {
+      "source": "Belt.02.Closed",
+      "seat": "Seat.02",
+      "buckled": true
+    },
+    "Belt02Open": {
+      "source": "Belt.02.Open",
+      "seat": "Seat.02",
+      "buckled": false
+    },
+    "Belt03Closed": {
+      "source": "Belt.03.Closed",
+      "seat": "Seat.03",
+      "buckled": true
+    },
+    "Belt03Open": {
+      "source": "Belt.03.Open",
+      "seat": "Seat.03",
+      "buckled": false
+    },
+    "Belt04Closed": {
+      "source": "Belt.04.Closed",
+      "seat": "Seat.04",
+      "buckled": true
+    },
+    "Belt04Open": {
+      "source": "Belt.04.Open",
+      "seat": "Seat.04",
+      "buckled": false
+    },
+    "Belt05Closed": {
+      "source": "Belt.05.Closed",
+      "seat": "Seat.05",
+      "buckled": true
+    },
+    "Belt05Open": {
+      "source": "Belt.05.Open",
+      "seat": "Seat.05",
+      "buckled": false
+    },
+    "Belt06Closed": {
+      "source": "Belt.06.Closed",
+      "seat": "Seat.06",
+      "buckled": true
+    },
+    "Belt06Open": {
+      "source": "Belt.06.Open",
+      "seat": "Seat.06",
+      "buckled": false
+    },
+    "Belt07Closed": {
+      "source": "Belt.07.Closed",
+      "seat": "Seat.07",
+      "buckled": true
+    },
+    "Belt07Open": {
+      "source": "Belt.07.Open",
+      "seat": "Seat.07",
+      "buckled": false
+    },
+    "Belt08Closed": {
+      "source": "Belt.08.Closed",
+      "seat": "Seat.08",
+      "buckled": true
+    },
+    "Belt08Open": {
+      "source": "Belt.08.Open",
+      "seat": "Seat.08",
+      "buckled": false
+    },
+    "Belt09Closed": {
+      "source": "Belt.09.Closed",
+      "seat": "Seat.09",
+      "buckled": true
+    },
+    "Belt09Open": {
+      "source": "Belt.09.Open",
+      "seat": "Seat.09",
+      "buckled": false
+    },
+    "Belt10Closed": {
+      "source": "Belt.10.Closed",
+      "seat": "Seat.10",
+      "buckled": true
+    },
+    "Belt10Open": {
+      "source": "Belt.10.Open",
+      "seat": "Seat.10",
+      "buckled": false
+    },
+    "Belt11Closed": {
+      "source": "Belt.11.Closed",
+      "seat": "Seat.11",
+      "buckled": true
+    },
+    "Belt11Open": {
+      "source": "Belt.11.Open",
+      "seat": "Seat.11",
+      "buckled": false
+    },
+    "Belt12Closed": {
+      "source": "Belt.12.Closed",
+      "seat": "Seat.12",
+      "buckled": true
+    },
+    "Belt12Open": {
+      "source": "Belt.12.Open",
+      "seat": "Seat.12",
+      "buckled": false
+    },
+    "Belt13Closed": {
+      "source": "Belt.13.Closed",
+      "seat": "Seat.13",
+      "buckled": true
+    },
+    "Belt13Open": {
+      "source": "Belt.13.Open",
+      "seat": "Seat.13",
+      "buckled": false
+    },
+    "Belt14Closed": {
+      "source": "Belt.14.Closed",
+      "seat": "Seat.14",
+      "buckled": true
+    },
+    "Belt14Open": {
+      "source": "Belt.14.Open",
+      "seat": "Seat.14",
+      "buckled": false
+    },
+    "Belt15Closed": {
+      "source": "Belt.15.Closed",
+      "seat": "Seat.15",
+      "buckled": true
+    },
+    "Belt15Open": {
+      "source": "Belt.15.Open",
+      "seat": "Seat.15",
+      "buckled": false
+    },
+    "Belt16Closed": {
+      "source": "Belt.16.Closed",
+      "seat": "Seat.16",
+      "buckled": true
+    },
+    "Belt16Open": {
+      "source": "Belt.16.Open",
+      "seat": "Seat.16",
+      "buckled": false
+    },
+    "RadioCable": {
+      "source": "Radio.Cable",
+      "rest_m": 0.0719361149837466,
+      "gltf_axis": "Y"
+    },
+    "RadioHandset": {
+      "source": "Radio.Handset",
+      "raised_gltf": [
+        0.212,
+        1.408,
+        2.072
+      ],
+      "tilt_rad": -1.0471975511965976,
+      "twist_rad": 0.6435011087932844,
+      "plug": [
+        0.0566,
+        0.9385,
+        -2.1658
+      ]
+    },
+    "RadioPTT": {
+      "source": "Radio.PTT",
+      "press_gltf": [
+        -0.0024,
+        0,
+        -0.0018
+      ]
+    },
+    "RadioRX": {
+      "source": "Radio.RX"
+    },
+    "RadioTX": {
+      "source": "Radio.TX"
+    }
   }
 }
 
