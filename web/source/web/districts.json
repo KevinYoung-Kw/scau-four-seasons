@@ -43,10 +43,10 @@
       "name": "六一运动场东看台与显示屏",
       "base": 3.1,
       "pad": "liuyi",
-      "triangles": 18436,
+      "triangles": 28776,
       "shell": 0,
-      "sha256": "069d09cc2d8d7b28a19ae153c24423fa7be8b152882bb7c846389b20aa9578a7",
-      "maxErrorMm": 0.647
+      "sha256": "b0c601ba5f0f2d3df16dacee18678e9e401acea8f65f0b0d5b0d437b023571d3",
+      "maxErrorMm": 0.773
     },
     "yanshan-store": {
       "name": "六一运动场东北角器材室",
@@ -79,10 +79,10 @@
       "name": "竹园宾馆 · 接待厅和南排客房",
       "base": 6.546529576857204,
       "pad": "986109451",
-      "triangles": 134103,
-      "shell": 7024,
-      "sha256": "a84274b7ea3ebc0e0ffe2e72109c416e8327b921470881231f941cec3cde7c76",
-      "maxErrorMm": 0.725
+      "triangles": 133765,
+      "shell": 6810,
+      "sha256": "abceb621af0c18afa5111d084a293acdc3343cd9571d02061f7c24cd9b155e17",
+      "maxErrorMm": 0.694
     },
     "ts-dorm-03": {
       "name": "泰山 3 栋 · 西侧橙门与东阶",

@@ -96,7 +96,9 @@ def run():
                      for x,y in pts)
             assert max(y for x,y in pts)<715.788
             msg+=f"  lamp margin {lamp:.3f} m  track margin {track:.3f} m  east wall margin {wall:.3f} m"
-            assert lamp>10. and track>.20 and wall>.10,msg
+            # South field-verified green container booth sits at y in [-57.8, -51.8],
+            # keeping ~2.8 m clearance from the fields.py lamp pad edge.
+            assert lamp>2. and track>.20 and wall>.10,msg
         print(msg)
     p=json.loads((HERE/"plaza.json").read_text(encoding="utf8"))
     xy=p["xy"]
