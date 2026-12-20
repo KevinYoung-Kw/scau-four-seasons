@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "map": "campus",
-  "version": "e1ede8a141da2a78027b7053b8104ac8b3f84d1cba25d690926a8efe5091571b",
+  "version": "310df76b572dd6c6cf5029e683a6469028c48f1ca277531ba53697001e15ad86",
   "counts": {
-    "model": 69,
+    "model": 70,
     "tree": 5,
     "cover": 6,
     "finish": 7,
@@ -13,8 +13,8 @@
     "flight": 47
   },
   "issues": [],
-  "files": 271,
-  "bytes": 298631241,
+  "files": 272,
+  "bytes": 300096920,
   "rows": [
     {
       "kind": "model",
@@ -5172,6 +5172,55 @@
     },
     {
       "kind": "model",
+      "id": "model.bird",
+      "name": "羽毛球训练馆",
+      "hosts": [
+        "sport.bird"
+      ],
+      "assets": [
+        "bird"
+      ],
+      "uses": [
+        {
+          "id": "sport.bird",
+          "count": 11,
+          "unit": "instances"
+        }
+      ],
+      "files": [
+        {
+          "path": "public/models/bird.glb.gz",
+          "id": "art.617d94b76dcc175e115da1cd",
+          "bytes": 208551,
+          "sha256": "7c3947c06e3b4fb8e77211047a4c8d592404eaabe8913fde32ad1ec8f4f8e4e4"
+        }
+      ],
+      "detail": {
+        "origin": {
+          "pack": "campus.shuttles",
+          "file": "content/packs/campus.shuttles.json",
+          "pointer": "/models/bird"
+        },
+        "sourcePages": [],
+        "triangles": 29384,
+        "instances": 11,
+        "finishes": [],
+        "art": false,
+        "loading": "base",
+        "position": [
+          204.55,
+          11.47,
+          543.67
+        ],
+        "inspect": {
+          "schema": 1,
+          "asset": "bird",
+          "layer": "sources"
+        }
+      }
+    },
+    {
+      "kind": "model",
       "id": "model.eastpool",
       "name": "东区游泳场",
       "hosts": [
@@ -5781,7 +5830,7 @@
       "uses": [
         {
           "id": "district.tianhe",
-          "count": 22,
+          "count": 38,
           "unit": "instances"
         }
       ],
@@ -5789,14 +5838,14 @@
         {
           "path": "public/models/tianhe.glb.gz",
           "id": "art.f306628af09d49c8549d6cbb",
-          "bytes": 7272567,
-          "sha256": "6425816166139cd037eeb1b2c43fe96114fcf7b5069812817df128b33506c4d5"
+          "bytes": 8512739,
+          "sha256": "c72a38bf628ab9d287b18f4731d6fe510d0d312c329570312c28c780091ab427"
         },
         {
           "id": "art.8025a0689654c09577c330a5",
           "path": "content/authoring/districts/yanshan-tianhe.json.gz",
-          "sha256": "4612d376a859dd940c081089a61774caa6f22090e73cc94a9c7e5667fcbd254f",
-          "bytes": 14853
+          "sha256": "d37dd89cff64089c667a101068adb9591e86c907017c04b849db92fde3c33792",
+          "bytes": 16494
         }
       ],
       "detail": {
@@ -5816,17 +5865,17 @@
             "source": "src/districts/yanshan/tianhe_archives/build.py",
             "sha256": "c8d3e45f61d6bdf387d6b9a24ea4553de8a7e6cfef78bbf90b4622c82704bdfc",
             "status": "installed",
-            "model": "6425816166139cd037eeb1b2c43fe96114fcf7b5069812817df128b33506c4d5",
+            "model": "c72a38bf628ab9d287b18f4731d6fe510d0d312c329570312c28c780091ab427",
             "file": {
               "id": "art.8025a0689654c09577c330a5",
               "path": "content/authoring/districts/yanshan-tianhe.json.gz",
-              "sha256": "4612d376a859dd940c081089a61774caa6f22090e73cc94a9c7e5667fcbd254f",
-              "bytes": 14853
+              "sha256": "d37dd89cff64089c667a101068adb9591e86c907017c04b849db92fde3c33792",
+              "bytes": 16494
             }
           }
         ],
-        "triangles": 484172,
-        "instances": 22,
+        "triangles": 601588,
+        "instances": 38,
         "finishes": [],
         "art": false,
         "loading": "regional",
@@ -8914,8 +8963,8 @@
         {
           "path": "public/campus/tianhe.bin.gz",
           "id": "art.b6617287879b4918da467058",
-          "bytes": 16481,
-          "sha256": "64ec09c6a9ac5059bcc6e381b4701d2c2631caee07cef8dd653ea4b598a55a3d"
+          "bytes": 15765,
+          "sha256": "d4e1ef4168b03b5d95eea693b02a8bed01f85c4f3cd253ff27558bc29d17a84c"
         }
       ]
     },
@@ -8947,12 +8996,173 @@
         {
           "path": "public/campus/overflight.bin.gz",
           "id": "art.efa210afdcf9681aac71d2bf",
-          "bytes": 2845320,
-          "sha256": "bcf24df5fdbaca20a27f8867db533545c2cedbfc7c85f85ceddbfbd53a95ccf7"
+          "bytes": 2814751,
+          "sha256": "d16e001c9991517d8858522254c64228910e7ebd37a58a42199257b7dd9da9a5"
         }
       ],
       "detail": {
         "recipe": "scripts/inspection/sitefit/overflight.py"
+      }
+    },
+    {
+      "kind": "flight",
+      "id": "flight.sector--8-324",
+      "name": "主球场 · 附近航拍",
+      "hosts": [
+        "arena.point.court",
+        "arena.point.east",
+        "arena.point.lobby",
+        "arena.point.north",
+        "arena.point.plaza",
+        "arena.point.west",
+        "arena.point.westWalk",
+        "errand.steps",
+        "garden.east",
+        "garden.gate",
+        "garden.guide",
+        "garden.hall",
+        "garden.stairs",
+        "meet.court",
+        "park.north",
+        "park.plaza",
+        "park.porch",
+        "park.walk",
+        "sport.bird.4"
+      ],
+      "assets": [],
+      "files": [
+        {
+          "path": "public/campus/flight/sector--8-324.bin.gz",
+          "id": "art.f2d90b96eea5bbe427b1a9e7",
+          "bytes": 724331,
+          "sha256": "b216a031d51d6341db69ee6946c823185c587a368529251883bbdbf01f1044de"
+        }
+      ],
+      "uses": [
+        {
+          "id": "arena.point.court",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "arena.point.east",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "arena.point.lobby",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "arena.point.north",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "arena.point.plaza",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "arena.point.west",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "arena.point.westWalk",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "errand.steps",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "garden.east",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "garden.gate",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "garden.guide",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "garden.hall",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "garden.stairs",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "meet.court",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "park.north",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "park.plaza",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "park.porch",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "park.walk",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "sport.bird.4",
+          "count": 1,
+          "unit": "anchor"
+        }
+      ],
+      "detail": {
+        "box": [
+          -8,
+          324,
+          316,
+          652
+        ],
+        "places": [
+          "主球场",
+          "东侧罚球线",
+          "北门大厅",
+          "竞赛馆北门",
+          "西北广场",
+          "西侧罚球线",
+          "树伞步道",
+          "体育馆 · 阿禾等餐处",
+          "林风亭 · 东侧步道",
+          "树木园 · 正门",
+          "树木园 · 全景导览",
+          "林风亭 · 亭心",
+          "林风亭 · 白石阶",
+          "西侧罚球线 · 场边",
+          "北门停车点",
+          "广场停车点",
+          "骑楼外",
+          "西廊外",
+          "四楼羽毛球馆 · 4 号场"
+        ]
       }
     },
     {
@@ -8985,8 +9195,8 @@
         {
           "path": "public/campus/flight/sector--1252--564.bin.gz",
           "id": "art.f8a4611368fb6ee5b21a2aa9",
-          "bytes": 913383,
-          "sha256": "454f7e1b4803a7a9bbfa8b241042289cb7556083d711402be68e7cffb8ce52f2"
+          "bytes": 911302,
+          "sha256": "e763ca9079bf2fbff4867c70ff57e19f3db3fd3ad991f5e81ab4a70b57dcca22"
         }
       ],
       "uses": [
@@ -9118,160 +9328,6 @@
     },
     {
       "kind": "flight",
-      "id": "flight.sector--8-324",
-      "name": "主球场 · 附近航拍",
-      "hosts": [
-        "arena.point.court",
-        "arena.point.east",
-        "arena.point.lobby",
-        "arena.point.north",
-        "arena.point.plaza",
-        "arena.point.west",
-        "arena.point.westWalk",
-        "errand.steps",
-        "garden.east",
-        "garden.gate",
-        "garden.guide",
-        "garden.hall",
-        "garden.stairs",
-        "meet.court",
-        "park.north",
-        "park.plaza",
-        "park.porch",
-        "park.walk"
-      ],
-      "assets": [],
-      "files": [
-        {
-          "path": "public/campus/flight/sector--8-324.bin.gz",
-          "id": "art.f2d90b96eea5bbe427b1a9e7",
-          "bytes": 621777,
-          "sha256": "94cab86d3aa268b705e18b6dbb505626b8d9801b24bafb959db7107a31ca7970"
-        }
-      ],
-      "uses": [
-        {
-          "id": "arena.point.court",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "arena.point.east",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "arena.point.lobby",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "arena.point.north",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "arena.point.plaza",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "arena.point.west",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "arena.point.westWalk",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "errand.steps",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "garden.east",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "garden.gate",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "garden.guide",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "garden.hall",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "garden.stairs",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "meet.court",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "park.north",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "park.plaza",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "park.porch",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "park.walk",
-          "count": 1,
-          "unit": "anchor"
-        }
-      ],
-      "detail": {
-        "box": [
-          -8,
-          324,
-          268,
-          652
-        ],
-        "places": [
-          "主球场",
-          "东侧罚球线",
-          "北门大厅",
-          "竞赛馆北门",
-          "西北广场",
-          "西侧罚球线",
-          "树伞步道",
-          "体育馆 · 阿禾等餐处",
-          "林风亭 · 东侧步道",
-          "树木园 · 正门",
-          "树木园 · 全景导览",
-          "林风亭 · 亭心",
-          "林风亭 · 白石阶",
-          "西侧罚球线 · 场边",
-          "北门停车点",
-          "广场停车点",
-          "骑楼外",
-          "西廊外"
-        ]
-      }
-    },
-    {
-      "kind": "flight",
       "id": "flight.sector-668-352",
       "name": "泰山 · 紫荆路 · 附近航拍",
       "hosts": [
@@ -9298,8 +9354,8 @@
         {
           "path": "public/campus/flight/sector-668-352.bin.gz",
           "id": "art.2f1828974404bb82ea272c22",
-          "bytes": 750820,
-          "sha256": "ad3b470ce66faff2b690252839f8ae8bcb366c064ab67a9667448218c9a8b10b"
+          "bytes": 748797,
+          "sha256": "e5e1371e7ab080398faefb02895151c164c6e4fcf0f108ba97937a2b77b17824"
         }
       ],
       "uses": [
@@ -9445,8 +9501,8 @@
         {
           "path": "public/campus/flight/sector-708--432.bin.gz",
           "id": "art.fda9975afe4b069769aa374b",
-          "bytes": 692318,
-          "sha256": "e0a3f51a65b2055b4c1666f18346050e6c4d6a3ce5dd2b4f17faa03353643fb4"
+          "bytes": 690556,
+          "sha256": "2cefd2f0f2caecbc0e808950780376995b591aa48db7e2ba2f9dfd8093c2fcf8"
         }
       ],
       "uses": [
@@ -9590,8 +9646,8 @@
         {
           "path": "public/campus/flight/sector-784--308.bin.gz",
           "id": "art.95217fda47d05d25dc77b27e",
-          "bytes": 694831,
-          "sha256": "112631e5f8a49d0d3b9509879466e2224e6a6c6be24a80e3370256b9d33ebc1e"
+          "bytes": 693877,
+          "sha256": "90a474bb429eae94e2957ca200a5e9c921feb6548b8e687c06309b71c01340c6"
         }
       ],
       "uses": [
@@ -9718,8 +9774,8 @@
         {
           "path": "public/campus/flight/sector--504-280.bin.gz",
           "id": "art.9380685bd51baa4fadff89aa",
-          "bytes": 683376,
-          "sha256": "862b8c05d4db4feb649cf6f6efae2c5cae7fffaa971be98bba7784766594f6be"
+          "bytes": 682556,
+          "sha256": "405792c24a520f0acb8cc5cd150add5752bb820f4d9b23bb4a8c68a5ce772e65"
         }
       ],
       "uses": [
@@ -9815,8 +9871,8 @@
         {
           "path": "public/campus/flight/sector-508-296.bin.gz",
           "id": "art.d69bc7cfd8e72b0f0f0d559a",
-          "bytes": 631923,
-          "sha256": "156e8b066d1ceb41154a60c830fbf3cdc6b93d5ada0d9d675dec218cfaef5d2a"
+          "bytes": 630969,
+          "sha256": "b749c4521f3ba65a7e67c7fd673af476bec95af17ef012eeb3a0c7c0c0fa668a"
         }
       ],
       "uses": [
@@ -9905,8 +9961,8 @@
         {
           "path": "public/campus/flight/sector--644--60.bin.gz",
           "id": "art.9b3828910021b11f3fbf865c",
-          "bytes": 624580,
-          "sha256": "80ffb38aa48533f95798db5992e9b89fdb43e8f10f31aea667065bb0f4186ac0"
+          "bytes": 622488,
+          "sha256": "d0da27ce5542c35ad15b1283f56a0e662db1c243e8fc0a4163bdfa5d23737b16"
         }
       ],
       "uses": [
@@ -9988,8 +10044,8 @@
         {
           "path": "public/campus/flight/sector--908--272.bin.gz",
           "id": "art.a989079d709ffe5a1a4c8b2e",
-          "bytes": 758584,
-          "sha256": "bd3ce8b3c9085464f93b5368ce602e3185cb7355db6235e3eb8669dcc5fa503c"
+          "bytes": 755676,
+          "sha256": "49cd579f06266ca3930eaf411b3b1d09cf1bbe29a5a7c111d2267fafc48e72f3"
         }
       ],
       "uses": [
@@ -10065,8 +10121,8 @@
         {
           "path": "public/campus/flight/sector--316-116.bin.gz",
           "id": "art.43133627d1091d22030e79dc",
-          "bytes": 573219,
-          "sha256": "cecfd381a19395b1610d9d1da4ab68d163e29d4bb384969667240cda1619191d"
+          "bytes": 570775,
+          "sha256": "4869907335dc74c87982a7de938d159fc7be542d4dc76cc8de9847fe6a2067a8"
         }
       ],
       "uses": [
@@ -10141,8 +10197,8 @@
         {
           "path": "public/campus/flight/sector-852-548.bin.gz",
           "id": "art.34cab8111b71f21364b30e98",
-          "bytes": 595542,
-          "sha256": "f78ac42f52f772175f96fc5e1b25108e5d8398c0c5bcebb8e8cfaf105e8cf60f"
+          "bytes": 593959,
+          "sha256": "87040d02729845d73b73db2eba82bad724318edb7f851d48cb63e462bb48951a"
         }
       ],
       "uses": [
@@ -10210,8 +10266,8 @@
         {
           "path": "public/campus/flight/sector--404--792.bin.gz",
           "id": "art.b6dbac431f044b750620e5f0",
-          "bytes": 630565,
-          "sha256": "fe76eccac901a29edc53de8c1d1d33078b1536d20be01740939085a1790517aa"
+          "bytes": 628899,
+          "sha256": "2decb51b71beab6c11ec02186fe3d36b49a24692aed4a1532f1efe7138e77af0"
         }
       ],
       "uses": [
@@ -10259,6 +10315,69 @@
     },
     {
       "kind": "flight",
+      "id": "flight.sector--632--680",
+      "name": "天河区国家档案馆 · 紫薇路 · 附近航拍",
+      "hosts": [
+        "district.tianhe.arrival",
+        "district.tianhe.family",
+        "district.tianhe.gallery",
+        "district.tianhe.kapok",
+        "district.tianhe.lobby"
+      ],
+      "assets": [],
+      "files": [
+        {
+          "path": "public/campus/flight/sector--632--680.bin.gz",
+          "id": "art.e868d545b65844537925e979",
+          "bytes": 475953,
+          "sha256": "18bf2c890109db482c4a50eed5769e3d4d3ccc8f03617a73a6cf2187357a4b49"
+        }
+      ],
+      "uses": [
+        {
+          "id": "district.tianhe.arrival",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.tianhe.family",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.tianhe.gallery",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.tianhe.kapok",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.tianhe.lobby",
+          "count": 1,
+          "unit": "anchor"
+        }
+      ],
+      "detail": {
+        "box": [
+          -632,
+          -680,
+          -420,
+          -424
+        ],
+        "places": [
+          "天河区国家档案馆 · 紫薇路",
+          "天河区国家档案馆 · 二楼家风展",
+          "天河区国家档案馆 · 二楼粤港抗战史实展",
+          "天河区国家档案馆 · 二楼红棉美术展",
+          "天河区国家档案馆 · 查阅大厅"
+        ]
+      }
+    },
+    {
+      "kind": "flight",
       "id": "flight.sector--612-188",
       "name": "行政楼花径 · 附近航拍",
       "hosts": [
@@ -10272,8 +10391,8 @@
         {
           "path": "public/campus/flight/sector--612-188.bin.gz",
           "id": "art.ca4f59bc58f5e1d6c58dbe18",
-          "bytes": 553104,
-          "sha256": "e6a3df7c357694e4e96de420584eba6ab3f74a250aa33df7208ecd9dd05a7caa"
+          "bytes": 553571,
+          "sha256": "6e3961367a3c03df934d2cdc40614e82acbbedbd4d84750054491090c35d3d34"
         }
       ],
       "uses": [
@@ -10328,8 +10447,8 @@
         {
           "path": "public/campus/flight/sector--596--196.bin.gz",
           "id": "art.3d272144ae7aa123628710ec",
-          "bytes": 502589,
-          "sha256": "3abf8924af05ea73f42e530fb5d72230a551ab98811f3c392270ba4eca5365db"
+          "bytes": 500795,
+          "sha256": "0b3f3998d6fd7f2e7ac4d5fc9a657833f46779bd45035694209763d1d8e58a56"
         }
       ],
       "uses": [
@@ -10384,8 +10503,8 @@
         {
           "path": "public/campus/flight/sector-464-200.bin.gz",
           "id": "art.cc04a6ba79b498047f8fcf52",
-          "bytes": 481100,
-          "sha256": "e47d239318876235e5f31ae520b644d78c200794cf2e6030804eceff3a031bf6"
+          "bytes": 481377,
+          "sha256": "0c705e45a35887e0063be6d276f7c618197203e1519fdf85853e4b8d11329fc6"
         }
       ],
       "uses": [
@@ -10440,8 +10559,8 @@
         {
           "path": "public/campus/flight/sector--1508--392.bin.gz",
           "id": "art.60b81d7ed9d4ed87a7868b13",
-          "bytes": 724626,
-          "sha256": "04fdf52b83320f3217cf1bd6226ffb209ae302e01c028516a36840c74267368f"
+          "bytes": 723616,
+          "sha256": "2788b3c4b0356b42bef8073cdda40cb8af4e0953b59edb7291237a8fc163f5e0"
         }
       ],
       "uses": [
@@ -10495,8 +10614,8 @@
         {
           "path": "public/campus/flight/sector--216-192.bin.gz",
           "id": "art.b51065d3919ffc3c92670ef4",
-          "bytes": 385448,
-          "sha256": "f6a6c806bf2accf3913ee5cf79852b575663d84b6038b00945d45c82f14500f7"
+          "bytes": 383713,
+          "sha256": "bd59daec5cb43881fa71f40a3bd0d996d7bf5dc97b41797969a7a8eb4e22f84c"
         }
       ],
       "uses": [
@@ -10544,8 +10663,8 @@
         {
           "path": "public/campus/flight/sector--1100--424.bin.gz",
           "id": "art.f65db9e8acd94e4b9a6a2177",
-          "bytes": 810841,
-          "sha256": "ec2bb4223fbf0fa4cbaa0db17b81f4b87d2199f4c24cfbabd3fa491407909d0f"
+          "bytes": 808335,
+          "sha256": "f603e48024e323bc20471bd3abd79881bfa0caec3ac6be1939d4dab739689745"
         }
       ],
       "uses": [
@@ -10593,8 +10712,8 @@
         {
           "path": "public/campus/flight/sector--816-60.bin.gz",
           "id": "art.ed4f3c3db270fd0031cef463",
-          "bytes": 394550,
-          "sha256": "cd45b0abc25f7a0a53419efd349161010d92381aa97b3686f8c6d244f17e067c"
+          "bytes": 392755,
+          "sha256": "0ed4d0fd181748a4588897bb99b06eef14a48da362593bda480b53472c5bec78"
         }
       ],
       "uses": [
@@ -10642,8 +10761,8 @@
         {
           "path": "public/campus/flight/sector-900-396.bin.gz",
           "id": "art.b46cf8c8709e6dc100ffe323",
-          "bytes": 318409,
-          "sha256": "f00a6267c23346dbd0aedff79af2cd04bc77f36704440ebe90412074639ae891"
+          "bytes": 317490,
+          "sha256": "78a5504b4bde4c19fd91dc1150865eb7889f489c4fd57e71b479b6dc8868286e"
         }
       ],
       "uses": [
@@ -10691,8 +10810,8 @@
         {
           "path": "public/campus/flight/sector--1332--532.bin.gz",
           "id": "art.8e1a8bdec8cb2b71bf9761fe",
-          "bytes": 504489,
-          "sha256": "d9d702c830c0c4e8e68ee3406f1bc19d87ff739a74d23dae3a23d653cc2947ab"
+          "bytes": 503862,
+          "sha256": "084241d4454eb2bc6431b86aa1897b3fc5e824f924a909dca260965133707e92"
         }
       ],
       "uses": [
@@ -10740,8 +10859,8 @@
         {
           "path": "public/campus/flight/sector--652--856.bin.gz",
           "id": "art.48beb9ab0872289a5583c38d",
-          "bytes": 442269,
-          "sha256": "a6268c45bcda02e5629aab5127c50226a3b3683c727104f83aa1a531ed60827e"
+          "bytes": 441215,
+          "sha256": "651455f73b80d0fc969b4ec6395d2f897be2b48691aff04a1264fe8081bcc636"
         }
       ],
       "uses": [
@@ -10777,55 +10896,6 @@
     },
     {
       "kind": "flight",
-      "id": "flight.sector--632--680",
-      "name": "天河区国家档案馆 · 紫薇路 · 附近航拍",
-      "hosts": [
-        "district.tianhe.arrival",
-        "district.tianhe.gallery",
-        "district.tianhe.lobby"
-      ],
-      "assets": [],
-      "files": [
-        {
-          "path": "public/campus/flight/sector--632--680.bin.gz",
-          "id": "art.e868d545b65844537925e979",
-          "bytes": 477359,
-          "sha256": "cd2dabce6c9e15ab6e4a9ed779fcae52e53de373d65e1c5be6763cc599daf233"
-        }
-      ],
-      "uses": [
-        {
-          "id": "district.tianhe.arrival",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "district.tianhe.gallery",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "district.tianhe.lobby",
-          "count": 1,
-          "unit": "anchor"
-        }
-      ],
-      "detail": {
-        "box": [
-          -632,
-          -680,
-          -420,
-          -424
-        ],
-        "places": [
-          "天河区国家档案馆 · 紫薇路",
-          "天河区国家档案馆 · 二楼展厅",
-          "天河区国家档案馆 · 查阅大厅"
-        ]
-      }
-    },
-    {
-      "kind": "flight",
       "id": "flight.sector--1372--780",
       "name": "华山西门 · 校外侧 · 附近航拍",
       "hosts": [
@@ -10838,8 +10908,8 @@
         {
           "path": "public/campus/flight/sector--1372--780.bin.gz",
           "id": "art.9cd1912890a805d314cfccc0",
-          "bytes": 298204,
-          "sha256": "88a1023cd346a2d130eaf2f1719b6dc09f1eca33ca85aa7f04d5df71302114e2"
+          "bytes": 298057,
+          "sha256": "efdaf71b2161b54912fde63e5edba0391a80a51d17b08a5c450d061c9f802533"
         }
       ],
       "uses": [
@@ -10886,8 +10956,8 @@
         {
           "path": "public/campus/flight/sector--288-452.bin.gz",
           "id": "art.46d453c99e75c7a868be6abe",
-          "bytes": 560448,
-          "sha256": "41bb20dbd41a162c2203a228d07d768ae8b93f1c97bd930e1a53adebadbf97bf"
+          "bytes": 558521,
+          "sha256": "b8dbc5a3483640eb1c2caf052d5ae0e6e2dad9d881c437e8bb65018d6c10a4fc"
         }
       ],
       "uses": [
@@ -10928,8 +10998,8 @@
         {
           "path": "public/campus/flight/sector--456--4.bin.gz",
           "id": "art.03e7f06960d3e8117d3de860",
-          "bytes": 463859,
-          "sha256": "6b97230169d4da4ede456f60c75184401e46c8e35775548d5305ed08734b8172"
+          "bytes": 462188,
+          "sha256": "f4c9b777081e4bb063adfa00e197ba6715131d46edf6a84c238a2dff7e2e0bda"
         }
       ],
       "uses": [
@@ -10970,8 +11040,8 @@
         {
           "path": "public/campus/flight/sector-924--488.bin.gz",
           "id": "art.2dbde4f2e79e4291dbcbdca5",
-          "bytes": 356814,
-          "sha256": "1fdb7925509246df96d8bc5737d4e192210c9101dd1c657bde5ac1fd66c205d7"
+          "bytes": 355806,
+          "sha256": "eccdca562989d49748141ce46b050eb2cddeb5b6f64a9b19c2af4c45cee42019"
         }
       ],
       "uses": [
@@ -11012,8 +11082,8 @@
         {
           "path": "public/campus/flight/sector--932-104.bin.gz",
           "id": "art.6081c21f255c962948817f04",
-          "bytes": 304522,
-          "sha256": "d47d60fbc8c0685cfa24dc44099436b93e6d6352ec94c761ff1a1891f690cec3"
+          "bytes": 303853,
+          "sha256": "affa836f5f5f7cfbefaa5b184c652ba536d716030acdd5549ab24707d65aa49c"
         }
       ],
       "uses": [
@@ -11054,8 +11124,8 @@
         {
           "path": "public/campus/flight/sector-908--600.bin.gz",
           "id": "art.92ebb8e9282342f7c0a54e2a",
-          "bytes": 443083,
-          "sha256": "4f67fe44e822839113c2affcbe47fb1834c1dc1f27e838b8bc20b6397d6368d4"
+          "bytes": 441886,
+          "sha256": "b4548d4e3793395394cf00ea80a93fdbb482e5d8778cb153ca6e7f31ab5b7b09"
         }
       ],
       "uses": [
@@ -11096,8 +11166,8 @@
         {
           "path": "public/campus/flight/sector-160-384.bin.gz",
           "id": "art.46471e77100ab502e102040d",
-          "bytes": 345463,
-          "sha256": "55d3a8b1b5235bece6a08381633776e0989ceefed9743c5ca83a886f070de736"
+          "bytes": 344211,
+          "sha256": "a9cc39ccb33cb543f867ff268a60c75d92ffb9d917cabf1379a0dfe80980fef4"
         }
       ],
       "uses": [
@@ -11138,8 +11208,8 @@
         {
           "path": "public/campus/flight/sector-872--396.bin.gz",
           "id": "art.026c64a3725fec4fb9710eb2",
-          "bytes": 418724,
-          "sha256": "68b4b4b926439afa9bb27ce83f1c8efa584469572a1d428161cbd66fcaf8afbc"
+          "bytes": 417558,
+          "sha256": "d00901b815172c1e1d7d0dbd5217a7b55839e2b0a90c5ddb3b57e54df389e469"
         }
       ],
       "uses": [
@@ -11180,8 +11250,8 @@
         {
           "path": "public/campus/flight/sector--1268--164.bin.gz",
           "id": "art.a955394b511744d4551118c4",
-          "bytes": 450836,
-          "sha256": "9186e17ef037ee49b22aebb8f0a71f71dfb716d6c83c6c6ebfc4a1c8ce62e02a"
+          "bytes": 449427,
+          "sha256": "3e60608cbba44ef8c03745570a7e8282ba6386246311a334607a7851faabbfa5"
         }
       ],
       "uses": [
@@ -11221,8 +11291,8 @@
         {
           "path": "public/campus/flight/sector-1208--476.bin.gz",
           "id": "art.54ff7eb7a27f6525e1b791d3",
-          "bytes": 300899,
-          "sha256": "75561310aefa9f40e5d38600b335a2ffec438284452258b818291a5b28edc912"
+          "bytes": 299893,
+          "sha256": "37ce13c9f5388cb6b1b35fb72e08e35fbfac4ff1fa955b5cd10e6df16d45fdb8"
         }
       ],
       "uses": [
@@ -11256,8 +11326,8 @@
         {
           "path": "public/campus/flight/sector--1472--240.bin.gz",
           "id": "art.a773e230377363f8d4cd0939",
-          "bytes": 340105,
-          "sha256": "ecf98c3e7c994c213018fa748c09f9f6eb97a9d73e36330ee81e61f84d1a81c3"
+          "bytes": 339526,
+          "sha256": "bf5368a6e97d89f44a6810864d267c2ae6e932993b856acae8fd1e7f21aa3b55"
         }
       ],
       "uses": [
@@ -11291,8 +11361,8 @@
         {
           "path": "public/campus/flight/sector--624--404.bin.gz",
           "id": "art.dca9dd54d192ac688dfdfd47",
-          "bytes": 312149,
-          "sha256": "40198dd0ffc3f0fd4d77c9db6caa6570b97629ae57c04dab38044cc1dc5bfe8d"
+          "bytes": 310845,
+          "sha256": "21a4346531ad3559e13bb4ab1d1dd5602a6471603842fbab67a64da8f4d10fbc"
         }
       ],
       "uses": [
@@ -11326,8 +11396,8 @@
         {
           "path": "public/campus/flight/sector--1056--80.bin.gz",
           "id": "art.ea54d6f83846af1926a6399e",
-          "bytes": 367633,
-          "sha256": "e5c9676c77985eaad56ef8d2a51035155778e36a94281b45bc33061657011691"
+          "bytes": 366384,
+          "sha256": "3c3c3a882db3a84f856ef41315eeb3a5ed182ffaa349a1f56d6ababb7d195347"
         }
       ],
       "uses": [
@@ -11361,8 +11431,8 @@
         {
           "path": "public/campus/flight/sector-1096--568.bin.gz",
           "id": "art.0809c158a20c63292f3f0a9c",
-          "bytes": 290533,
-          "sha256": "1261172a9507358425c994bbde55f81589f8ded671375399a2c6bf0cb5d43bbb"
+          "bytes": 289842,
+          "sha256": "1ae6511ee392b2bddca718845448405e4b3b99571a7783975d62b6453f674bf5"
         }
       ],
       "uses": [
@@ -11396,8 +11466,8 @@
         {
           "path": "public/campus/flight/sector--112-396.bin.gz",
           "id": "art.83132150a1d2f238080c8857",
-          "bytes": 252007,
-          "sha256": "b8e2435e7a2e9644294a918038c2e4f6106f84eb52032db4cd8e340b101e53f2"
+          "bytes": 251351,
+          "sha256": "501e8f0888924b471acff457dd273a22861632c9a2caaed512e81d26bdbd4c58"
         }
       ],
       "uses": [
@@ -11431,8 +11501,8 @@
         {
           "path": "public/campus/flight/sector-1132--724.bin.gz",
           "id": "art.ed62b46ad68c24c5400e6d72",
-          "bytes": 328442,
-          "sha256": "3f1925d11c67132c1376a55d925e657e6e19a41649b129ef6852cc338a0fd1ce"
+          "bytes": 327493,
+          "sha256": "c57c8e844c4a5a93e9e1f7729262ea72212c69ebfb4d3a2c185bef3836b642b3"
         }
       ],
       "uses": [
@@ -11466,8 +11536,8 @@
         {
           "path": "public/campus/flight/sector--348-300.bin.gz",
           "id": "art.0d4a9ce6094de120f78d6842",
-          "bytes": 381784,
-          "sha256": "01d69e039afa2fa2436995c54081705a2880263a5bf8c222603833cafe6dffd8"
+          "bytes": 379093,
+          "sha256": "92f9b0758184ee5df20babebefe4b02535d97ce7d379a19016f40ea26edacabf"
         }
       ],
       "uses": [
@@ -11501,8 +11571,8 @@
         {
           "path": "public/campus/flight/sector--788-396.bin.gz",
           "id": "art.bbabdfef0c467690a0e5b4bf",
-          "bytes": 257237,
-          "sha256": "c92aefaf45c6711a73e7ae1d134c6c2c9d2ae097108ddd5c6f93bf08d1a54dc0"
+          "bytes": 256793,
+          "sha256": "8eb90a712ed7d5bf160b5fc219cd3a194072af2c55a1700558c50ac4786dcef4"
         }
       ],
       "uses": [
@@ -11536,8 +11606,8 @@
         {
           "path": "public/campus/flight/sector--1272--288.bin.gz",
           "id": "art.8557524b26c1baa2c38782b9",
-          "bytes": 412523,
-          "sha256": "b47881b21a2932d7235af9606334c05596e226749ba58b5ecb3e1a36ab6e8987"
+          "bytes": 411027,
+          "sha256": "4480e36044f0d9dc00e02ba69027010efa911cdc74bf592e14f079eb4528e9e3"
         }
       ],
       "uses": [
@@ -11571,8 +11641,8 @@
         {
           "path": "public/campus/flight/sector--704-244.bin.gz",
           "id": "art.a88a9aba7f10107f55c569f1",
-          "bytes": 324419,
-          "sha256": "4a03e75d381038822e9276c0a27cff4e9ab707c13bf5a6c74a1ed387674aa3fd"
+          "bytes": 323003,
+          "sha256": "4e54df70b83739cff9cae8df73dc31033eba1dd98cf88e7dea99caf0a689484a"
         }
       ],
       "uses": [
@@ -11606,8 +11676,8 @@
         {
           "path": "public/campus/flight/sector-956-564.bin.gz",
           "id": "art.33df093e2ee2a717cb6304d5",
-          "bytes": 322554,
-          "sha256": "1949ba1b8b03b708018a35c5dc7551c48e56ad09d7961366b467cb8460fe7615"
+          "bytes": 321589,
+          "sha256": "b2fc5a6ceb5a817a25732556032e7bef1cab2c23052e82bd6ea00d243c723a68"
         }
       ],
       "uses": [
@@ -11641,8 +11711,8 @@
         {
           "path": "public/campus/flight/sector--504-208.bin.gz",
           "id": "art.6266389a2114b823d4cf7f87",
-          "bytes": 313268,
-          "sha256": "10be1dbbf55617aef89027c53e69033a631e3ade55cca072c5c35055ec05feb5"
+          "bytes": 313669,
+          "sha256": "ccc7056343f3651d61ac0595faaa5566ad87b0e8ef5b14dbb09a0b18b6276ba7"
         }
       ],
       "uses": [
@@ -11676,8 +11746,8 @@
         {
           "path": "public/campus/flight/sector-816-376.bin.gz",
           "id": "art.bb5fbc1158d4c8bd81050b15",
-          "bytes": 326482,
-          "sha256": "0be39c60bdb1bc9d927d2122b1d977134685d8fc22c6d89f8e9075ae3547249e"
+          "bytes": 325408,
+          "sha256": "7c79f6a1038b7d1642e386a99559215405d285ea9b661d552205bce4b8a9875c"
         }
       ],
       "uses": [

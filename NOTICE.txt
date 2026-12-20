@@ -1,3 +1,26 @@
+/*! Official GitHub mark, https://github.com/primer/octicons/blob/main/icons/mark-github-24.svg
+MIT License
+
+Copyright (c) 2026 GitHub Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. */
+
 Bundled license information:
 
 three/build/three.core.js:
@@ -24,6 +47,7 @@ lucide/dist/esm/icons/bookmark.js:
 lucide/dist/esm/icons/box.js:
 lucide/dist/esm/icons/bus.js:
 lucide/dist/esm/icons/camera.js:
+lucide/dist/esm/icons/camera-off.js:
 lucide/dist/esm/icons/car-front.js:
 lucide/dist/esm/icons/chart-no-axes-combined.js:
 lucide/dist/esm/icons/check.js:
@@ -35,6 +59,7 @@ lucide/dist/esm/icons/circle-dot.js:
 lucide/dist/esm/icons/circle-parking.js:
 lucide/dist/esm/icons/circle-pause.js:
 lucide/dist/esm/icons/circle-stop.js:
+lucide/dist/esm/icons/clapperboard.js:
 lucide/dist/esm/icons/cloud-fog.js:
 lucide/dist/esm/icons/cloud-rain.js:
 lucide/dist/esm/icons/cloud-sun.js:
@@ -55,9 +80,12 @@ lucide/dist/esm/icons/folder-clock.js:
 lucide/dist/esm/icons/folder-open.js:
 lucide/dist/esm/icons/footprints.js:
 lucide/dist/esm/icons/gamepad-2.js:
+lucide/dist/esm/icons/github.js:
 lucide/dist/esm/icons/hand-grab.js:
 lucide/dist/esm/icons/hand.js:
+lucide/dist/esm/icons/heart.js:
 lucide/dist/esm/icons/history.js:
+lucide/dist/esm/icons/image.js:
 lucide/dist/esm/icons/info.js:
 lucide/dist/esm/icons/keyboard.js:
 lucide/dist/esm/icons/laptop.js:
@@ -80,8 +108,10 @@ lucide/dist/esm/icons/mouse-pointer-2.js:
 lucide/dist/esm/icons/mouse.js:
 lucide/dist/esm/icons/move-3d.js:
 lucide/dist/esm/icons/navigation.js:
+lucide/dist/esm/icons/package-open.js:
 lucide/dist/esm/icons/package.js:
 lucide/dist/esm/icons/pause.js:
+lucide/dist/esm/icons/phone-call.js:
 lucide/dist/esm/icons/play.js:
 lucide/dist/esm/icons/radio.js:
 lucide/dist/esm/icons/rotate-3d.js:
@@ -96,7 +126,9 @@ lucide/dist/esm/icons/send.js:
 lucide/dist/esm/icons/settings.js:
 lucide/dist/esm/icons/share-2.js:
 lucide/dist/esm/icons/shirt.js:
+lucide/dist/esm/icons/shopping-bag.js:
 lucide/dist/esm/icons/shopping-cart.js:
+lucide/dist/esm/icons/shuffle.js:
 lucide/dist/esm/icons/sliders-horizontal.js:
 lucide/dist/esm/icons/smartphone.js:
 lucide/dist/esm/icons/sun-medium.js:
@@ -881,6 +913,10 @@ The data used in this project was obtained from mocap.cs.cmu.edu. The database w
 
 [音效索引](../content/audio/index.json)记录使用豆包音频模型生成的原片摘要与游戏切片。随游戏提供处理后的音效、切片脚本及音库构建工具。生成素材不适用程序的 MIT 许可。
 
+## 手机与衣柜
+
+[手机图集](handset/README.md)使用 Gemini Nano Banana 3 辅助生成并由本项目排版处理，保留独立美术来源，程序的 MIT 许可不覆盖该生成图集。GitHub 标志来自 Octicons，出处与 MIT 声明见 [appMarks.ts](../src/ui/appMarks.ts)。壁纸、手机外壳、帽子与发饰为引擎程序绘制和建模，玩家拍摄的自选壁纸只保存在本地。
+
 
 ## 五山人物工坊
 
@@ -1223,7 +1259,7 @@ For these and/or other purposes and motivations, and without any expectation of 
   "adaptation": "Wushan, 2026-12-20. Blender 5.2.2 LTS. Vehicle from PR #35 (STHeiti Medium, Songti). Unchanged station from PR #29. No font files, illustrative street, private references or external resources.",
   "packing": "node scripts/inspection/shuttle76.mjs <Blender output> <empty destination> <report.json> --bus-only",
   "geometry": "Rotate the separate authored exports 180° around Y. Preserve metres, pivot points, individual rolling wheels and steering. The near vehicle retains the complete geometry. Simplified geometry is used at a distance.",
-  "simulation": "975 kg, 8.333 m/s, single-speed 9:1 drivetrain and suspension are gameplay estimates. Seat contacts follow the original anchors. Approach 12 cm wider for capsule clearance. The right-side steps carry the passengers. Rear bench faces backward. No scheduled service or real payments.",
+  "simulation": "975 kg, 8.333 m/s, single-speed 9:1 drivetrain and suspension are gameplay estimates. Seat contacts follow the original anchors. Approach 12 cm wider for capsule clearance. The right-side steps carry the passengers. Rear bench faces backward. An NPC driver runs the loop independently of the player, using engine controls. No real payments.",
   "inputs": {
     "Zijing-04.glb": "054c5fc70dcb6651fb3984fba0b3e59aca841fa48773d5154b8ad277867ecebe",
     "Taishan-9.glb": "3ba0a5c941b4eabd06105af403c59f3d45714e8ae8fd4f02d6b584060b4c66d7"
