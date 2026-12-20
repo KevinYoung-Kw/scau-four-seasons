@@ -134,6 +134,7 @@ three/examples/jsm/libs/fflate.module.js:
 
 《游历五山》是一款由校园共建者制作的非官方漫游游戏。校名、校徽、题字及车辆与商铺标识归各自权利人。地形、楼高、门洞和通行条件为模型估计，不能用于现场导航。
 
+- 照相馆内页和纪念学生证使用华南农业大学官网的[绿色校徽与中英文校名标准组合](https://www.scau.edu.cn/_upload/tpl/06/94/1684/template1684/images/logo_green.svg)。封面以同一图形表现烫金，参考[校方识别系统](https://www.scau.edu.cn/xxbs_17923/list.htm)的本科学生证 B3-01。原图文件为 scau-logo-green.svg，权利归校方，未纳入引擎代码许可。照片、游戏昵称和 WS 角色编号仅供游戏纪念。
 - 引擎基线由 KevinYoung-Kw / wushan-engine 提供，版本 c83fb2f84d030c0d739aedb00710d91185a1ba60。保留原 Blender、Python 工具和可运行模型。竞赛馆历史修改可追溯到 4f5c5a8、b29a43f。
 - 校园、建筑、车辆、地形与网页数据来自 KevinYoung-Kw 及 scau-four-seasons 项目贡献者。原始来源、作者记录和各项许可见 https://github.com/KevinYoung-Kw/scau-four-seasons/tree/d6991615be2ba2b407329827e34f15ae2f6de513 。本版用原项目网页构建工具的读取逻辑解码 R74.4、R78 与 DS01 模型，转换坐标与基面、去除被替换的面、按距离层级分块、生成接触面、道路与树群。原始网页脚本适用 MIT。上游 Blender 建模脚本按各文件 SPDX 声明，含 GPL-3.0-only。许可证原文随附。未将源数据或第三方资产改授为引擎代码的许可。
 - Qiongkura 贡献华山 12、13 栋与内院、第三教学楼 V16 及西园饭堂 V11。yc5991 贡献综合体育馆，stlin256 贡献网页、场馆和共建检查。西园店招与灯箱按参考照片近似还原，素材说明见 https://github.com/KevinYoung-Kw/scau-four-seasons/blob/main/models/xiyuan/NOTICE.txt 。
