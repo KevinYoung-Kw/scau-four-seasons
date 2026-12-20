@@ -96,6 +96,7 @@ lucide/dist/esm/icons/send.js:
 lucide/dist/esm/icons/settings.js:
 lucide/dist/esm/icons/share-2.js:
 lucide/dist/esm/icons/shirt.js:
+lucide/dist/esm/icons/shopping-cart.js:
 lucide/dist/esm/icons/sliders-horizontal.js:
 lucide/dist/esm/icons/smartphone.js:
 lucide/dist/esm/icons/sun-medium.js:
@@ -132,6 +133,9 @@ lucide/dist/esm/lucide.js:
 - 地形参考 Ho, Yufeng 与 Hengl, Tom，OpenGeoHub，GEDTM30 v1.1 https://zenodo.org/records/15689805 （CC BY 4.0，https://creativecommons.org/licenses/by/4.0/ ），经截取、重采样、滤波及场地调整。
 - Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.
 - 原场景素材与建模依据见上游 src/campus/terrain74/CREDITS.md、models/README.md、web/README.md 和 docs/REBUILD.md。Poly Haven 素材为 CC0。主角原始网格来自 Mint 的 Young Man in White T-Shirt（CC0，https://mint.gg/free-3d-models/young-man-in-white-t-shirt ），在此基础上重做服装、蒙皮与动作，见 docs/avatar.md。
+- 2026-12-20 · endneverend 的启林南 37 栋科创展厅与计维工作室。首层开间、入口接坡与家具碰撞按游戏走查调整。GPL-3.0-only。https://github.com/KevinYoung-Kw/scau-four-seasons/tree/45a8cbecb489ef84a6ef76cdf3997adaf8854dcb/src/campus/addons/zhanguan
+- 2026-12-20 · Qiongkura 的燕山校医院。以门厅为基准，转向靠墙的三排候诊椅。院外采用原校园道路与绿化。GPL-3.0-only。https://github.com/KevinYoung-Kw/scau-four-seasons/tree/df46fc18465306ca588b6d9e591b033b94a7cf27/src/districts/yanshan/hospital
+- 2026-12-20 · FeiYi-od 的洪泽湖以北十二号楼、十三号楼。按两处门前台阶分别校正标高。GPL-3.0-only。https://github.com/KevinYoung-Kw/scau-four-seasons/tree/fc7ebc1462331d459c669218e26005a2281eb52f/models/hongze_north
 - Three.js、fflate 和 meshoptimizer 适用 MIT。Rapier 3D 与 JavaScript 绑定来自 Dimforge / Sébastien Crozet，适用 Apache-2.0。具体版本随 package-lock.json 固定。
 
 
@@ -832,6 +836,302 @@ may consider it more useful to permit linking proprietary applications with
 the library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.  But first, please read
 <https://www.gnu.org/licenses/why-not-lgpl.html>.
+
+
+# 五山人物与服装
+
+「初夏」的人物为项目设计的虚拟角色。岑阳、林澈、乔一的原画和替换装使用 ImageGen 辅助设计。角色网格、材质与原始绑定来自腾讯混元 HY 3D 和 HY Rigging 的项目生成任务。五山引擎将原始表面与权重重新配准，裁出可复用的头部、双手、下身和外衣。眼睑、视线与手部动作在运行时驱动。
+
+试衣间的环顾和招手使用项目通过 HY Motion 生成并重定向的动作。指路、谈话和部分校园手势使用 CMU 的人体动作数据。步行和蹲起由五山动作控制器合成。具体动作、原始 SHA-256 和署名见 art/takes、src/systems/clips/samples 和 docs/clip-import.md。
+
+The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
+原版学生基础网格使用 Mint 的 Young Man in White T-Shirt，来源与 CC0 记录见 docs/avatar.md。该记录仅对应原有基础资源。引擎代码许可不授予其他美术文件或动作的转载、转售与再许可权。使用这些资产时请保留来源和各自的生成、授权记录。
+
+## 校园购物车
+
+黑色钢丝网购物车由 FeiYi-od 设计，来源为 [校园购物车投稿 #26](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/26) 的 [建模源码](https://github.com/FeiYi-od/scau-four-seasons/blob/a917ce32c5ed279934b68af8b37f69671c7b819b/models/campus_cart/cart.py)。五山引擎于 2026 年 12 月 20 日将结构尺寸、弯管、网篮、脚轮剖面和材质整理为可编辑的 art/vehicles/campus-cart.json，按 GPL-3.0-only 提供，许可全文见同目录 GPL-3.0-only.txt。网页与离线版的来源说明收录许可全文及可编辑的 Campus-Cart JSON。场景和参考照片未随车体引入。
+
+前网下翻、侧栏张开和坐入车筐的演示机构为五山引擎在原作基础上的游戏交互改编。
+
+
+{
+  "asset": "Campus-Cart",
+  "source": "https://github.com/FeiYi-od/scau-four-seasons/blob/a917ce32c5ed279934b68af8b37f69671c7b819b/models/campus_cart/cart.py",
+  "contribution": "https://github.com/KevinYoung-Kw/scau-four-seasons/pull/26",
+  "author": "FeiYi-od",
+  "sourceGitBlob": "84a5d4889edd5747bc7534c5845e5f5db73b79c8",
+  "license": "GPL-3.0-only",
+  "adaptation": "Wushan, 2026-12-20. Editable dimensions and materials from the upstream model, grouped by common rigid motion. One caster profile for all four wheels. No scene or photograph.",
+  "units": "mm",
+  "forward": "+X",
+  "up": "+Z",
+  "origin": [
+    -23,
+    0,
+    0
+  ],
+  "handle": [
+    -425,
+    0,
+    923
+  ],
+  "gripOffset": 108,
+  "gripRadius": 15,
+  "hinge": [
+    -183,
+    0,
+    771
+  ],
+  "axle": [
+    -25,
+    0,
+    38
+  ],
+  "wheelRadius": 38,
+  "swivels": {
+    "FL": [
+      259,
+      141,
+      -13
+    ],
+    "FR": [
+      259,
+      -141,
+      -5
+    ],
+    "RL": [
+      -305,
+      199,
+      4
+    ],
+    "RR": [
+      -305,
+      -199,
+      12
+    ]
+  },
+  "surfaces": {
+    "Carbon": [
+      0.013,
+      0.016,
+      0.02,
+      0.285,
+      0.42
+    ],
+    "Wire": [
+      0.019,
+      0.022,
+      0.025,
+      0.255,
+      0.49
+    ],
+    "Chrome": [
+      0.6,
+      0.64,
+      0.68,
+      0.175,
+      1
+    ],
+    "Zinc": [
+      0.455,
+      0.478,
+      0.48,
+      0.265,
+      0.92
+    ],
+    "Rubber": [
+      0.01,
+      0.012,
+      0.015,
+      0.55,
+      0
+    ],
+    "Grip": [
+      0.023,
+      0.027,
+      0.031,
+      0.44,
+      0
+    ],
+    "Nylon": [
+      0.057,
+      0.064,
+      0.068,
+      0.345,
+      0.1
+    ],
+    "Gunmetal": [
+      0.073,
+      0.085,
+      0.093,
+      0.305,
+      0.78
+    ]
+  },
+  "body": [
+    {"kind":"tube","name":"Chassis","finish":"Carbon","radius":11.7,"n":32,"points":[[-305,-199,118],[294,-137,118],[294,137,118],[-305,199,118]],"corner":48,"bends":12},
+    {"kind":"tube","name":"Uprights","finish":"Carbon","radius":12.8,"n":32,"points":[[-305,-199,113],[-305,-199,205],[-61,-199,297],[-222,-199,923],[-355,-199,923]],"corner":52,"bends":14},
+    {"kind":"tube","name":"Uprights","finish":"Carbon","radius":9.5,"n":24,"points":[[-125,-199,531],[25,-177,531],[134,-160,532]],"corner":21,"bends":8},
+    {"kind":"tube","name":"Side plugs","finish":"Grip","radius":9.95,"n":32,"points":[[125,-161,531],[137,-159.5,531]]},
+    {"kind":"tube","name":"Side braces","finish":"Carbon","radius":5.5,"n":16,"points":[[-94,-199,423],[-24,-185,495],[55,-173,531]],"corner":17,"bends":8},
+    {"kind":"tube","name":"Shelf","finish":"Wire","radius":4,"n":16,"points":[[-222,-191,118],[-152,-163,147],[234,-123,147],[272,-140,118]],"corner":16,"bends":8},
+    {"kind":"tube","name":"Rail caps","finish":"Grip","radius":16.3,"n":32,"points":[[-332,-199,923],[-425,-199,923],[-425,-148,923]],"corner":34,"bends":16},
+    {"kind":"tube","name":"Rail collars","finish":"Gunmetal","radius":16.5,"n":32,"points":[[-337,-199,923],[-328,-199,923]]},
+    {"kind":"tube","name":"Rail collars","finish":"Grip","radius":16.85,"n":32,"points":[[-356,-199,923],[-354,-199,923]]},
+    {"kind":"tube","name":"Rail collars","finish":"Grip","radius":16.85,"n":32,"points":[[-350,-199,923],[-348,-199,923]]},
+    {"kind":"tube","name":"Rail collars","finish":"Grip","radius":16.85,"n":32,"points":[[-344,-199,923],[-342,-199,923]]},
+    {"kind":"tube","name":"Handle clamp","finish":"Chrome","radius":16.75,"n":36,"points":[[-425,-148,923],[-425,-153,923]]},
+    {"kind":"turned","finish":"Zinc","profile":[[14,4.5],[16.4,4.5],[17.3,3.9]],"center":[-365,-199,923],"n":24,"axis":"Z","closed":false},
+    {"kind":"turned","finish":"Gunmetal","profile":[[17.2,2],[17.45,2]],"center":[-365,-199,923],"n":6,"axis":"Z","closed":false},
+    {"kind":"tube","name":"Eye bolts","finish":"Zinc","radius":5.3,"n":24,"points":[[-183,-181,771],[-183,-214,771]]},
+    {"kind":"tube","name":"Eye bolts","finish":"Zinc","radius":8.1,"n":6,"points":[[-183,-211,771],[-183,-216,771]]},
+    {"kind":"tube","name":"Eye bolts","finish":"Gunmetal","radius":9.4,"n":24,"points":[[-183,-211,771],[-183,-213,771]]},
+    {"kind":"tube","name":"Uprights","finish":"Carbon","radius":12.8,"n":32,"points":[[-305,199,113],[-305,199,205],[-61,199,297],[-222,199,923],[-355,199,923]],"corner":52,"bends":14},
+    {"kind":"tube","name":"Uprights","finish":"Carbon","radius":9.5,"n":24,"points":[[-125,199,531],[25,177,531],[134,160,532]],"corner":21,"bends":8},
+    {"kind":"tube","name":"Side plugs","finish":"Grip","radius":9.95,"n":32,"points":[[125,161,531],[137,159.5,531]]},
+    {"kind":"tube","name":"Side braces","finish":"Carbon","radius":5.5,"n":16,"points":[[-94,199,423],[-24,185,495],[55,173,531]],"corner":17,"bends":8},
+    {"kind":"tube","name":"Shelf","finish":"Wire","radius":4,"n":16,"points":[[-222,191,118],[-152,163,147],[234,123,147],[272,140,118]],"corner":16,"bends":8},
+    {"kind":"tube","name":"Rail caps","finish":"Grip","radius":16.3,"n":32,"points":[[-332,199,923],[-425,199,923],[-425,148,923]],"corner":34,"bends":16},
+    {"kind":"tube","name":"Rail collars","finish":"Gunmetal","radius":16.5,"n":32,"points":[[-337,199,923],[-328,199,923]]},
+    {"kind":"tube","name":"Rail collars","finish":"Grip","radius":16.85,"n":32,"points":[[-356,199,923],[-354,199,923]]},
+    {"kind":"tube","name":"Rail collars","finish":"Grip","radius":16.85,"n":32,"points":[[-350,199,923],[-348,199,923]]},
+    {"kind":"tube","name":"Rail collars","finish":"Grip","radius":16.85,"n":32,"points":[[-344,199,923],[-342,199,923]]},
+    {"kind":"tube","name":"Handle clamp","finish":"Chrome","radius":16.75,"n":36,"points":[[-425,148,923],[-425,153,923]]},
+    {"kind":"turned","finish":"Zinc","profile":[[14,4.5],[16.4,4.5],[17.3,3.9]],"center":[-365,199,923],"n":24,"axis":"Z","closed":false},
+    {"kind":"turned","finish":"Gunmetal","profile":[[17.2,2],[17.45,2]],"center":[-365,199,923],"n":6,"axis":"Z","closed":false},
+    {"kind":"tube","name":"Eye bolts","finish":"Zinc","radius":5.3,"n":24,"points":[[-183,181,771],[-183,214,771]]},
+    {"kind":"tube","name":"Eye bolts","finish":"Zinc","radius":8.1,"n":6,"points":[[-183,211,771],[-183,216,771]]},
+    {"kind":"tube","name":"Eye bolts","finish":"Gunmetal","radius":9.4,"n":24,"points":[[-183,211,771],[-183,213,771]]},
+    {"kind":"tube","name":"Handle","finish":"Chrome","radius":15,"n":48,"points":[[-425,-148,923],[-425,148,923]]},
+    {"kind":"tube","name":"Shelf","finish":"Wire","radius":3.9,"n":16,"points":[[-166,-164.43,147],[-166,164.43,147]]},
+    {"kind":"tube","name":"Shelf","finish":"Wire","radius":3.9,"n":16,"points":[[-58,-153.09,147],[-58,153.09,147]]},
+    {"kind":"tube","name":"Shelf","finish":"Wire","radius":3.9,"n":16,"points":[[57,-141.015,147],[57,141.015,147]]},
+    {"kind":"tube","name":"Shelf","finish":"Wire","radius":3.9,"n":16,"points":[[156,-130.62,147],[156,130.62,147]]},
+    {"kind":"tube","name":"Shelf","finish":"Wire","radius":3.9,"n":16,"points":[[238,-122.01,147],[238,122.01,147]]},
+    {"kind":"tube","name":"Shelf","finish":"Wire","radius":2.75,"n":16,"points":[[-166,-132,152],[238,-102,152]]},
+    {"kind":"tube","name":"Shelf","finish":"Wire","radius":2.75,"n":16,"points":[[-166,-88,152],[238,-68,152]]},
+    {"kind":"tube","name":"Shelf","finish":"Wire","radius":2.75,"n":16,"points":[[-166,-44,152],[238,-34,152]]},
+    {"kind":"tube","name":"Shelf","finish":"Wire","radius":2.75,"n":16,"points":[[-166,0,152],[238,0,152]]},
+    {"kind":"tube","name":"Shelf","finish":"Wire","radius":2.75,"n":16,"points":[[-166,44,152],[238,34,152]]},
+    {"kind":"tube","name":"Shelf","finish":"Wire","radius":2.75,"n":16,"points":[[-166,88,152],[238,68,152]]},
+    {"kind":"tube","name":"Shelf","finish":"Wire","radius":2.75,"n":16,"points":[[-166,132,152],[238,102,152]]},
+    {"kind":"tube","name":"Shelf","finish":"Carbon","radius":6.5,"n":16,"points":[[-186,-186,118],[-171,-150,139],[-171,150,139],[-186,186,118]],"corner":15,"bends":8},
+    {"kind":"tube","name":"Cradle","finish":"Carbon","radius":9.5,"n":24,"points":[[-122,-199,531],[-122,199,531]]},
+    {"kind":"tube","name":"Cradle","finish":"Carbon","radius":9.5,"n":24,"points":[[124,-161,531],[124,161,531]]},
+    {"kind":"tube","name":"Basket belts","finish":"Wire","radius":4,"n":20,"points":[[-173,-174,550],[302,-135,550],[302,135,550],[-173,174,550]],"corner":27,"bends":8,"closed":true},
+    {"kind":"tube","name":"Basket belts","finish":"Wire","radius":2.7,"n":20,"points":[[-174.8552036,-176.2262443,591],[308.8642534,-137.5972851,591],[308.8642534,137.5972851,591],[-174.8552036,176.2262443,591]],"corner":27,"bends":8,"closed":true},
+    {"kind":"tube","name":"Basket belts","finish":"Wire","radius":2.6,"n":20,"points":[[-178.0678733,-180.081448,662],[320.7511312,-142.0950226,662],[320.7511312,142.0950226,662],[-178.0678733,180.081448,662]],"corner":27,"bends":8,"closed":true},
+    {"kind":"tube","name":"Basket belts","finish":"Wire","radius":2.7,"n":20,"points":[[-181.1900452,-183.8280543,731],[332.3031674,-146.4660633,731],[332.3031674,146.4660633,731],[-181.1900452,183.8280543,731]],"corner":27,"bends":8,"closed":true},
+    {"kind":"tube","name":"Basket belts","finish":"Wire","radius":5.2,"n":20,"points":[[-183,-186,771],[339,-149,771],[339,149,771],[-183,186,771]],"corner":27,"bends":8,"closed":true},
+    {"kind":"tube","name":"Basket ribs","finish":"Wire","radius":1.82,"n":12,"points":[[-156.9,-181.15,771],[-149.25,-169.05,550],[-149.25,169.05,550],[-156.9,181.15,771]],"corner":17,"bends":6},
+    {"kind":"tube","name":"Basket ribs","finish":"Wire","radius":1.82,"n":12,"points":[[-130.8,-179.3,771],[-125.5,-167.1,550],[-125.5,167.1,550],[-130.8,179.3,771]],"corner":17,"bends":6},
+    {"kind":"tube","name":"Basket ribs","finish":"Wire","radius":1.82,"n":12,"points":[[-104.7,-177.45,771],[-101.75,-165.15,550],[-101.75,165.15,550],[-104.7,177.45,771]],"corner":17,"bends":6},
+    {"kind":"tube","name":"Basket ribs","finish":"Wire","radius":1.82,"n":12,"points":[[-78.6,-175.6,771],[-78,-163.2,550],[-78,163.2,550],[-78.6,175.6,771]],"corner":17,"bends":6},
+    {"kind":"tube","name":"Basket ribs","finish":"Wire","radius":1.82,"n":12,"points":[[-52.5,-173.75,771],[-54.25,-161.25,550],[-54.25,161.25,550],[-52.5,173.75,771]],"corner":17,"bends":6},
+    {"kind":"tube","name":"Basket ribs","finish":"Wire","radius":1.82,"n":12,"points":[[-26.4,-171.9,771],[-30.5,-159.3,550],[-30.5,159.3,550],[-26.4,171.9,771]],"corner":17,"bends":6},
+    {"kind":"tube","name":"Basket ribs","finish":"Wire","radius":1.82,"n":12,"points":[[-0.3,-170.05,771],[-6.75,-157.35,550],[-6.75,157.35,550],[-0.3,170.05,771]],"corner":17,"bends":6},
+    {"kind":"tube","name":"Basket ribs","finish":"Wire","radius":1.82,"n":12,"points":[[25.8,-168.2,771],[17,-155.4,550],[17,155.4,550],[25.8,168.2,771]],"corner":17,"bends":6},
+    {"kind":"tube","name":"Basket ribs","finish":"Wire","radius":1.82,"n":12,"points":[[51.9,-166.35,771],[40.75,-153.45,550],[40.75,153.45,550],[51.9,166.35,771]],"corner":17,"bends":6},
+    {"kind":"tube","name":"Basket ribs","finish":"Wire","radius":1.82,"n":12,"points":[[78,-164.5,771],[64.5,-151.5,550],[64.5,151.5,550],[78,164.5,771]],"corner":17,"bends":6},
+    {"kind":"tube","name":"Basket ribs","finish":"Wire","radius":1.82,"n":12,"points":[[104.1,-162.65,771],[88.25,-149.55,550],[88.25,149.55,550],[104.1,162.65,771]],"corner":17,"bends":6},
+    {"kind":"tube","name":"Basket ribs","finish":"Wire","radius":1.82,"n":12,"points":[[130.2,-160.8,771],[112,-147.6,550],[112,147.6,550],[130.2,160.8,771]],"corner":17,"bends":6},
+    {"kind":"tube","name":"Basket ribs","finish":"Wire","radius":1.82,"n":12,"points":[[156.3,-158.95,771],[135.75,-145.65,550],[135.75,145.65,550],[156.3,158.95,771]],"corner":17,"bends":6},
+    {"kind":"tube","name":"Basket ribs","finish":"Wire","radius":1.82,"n":12,"points":[[182.4,-157.1,771],[159.5,-143.7,550],[159.5,143.7,550],[182.4,157.1,771]],"corner":17,"bends":6},
+    {"kind":"tube","name":"Basket ribs","finish":"Wire","radius":1.82,"n":12,"points":[[208.5,-155.25,771],[183.25,-141.75,550],[183.25,141.75,550],[208.5,155.25,771]],"corner":17,"bends":6},
+    {"kind":"tube","name":"Basket ribs","finish":"Wire","radius":1.82,"n":12,"points":[[234.6,-153.4,771],[207,-139.8,550],[207,139.8,550],[234.6,153.4,771]],"corner":17,"bends":6},
+    {"kind":"tube","name":"Basket ribs","finish":"Wire","radius":1.82,"n":12,"points":[[260.7,-151.55,771],[230.75,-137.85,550],[230.75,137.85,550],[260.7,151.55,771]],"corner":17,"bends":6},
+    {"kind":"tube","name":"Basket ribs","finish":"Wire","radius":1.82,"n":12,"points":[[286.8,-149.7,771],[254.5,-135.9,550],[254.5,135.9,550],[286.8,149.7,771]],"corner":17,"bends":6},
+    {"kind":"tube","name":"Basket ribs","finish":"Wire","radius":1.82,"n":12,"points":[[312.9,-147.85,771],[278.25,-133.95,550],[278.25,133.95,550],[312.9,147.85,771]],"corner":17,"bends":6},
+    {"kind":"tube","name":"Basket runners","finish":"Wire","radius":1.7,"n":12,"points":[[-173,-150,547],[299,-115.8,547],[336,-129,771]],"corner":13,"bends":6},
+    {"kind":"tube","name":"Basket runners","finish":"Wire","radius":1.7,"n":12,"points":[[-173,-125,547],[299,-96.5,547],[336,-107.5,771]],"corner":13,"bends":6},
+    {"kind":"tube","name":"Basket runners","finish":"Wire","radius":1.7,"n":12,"points":[[-173,-100,547],[299,-77.2,547],[336,-86,771]],"corner":13,"bends":6},
+    {"kind":"tube","name":"Basket runners","finish":"Wire","radius":1.7,"n":12,"points":[[-173,-75,547],[299,-57.9,547],[336,-64.5,771]],"corner":13,"bends":6},
+    {"kind":"tube","name":"Basket runners","finish":"Wire","radius":1.7,"n":12,"points":[[-173,-50,547],[299,-38.6,547],[336,-43,771]],"corner":13,"bends":6},
+    {"kind":"tube","name":"Basket runners","finish":"Wire","radius":1.7,"n":12,"points":[[-173,-25,547],[299,-19.3,547],[336,-21.5,771]],"corner":13,"bends":6},
+    {"kind":"tube","name":"Basket runners","finish":"Wire","radius":1.7,"n":12,"points":[[-173,0,547],[299,0,547],[336,0,771]],"corner":13,"bends":6},
+    {"kind":"tube","name":"Basket runners","finish":"Wire","radius":1.7,"n":12,"points":[[-173,25,547],[299,19.3,547],[336,21.5,771]],"corner":13,"bends":6},
+    {"kind":"tube","name":"Basket runners","finish":"Wire","radius":1.7,"n":12,"points":[[-173,50,547],[299,38.6,547],[336,43,771]],"corner":13,"bends":6},
+    {"kind":"tube","name":"Basket runners","finish":"Wire","radius":1.7,"n":12,"points":[[-173,75,547],[299,57.9,547],[336,64.5,771]],"corner":13,"bends":6},
+    {"kind":"tube","name":"Basket runners","finish":"Wire","radius":1.7,"n":12,"points":[[-173,100,547],[299,77.2,547],[336,86,771]],"corner":13,"bends":6},
+    {"kind":"tube","name":"Basket runners","finish":"Wire","radius":1.7,"n":12,"points":[[-173,125,547],[299,96.5,547],[336,107.5,771]],"corner":13,"bends":6},
+    {"kind":"tube","name":"Basket runners","finish":"Wire","radius":1.7,"n":12,"points":[[-173,150,547],[299,115.8,547],[336,129,771]],"corner":13,"bends":6},
+    {"kind":"tube","name":"Basket bumpers","finish":"Grip","radius":9.1,"n":24,"points":[[290,-152,771],[339,-149,771],[339,-99,771]],"corner":27,"bends":12},
+    {"kind":"tube","name":"Basket corners","finish":"Carbon","radius":4,"n":18,"points":[[339,-136,771],[302,-122,550]]},
+    {"kind":"tube","name":"Basket corners","finish":"Carbon","radius":4,"n":18,"points":[[-183,-173,771],[-173,-161,550]]},
+    {"kind":"tube","name":"Basket hinge","finish":"Zinc","radius":7.3,"n":24,"points":[[-183,-112,771],[-183,-146,771]]},
+    {"kind":"tube","name":"Welds","finish":"Carbon","radius":5.8,"n":20,"points":[[-122,-146.284,536],[-122,-146.284,547]]},
+    {"kind":"tube","name":"Clamp","finish":"Gunmetal","radius":2.2,"n":12,"points":[[-130,-146.284,548],[-130,-146.284,530],[-130,-133.284,519],[-114,-133.284,519],[-114,-146.284,530],[-114,-146.284,548]],"corner":7,"bends":8},
+    {"kind":"tube","name":"Clamp","finish":"Zinc","radius":2.8,"n":16,"points":[[-134,-146.284,549],[-110,-146.284,549]]},
+    {"kind":"tube","name":"Welds","finish":"Carbon","radius":5.8,"n":20,"points":[[124,-128.572,536],[124,-128.572,547]]},
+    {"kind":"tube","name":"Clamp","finish":"Gunmetal","radius":2.2,"n":12,"points":[[116,-128.572,548],[116,-128.572,530],[116,-115.572,519],[132,-115.572,519],[132,-128.572,530],[132,-128.572,548]],"corner":7,"bends":8},
+    {"kind":"tube","name":"Clamp","finish":"Zinc","radius":2.8,"n":16,"points":[[112,-128.572,549],[136,-128.572,549]]},
+    {"kind":"tube","name":"Basket bumpers","finish":"Grip","radius":9.1,"n":24,"points":[[290,152,771],[339,149,771],[339,99,771]],"corner":27,"bends":12},
+    {"kind":"tube","name":"Basket corners","finish":"Carbon","radius":4,"n":18,"points":[[339,136,771],[302,122,550]]},
+    {"kind":"tube","name":"Basket corners","finish":"Carbon","radius":4,"n":18,"points":[[-183,173,771],[-173,161,550]]},
+    {"kind":"tube","name":"Basket hinge","finish":"Zinc","radius":7.3,"n":24,"points":[[-183,112,771],[-183,146,771]]},
+    {"kind":"tube","name":"Welds","finish":"Carbon","radius":5.8,"n":20,"points":[[-122,146.284,536],[-122,146.284,547]]},
+    {"kind":"tube","name":"Clamp","finish":"Gunmetal","radius":2.2,"n":12,"points":[[-130,146.284,548],[-130,146.284,530],[-130,133.284,519],[-114,133.284,519],[-114,146.284,530],[-114,146.284,548]],"corner":7,"bends":8},
+    {"kind":"tube","name":"Clamp","finish":"Zinc","radius":2.8,"n":16,"points":[[-134,146.284,549],[-110,146.284,549]]},
+    {"kind":"tube","name":"Welds","finish":"Carbon","radius":5.8,"n":20,"points":[[124,128.572,536],[124,128.572,547]]},
+    {"kind":"tube","name":"Clamp","finish":"Gunmetal","radius":2.2,"n":12,"points":[[116,128.572,548],[116,128.572,530],[116,115.572,519],[132,115.572,519],[132,128.572,530],[132,128.572,548]],"corner":7,"bends":8},
+    {"kind":"tube","name":"Clamp","finish":"Zinc","radius":2.8,"n":16,"points":[[112,128.572,549],[136,128.572,549]]}
+  ],
+  "flap": [
+    {"kind":"tube","name":"Flap.frame","finish":"Wire","radius":3.45,"n":18,"points":[[-183,-129,771],[-164,-159,558],[-164,159,558],[-183,129,771]],"corner":15,"bends":8},
+    {"kind":"tube","name":"Flap.frame","finish":"Wire","radius":2.35,"n":16,"points":[[-167.7464789,-153.084507,600],[-167.7464789,153.084507,600]]},
+    {"kind":"tube","name":"Flap.frame","finish":"Wire","radius":2.35,"n":16,"points":[[-174.7934272,-141.9577465,679],[-174.7934272,141.9577465,679]]},
+    {"kind":"tube","name":"Flap.frame","finish":"Wire","radius":2.35,"n":16,"points":[[-180.2347418,-133.3661972,740],[-180.2347418,133.3661972,740]]},
+    {"kind":"tube","name":"Flap.mesh","finish":"Wire","radius":1.85,"n":12,"points":[[-162,-120,558],[-180,-100,771]]},
+    {"kind":"tube","name":"Flap.mesh","finish":"Wire","radius":1.85,"n":12,"points":[[-162,-90,558],[-180,-75,771]]},
+    {"kind":"tube","name":"Flap.mesh","finish":"Wire","radius":1.85,"n":12,"points":[[-162,-60,558],[-180,-50,771]]},
+    {"kind":"tube","name":"Flap.mesh","finish":"Wire","radius":1.85,"n":12,"points":[[-162,-30,558],[-180,-25,771]]},
+    {"kind":"tube","name":"Flap.mesh","finish":"Wire","radius":1.85,"n":12,"points":[[-162,0,558],[-180,0,771]]},
+    {"kind":"tube","name":"Flap.mesh","finish":"Wire","radius":1.85,"n":12,"points":[[-162,30,558],[-180,25,771]]},
+    {"kind":"tube","name":"Flap.mesh","finish":"Wire","radius":1.85,"n":12,"points":[[-162,60,558],[-180,50,771]]},
+    {"kind":"tube","name":"Flap.mesh","finish":"Wire","radius":1.85,"n":12,"points":[[-162,90,558],[-180,75,771]]},
+    {"kind":"tube","name":"Flap.mesh","finish":"Wire","radius":1.85,"n":12,"points":[[-162,120,558],[-180,100,771]]}
+  ],
+  "fork": [
+    {"kind":"turned","finish":"Zinc","profile":[[121,9],[131,9],[132.2,8]],"center":[0,0,0],"n":6,"axis":"Z","closed":false},
+    {"kind":"turned","finish":"Zinc","profile":[[91,15],[91.5,18],[95,18],[96,16],[98,16],[99,18],[102,18],[103,16],[104,11],[109,11]],"center":[0,0,0],"n":40,"axis":"Z","closed":false},
+    {"kind":"turned","finish":"Gunmetal","profile":[[96,16.2],[98,16.2]],"center":[0,0,0],"n":40,"axis":"Z","closed":false},
+    {"kind":"turned","finish":"Gunmetal","profile":[[103.5,12],[104,13.3],[108,13.3],[109,12]],"center":[0,0,0],"n":40,"axis":"Z","closed":false},
+    {"kind":"turned","finish":"Carbon","profile":[[108.5,11],[109,13.7],[110,14.5],[116,14.5],[117,13.9],[118.5,12.6]],"center":[0,0,0],"n":40,"axis":"Z","closed":false},
+    {"kind":"turned","finish":"Zinc","profile":[[104.8,13.4],[105.3,13.8],[106.8,13.8],[107.2,13.4]],"center":[0,0,0],"n":40,"axis":"Z","closed":false},
+    {"kind":"plate","finish":"Chrome","outline":[[-21,-18],[18,-18],[18,18],[-21,18]],"span":[86,91],"side":false},
+    {"kind":"plate","finish":"Zinc","outline":[[-38,38],[-37.56,34.64],[-36.26,31.5],[-34.19,28.81],[-31.5,26.74],[-28.36,25.44],[-25,25],[-21.64,25.44],[-18.5,26.74],[-15.81,28.81],[-13.74,31.5],[17,81],[17,89],[-20,89],[-22,78]],"span":[-17.65,-14.35],"side":true},
+    {"kind":"tube","name":"Fork","finish":"Zinc","radius":9.2,"n":32,"points":[[-25,-13,38],[-25,-19,38]]},
+    {"kind":"tube","name":"Fork","finish":"Chrome","radius":7.8,"n":6,"points":[[-25,-18,38],[-25,-23,38]]},
+    {"kind":"tube","name":"Fork","finish":"Gunmetal","radius":4.1,"n":24,"points":[[-25,-22,38],[-25,-23.3,38]]},
+    {"kind":"tube","name":"Fork","finish":"Chrome","radius":3.7,"n":24,"points":[[-25,-23,38],[-25,-24.2,38]]},
+    {"kind":"tube","name":"Fork","finish":"Chrome","radius":1.9,"n":12,"points":[[-14,-17,58],[-2,-17,79]]},
+    {"kind":"tube","name":"Fork","finish":"Zinc","radius":1.92,"n":20,"points":[[-14,-17,58],[-14,-19,58]]},
+    {"kind":"tube","name":"Fork","finish":"Zinc","radius":1.92,"n":20,"points":[[-2,-17,79],[-2,-19,79]]},
+    {"kind":"tube","name":"Fork","finish":"Gunmetal","radius":9.45,"n":40,"points":[[-25,-17.75,38],[-25,-18.08,38]]},
+    {"kind":"tube","name":"Fork","finish":"Zinc","radius":8.8,"n":40,"points":[[-25,-18,38],[-25,-18.85,38]]},
+    {"kind":"tube","name":"Fork","finish":"Gunmetal","radius":1.85,"n":6,"points":[[-25,-24.1,38],[-25,-24.35,38]]},
+    {"kind":"plate","finish":"Zinc","outline":[[-38,38],[-37.56,34.64],[-36.26,31.5],[-34.19,28.81],[-31.5,26.74],[-28.36,25.44],[-25,25],[-21.64,25.44],[-18.5,26.74],[-15.81,28.81],[-13.74,31.5],[17,81],[17,89],[-20,89],[-22,78]],"span":[14.35,17.65],"side":true},
+    {"kind":"tube","name":"Fork","finish":"Zinc","radius":9.2,"n":32,"points":[[-25,13,38],[-25,19,38]]},
+    {"kind":"tube","name":"Fork","finish":"Chrome","radius":7.8,"n":6,"points":[[-25,18,38],[-25,23,38]]},
+    {"kind":"tube","name":"Fork","finish":"Gunmetal","radius":4.1,"n":24,"points":[[-25,22,38],[-25,23.3,38]]},
+    {"kind":"tube","name":"Fork","finish":"Chrome","radius":3.7,"n":24,"points":[[-25,23,38],[-25,24.2,38]]},
+    {"kind":"tube","name":"Fork","finish":"Chrome","radius":1.9,"n":12,"points":[[-14,17,58],[-2,17,79]]},
+    {"kind":"tube","name":"Fork","finish":"Zinc","radius":1.92,"n":20,"points":[[-14,17,58],[-14,19,58]]},
+    {"kind":"tube","name":"Fork","finish":"Zinc","radius":1.92,"n":20,"points":[[-2,17,79],[-2,19,79]]},
+    {"kind":"tube","name":"Fork","finish":"Gunmetal","radius":9.45,"n":40,"points":[[-25,17.75,38],[-25,18.08,38]]},
+    {"kind":"tube","name":"Fork","finish":"Zinc","radius":8.8,"n":40,"points":[[-25,18,38],[-25,18.85,38]]},
+    {"kind":"tube","name":"Fork","finish":"Gunmetal","radius":1.85,"n":6,"points":[[-25,24.1,38],[-25,24.35,38]]}
+  ],
+  "wheel": [
+    {"kind":"turned","finish":"Rubber","profile":[[-11.9,31.3],[-12.3,31.3],[-12.3,32],[-11.9,32]],"center":[-25,0,38],"n":64,"axis":"Y","closed":true},
+    {"kind":"turned","finish":"Gunmetal","profile":[[-9,17],[-11,17],[-11,20],[-10.8,21],[-9,21]],"center":[-25,0,38],"n":48,"axis":"Y","closed":true},
+    {"kind":"turned","finish":"Rubber","profile":[[11.9,32],[12.3,32],[12.3,31.3],[11.9,31.3]],"center":[-25,0,38],"n":64,"axis":"Y","closed":true},
+    {"kind":"turned","finish":"Gunmetal","profile":[[9,21],[10.8,21],[11,20],[11,17],[9,17]],"center":[-25,0,38],"n":48,"axis":"Y","closed":true},
+    {"kind":"turned","finish":"Nylon","profile":[[-13,10],[-12,12],[-9.6,12],[-9.6,25],[-8,27],[8,27],[9.6,25],[9.6,12],[12,12],[13,10]],"center":[-25,0,38],"n":56,"axis":"Y","closed":false},
+    {"kind":"turned","finish":"Rubber","profile":[[-11,25],[-12,28],[-12,34],[-11,36],[-9,37.6],[-7,38],[-3,38],[-2.6,37.2],[-2.1,38],[2.1,38],[2.6,37.2],[3,38],[7,38],[9,37.6],[11,36],[12,34],[12,28],[11,25]],"center":[-25,0,38],"n":64,"axis":"Y","closed":true}
+  ]
+}
 
 
 ISC License
