@@ -147,7 +147,9 @@ three/examples/jsm/libs/fflate.module.js:
 - 2026-12-20 · endneverend 的启林南 37 栋科创展厅与计维工作室。首层开间、入口接坡与家具碰撞按游戏走查调整。GPL-3.0-only。https://github.com/KevinYoung-Kw/scau-four-seasons/tree/45a8cbecb489ef84a6ef76cdf3997adaf8854dcb/src/campus/addons/zhanguan
 - 2026-12-20 · Qiongkura 的燕山校医院。以门厅为基准，转向靠墙的三排候诊椅。院外采用原校园道路与绿化。GPL-3.0-only。https://github.com/KevinYoung-Kw/scau-four-seasons/tree/df46fc18465306ca588b6d9e591b033b94a7cf27/src/districts/yanshan/hospital
 - 2026-12-20 · FeiYi-od 的洪泽湖以北十二号楼、十三号楼。按两处门前台阶分别校正标高。GPL-3.0-only。https://github.com/KevinYoung-Kw/scau-four-seasons/tree/fc7ebc1462331d459c669218e26005a2281eb52f/models/hongze_north
+- 2026-12-20 · Qiongkura 的[天河区国家档案馆 #38](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/38)。[模型源码](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/c8ade49f8128f2e06e41711e04eb0e787ff53bf1/src/districts/yanshan/tianhe_archives)按 GPL-3.0-only 发布。引擎适配紫薇路入口、查阅席与二楼展厅。[坐标、偏差和复建记录](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/main/docs/model-deviations/tianhe.md)。
 - Three.js、fflate 和 meshoptimizer 适用 MIT。Rapier 3D 与 JavaScript 绑定来自 Dimforge / Sébastien Crozet，适用 Apache-2.0。具体版本随 package-lock.json 固定。
+- 2026-12-20 · Qiongkura 的华山 12、13 栋六人间，投稿 #37。两翼沿用作者的开间、进深和陈设，接回原校园圆塔与庭院。游戏开放六间宿舍。模型源及衍生资源 GPL-3.0-only。https://github.com/KevinYoung-Kw/scau-four-seasons/tree/34a9ed124517b793d2508817ed0824616b53c71b/src/districts/huashan/dorm_12_13
 
 
 MIT License
