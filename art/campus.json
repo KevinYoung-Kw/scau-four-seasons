@@ -6,7 +6,7 @@
     "model": 70,
     "tree": 5,
     "cover": 6,
-    "finish": 7,
+    "finish": 11,
     "apron": 4,
     "road": 4,
     "atlas": 30,
@@ -153,6 +153,16 @@
             }
           }
         ],
+        "facade": {
+          "definition": "src/adapters/apertures.json",
+          "recipe": "scripts/inspection/sitefit/apertures.py",
+          "faces": {
+            "马赛克": 1524,
+            "封闭窗玻璃": 6168,
+            "外墙砖": 132,
+            "透明门窗": 276
+          }
+        },
         "surfaceFaces": {
           "浅釉砖": 26
         },
@@ -161,7 +171,8 @@
         "triangles": 29368,
         "instances": 6,
         "finishes": [
-          "floor.porcelain"
+          "floor.porcelain",
+          "facade.authored"
         ],
         "art": true,
         "loading": "regional",
@@ -267,9 +278,19 @@
             }
           }
         ],
+        "facade": {
+          "definition": "src/adapters/apertures.json",
+          "recipe": "scripts/inspection/sitefit/apertures.py",
+          "faces": {
+            "封闭窗玻璃": 2316,
+            "透明门窗": 24
+          }
+        },
         "triangles": 50144,
         "instances": 5,
-        "finishes": [],
+        "finishes": [
+          "facade.authored"
+        ],
         "art": true,
         "loading": "regional",
         "bounds": [
@@ -353,9 +374,19 @@
             }
           }
         ],
+        "facade": {
+          "definition": "src/adapters/apertures.json",
+          "recipe": "scripts/inspection/sitefit/apertures.py",
+          "faces": {
+            "封闭窗玻璃": 4872,
+            "透明门窗": 108
+          }
+        },
         "triangles": 458056,
         "instances": 7,
-        "finishes": [],
+        "finishes": [
+          "facade.authored"
+        ],
         "art": true,
         "loading": "regional",
         "bounds": [
@@ -460,9 +491,18 @@
             }
           }
         ],
+        "facade": {
+          "definition": "src/adapters/apertures.json",
+          "recipe": "scripts/inspection/sitefit/apertures.py",
+          "faces": {
+            "封闭窗玻璃": 2208
+          }
+        },
         "triangles": 33604,
         "instances": 5,
-        "finishes": [],
+        "finishes": [
+          "facade.authored"
+        ],
         "art": true,
         "loading": "regional",
         "bounds": [
@@ -546,6 +586,17 @@
             }
           }
         ],
+        "facade": {
+          "definition": "src/adapters/apertures.json",
+          "recipe": "scripts/inspection/sitefit/apertures.py",
+          "faces": {
+            "马赛克": 1788,
+            "封闭窗玻璃": 1412,
+            "暗色玻璃": 292,
+            "外墙砖": 344,
+            "透明门窗": 36
+          }
+        },
         "surfaceFaces": {
           "浅釉砖": 18
         },
@@ -554,7 +605,8 @@
         "triangles": 28642,
         "instances": 8,
         "finishes": [
-          "floor.porcelain"
+          "floor.porcelain",
+          "facade.authored"
         ],
         "art": true,
         "loading": "regional",
@@ -639,9 +691,18 @@
             }
           }
         ],
+        "facade": {
+          "definition": "src/adapters/apertures.json",
+          "recipe": "scripts/inspection/sitefit/apertures.py",
+          "faces": {
+            "封闭窗玻璃": 396
+          }
+        },
         "triangles": 17684,
         "instances": 5,
-        "finishes": [],
+        "finishes": [
+          "facade.authored"
+        ],
         "art": true,
         "loading": "regional",
         "bounds": [
@@ -725,9 +786,18 @@
             }
           }
         ],
+        "facade": {
+          "definition": "src/adapters/apertures.json",
+          "recipe": "scripts/inspection/sitefit/apertures.py",
+          "faces": {
+            "封闭窗玻璃": 312
+          }
+        },
         "triangles": 12540,
         "instances": 4,
-        "finishes": [],
+        "finishes": [
+          "facade.authored"
+        ],
         "art": true,
         "loading": "regional",
         "bounds": [
@@ -1195,9 +1265,25 @@
             }
           }
         ],
+        "illumination": {
+          "definition": "content/lighting/poyang.json",
+          "recipe": "scripts/lighting/practicals.ts",
+          "tint": "#ffda9e",
+          "day": 0,
+          "groups": [
+            {
+              "source": "south-poyangeast.420989a66081c9d5d7b9",
+              "node": "poyang.paint",
+              "kind": "globe",
+              "copies": 1
+            }
+          ]
+        },
         "triangles": 37176,
         "instances": 5,
-        "finishes": [],
+        "finishes": [
+          "lighting.practical"
+        ],
         "art": true,
         "loading": "regional",
         "bounds": [
@@ -4275,9 +4361,19 @@
             }
           }
         ],
+        "facade": {
+          "definition": "src/adapters/apertures.json",
+          "recipe": "scripts/inspection/sitefit/apertures.py",
+          "faces": {
+            "封闭窗玻璃": 888,
+            "暗色玻璃": 672
+          }
+        },
         "triangles": 53142,
         "instances": 3,
-        "finishes": [],
+        "finishes": [
+          "facade.authored"
+        ],
         "art": true,
         "loading": "regional",
         "bounds": [
@@ -4361,9 +4457,19 @@
             }
           }
         ],
+        "facade": {
+          "definition": "src/adapters/apertures.json",
+          "recipe": "scripts/inspection/sitefit/apertures.py",
+          "faces": {
+            "封闭窗玻璃": 192,
+            "暗色玻璃": 324
+          }
+        },
         "triangles": 80410,
         "instances": 3,
-        "finishes": [],
+        "finishes": [
+          "facade.authored"
+        ],
         "art": true,
         "loading": "regional",
         "bounds": [
@@ -4540,6 +4646,44 @@
             }
           }
         ],
+        "illumination": {
+          "definition": "content/lighting/qilin31.json",
+          "recipe": "scripts/lighting/practicals.ts",
+          "tint": "#ffebc7",
+          "day": 0.035,
+          "groups": [
+            {
+              "source": "qilin-south-31.9fc86ea00d30224b4634",
+              "node": "qilin31.paint",
+              "kind": "down",
+              "copies": 1
+            },
+            {
+              "source": "qilin-south-31.ce4debdf8192368db027",
+              "node": "qilin31.paint",
+              "kind": "down",
+              "copies": 1
+            },
+            {
+              "source": "qilin-south-31.55331873093b0cfdbd26",
+              "node": "qilin31.paint",
+              "kind": "down",
+              "copies": 1
+            },
+            {
+              "node": "qilin31.linked.113",
+              "kind": "down",
+              "copies": 26
+            }
+          ]
+        },
+        "facade": {
+          "definition": "src/adapters/apertures.json",
+          "recipe": "scripts/inspection/sitefit/apertures.py",
+          "faces": {
+            "封闭窗玻璃": 4356
+          }
+        },
         "surfaceFaces": {
           "浅釉砖": 24,
           "原铺面细纹": 12,
@@ -4552,7 +4696,9 @@
         "finishes": [
           "floor.porcelain",
           "floor.authored",
-          "floor.granite"
+          "floor.granite",
+          "lighting.practical",
+          "facade.authored"
         ],
         "art": true,
         "loading": "regional",
@@ -4658,6 +4804,38 @@
             }
           }
         ],
+        "illumination": {
+          "definition": "content/lighting/qilin32.json",
+          "recipe": "scripts/lighting/practicals.ts",
+          "tint": "#ffebc7",
+          "day": 0.035,
+          "groups": [
+            {
+              "source": "qilin-south-32.b68e356160a1fecc103d",
+              "node": "qilin32.paint",
+              "kind": "down",
+              "copies": 1
+            },
+            {
+              "source": "qilin-south-32.e6702218ab7f60edb04b",
+              "node": "qilin32.paint",
+              "kind": "down",
+              "copies": 1
+            },
+            {
+              "node": "qilin32.linked.251",
+              "kind": "down",
+              "copies": 56
+            }
+          ]
+        },
+        "facade": {
+          "definition": "src/adapters/apertures.json",
+          "recipe": "scripts/inspection/sitefit/apertures.py",
+          "faces": {
+            "封闭窗玻璃": 11424
+          }
+        },
         "surfaceFaces": {
           "浅釉砖": 32,
           "原铺面细纹": 18,
@@ -4670,7 +4848,9 @@
         "finishes": [
           "floor.porcelain",
           "floor.authored",
-          "floor.granite"
+          "floor.granite",
+          "lighting.practical",
+          "facade.authored"
         ],
         "art": true,
         "loading": "regional",
@@ -4776,6 +4956,38 @@
             }
           }
         ],
+        "illumination": {
+          "definition": "content/lighting/qilin35.json",
+          "recipe": "scripts/lighting/practicals.ts",
+          "tint": "#ffebc7",
+          "day": 0.035,
+          "groups": [
+            {
+              "source": "qilin-south-35.b623868c9185f1e022bf",
+              "node": "qilin35.paint",
+              "kind": "down",
+              "copies": 1
+            },
+            {
+              "source": "qilin-south-35.0460e0d781a25d4a5efd",
+              "node": "qilin35.paint",
+              "kind": "down",
+              "copies": 1
+            },
+            {
+              "node": "qilin35.linked.239",
+              "kind": "down",
+              "copies": 45
+            }
+          ]
+        },
+        "facade": {
+          "definition": "src/adapters/apertures.json",
+          "recipe": "scripts/inspection/sitefit/apertures.py",
+          "faces": {
+            "封闭窗玻璃": 7872
+          }
+        },
         "surfaceFaces": {
           "浅釉砖": 32,
           "原铺面细纹": 32,
@@ -4788,7 +5000,9 @@
         "finishes": [
           "floor.porcelain",
           "floor.authored",
-          "floor.granite"
+          "floor.granite",
+          "lighting.practical",
+          "facade.authored"
         ],
         "art": true,
         "loading": "regional",
@@ -4894,6 +5108,38 @@
             }
           }
         ],
+        "illumination": {
+          "definition": "content/lighting/qilin36.json",
+          "recipe": "scripts/lighting/practicals.ts",
+          "tint": "#ffebc7",
+          "day": 0.035,
+          "groups": [
+            {
+              "source": "qilin-south-36.5558a4d0fa430fa92875",
+              "node": "qilin36.paint",
+              "kind": "down",
+              "copies": 1
+            },
+            {
+              "source": "qilin-south-36.fe8176e3ad1826f47336",
+              "node": "qilin36.paint",
+              "kind": "down",
+              "copies": 1
+            },
+            {
+              "node": "qilin36.linked.353",
+              "kind": "down",
+              "copies": 63
+            }
+          ]
+        },
+        "facade": {
+          "definition": "src/adapters/apertures.json",
+          "recipe": "scripts/inspection/sitefit/apertures.py",
+          "faces": {
+            "封闭窗玻璃": 15832
+          }
+        },
         "surfaceFaces": {
           "浅釉砖": 32,
           "原铺面细纹": 32,
@@ -4906,7 +5152,9 @@
         "finishes": [
           "floor.porcelain",
           "floor.authored",
-          "floor.granite"
+          "floor.granite",
+          "lighting.practical",
+          "facade.authored"
         ],
         "art": true,
         "loading": "regional",
@@ -4991,6 +5239,44 @@
             }
           }
         ],
+        "illumination": {
+          "definition": "content/lighting/qilin37.json",
+          "recipe": "scripts/lighting/practicals.ts",
+          "tint": "#ffebc7",
+          "day": 0.035,
+          "groups": [
+            {
+              "source": "qilin-south-37.5cfe7f07207a8ccdc05c",
+              "node": "qilin37.paint",
+              "kind": "down",
+              "copies": 1
+            },
+            {
+              "source": "qilin-south-37.8f562bd58a1d43ff37aa",
+              "node": "qilin37.paint",
+              "kind": "down",
+              "copies": 1
+            },
+            {
+              "source": "qilin-south-37.9c976c91245952a1626a",
+              "node": "qilin37.paint",
+              "kind": "down",
+              "copies": 1
+            },
+            {
+              "node": "qilin37.linked.131",
+              "kind": "down",
+              "copies": 31
+            }
+          ]
+        },
+        "facade": {
+          "definition": "src/adapters/apertures.json",
+          "recipe": "scripts/inspection/sitefit/apertures.py",
+          "faces": {
+            "封闭窗玻璃": 5616
+          }
+        },
         "surfaceFaces": {
           "浅釉砖": 24,
           "原铺面细纹": 276,
@@ -5003,7 +5289,9 @@
         "finishes": [
           "floor.porcelain",
           "floor.authored",
-          "floor.granite"
+          "floor.granite",
+          "lighting.practical",
+          "facade.authored"
         ],
         "art": true,
         "loading": "regional",
@@ -5088,6 +5376,39 @@
             }
           }
         ],
+        "illumination": {
+          "definition": "content/lighting/qilin40.json",
+          "recipe": "scripts/lighting/practicals.ts",
+          "tint": "#ffebc7",
+          "day": 0.035,
+          "groups": [
+            {
+              "source": "qilin-south-40.1607c7e474984fb8d681",
+              "node": "qilin40.paint",
+              "kind": "down",
+              "copies": 1
+            },
+            {
+              "source": "qilin-south-40.2aa894f266a45b18d7bf",
+              "node": "qilin40.paint",
+              "kind": "down",
+              "copies": 1
+            },
+            {
+              "node": "qilin40.linked.388",
+              "kind": "down",
+              "copies": 60
+            }
+          ]
+        },
+        "facade": {
+          "definition": "src/adapters/apertures.json",
+          "recipe": "scripts/inspection/sitefit/apertures.py",
+          "faces": {
+            "暗色玻璃": 144,
+            "封闭窗玻璃": 19296
+          }
+        },
         "surfaceFaces": {
           "浅釉砖": 24,
           "原铺面细纹": 12
@@ -5098,7 +5419,9 @@
         "instances": 3527,
         "finishes": [
           "floor.porcelain",
-          "floor.authored"
+          "floor.authored",
+          "lighting.practical",
+          "facade.authored"
         ],
         "art": true,
         "loading": "regional",
@@ -5305,6 +5628,27 @@
             }
           }
         ],
+        "illumination": {
+          "definition": "content/lighting/eastpool.json",
+          "recipe": "scripts/lighting/practicals.ts",
+          "tint": "#ffe9c6",
+          "day": 0.3,
+          "groups": [
+            {
+              "source": "taishan-eastpool.547d635bb9cef1747335",
+              "node": "eastpool.paint",
+              "kind": "down",
+              "copies": 1
+            }
+          ]
+        },
+        "facade": {
+          "definition": "src/adapters/apertures.json",
+          "recipe": "scripts/inspection/sitefit/apertures.py",
+          "faces": {
+            "透明门窗": 48
+          }
+        },
         "surfaceFaces": {
           "原铺面细纹": 14
         },
@@ -5313,7 +5657,9 @@
         "triangles": 43192,
         "instances": 4,
         "finishes": [
-          "floor.authored"
+          "floor.authored",
+          "lighting.practical",
+          "facade.authored"
         ],
         "art": true,
         "loading": "regional",
@@ -5419,6 +5765,13 @@
             }
           }
         ],
+        "facade": {
+          "definition": "src/adapters/apertures.json",
+          "recipe": "scripts/inspection/sitefit/apertures.py",
+          "faces": {
+            "暗色玻璃": 96
+          }
+        },
         "surfaceFaces": {
           "花岗岩": 43
         },
@@ -5427,7 +5780,8 @@
         "triangles": 46948,
         "instances": 4,
         "finishes": [
-          "floor.granite"
+          "floor.granite",
+          "facade.authored"
         ],
         "art": true,
         "loading": "regional",
@@ -5533,6 +5887,121 @@
             }
           }
         ],
+        "illumination": {
+          "definition": "content/lighting/maker18.json",
+          "recipe": "scripts/lighting/practicals.ts",
+          "tint": "#ffe0b3",
+          "day": 0.39,
+          "groups": [
+            {
+              "source": "taishan-maker18.0421541f66887a91d2e0",
+              "node": "maker18.paint",
+              "kind": "down",
+              "copies": 1
+            },
+            {
+              "source": "taishan-maker18.7eb1bf7ee4cd99d5e8eb",
+              "node": "maker18.paint",
+              "kind": "down",
+              "copies": 1
+            },
+            {
+              "source": "taishan-maker18.7d98f19f0536c6d84255",
+              "node": "maker18.paint",
+              "kind": "down",
+              "copies": 1
+            }
+          ]
+        },
+        "exhibition": {
+          "definition": "src/adapters/exhibits.json",
+          "recipe": "src/view/art/printshop.ts",
+          "sha256": "16d4ca4b1b83cd020c8ec310f91335e2b4a20bb8a8ae2f1c2bd5abc9a745b84d",
+          "node": "maker18.paint",
+          "faces": 42990,
+          "vertices": 77579,
+          "sign": {
+            "face": 39366,
+            "title": "创客空间",
+            "caption": "MAKERSPACE",
+            "site": "泰山 18",
+            "source": "taishan-maker18.552dd258955c4d4ab7c5"
+          },
+          "desk": {
+            "face": 39202,
+            "source": "taishan-maker18.7eb1bf7ee4cd99d5e8eb"
+          },
+          "seats": {
+            "tops": [
+              38948,
+              38960,
+              38972,
+              38984,
+              38996,
+              39008
+            ],
+            "source": "taishan-maker18.72ba188e38b7d6fd3630"
+          },
+          "vessels": {
+            "first": 39262,
+            "faces": 104,
+            "source": "taishan-maker18.7eb1bf7ee4cd99d5e8eb"
+          },
+          "pots": {
+            "first": 38386,
+            "faces": 240,
+            "source": "taishan-maker18.e4b9d0e2c2f509fd1a34"
+          },
+          "prints": {
+            "source": "taishan-maker18.df999348794759d78021",
+            "panels": [
+              {
+                "face": 38700,
+                "title": "抽 穗",
+                "caption": "ORYZA",
+                "plate": 0
+              },
+              {
+                "face": 38712,
+                "title": "初 绽",
+                "caption": "BAUHINIA",
+                "plate": 1
+              },
+              {
+                "face": 38724,
+                "title": "生 长",
+                "caption": "VENATION",
+                "plate": 2
+              },
+              {
+                "face": 38740,
+                "title": "旋 转",
+                "caption": "ORBIT",
+                "plate": 3
+              },
+              {
+                "face": 38752,
+                "title": "编 织",
+                "caption": "LATTICE",
+                "plate": 4
+              },
+              {
+                "face": 38764,
+                "title": "折 叠",
+                "caption": "FOLD",
+                "plate": 5
+              }
+            ]
+          }
+        },
+        "facade": {
+          "definition": "src/adapters/apertures.json",
+          "recipe": "scripts/inspection/sitefit/apertures.py",
+          "faces": {
+            "封闭窗玻璃": 1560,
+            "透明门窗": 96
+          }
+        },
         "surfaceFaces": {
           "浅釉砖": 8
         },
@@ -5541,7 +6010,10 @@
         "triangles": 71356,
         "instances": 5,
         "finishes": [
-          "floor.porcelain"
+          "floor.porcelain",
+          "lighting.practical",
+          "exhibit.prints",
+          "facade.authored"
         ],
         "art": true,
         "loading": "regional",
@@ -5708,9 +6180,18 @@
             }
           }
         ],
+        "facade": {
+          "definition": "src/adapters/apertures.json",
+          "recipe": "scripts/inspection/sitefit/apertures.py",
+          "faces": {
+            "外墙砖": 96
+          }
+        },
         "triangles": 36256,
         "instances": 3,
-        "finishes": [],
+        "finishes": [
+          "facade.authored"
+        ],
         "art": true,
         "loading": "regional",
         "bounds": [
@@ -5794,9 +6275,25 @@
             }
           }
         ],
+        "illumination": {
+          "definition": "content/lighting/huijinggate.json",
+          "recipe": "scripts/lighting/practicals.ts",
+          "tint": "#ffe1ab",
+          "day": 0,
+          "groups": [
+            {
+              "source": "taishan-huijinggate.ddd0e0d8c996810aecd2",
+              "node": "huijinggate.paint",
+              "kind": "globe",
+              "copies": 1
+            }
+          ]
+        },
         "triangles": 163233,
         "instances": 9,
-        "finishes": [],
+        "finishes": [
+          "lighting.practical"
+        ],
         "art": true,
         "loading": "regional",
         "bounds": [
@@ -6937,6 +7434,11 @@
       "hosts": [
         "surface.trunk",
         "campus.plot.317102401",
+        "site.crown.hs.trees.0",
+        "site.crown.hs.trees.1",
+        "site.crown.hs.trees.2",
+        "site.crown.hs.trees.3",
+        "site.crown.hs.trees.4",
         "grounds.grove-01",
         "grounds.grove-05",
         "grounds.grove-08",
@@ -6964,6 +7466,31 @@
         {
           "id": "campus.plot.317102401",
           "count": 7,
+          "unit": "trees"
+        },
+        {
+          "id": "site.crown.hs.trees.0",
+          "count": 1,
+          "unit": "trees"
+        },
+        {
+          "id": "site.crown.hs.trees.1",
+          "count": 1,
+          "unit": "trees"
+        },
+        {
+          "id": "site.crown.hs.trees.2",
+          "count": 1,
+          "unit": "trees"
+        },
+        {
+          "id": "site.crown.hs.trees.3",
+          "count": 1,
+          "unit": "trees"
+        },
+        {
+          "id": "site.crown.hs.trees.4",
+          "count": 1,
           "unit": "trees"
         },
         {
@@ -8146,6 +8673,342 @@
     },
     {
       "kind": "finish",
+      "id": "exhibit.prints",
+      "name": "门厅印刷、木作与室内花盆",
+      "files": [],
+      "assets": [
+        "maker18"
+      ],
+      "hosts": [
+        "maker18",
+        "district.maker18"
+      ],
+      "uses": [
+        {
+          "id": "maker18",
+          "count": 6,
+          "unit": "plates"
+        }
+      ],
+      "detail": {
+        "spec": {
+          "id": "exhibit.prints",
+          "name": "门厅印刷、木作与室内花盆"
+        },
+        "recipe": "src/view/art/printshop.ts",
+        "places": [
+          "泰山18栋 · 创新创业学院与创客空间"
+        ],
+        "definition": "src/adapters/exhibits.json"
+      }
+    },
+    {
+      "kind": "finish",
+      "id": "lighting.practical",
+      "name": "原模型灯具、顶灯与局部照明",
+      "files": [],
+      "assets": [
+        "poyang",
+        "qilin31",
+        "qilin32",
+        "qilin35",
+        "qilin36",
+        "qilin37",
+        "qilin40",
+        "eastpool",
+        "maker18",
+        "huijinggate"
+      ],
+      "hosts": [
+        "poyang",
+        "qilin31",
+        "qilin32",
+        "qilin35",
+        "qilin36",
+        "qilin37",
+        "qilin40",
+        "eastpool",
+        "maker18",
+        "huijinggate",
+        "district.poyang",
+        "district.qilin31",
+        "district.qilin32",
+        "district.qilin35",
+        "district.qilin36",
+        "district.qilin37",
+        "district.qilin40",
+        "district.eastpool",
+        "district.maker18",
+        "district.huijinggate"
+      ],
+      "uses": [
+        {
+          "id": "poyang",
+          "count": 1,
+          "unit": "groups"
+        },
+        {
+          "id": "qilin31",
+          "count": 4,
+          "unit": "groups"
+        },
+        {
+          "id": "qilin32",
+          "count": 3,
+          "unit": "groups"
+        },
+        {
+          "id": "qilin35",
+          "count": 3,
+          "unit": "groups"
+        },
+        {
+          "id": "qilin36",
+          "count": 3,
+          "unit": "groups"
+        },
+        {
+          "id": "qilin37",
+          "count": 4,
+          "unit": "groups"
+        },
+        {
+          "id": "qilin40",
+          "count": 3,
+          "unit": "groups"
+        },
+        {
+          "id": "eastpool",
+          "count": 1,
+          "unit": "groups"
+        },
+        {
+          "id": "maker18",
+          "count": 3,
+          "unit": "groups"
+        },
+        {
+          "id": "huijinggate",
+          "count": 1,
+          "unit": "groups"
+        }
+      ],
+      "detail": {
+        "spec": {
+          "id": "lighting.practical",
+          "name": "原模型灯具、顶灯与局部照明"
+        },
+        "recipe": "scripts/lighting/practicals.ts",
+        "places": [
+          "鄱阳湖东岸",
+          "启林南 31 栋",
+          "启林南 32 栋",
+          "启林南 35 栋",
+          "启林南 36 栋",
+          "启林南 37 栋",
+          "启林南 40 栋",
+          "东区游泳场",
+          "泰山18栋 · 创新创业学院与创客空间",
+          "东南校门 · 汇景北门"
+        ],
+        "definition": "content/lighting"
+      }
+    },
+    {
+      "kind": "finish",
+      "id": "facade.authored",
+      "name": "建筑窗玻璃、外墙砖与马赛克",
+      "files": [],
+      "assets": [
+        "archives",
+        "tianjiabing",
+        "zhuyuan",
+        "bamboo",
+        "infobldg",
+        "dingying",
+        "dulei",
+        "twelve",
+        "thirteen",
+        "qilin31",
+        "qilin32",
+        "qilin35",
+        "qilin36",
+        "qilin37",
+        "qilin40",
+        "eastpool",
+        "weststand",
+        "maker18",
+        "eastwall"
+      ],
+      "hosts": [
+        "archives",
+        "tianjiabing",
+        "zhuyuan",
+        "bamboo",
+        "infobldg",
+        "dingying",
+        "dulei",
+        "twelve",
+        "thirteen",
+        "qilin31",
+        "qilin32",
+        "qilin35",
+        "qilin36",
+        "qilin37",
+        "qilin40",
+        "eastpool",
+        "weststand",
+        "maker18",
+        "eastwall",
+        "district.archives",
+        "district.tianjiabing",
+        "district.zhuyuan",
+        "district.bamboo",
+        "district.infobldg",
+        "district.dingying",
+        "district.dulei",
+        "district.twelve",
+        "district.thirteen",
+        "district.qilin31",
+        "district.qilin32",
+        "district.qilin35",
+        "district.qilin36",
+        "district.qilin37",
+        "district.qilin40",
+        "district.eastpool",
+        "district.weststand",
+        "district.maker18",
+        "district.eastwall"
+      ],
+      "uses": [
+        {
+          "id": "archives",
+          "count": 8100,
+          "unit": "faces"
+        },
+        {
+          "id": "tianjiabing",
+          "count": 2340,
+          "unit": "faces"
+        },
+        {
+          "id": "zhuyuan",
+          "count": 4980,
+          "unit": "faces"
+        },
+        {
+          "id": "bamboo",
+          "count": 2208,
+          "unit": "faces"
+        },
+        {
+          "id": "infobldg",
+          "count": 3872,
+          "unit": "faces"
+        },
+        {
+          "id": "dingying",
+          "count": 396,
+          "unit": "faces"
+        },
+        {
+          "id": "dulei",
+          "count": 312,
+          "unit": "faces"
+        },
+        {
+          "id": "twelve",
+          "count": 1560,
+          "unit": "faces"
+        },
+        {
+          "id": "thirteen",
+          "count": 516,
+          "unit": "faces"
+        },
+        {
+          "id": "qilin31",
+          "count": 4356,
+          "unit": "faces"
+        },
+        {
+          "id": "qilin32",
+          "count": 11424,
+          "unit": "faces"
+        },
+        {
+          "id": "qilin35",
+          "count": 7872,
+          "unit": "faces"
+        },
+        {
+          "id": "qilin36",
+          "count": 15832,
+          "unit": "faces"
+        },
+        {
+          "id": "qilin37",
+          "count": 5616,
+          "unit": "faces"
+        },
+        {
+          "id": "qilin40",
+          "count": 19440,
+          "unit": "faces"
+        },
+        {
+          "id": "eastpool",
+          "count": 48,
+          "unit": "faces"
+        },
+        {
+          "id": "weststand",
+          "count": 96,
+          "unit": "faces"
+        },
+        {
+          "id": "maker18",
+          "count": 1656,
+          "unit": "faces"
+        },
+        {
+          "id": "eastwall",
+          "count": 96,
+          "unit": "faces"
+        }
+      ],
+      "detail": {
+        "spec": {
+          "id": "facade.authored",
+          "name": "建筑窗玻璃、外墙砖与马赛克"
+        },
+        "recipe": "src/view/surfaceWindows.ts",
+        "places": [
+          "华南农业大学档案馆",
+          "田家炳体育馆",
+          "竹园宾馆",
+          "竹园宾馆湖畔东翼",
+          "图书馆信息楼",
+          "丁颖旧居",
+          "杜雷旧居",
+          "十二号楼 · 体育教研部",
+          "十三号楼 · 校友会",
+          "启林南 31 栋",
+          "启林南 32 栋",
+          "启林南 35 栋",
+          "启林南 36 栋",
+          "启林南 37 栋",
+          "启林南 40 栋",
+          "东区游泳场",
+          "东区运动场西看台",
+          "泰山18栋 · 创新创业学院与创客空间",
+          "东区运动场东门"
+        ],
+        "definition": "src/adapters/apertures.json"
+      }
+    },
+    {
+      "kind": "finish",
       "id": "floor.authored",
       "name": "原模型表面 · 保留原分色与接缝",
       "files": [],
@@ -8490,6 +9353,33 @@
             1065686
           ]
         }
+      }
+    },
+    {
+      "id": "facade.context",
+      "kind": "finish",
+      "name": "周边简化楼体 · 非实测背景立面",
+      "files": [],
+      "hosts": [
+        "atlas.geometry"
+      ],
+      "uses": [],
+      "assets": [],
+      "detail": {
+        "total": 5830,
+        "paired": 2900,
+        "covered": 49,
+        "loops": 370,
+        "facades": 2057,
+        "bays": 48538,
+        "split": 759,
+        "pages": 174,
+        "surveyed": false,
+        "collisions": false,
+        "geometry": "e74b7c7ef72a54c369af5f9863853078583037fc7ad347261bf22000b94cd5f2",
+        "definition": "src/adapters/skylineBays.json",
+        "recipe": "scripts/inspection/skyline-bays.ts",
+        "material": "src/view/skylineBays.ts"
       }
     },
     {

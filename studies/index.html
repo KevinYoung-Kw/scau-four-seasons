@@ -1,0 +1,226 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>光影手记 · 游历五山</title>
+<style>
+*{box-sizing:border-box}
+html{background:#101514;color:#f5f3e9;--gold:#e9c78d;--muted:#b3b8b2;--ink:#121713;--edge:#ffffff24;font-family:system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif}
+body{margin:0;background:radial-gradient(90% 155% at 24% 18%,#222c29 0%,#171d1c 47%,#111514 82%);min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center}
+main{width:min(calc(100% - 74px),max(710px,calc((100svh - 234px)*1.70126)),1600px);padding:21px 0 max(16px,env(safe-area-inset-bottom))}
+button{border:0;background:none;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font:inherit;padding:0;transition:background-color .15s,color .15s,border-color .15s}
+button:hover{background:#fff1;color:white}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+button[aria-pressed=true]{color:#f6e9cc;background:#d9ba7a20}
+svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block}
+header,.settings,.group,.story,.browse,.strip,figure,.meta{display:flex;align-items:center}
+header,.story{justify-content:space-between}
+header{gap:10px;margin-bottom:16px}
+.wordmark{display:flex;align-items:center;gap:12px}
+.wordmark>svg{height:35px;width:38px;color:var(--gold);stroke-width:1.7}
+h1,h2,p,figure{margin:0}
+h1{font-weight:600;font-size:21px;letter-spacing:.11em;line-height:1.2}
+.kicker{color:var(--muted);font-size:10px;font-weight:550;letter-spacing:.2em;display:block;margin-top:4px}
+.settings{gap:12px}
+.group{border-radius:9px;border:1px solid var(--edge);padding:3px;gap:1px}
+.group button,.solo{border-radius:6px;gap:7px;font-size:13px;color:var(--muted);height:32px;padding:0 12px}
+.solo{width:40px;padding:0;height:40px}
+hr{width:1px;height:19px;border:0;background:var(--edge);margin:0}
+figure{position:relative;isolation:isolate;background:#0b0e0d;justify-content:center;border-radius:8px;overflow:hidden;box-shadow:0 9px 40px #0003;aspect-ratio:1344/790}
+#pane{position:relative;isolation:isolate;width:100%;height:100%;--edgeX:36%;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+body.phone #pane{width:auto;aspect-ratio:390/844;max-width:100%}
+body.phone figure:before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#0e1413b9,#0e1413e0),var(--echo);background-size:cover;background-position:center;filter:blur(20px)}
+#pane img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#old{clip-path:inset(0 calc(100% - var(--edgeX)) 0 0)}
+#bar{position:absolute;top:0;left:var(--edgeX);bottom:0;width:2px;transform:translateX(-50%);background:#fffbee;box-shadow:0 0 8px #17221a66;pointer-events:none}
+#bar span{height:39px;width:39px;box-shadow:0 2px 12px #0004;color:#16211d;position:absolute;background:#fffbee;border-radius:100%;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center}
+#bar svg{width:25px;height:23px;stroke-width:1.8}
+input{position:absolute;display:block;inset:0;cursor:ew-resize;width:100%;height:100%;margin:0;opacity:0;touch-action:pan-y}
+input:focus-visible+#bar span{outline:2px solid #282721;outline-offset:1px}
+.badge{position:absolute;top:15px;padding:6px 11px;border-radius:4px;pointer-events:none;font-size:12px;letter-spacing:.06em;background:#111917d4;color:#fff}
+#left{left:15px}
+#right{right:15px;background:#fff5dded;color:#1c2822;font-weight:550}
+.story{gap:20px;padding:18px 1px 17px}
+.meta{gap:16px;flex:1}
+.copy{min-width:0}
+h2{font-size:18px;letter-spacing:.035em;font-weight:570;line-height:1.3}
+p{font-size:13px;line-height:1.55;color:var(--muted);margin-top:3px}
+time,.count{font-variant-numeric:tabular-nums;white-space:nowrap}
+time{font-size:14px;letter-spacing:.04em;color:var(--gold);display:flex;align-items:center;gap:7px;padding:4px 16px 4px 0;border-right:1px solid var(--edge)}
+time svg{width:16px}
+.browse{gap:15px}
+.browse button{width:38px;height:38px;border-radius:50%;border:1px solid #fff3}
+.browse button svg{width:21px;height:21px}
+.count{font-size:13px;letter-spacing:.06em;color:var(--muted)}
+.count strong{font-weight:600;color:#f3f3e4}
+.strip{overflow-x:auto;overflow-y:hidden;gap:6px;padding:1px 0;scrollbar-width:none;scroll-padding:0 6px}
+.strip::-webkit-scrollbar{display:none}
+.strip button{min-width:64px;flex:1 0 calc((100% - 90px)/16);height:46px;border:2px solid transparent;border-radius:5px;padding:2px;opacity:.7;overflow:hidden}
+.strip button[aria-current=true]{border-color:var(--gold);opacity:1}
+.strip button:hover,.strip button:focus-visible{opacity:1;outline-offset:-2px}
+.strip img{display:block;border-radius:2px;width:100%;height:100%;object-fit:cover;pointer-events:none}
+body.focus main{width:min(100%,calc(100svh*1.70126));padding:0}
+body.focus.phone main{width:100%}
+body.focus .story,body.focus .strip,body.focus header>:not(.settings),body.focus .settings>:not(.solo){display:none}
+body.focus header{position:fixed;right:8px;bottom:8px;z-index:3;margin:0}
+body.focus .solo{background:#111b;border-radius:50%;color:white}
+body.focus figure{border-radius:0}
+body.focus.phone figure{height:100svh;aspect-ratio:auto}body.focus.phone #pane{height:auto;width:min(100%,calc(100svh * 390 / 844))}
+@media(max-width:930px){main{width:calc(100% - 34px)}.settings{gap:6px}hr{display:none}.group button{padding:0 10px}}
+@media(max-width:700px){
+body{display:block}
+main{margin:auto;width:calc(100% - 26px);padding-top:max(13px,env(safe-area-inset-top))}
+header{margin-bottom:12px;gap:8px;flex-wrap:wrap}
+.wordmark{gap:7px}
+.wordmark>svg{width:29px;height:30px}
+h1{font-size:17px}.kicker{display:none}
+.group button{min-width:32px;padding:0 7px;font-size:12px;height:31px}
+.group{padding:2px}.group svg{width:16px}
+#format span,#modes button svg{display:none}
+.solo{width:32px;padding:0}.settings{gap:4px}
+figure,body:not(.focus) #pane{border-radius:5px}
+body.phone:not(.focus) figure{aspect-ratio:auto;height:min(calc((100vw - 26px)*2.1641),max(332px,calc(100svh - 241px)));background:none;box-shadow:none}
+body.phone:not(.focus) figure:before{display:none}
+body.phone.focus #pane{max-width:100%;height:auto;max-height:100svh}
+.story{padding:14px 0 12px;gap:8px;position:relative;align-items:flex-start}
+.meta{gap:4px;flex-direction:column;align-items:start}
+h2{font-size:16px}p{font-size:12px;min-height:38px;margin-top:6px}
+time{font-size:12px;border:0;padding:0;gap:4px}
+time svg{width:14px;height:14px}
+.browse{position:absolute;right:0;top:14px;gap:7px}
+.browse button{width:35px;height:35px}
+.count{font-size:11px}
+.badge{padding:5px 8px;top:10px;font-size:11px}#left{left:10px}#right{right:10px}
+.strip button{height:43px;min-width:65px}
+}
+@media(max-width:400px){.wordmark>svg{height:24px;width:24px}.group button{padding:0 6px;min-width:29px}.solo{width:29px}.group{padding:1px}.settings{gap:3px}h1{font-size:16px}}
+@media(max-width:350px){header{justify-content:center}.browse .count{display:none}}
+@media(max-height:570px) and (orientation:landscape){body:not(.focus) main{padding:9px 0;width:min(94vw,calc((100svh - 125px)*1.70126))}body:not(.focus) header{margin-bottom:7px}body:not(.focus) .strip,.kicker,p,.wordmark>svg,#format span{display:none}.story{padding:8px 0}.group button{padding:0 7px;height:27px}h1,h2{font-size:15px}.settings{gap:2px}.meta{gap:6px}time{padding-right:4px}.browse{gap:4px}.browse button{width:32px;height:32px}.browse .count{display:none}}
+
+@media(min-width:701px) and (orientation:portrait){body.phone:not(.focus) figure{aspect-ratio:auto;height:min(calc(100svh - 235px),1050px);width:100%}}
+@media(min-width:701px) and (max-width:930px) and (min-height:571px){body:not(.focus) main{width:min(calc(100% - 32px),max(640px,calc((100svh - 234px)*1.70126)))}}
+@media(max-height:570px) and (max-width:700px) and (orientation:landscape){body{display:grid}body:not(.focus) .browse{position:static}body:not(.focus) .meta{align-items:center;flex-direction:row}body.phone:not(.focus) figure{height:calc(100svh - 125px)}}
+@media(max-width:370px){.wordmark>svg{display:none}}
+</style>
+<main>
+  <header>
+    <div class="wordmark">
+      <svg viewBox="0 0 40 36" aria-hidden="true"><path d="M2 26 14 9l11 17M19 16l6-9 13 19M4 30h31M12 34h15"/><circle cx="33" cy="6" r="3.6" fill="currentColor" stroke="none"/><path d="m10 26 5-7 4 7"/></svg>
+      <div><h1>五山光影</h1><span class="kicker">WUSHAN　/　校园实景对照</span></div>
+    </div>
+    <div class="settings">
+      <div id="format" class="group" role="group" aria-label="取景方式">
+        <button aria-pressed="true" aria-label="桌面横屏" title="桌面横屏"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></svg><span>桌面</span></button>
+        <button aria-pressed="false" aria-label="模拟触屏竖屏" title="模拟触屏竖屏"><svg viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="2.5"/><path d="M11 19h2"/></svg><span>竖屏</span></button>
+      </div>
+      <hr>
+      <div id="modes" class="group" role="group" aria-label="对照方式">
+        <button aria-pressed="false">原版</button>
+        <button aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M9 5H3v14h6m6 0h6V5h-6"/></svg>对照</button>
+        <button aria-pressed="false">新版</button>
+      </div>
+      <button id="expand" class="solo" title="专注看图" aria-label="专注看图" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg></button>
+    </div>
+  </header>
+  <figure>
+    <div id="pane">
+      <img id="fresh" alt="新版" draggable="false">
+      <img id="old" alt="原版" draggable="false">
+      <span class="badge" id="left">原版</span><span class="badge" id="right">新版</span>
+      <input id="slider" type="range" min="0" max="100" value="26" aria-label="左右拖动比较原版与新版">
+      <div id="bar"><span><svg viewBox="0 0 24 24"><path d="m9 8-4 4 4 4m6-8 4 4-4 4"/></svg></span></div>
+    </div>
+  </figure>
+  <section class="story" aria-label="镜头说明">
+    <div class="meta" aria-live="polite">
+      <time><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l3 2"/></svg><span id="time"></span></time>
+      <div class="copy"><h2></h2><p></p></div>
+    </div>
+    <div class="browse">
+      <button title="上一处" aria-label="上一处"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+      <span class="count"><strong></strong> / <span></span></span>
+      <button title="下一处" aria-label="下一处"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+    </div>
+  </section>
+  <nav class="strip" aria-label="所有机位"></nav>
+</main>
+<script>
+const frames=[{"key":"path","title":"创客空间 · 门廊","caption":"从门外看灯下的座椅与花盆。","time":"19:18","photos":["./e6e4c94ccae6cde58b78977e.jpg","./98b358f79c4d39b7babce52c.jpg","./efe5537481802cdcc711bf6a.jpg","./ec8968e6e1a92a8fd27b1283.jpg"]},{"key":"desk","title":"泰山 · 创客空间","caption":"看字标、前台灯带和木饰的明暗变化。","time":"19:56","photos":["./539b20dec10bcd44c47de1e1.jpg","./c5bb7b3aad0dd54c3577bbb2.jpg","./d1a640b0d37328b524c0e178.jpg","./537f431d597cac202ad47c49.jpg"]},{"key":"prints","title":"创客空间 · 版画","caption":"花叶纹样分别装进现场原有的画框。","time":"19:56","photos":["./8e3c34e0373ae7cffc10d27e.jpg","./566402037ee3a88097d9e479.jpg","./537de5d55ebcf109faa2ba45.jpg","./3f8adc49a59610e61185b936.jpg"]},{"key":"sunTrail","title":"紫荆路 · 晨光","caption":"看清晨阳光怎样穿过树冠，落到路面。","time":"07:41","photos":["./1aa7827de5ed6da7dcee0fc8.jpg","./096b5fb85b7d270128fb344b.jpg","./96014ff9d760348972cede86.jpg","./fc0c8bcce13ccc948f1874a4.jpg"]},{"key":"lobbySun","title":"华山 · 中庭","caption":"沿原树枝重新分布叶群，保留树干与树池。","time":"08:06","photos":["./15ad40c6fc20b9cccf2194b5.jpg","./90d1a8d71918604423632fba.jpg","./6c387a36080b2cf74cf6a696.jpg","./dbc3f46304da9c6e06de5922.jpg"]},{"key":"bed","title":"信息楼 · 花池","caption":"叶片从土壤中长出，花池边缘有一道窄窄的压顶。","time":"10:18","photos":["./83e4b805fa36f7c6e167e919.jpg","./3a646507db2eaeef826e501b.jpg","./823de55ff0ab324a8f6a4899.jpg","./b69731177d3136199482d318.jpg"]},{"key":"veil","title":"信息楼 · 弧窗","caption":"留意曲面上每一格玻璃反射的天光。","time":"17:37","photos":["./04e760b36d14c94d02e8e770.jpg","./6fb957b2b4423de136106a10.jpg","./8ef2a426fe84a8f8d5b34f4a.jpg","./708f9827841f891b6cf1d5d3.jpg"]},{"key":"reading","title":"信息楼 · 入夜","caption":"看窗后明暗与白天同一处外墙的变化。","time":"20:18","photos":["./7fcb77927d4bc5ce80d5a8c3.jpg","./db6a6b9879ef6d7377ada527.jpg","./9b7a378fbc45afe1195cab79.jpg","./2cd77602457f7c7d346b200f.jpg"]},{"key":"greenway","title":"宁荫湖 · 斜阳","caption":"沿着树冠间隙看向水面，比较树荫里的散射光。","time":"17:37","photos":["./9a13bf6df09350e1029e1d94.jpg","./73f92d8e555199f084c8b958.jpg","./89e9161e33be0d890006bb06.jpg","./e00ab8df553a11f3d8509e35.jpg"]},{"key":"radiance","title":"湖畔 · 楼群","caption":"背景体块按连续墙面排窗，楼层跨越分区边缘。","time":"17:55","photos":["./d3c8034c42f67f359a2673cd.jpg","./2c96d0e783b970d333db1431.jpg","./2d236d0667d41bfb0582675b.jpg","./38f58bf66d463f2c2ef8b576.jpg"]},{"key":"closeBays","title":"湖畔 · 近窗","caption":"靠近外墙，比较窗框、窗台与墙面的阴影。","time":"09:21","photos":["./501849f93a0a0b0dcffa4e36.jpg","./daef342cbee4b910957cba2c.jpg","./4a0690ce3bd7cc2c5af590e8.jpg","./25a667bc2d93d1265baba058.jpg"]},{"key":"bayNight","title":"湖畔 · 夜窗","caption":"楼层和窗位不变，天黑后部分房间亮灯。","time":"20:21","photos":["./a1184825c6f9c612adcb905e.jpg","./1331ff20c598dc7935a17706.jpg","./abf080445c4b286044ed83f0.jpg","./b3cd0c34ef0c5537e377bf1b.jpg"]},{"key":"q37","title":"启林南 · 37 栋","caption":"内院各层的灯分别照亮本层的檐底与栏杆。","time":"19:12","photos":["./1085b25c6d10b9c26be5bca7.jpg","./c2e7a8fcc910b7401e309aee.jpg","./dd516ad2b69c7159df6c8d67.jpg","./e6f39bb3c0539c113cb4944c.jpg"]},{"key":"gallery","title":"启林南 · 31 栋","caption":"看灯光沿着走廊衰减，保留室外的蓝色天光。","time":"20:36","photos":["./04e84525f56620fdac77ed6a.jpg","./820cf4c9377ee9442d4c8043.jpg","./69ee41c760b8ad189193f7dc.jpg","./2ec27eb85cddce57080da453.jpg"]},{"key":"stairLake","title":"鄱阳湖 · 台阶","caption":"从路灯下看向台阶，检查两侧暗部。","time":"19:15","photos":["./c819149eb482606c5278f33d.jpg","./a0220f12e044d6f6ed9e8a8e.jpg","./d97e8f9c7d9eff205ee6af5a.jpg","./0fd38f1e7aac316c33ab550e.jpg"]},{"key":"gateGlobe","title":"东门 · 灯柱","caption":"比较球灯附近的柱身、地面与树影。","time":"19:22","photos":["./f90fc39cadb5a27e5e60f650.jpg","./09a5cc096f6a80fe424f64f7.jpg","./d7dbe64c03d2c5a808cf0efa.jpg","./cf7129401534249bdf469a13.jpg"]}]
+const $=q=>document.querySelector(q)
+const slider=$('#slider'),pane=$('#pane'),expand=$('#expand'),rail=$('nav')
+const pair=frames[0].photos.length>2
+if(!pair)$('#format').remove()
+let narrow=pair&&matchMedia('(orientation:portrait) and (max-width:980px)').matches
+let index=0,split=26
+const pad=i=>('0'+i).slice(-2)
+const chips=(q,active)=>document.querySelectorAll(q+' button').forEach((b,i)=>b.setAttribute('aria-pressed',i===active))
+function compare(value){
+  const cut=Math.max(0,Math.min(100,Math.round(value)))
+  slider.value=cut
+  if(cut>4&&cut<96)split=cut
+  pane.style.setProperty('--edgeX',cut+'%')
+  slider.setAttribute('aria-valuetext','原版占 '+cut+'%')
+  $('#bar').hidden=cut===0||cut===100
+  const width=pane.clientWidth
+  $('#left').hidden=cut*width/100<68||cut===100
+  $('#right').hidden=(100-cut)*width/100<68||cut===0
+  chips('#modes',cut===100?0:cut===0?2:1)
+}
+function select(n){
+  index=(n+frames.length)%frames.length
+  const r=frames[index],k=narrow?2:0
+  document.body.classList.toggle('phone',narrow)
+  chips('#format',+narrow)
+  $('#fresh').src=r.photos[k+1]
+  $('#old').src=r.photos[k]
+  $('figure').style.setProperty('--echo',narrow?'url('+r.photos[1]+')':'none')
+  $('h2').textContent=r.title
+  $('p').textContent=r.caption
+  $('#time').textContent=r.time
+  $('.count strong').textContent=pad(index+1)
+  for(const [i,el] of Array.from(rail.children).entries())el.setAttribute('aria-current',i===index)
+  const b=rail.children[index]
+  if(b&&rail.clientWidth){
+    const l=b.getBoundingClientRect().left-rail.getBoundingClientRect().left
+    if(l<0||l+b.clientWidth>rail.clientWidth)rail.scrollLeft+=l-(rail.clientWidth-b.clientWidth)/2
+  }
+  compare(+slider.value)
+}
+frames.forEach((r,i)=>{
+  const b=document.createElement('button'),img=new Image()
+  b.setAttribute('aria-label',r.title)
+  b.title=r.title
+  img.alt=''
+  img.src=r.photos[1]
+  b.append(img)
+  b.onclick=()=>select(i)
+  rail.append(b)
+})
+$('.count span').textContent=pad(frames.length)
+document.querySelectorAll('#modes button').forEach((b,i)=>b.onclick=()=>compare([100,split,0][i]))
+document.querySelectorAll('#format button').forEach((b,i)=>b.onclick=()=>{narrow=!!i;select(index)})
+document.querySelectorAll('.browse button').forEach((b,i)=>b.onclick=()=>select(index+2*i-1))
+expand.onclick=()=>{
+  const full=document.body.classList.toggle('focus')
+  expand.setAttribute('aria-pressed',full)
+  expand.title=full?'退出专注':'专注看图'
+  expand.setAttribute('aria-label',expand.title)
+  expand.querySelector('path').setAttribute('d',full?'M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6':'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6')
+  select(index)
+}
+slider.oninput=()=>compare(+slider.value)
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey)return
+  if(e.key==='Escape'&&document.body.classList.contains('focus'))expand.click()
+  if(e.target===slider)return
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault()
+    select(index+(e.key==='ArrowRight'?1:-1))
+  }
+})
+new ResizeObserver(()=>compare(+slider.value)).observe(pane)
+select(0)
+</script>
+</html>
