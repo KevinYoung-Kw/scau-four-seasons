@@ -2108,6 +2108,24 @@
       ]
     },
     {
+      "id": "art.31c9c1f84b720f6fb09a28dd",
+      "kind": "source",
+      "file": "content/authoring/districts/history-house14.json.gz",
+      "sha256": "55bc93dcf306cee3909c1177099994424bbbc1e15857505d7af718ec7d4049b0",
+      "bytes": 10794,
+      "refs": [
+        {
+          "pack": "campus.districts",
+          "map": "campus",
+          "source": "content/authoring/districts/index.json",
+          "pointer": "/sites/7",
+          "site": "history-house14",
+          "role": "drawing",
+          "key": "house14"
+        }
+      ]
+    },
+    {
       "id": "art.7fb8b834130912f950e776a4",
       "kind": "source",
       "file": "content/authoring/districts/history-thirteen.json.gz",
@@ -2118,7 +2136,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/7",
+          "pointer": "/sites/8",
           "site": "history-thirteen",
           "role": "drawing",
           "key": "thirteen"
@@ -2136,7 +2154,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/8",
+          "pointer": "/sites/9",
           "site": "history-twelve",
           "role": "drawing",
           "key": "twelve"
@@ -2154,7 +2172,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/9",
+          "pointer": "/sites/10",
           "site": "huashan-dorm-12-13",
           "role": "drawing",
           "key": "hs17"
@@ -2172,7 +2190,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/10",
+          "pointer": "/sites/11",
           "site": "huashan-westgate",
           "role": "drawing",
           "key": "westgate"
@@ -2190,7 +2208,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/11",
+          "pointer": "/sites/12",
           "site": "qilin-sichuang36",
           "role": "drawing",
           "key": "sichuang36"
@@ -2208,7 +2226,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/12",
+          "pointer": "/sites/13",
           "site": "qilin-sichuangfood",
           "role": "drawing",
           "key": "sichuangfood"
@@ -2226,7 +2244,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/13",
+          "pointer": "/sites/14",
           "site": "qilin-south-31",
           "role": "drawing",
           "key": "qilin31"
@@ -2244,7 +2262,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/14",
+          "pointer": "/sites/15",
           "site": "qilin-south-32",
           "role": "drawing",
           "key": "qilin32"
@@ -2262,7 +2280,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/15",
+          "pointer": "/sites/16",
           "site": "qilin-south-35",
           "role": "drawing",
           "key": "qilin35"
@@ -2280,7 +2298,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/16",
+          "pointer": "/sites/17",
           "site": "qilin-south-36",
           "role": "drawing",
           "key": "qilin36"
@@ -2298,7 +2316,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/17",
+          "pointer": "/sites/18",
           "site": "qilin-south-37",
           "role": "drawing",
           "key": "qilin37"
@@ -2316,7 +2334,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/18",
+          "pointer": "/sites/19",
           "site": "qilin-south-40",
           "role": "drawing",
           "key": "qilin40"
@@ -2334,7 +2352,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/19",
+          "pointer": "/sites/20",
           "site": "south-arbgate",
           "role": "drawing",
           "key": "arbgate"
@@ -2352,7 +2370,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/20",
+          "pointer": "/sites/21",
           "site": "south-gardenland",
           "role": "drawing",
           "key": "gardenland"
@@ -2370,7 +2388,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/21",
+          "pointer": "/sites/22",
           "site": "south-huarui",
           "role": "drawing",
           "key": "huarui"
@@ -2388,7 +2406,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/22",
+          "pointer": "/sites/23",
           "site": "south-linfeng",
           "role": "drawing",
           "key": "linfeng"
@@ -2406,7 +2424,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/23",
+          "pointer": "/sites/24",
           "site": "south-poyangeast",
           "role": "drawing",
           "key": "poyang"
@@ -2424,7 +2442,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/24",
+          "pointer": "/sites/25",
           "site": "south-ruting",
           "role": "drawing",
           "key": "ruting"
@@ -2442,7 +2460,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/25",
+          "pointer": "/sites/26",
           "site": "south-ruyuan",
           "role": "drawing",
           "key": "ruyuan"
@@ -2460,7 +2478,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/26",
+          "pointer": "/sites/27",
           "site": "taishan-eastpool",
           "role": "drawing",
           "key": "eastpool"
@@ -2478,7 +2496,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/27",
+          "pointer": "/sites/28",
           "site": "taishan-eastwall",
           "role": "drawing",
           "key": "eastwall"
@@ -2496,7 +2514,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/28",
+          "pointer": "/sites/29",
           "site": "taishan-huijinggate",
           "role": "drawing",
           "key": "huijinggate"
@@ -2514,7 +2532,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/29",
+          "pointer": "/sites/30",
           "site": "taishan-maker18",
           "role": "drawing",
           "key": "maker18"
@@ -2532,7 +2550,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/30",
+          "pointer": "/sites/31",
           "site": "taishan-northgate",
           "role": "drawing",
           "key": "tsnorth"
@@ -2550,10 +2568,28 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/31",
+          "pointer": "/sites/32",
           "site": "taishan-weststand",
           "role": "drawing",
           "key": "weststand"
+        }
+      ]
+    },
+    {
+      "id": "art.2bbbf4459c9a647c434c9f20",
+      "kind": "source",
+      "file": "content/authoring/districts/yanshan-dorm-8.json.gz",
+      "sha256": "34ec080f50c5586535acb8f2616efc7b450cb12066fb4c69b0de384e80b90b1a",
+      "bytes": 41676,
+      "refs": [
+        {
+          "pack": "campus.districts",
+          "map": "campus",
+          "source": "content/authoring/districts/index.json",
+          "pointer": "/sites/33",
+          "site": "yanshan-dorm-8",
+          "role": "drawing",
+          "key": "ys8"
         }
       ]
     },
@@ -2568,7 +2604,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/32",
+          "pointer": "/sites/34",
           "site": "yanshan-hospital",
           "role": "drawing",
           "key": "hospital"
@@ -2586,7 +2622,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/33",
+          "pointer": "/sites/35",
           "site": "yanshan-liuyi",
           "role": "drawing",
           "key": "liuyi"
@@ -2604,7 +2640,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/34",
+          "pointer": "/sites/36",
           "site": "yanshan-liuyiprops",
           "role": "drawing",
           "key": "liuyiprops"
@@ -2622,7 +2658,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/35",
+          "pointer": "/sites/37",
           "site": "yanshan-store",
           "role": "drawing",
           "key": "liuyistore"
@@ -2640,7 +2676,7 @@
           "pack": "campus.districts",
           "map": "campus",
           "source": "content/authoring/districts/index.json",
-          "pointer": "/sites/36",
+          "pointer": "/sites/38",
           "site": "yanshan-tianhe",
           "role": "drawing",
           "key": "tianhe"
@@ -2723,8 +2759,8 @@
       "id": "art.861ef79f0c6382e116b00210",
       "kind": "source",
       "file": "content/authoring/huashan/huashan-arch.json.gz",
-      "sha256": "9f7ef910cc233f931350fc855b300c5b202bb2fd8dbd3de41562d16e2c5fc7eb",
-      "bytes": 558,
+      "sha256": "7c16720160bbd2a2281f061fe55253c55c28b46edee9a649c3fda7e63417773a",
+      "bytes": 696,
       "refs": [
         {
           "pack": "campus.huashan",
@@ -2831,8 +2867,8 @@
       "id": "art.52fe7d71cbec961760e74969",
       "kind": "source",
       "file": "content/authoring/huashan/huashan-engineering.json.gz",
-      "sha256": "60b612b2c771c8d156b69f0c1b258bb3afc86680bc74322734f019c289069e71",
-      "bytes": 648,
+      "sha256": "397db13e83b77be8fea7b244e630de824ed9dec08a5fc6e3e5bb54072c1168f1",
+      "bytes": 722,
       "refs": [
         {
           "pack": "campus.huashan",
@@ -2903,8 +2939,8 @@
       "id": "art.db1b86dc177dc8291325ca0f",
       "kind": "source",
       "file": "content/authoring/huashan/huashan-links.json.gz",
-      "sha256": "3f42100ec3367bbe159cb33147534fb92b38245e5d8a0eefd87e0e6202401231",
-      "bytes": 561,
+      "sha256": "662031ecb3f61633dcf24e4d074d4a724eeb97a574b5ea2ff638c27b033f3426",
+      "bytes": 573,
       "refs": [
         {
           "pack": "campus.huashan",
@@ -2957,8 +2993,8 @@
       "id": "art.73c07d43d4710ede1af9b404",
       "kind": "source",
       "file": "content/authoring/huashan/huashan-pool.json.gz",
-      "sha256": "9e72f400b01b21c953c72d6647631bbf542e4b601d744dba4d11c55395655e4b",
-      "bytes": 831,
+      "sha256": "aab1aa0a7b416399fc1f96ea653629ebbf85cce87deb460a1d4ce8e0ce4b71e0",
+      "bytes": 907,
       "refs": [
         {
           "pack": "campus.huashan",
@@ -3083,8 +3119,8 @@
       "id": "art.f70e08f7bb7ef4dcd4f38440",
       "kind": "source",
       "file": "content/authoring/huashan/huashan-yard.json.gz",
-      "sha256": "8c3bc207a05e4eca60d9f69c0d217a1aac1173a389faa053c1361086bb861918",
-      "bytes": 1271,
+      "sha256": "1b9694c00364725c60887c521d25ce1022788fbdfe9dd41fed4610c0feb0022f",
+      "bytes": 1328,
       "refs": [
         {
           "pack": "campus.huashan",
@@ -3713,8 +3749,8 @@
       "id": "art.9762f8f693aed636a5067e03",
       "kind": "map",
       "file": "public/campus/central.bin.gz",
-      "sha256": "c92af4079fbbb0678e47c1041c17b5f0654ccc64b87cf7576e07ddb9c4733ef3",
-      "bytes": 188386,
+      "sha256": "4235989c51ab9f43351708b4121cae62be61e1ddbc3a0f948534ccfe5f1cd98a",
+      "bytes": 188387,
       "refs": [
         {
           "source": "content/campus/atlas.json",
@@ -3758,7 +3794,7 @@
       "id": "art.845dd427461ba756f98c0b38",
       "kind": "map",
       "file": "public/campus/districts.bin.gz",
-      "sha256": "92d36f5c62d6147f1b1f9e024e49179c4a5d2467bc99f1bffa22672180849fd8",
+      "sha256": "0b87d52ee75d91587e80ec08bc0c8619d10ea58ac031bf231cf3d4d6324006f8",
       "bytes": 88478,
       "refs": [
         {
@@ -3785,6 +3821,21 @@
       ]
     },
     {
+      "id": "art.08096e924edb57665d61e658",
+      "kind": "map",
+      "file": "public/campus/exteriors.bin.gz",
+      "sha256": "b817552fd29afc7e29fd0c153096f722e01cbfe2c2801fb090e1cc9ca1122983",
+      "bytes": 49445,
+      "refs": [
+        {
+          "source": "content/campus/atlas.json",
+          "pack": "campus.world",
+          "map": "campus",
+          "pointer": "/layers/23"
+        }
+      ]
+    },
+    {
       "id": "art.7f3bbc78e00e90dfe4345c86",
       "kind": "texture",
       "file": "public/campus/facade.webp.gz",
@@ -3803,8 +3854,8 @@
       "id": "art.4d6aa99823f4c478b6d9a0b2",
       "kind": "map",
       "file": "public/campus/finishes.bin.gz",
-      "sha256": "8da0e38c8f50323a9d19a1bfaa350f12cf6ac429ff377ea71700f722f4814c71",
-      "bytes": 426386,
+      "sha256": "8c005c7df63f50446aad5a085695e43384e20c77d59539af89ce08de21ceb654",
+      "bytes": 445059,
       "refs": [
         {
           "source": "content/campus/atlas.json",
@@ -3826,7 +3877,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--1056--80",
-          "pointer": "/tiles/35"
+          "pointer": "/tiles/36"
         }
       ]
     },
@@ -3834,15 +3885,15 @@
       "id": "art.f65db9e8acd94e4b9a6a2177",
       "kind": "map",
       "file": "public/campus/flight/sector--1100--424.bin.gz",
-      "sha256": "f603e48024e323bc20471bd3abd79881bfa0caec3ac6be1939d4dab739689745",
-      "bytes": 808335,
+      "sha256": "da8d4cea37916f680970a6c82d18311ce15972eb43078c8fa9f6b4d85e6693e3",
+      "bytes": 810990,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--1100--424",
-          "pointer": "/tiles/18"
+          "pointer": "/tiles/19"
         }
       ]
     },
@@ -3858,7 +3909,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--112-396",
-          "pointer": "/tiles/37"
+          "pointer": "/tiles/38"
         }
       ]
     },
@@ -3866,8 +3917,8 @@
       "id": "art.f8a4611368fb6ee5b21a2aa9",
       "kind": "map",
       "file": "public/campus/flight/sector--1252--564.bin.gz",
-      "sha256": "e763ca9079bf2fbff4867c70ff57e19f3db3fd3ad991f5e81ab4a70b57dcca22",
-      "bytes": 911302,
+      "sha256": "c6666d397b18b34f56fb7431961e5f4ad43680529916af2bb9022ca4bc218cfa",
+      "bytes": 913597,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
@@ -3882,15 +3933,15 @@
       "id": "art.a955394b511744d4551118c4",
       "kind": "map",
       "file": "public/campus/flight/sector--1268--164.bin.gz",
-      "sha256": "3e60608cbba44ef8c03745570a7e8282ba6386246311a334607a7851faabbfa5",
-      "bytes": 449427,
+      "sha256": "9186e17ef037ee49b22aebb8f0a71f71dfb716d6c83c6c6ebfc4a1c8ce62e02a",
+      "bytes": 450836,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--1268--164",
-          "pointer": "/tiles/31"
+          "pointer": "/tiles/32"
         }
       ]
     },
@@ -3898,15 +3949,15 @@
       "id": "art.8557524b26c1baa2c38782b9",
       "kind": "map",
       "file": "public/campus/flight/sector--1272--288.bin.gz",
-      "sha256": "4480e36044f0d9dc00e02ba69027010efa911cdc74bf592e14f079eb4528e9e3",
-      "bytes": 411027,
+      "sha256": "70fa05b0f2fcf7b3aaba2c8f8436d3d1f1205dd9bf5fd437bdbdc3f8ab5d5bba",
+      "bytes": 412497,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--1272--288",
-          "pointer": "/tiles/41"
+          "pointer": "/tiles/42"
         }
       ]
     },
@@ -3914,8 +3965,8 @@
       "id": "art.8e1a8bdec8cb2b71bf9761fe",
       "kind": "map",
       "file": "public/campus/flight/sector--1332--532.bin.gz",
-      "sha256": "084241d4454eb2bc6431b86aa1897b3fc5e824f924a909dca260965133707e92",
-      "bytes": 503862,
+      "sha256": "644411f055fa1e5d5d82b863af66a8332c3ebcf5bde53cf73973eabe8dff6b1f",
+      "bytes": 504842,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
@@ -3946,15 +3997,15 @@
       "id": "art.a773e230377363f8d4cd0939",
       "kind": "map",
       "file": "public/campus/flight/sector--1472--240.bin.gz",
-      "sha256": "bf5368a6e97d89f44a6810864d267c2ae6e932993b856acae8fd1e7f21aa3b55",
-      "bytes": 339526,
+      "sha256": "8137a0c2402f8753f611b7798c22290f0f29f97d529a0442567db10cac3a99a0",
+      "bytes": 340088,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--1472--240",
-          "pointer": "/tiles/33"
+          "pointer": "/tiles/34"
         }
       ]
     },
@@ -3962,15 +4013,15 @@
       "id": "art.60b81d7ed9d4ed87a7868b13",
       "kind": "map",
       "file": "public/campus/flight/sector--1508--392.bin.gz",
-      "sha256": "2788b3c4b0356b42bef8073cdda40cb8af4e0953b59edb7291237a8fc163f5e0",
-      "bytes": 723616,
+      "sha256": "b777a22931ee7c3fe31b39a0e8bcdc016a8b37e4b904e635770b258889c0f7df",
+      "bytes": 725088,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--1508--392",
-          "pointer": "/tiles/16"
+          "pointer": "/tiles/17"
         }
       ]
     },
@@ -3986,7 +4037,23 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--216-192",
-          "pointer": "/tiles/17"
+          "pointer": "/tiles/18"
+        }
+      ]
+    },
+    {
+      "id": "art.184b392440a16b12ea6f4408",
+      "kind": "map",
+      "file": "public/campus/flight/sector--224--728.bin.gz",
+      "sha256": "8ba8cb047aa5c027b8f9ff5672038134e3e177be43ba5f2837ded304c623f063",
+      "bytes": 438262,
+      "refs": [
+        {
+          "source": "content/authoring/flight-regions.json",
+          "pack": "campus.flight",
+          "map": "campus",
+          "key": "sector--224--728",
+          "pointer": "/tiles/24"
         }
       ]
     },
@@ -4002,7 +4069,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--288-452",
-          "pointer": "/tiles/24"
+          "pointer": "/tiles/25"
         }
       ]
     },
@@ -4034,7 +4101,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--348-300",
-          "pointer": "/tiles/39"
+          "pointer": "/tiles/40"
         }
       ]
     },
@@ -4066,7 +4133,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--456--4",
-          "pointer": "/tiles/25"
+          "pointer": "/tiles/26"
         }
       ]
     },
@@ -4082,7 +4149,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--504-208",
-          "pointer": "/tiles/44"
+          "pointer": "/tiles/45"
         }
       ]
     },
@@ -4146,7 +4213,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--624--404",
-          "pointer": "/tiles/34"
+          "pointer": "/tiles/35"
         }
       ]
     },
@@ -4167,22 +4234,6 @@
       ]
     },
     {
-      "id": "art.9b3828910021b11f3fbf865c",
-      "kind": "map",
-      "file": "public/campus/flight/sector--644--60.bin.gz",
-      "sha256": "d0da27ce5542c35ad15b1283f56a0e662db1c243e8fc0a4163bdfa5d23737b16",
-      "bytes": 622488,
-      "refs": [
-        {
-          "source": "content/authoring/flight-regions.json",
-          "pack": "campus.flight",
-          "map": "campus",
-          "key": "sector--644--60",
-          "pointer": "/tiles/7"
-        }
-      ]
-    },
-    {
       "id": "art.48beb9ab0872289a5583c38d",
       "kind": "map",
       "file": "public/campus/flight/sector--652--856.bin.gz",
@@ -4199,6 +4250,22 @@
       ]
     },
     {
+      "id": "art.798a1228b28174ede8669790",
+      "kind": "map",
+      "file": "public/campus/flight/sector--700--60.bin.gz",
+      "sha256": "b83d1bbc48f08f79cf896eaf21cd9578e5a4860e180d7140d02aea1caaa80fcd",
+      "bytes": 746572,
+      "refs": [
+        {
+          "source": "content/authoring/flight-regions.json",
+          "pack": "campus.flight",
+          "map": "campus",
+          "key": "sector--700--60",
+          "pointer": "/tiles/6"
+        }
+      ]
+    },
+    {
       "id": "art.a88a9aba7f10107f55c569f1",
       "kind": "map",
       "file": "public/campus/flight/sector--704-244.bin.gz",
@@ -4210,7 +4277,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--704-244",
-          "pointer": "/tiles/42"
+          "pointer": "/tiles/43"
         }
       ]
     },
@@ -4226,7 +4293,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--788-396",
-          "pointer": "/tiles/40"
+          "pointer": "/tiles/41"
         }
       ]
     },
@@ -4234,8 +4301,8 @@
       "id": "art.f2d90b96eea5bbe427b1a9e7",
       "kind": "map",
       "file": "public/campus/flight/sector--8-324.bin.gz",
-      "sha256": "b216a031d51d6341db69ee6946c823185c587a368529251883bbdbf01f1044de",
-      "bytes": 724331,
+      "sha256": "ac637484d840246e66131ea8bfafb11ca50b723f4b5e7d9968e04d869a342f6a",
+      "bytes": 726761,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
@@ -4247,18 +4314,18 @@
       ]
     },
     {
-      "id": "art.ed4f3c3db270fd0031cef463",
+      "id": "art.853a6ba446a7b0863fe6dcf1",
       "kind": "map",
-      "file": "public/campus/flight/sector--816-60.bin.gz",
-      "sha256": "0ed4d0fd181748a4588897bb99b06eef14a48da362593bda480b53472c5bec78",
-      "bytes": 392755,
+      "file": "public/campus/flight/sector--816--12.bin.gz",
+      "sha256": "d8212f8137465caa429f65a26cc3db63f82dda345f17f61c481d144443230f40",
+      "bytes": 532615,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
           "pack": "campus.flight",
           "map": "campus",
-          "key": "sector--816-60",
-          "pointer": "/tiles/19"
+          "key": "sector--816--12",
+          "pointer": "/tiles/15"
         }
       ]
     },
@@ -4290,7 +4357,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--932-104",
-          "pointer": "/tiles/27"
+          "pointer": "/tiles/28"
         }
       ]
     },
@@ -4306,7 +4373,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-1096--568",
-          "pointer": "/tiles/36"
+          "pointer": "/tiles/37"
         }
       ]
     },
@@ -4322,7 +4389,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-1132--724",
-          "pointer": "/tiles/38"
+          "pointer": "/tiles/39"
         }
       ]
     },
@@ -4338,7 +4405,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-1208--476",
-          "pointer": "/tiles/32"
+          "pointer": "/tiles/33"
         }
       ]
     },
@@ -4346,15 +4413,15 @@
       "id": "art.46471e77100ab502e102040d",
       "kind": "map",
       "file": "public/campus/flight/sector-160-384.bin.gz",
-      "sha256": "a9cc39ccb33cb543f867ff268a60c75d92ffb9d917cabf1379a0dfe80980fef4",
-      "bytes": 344211,
+      "sha256": "39e73c71f0cc3ef70948c0042a6b7dd2cd90bd5218544866d6b660cad7f9b585",
+      "bytes": 345510,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-160-384",
-          "pointer": "/tiles/29"
+          "pointer": "/tiles/30"
         }
       ]
     },
@@ -4370,7 +4437,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-464-200",
-          "pointer": "/tiles/15"
+          "pointer": "/tiles/16"
         }
       ]
     },
@@ -4386,7 +4453,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-508-296",
-          "pointer": "/tiles/6"
+          "pointer": "/tiles/7"
         }
       ]
     },
@@ -4450,7 +4517,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-816-376",
-          "pointer": "/tiles/45"
+          "pointer": "/tiles/46"
         }
       ]
     },
@@ -4482,7 +4549,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-872--396",
-          "pointer": "/tiles/30"
+          "pointer": "/tiles/31"
         }
       ]
     },
@@ -4514,7 +4581,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-908--600",
-          "pointer": "/tiles/28"
+          "pointer": "/tiles/29"
         }
       ]
     },
@@ -4530,7 +4597,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-924--488",
-          "pointer": "/tiles/26"
+          "pointer": "/tiles/27"
         }
       ]
     },
@@ -4546,7 +4613,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-956-564",
-          "pointer": "/tiles/43"
+          "pointer": "/tiles/44"
         }
       ]
     },
@@ -4599,8 +4666,8 @@
       "id": "art.f13b03385dedcde9ba187303",
       "kind": "map",
       "file": "public/campus/hsreal.bin.gz",
-      "sha256": "d8ba12983e3d3a3b7abbcd1a7fc0fc333d658ce4479a8ec3a9525887bf258dcd",
-      "bytes": 908761,
+      "sha256": "b4bb954d0d15eb6e031ac8a21d420530a4beab3c617bbf49733733cc209b5c3a",
+      "bytes": 917947,
       "refs": [
         {
           "source": "content/campus/atlas.json",
@@ -4704,8 +4771,8 @@
       "id": "art.f9abc1c4ef8094308b625aad",
       "kind": "map",
       "file": "public/campus/northbank.bin.gz",
-      "sha256": "99b4da66ae446f2abf8bb80b102b439812cbd55696eb0f841f78cc4f6a6947c8",
-      "bytes": 279141,
+      "sha256": "f9831ba018e4b59bf669285f3f938a1458fc800f9e66bf3aed9abd403256460b",
+      "bytes": 279138,
       "refs": [
         {
           "source": "content/campus/atlas.json",
@@ -4719,8 +4786,8 @@
       "id": "art.efa210afdcf9681aac71d2bf",
       "kind": "map",
       "file": "public/campus/overflight.bin.gz",
-      "sha256": "d16e001c9991517d8858522254c64228910e7ebd37a58a42199257b7dd9da9a5",
-      "bytes": 2814751,
+      "sha256": "51eec93fc4a6ffe05111347065c32cab705a79796e0a8e65ae820e641a9250f2",
+      "bytes": 2845406,
       "refs": [
         {
           "source": "content/authoring/overflight.json",
@@ -4764,8 +4831,8 @@
       "id": "art.008cb7d85c77c64166314b23",
       "kind": "map",
       "file": "public/campus/roadbed.bin.gz",
-      "sha256": "aa6b59036d1350c85eaf998c8efb35a564ece83795bb8fcd7b634cb4512c7d0a",
-      "bytes": 220426,
+      "sha256": "054769467cbf11aeacfd926957ab39527d8901c1be2e59c7a0bca5dc02ce7391",
+      "bytes": 220892,
       "refs": [
         {
           "source": "content/campus/atlas.json",
@@ -5001,8 +5068,8 @@
       "id": "art.c183c5b1c202500603f6e3eb",
       "kind": "map",
       "file": "public/campus/sitefit.bin.gz",
-      "sha256": "b3bc3ed5fd00dced743850b4e05a7cfc34f23fee3533b68f6ca4b386db8ea963",
-      "bytes": 713400,
+      "sha256": "685ff6aee50d3fa39c74500f88543ded5401e7bba9e3a0f71825beb079c2adc7",
+      "bytes": 717140,
       "refs": [
         {
           "source": "content/campus/atlas.json",
@@ -5046,8 +5113,8 @@
       "id": "art.b4d63d575c6c33579171c909",
       "kind": "map",
       "file": "public/campus/taishan.bin.gz",
-      "sha256": "50cd923797094df5f503c91ae1a5cb9a2c25a1f9941c14b67c27376f40e4c4a7",
-      "bytes": 154921,
+      "sha256": "452156738d1185cac9bce60f6c77ef6cc890b4ec069e0c62eb2898ab12e7128c",
+      "bytes": 154923,
       "refs": [
         {
           "source": "content/campus/atlas.json",
@@ -5722,6 +5789,21 @@
       ]
     },
     {
+      "id": "art.58054001c97d80b0919386fd",
+      "kind": "model",
+      "file": "public/models/house14.glb.gz",
+      "sha256": "39b5726f42c991cbfb2630ea294706a4d8ae7b1f19642d3b193088119dcbbb0a",
+      "bytes": 1108599,
+      "refs": [
+        {
+          "source": "content/packs/campus.exteriors.json",
+          "pack": "campus.exteriors",
+          "map": "campus",
+          "key": "house14"
+        }
+      ]
+    },
+    {
       "id": "art.0ae6008c4e7e0b718cb9a9ca",
       "kind": "model",
       "file": "public/models/hs17.glb.gz",
@@ -5785,8 +5867,8 @@
       "id": "art.09eb5fb94fceeaa0e99d4bde",
       "kind": "model",
       "file": "public/models/hsarch.glb.gz",
-      "sha256": "ec6624acacd07d2e71a6bc2f5ed016565109676c52bfb6b03f78bffd9c42785d",
-      "bytes": 1039974,
+      "sha256": "f19da64d8410b99c2a7faf00613da838705955ecc41cd792427331f788e654db",
+      "bytes": 1029467,
       "refs": [
         {
           "source": "content/packs/campus.hsroads.json",
@@ -5875,8 +5957,8 @@
       "id": "art.5a2fd8268183220d940216dc",
       "kind": "model",
       "file": "public/models/hsengineering.glb.gz",
-      "sha256": "85af6d8dbc3e6a469a03ca8b313676adb1ebbcffe41b650f8ad927fc2069f313",
-      "bytes": 499296,
+      "sha256": "f0cad059dc0cbac640a3b1ef943a50b269a87aa561608faf35737b3cc1ee3cc6",
+      "bytes": 498445,
       "refs": [
         {
           "source": "content/packs/campus.hsroads.json",
@@ -5935,8 +6017,8 @@
       "id": "art.3a4c398bf1bfd338aaa941d2",
       "kind": "model",
       "file": "public/models/hslinks.glb.gz",
-      "sha256": "1364cf2156ba54cbd61e3925c42bc1e25280a569526f0e22e3fa47b1bfad5d40",
-      "bytes": 858349,
+      "sha256": "4d4f928aebbb4a04624715e1b86e8000b1554405bd7b98f5e249bb1eedfd4cb9",
+      "bytes": 847255,
       "refs": [
         {
           "source": "content/packs/campus.hsroads.json",
@@ -5980,8 +6062,8 @@
       "id": "art.9360e24c9d725408dd997bde",
       "kind": "model",
       "file": "public/models/hspool.glb.gz",
-      "sha256": "6c4ba8666f8b7551d8f3f2bfadd6bff873d9217b78b3681013829b5391dd7d68",
-      "bytes": 963606,
+      "sha256": "587fdfaadbcb084a109fc5d9b5048940be35fa35e5f0afd6af0b6845e106f617",
+      "bytes": 962615,
       "refs": [
         {
           "source": "content/packs/campus.hsroads.json",
@@ -6085,8 +6167,8 @@
       "id": "art.8ca906bec553e35a16e21fca",
       "kind": "model",
       "file": "public/models/hsyard.glb.gz",
-      "sha256": "c3394ec0fe9244aa4c1e8f2b899286565e28cd3640883ed33871da60fe69127d",
-      "bytes": 1148662,
+      "sha256": "36cf4f284a40ba1e1961d08e4340b9e093eac44fcd27a6846d0db36b2fec690e",
+      "bytes": 1148682,
       "refs": [
         {
           "source": "content/packs/campus.hsroads.json",
@@ -6843,6 +6925,21 @@
       ]
     },
     {
+      "id": "art.b22548b5daea6fa13b704e67",
+      "kind": "model",
+      "file": "public/models/ys8.glb.gz",
+      "sha256": "8c70a2048e7a9b9dcde3cdd1522e052b5fd26843b262cc4614b702d7a57703c8",
+      "bytes": 1278974,
+      "refs": [
+        {
+          "source": "content/packs/campus.exteriors.json",
+          "pack": "campus.exteriors",
+          "map": "campus",
+          "key": "ys8"
+        }
+      ]
+    },
+    {
       "id": "art.42d9e75202e9fc308b01d961",
       "kind": "model",
       "file": "public/models/zhuyuan.glb.gz",
@@ -6990,28 +7087,28 @@
   ],
   "duplicates": [],
   "totals": {
-    "count": 434,
-    "bytes": 350907204,
+    "count": 440,
+    "bytes": 354153124,
     "byKind": {
       "audio": {
         "count": 108,
         "bytes": 5777236
       },
       "source": {
-        "count": 79,
-        "bytes": 2231414
+        "count": 81,
+        "bytes": 2284241
       },
       "map": {
-        "count": 120,
-        "bytes": 136971478
+        "count": 122,
+        "bytes": 137800421
       },
       "texture": {
         "count": 2,
         "bytes": 979670
       },
       "model": {
-        "count": 96,
-        "bytes": 179233086
+        "count": 98,
+        "bytes": 181597236
       },
       "character": {
         "count": 8,

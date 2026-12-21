@@ -184,6 +184,8 @@ three/examples/jsm/libs/fflate.module.js:
 - 2026-12-20 · Qiongkura 的华山 12、13 栋六人间，投稿 #37。两翼沿用作者的开间、进深和陈设，接回原校园圆塔与庭院。游戏开放六间宿舍。模型源及衍生资源 GPL-3.0-only。https://github.com/KevinYoung-Kw/scau-four-seasons/tree/34a9ed124517b793d2508817ed0824616b53c71b/src/districts/huashan/dorm_12_13
 
 - 2026-12-20 · Qiongkura 的[华山东门、西园与星湖石拱桥 #40](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/40)。原作含两座圆廊门厅、华山 15 栋前场、新学活与田径场西看台。[作者版本 9825629](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/9825629cb6413d381a280a0b4eee62e27459acdb/game/roads)。保留原地物与绘制来源，结合 #37 的 12、13 栋复核门楣、西门接坡和通勤车位。模型及衍生资源采用 GPL-3.0-only，生成工具按各文件 SPDX 标识授权。
+- 2026-12-21 · FeiYi-od 的[历史建筑区十四号楼 #30](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/30)。[原始模型](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/d9c8485e3e5cc8fdcde5d2ef32e8fa574f90b38f/models/house14)和建筑衍生资源采用 GPL-3.0-only。引擎装配四层场地版，保留坡地研究稿供查阅。
+- 2026-12-21 · long45343 的[燕山区研究生宿舍 8 栋 #43](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/43)。[建模脚本](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/89aadfbe3a8a707ceb016515abe1e678ccd00db0/src/districts/yanshan/dorm8.py)采用 MIT。招牌用到 Noto Sans SC 的 25 个字符轮廓，Copyright 2014–2021 Adobe，保留字体名 Source，见 [SIL OFL 1.1](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/main/src/districts/south/OFL-NotoSansSC.txt)。[游戏装配记录](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/main/docs/model-deviations/exteriors.md)包含地坪、座椅与车棚的改动。
 
 
 MIT License
@@ -916,6 +918,10 @@ The data used in this project was obtained from mocap.cs.cmu.edu. The database w
 ## 手机与衣柜
 
 [手机图集](handset/README.md)使用 Gemini Nano Banana 3 辅助生成并由本项目排版处理，保留独立美术来源，程序的 MIT 许可不覆盖该生成图集。GitHub 标志来自 Octicons，出处与 MIT 声明见 [appMarks.ts](../src/ui/appMarks.ts)。壁纸、手机外壳、帽子与发饰为引擎程序绘制和建模，玩家拍摄的自选壁纸只保存在本地。
+
+## 五山足迹
+
+[足迹图集](footprints/README.md)中的图标使用 Gemini Nano Banana 3 辅助生成，由本项目分离透明通道、裁切和排版。封面为《游历五山》中的实景取景，保留各场景原有的素材与作者署名。程序的 MIT 许可不覆盖生成图集或校园美术。
 
 
 ## 五山人物工坊

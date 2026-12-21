@@ -1,20 +1,20 @@
 {
   "schema": 1,
-  "version": "310df76b572dd6c6cf5029e683a6469028c48f1ca277531ba53697001e15ad86",
+  "version": "9686a99f85bbb4f5dd57e2e5dc2be011b68b4f1c23f5243f3d58bcd9d177ac9e",
   "root": "src/districts",
   "counts": {
     "districts": 10,
     "projects": 23,
-    "files": 324,
+    "files": 329,
     "previews": 5,
     "byEvidence": {
       "site": 12,
-      "revision": 0,
-      "export": 4,
-      "sha256": 5
+      "revision": 2,
+      "export": 2,
+      "sha256": 6
     }
   },
-  "fingerprint": "8c6362ddacc1b1a0cf016e6de39666159801e2ea99fcfbf21974d62f72f0f0cb",
+  "fingerprint": "05aa0666e90cce6bf2767638addce6a5bc9d8a02c0b26ec2cd3277c7864133eb",
   "projects": [
     {
       "id": "project.root",
@@ -909,8 +909,8 @@
         {
           "path": "src/districts/huashan/precinct/stone_bridge.py",
           "id": "art.3f518df790c91dac58dc9d63",
-          "bytes": 8383,
-          "sha256": "c0ab7a4751847274d6cdd81aec59e193f7555096283a9484e52fff3ee8118adc"
+          "bytes": 8504,
+          "sha256": "211b63017dd242ee1f6e6f42bad3cfc65fb0ef414a058ff6d1e4cfe3e2b2c6df"
         },
         {
           "path": "src/districts/huashan/precinct/survey.py",
@@ -966,7 +966,7 @@
           "id": "model.hstrack",
           "site": "huashan-track",
           "path": "src/districts/huashan/precinct/build.py",
-          "via": "export",
+          "via": "revision",
           "sourceHash": "ad2e127c7e9eacad1f8d168cd51e69927f915609d1d1ee1feafd9e006a83bd75",
           "revision": "9825629cb6413d381a280a0b4eee62e27459acdb",
           "parts": [
@@ -974,13 +974,16 @@
             "game/roads/landmarks/north.ply.gz",
             "game/roads/landmarks/south.ply.gz",
             "game/roads/landmarks/stands.ply.gz"
+          ],
+          "changed": [
+            "tools/gamekit/export_huashan.py"
           ]
         },
         {
           "id": "model.hsactivity",
           "site": "huashan-activity",
           "path": "src/districts/huashan/precinct/build.py",
-          "via": "export",
+          "via": "revision",
           "sourceHash": "ad2e127c7e9eacad1f8d168cd51e69927f915609d1d1ee1feafd9e006a83bd75",
           "revision": "9825629cb6413d381a280a0b4eee62e27459acdb",
           "parts": [
@@ -989,6 +992,9 @@
             "game/roads/landmarks/skylight.ply.gz",
             "game/roads/landmarks/square.ply.gz",
             "game/roads/landmarks/wing.ply.gz"
+          ],
+          "changed": [
+            "tools/gamekit/export_huashan.py"
           ]
         },
         {
@@ -996,8 +1002,8 @@
           "site": "huashan-arch",
           "path": "src/districts/huashan/precinct/stone_bridge.py",
           "via": "export",
-          "sourceHash": "c0ab7a4751847274d6cdd81aec59e193f7555096283a9484e52fff3ee8118adc",
-          "revision": "9825629cb6413d381a280a0b4eee62e27459acdb",
+          "sourceHash": "211b63017dd242ee1f6e6f42bad3cfc65fb0ef414a058ff6d1e4cfe3e2b2c6df",
+          "baseRevision": "e57f32e550eb303d68d2363304d1d08486e8f3d2",
           "parts": [
             "game/roads/landmarks/bridge.ply.gz"
           ]
@@ -1007,8 +1013,8 @@
           "site": "huashan-links",
           "path": "src/districts/huashan/precinct/stone_bridge.py",
           "via": "export",
-          "sourceHash": "c0ab7a4751847274d6cdd81aec59e193f7555096283a9484e52fff3ee8118adc",
-          "revision": "9825629cb6413d381a280a0b4eee62e27459acdb",
+          "sourceHash": "211b63017dd242ee1f6e6f42bad3cfc65fb0ef414a058ff6d1e4cfe3e2b2c6df",
+          "baseRevision": "e57f32e550eb303d68d2363304d1d08486e8f3d2",
           "parts": [
             "game/roads/landmarks/bridge.ply.gz"
           ]
@@ -2126,6 +2132,11 @@
       "role": "district",
       "sites": [
         {
+          "id": "yanshan-dorm-8",
+          "name": "燕山区研究生宿舍 8 栋 · 九层双面阳台，西南角校园超市、西北角转角幸运咖与北面双排铁皮自行车棚",
+          "path": "src/districts/yanshan/dorm8.json"
+        },
+        {
           "id": "yanshan-liuyi",
           "name": "六一运动场东看台与显示屏",
           "path": "src/districts/yanshan/status.json"
@@ -2147,6 +2158,36 @@
           "id": "art.6ee30ed047a62ab853643ca9",
           "bytes": 4715,
           "sha256": "411c1d90889073185a0bbf65ef3454afbeb71d527b5eaf93b90de63531af2d5f"
+        },
+        {
+          "path": "src/districts/yanshan/dorm8.json",
+          "id": "art.745352e19dc608b976fb3f2f",
+          "bytes": 5019,
+          "sha256": "1d9dea27750121fee1d29272c030a0126139de604029c2c4fe906551c0bfbb8a"
+        },
+        {
+          "path": "src/districts/yanshan/dorm8.md",
+          "id": "art.977000a3cd91c28d71b92cb1",
+          "bytes": 5987,
+          "sha256": "8d50e1a206170c5960e061577383dc9c4a571f6c612f993984029a9ff423a5d4"
+        },
+        {
+          "path": "src/districts/yanshan/dorm8.py",
+          "id": "art.ab614b73ee0a8200554bf15e",
+          "bytes": 35664,
+          "sha256": "a5681deb123d5267f566cb512597240ecc1210ff25d27509118d147a406f0148"
+        },
+        {
+          "path": "src/districts/yanshan/dorm8_letters.json",
+          "id": "art.8c05db61756f77622fcfa4d9",
+          "bytes": 181289,
+          "sha256": "d9a9ff0c280e1ce1aa36e00b3f0dbcf42af588905d274c5d0e582c9811b34662"
+        },
+        {
+          "path": "src/districts/yanshan/dorm8_test.py",
+          "id": "art.2717c7b700f1d17a58f952d3",
+          "bytes": 9588,
+          "sha256": "b34e2dcd4e15d02388d8a7baeb214252c81320e29560629a6651702f18bba17d"
         },
         {
           "path": "src/districts/yanshan/evidence.md",
@@ -2174,6 +2215,13 @@
         }
       ],
       "matches": [
+        {
+          "id": "model.ys8",
+          "site": "yanshan-dorm-8",
+          "path": "src/districts/yanshan/dorm8.py",
+          "via": "sha256",
+          "sourceHash": "a5681deb123d5267f566cb512597240ecc1210ff25d27509118d147a406f0148"
+        },
         {
           "id": "model.liuyi",
           "site": "yanshan-liuyi",
