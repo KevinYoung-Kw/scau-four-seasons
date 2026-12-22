@@ -5,74 +5,71 @@ import type {World} from '../kernel/world'
 import type {View} from '../view/scene'
 import {dist} from '../kernel/math'
 import {canSeparateOnJoin,roomLanding} from './placement'
-import {esc,ico} from '../ui/icons'
 import {RoomStage} from './stage'
-import {CampusLink,defaultEndpoint,readInvite} from './link'
-import {Hall} from './hall'
+import {CampusLink,readInvite} from './link'
+import {RoomPanel} from './panel'
+import {MatchHUD} from './match'
+import {buildDom} from './shell'
 import {MatchControls} from './input'
-import {buildDom,fill,btn,friends,gathering,parcelUI,radar,bindings,who} from './layout'
-import {matchCue} from './audio'
-import {venues,stops,court,enrollment} from './venues'
+import {PassingDialogue,passingPrompt} from './dialogue'
+import {matchCue,roomCue} from './audio'
+import {venues,stops,enrollment} from './venues'
 import {RATE,type RoomActor,type RoomFrame,type Sport} from './types'
 import './rooms.css'
 import './hall.css'
 
 const incoming=()=>readInvite(location.hash)
-const pad=(n:number)=>String(n).padStart(2,'0')
 export class CampusRoom{
   private shell=buildDom()
   private get=<T extends HTMLElement=HTMLElement>(id:string)=>this.shell.querySelector<T>('#wl-'+id)!
-  private glass=this.get('glass')
-  private address=this.get<HTMLInputElement>('address')
-  private code=this.get<HTMLInputElement>('code')
-  private clipboard=this.get<HTMLInputElement>('copy')
   private link:CampusLink
-  private hall:Hall
+  private lounge:RoomPanel
+  private match:MatchHUD
+  private get panel(){return this.lounge.visible}
   private frame?:RoomFrame
   private stage?:RoomStage
   private nextEvent=0
-  private panel=false
+  private lastChime=-Infinity
   private active=false
   private watching=false
   private watchUntil=0
   private previewUntil=0
   private locked=false
   private pads:MatchControls
-  private declined=false
+  private dialogue=new PassingDialogue()
   private arrival?:{sport:Sport;after:number;until:number;last:number}
   private checkSpawn=false
-  private statusUntil=0
   private calloutUntil=0
-  private lastRoster=0
   private lastPose=0
   private lastUI=0
   private star?:RoomActor
-  private touch:boolean
-  private instructed=false
-  private showTipUntil=0
-  private waiting=false
   private autoJoin=!!incoming()
   constructor(private w:World,private view:View,private hud:HUD,private data:Assets,version:string){
     this.link=new CampusLink('ws2.campus.'+version.replace(/[^\w.:-]/g,'-').slice(0,78))
     this.pads=new MatchControls(this.get('move'),this.get('shots'),()=>this.controlling?this.star:undefined,value=>this.link.send(value))
-    this.touch=view.compact
-    this.shell.classList.toggle('touch',this.touch)
-    this.address.value=location.hostname.endsWith('.github.io')?'':defaultEndpoint(location)
-    this.address.placeholder='wss:// 或局域网 ws:// 地址'
-    this.hall=new Hall(this.shell,this.address,this.link,s=>this.message(s))
-    this.code.value=incoming()??''
-    this.get('offline-note').textContent=location.protocol==='file:'?
-      '离线版可单机游玩。两台设备想一起玩，请打开房主发来的局域网网址，或在房间服务中填写同一地址。':
-      this.address.value?'离开房间后，单机进度仍在这台设备。':'本站仅提供游戏。填入自建的 wss:// 地址，或用下载包在同一网络开房。'
+    this.lounge=new RoomPanel(this.shell,this.link,()=>this.close())
+    this.match=new MatchHUD(this.shell,this.pads,view.compact)
+    this.shell.classList.toggle('touch',view.compact)
+    hud.controls.onRoomPad=p=>{
+      if(this.panel){this.lounge.cursor.pad(p,()=>this.lounge.back());return true}
+      if(this.active){this.match.padMenu(p,key=>this.act(key));return true}
+      // Keep the left stick live. D-pad replies are reserved only while
+      // an unblocked, optional invitation is visible on foot.
+      if(hud.inviting&&hud.controls.active&&(p.hit('right')||p.hit('left'))){
+        return hud.answerInvitation(p.hit('right')?'Enter':'Backspace')
+      }
+      return false
+    }
+    hud.onRoomChoice=key=>this.act(key)
+    hud.controls.onRoomPadEnd=()=>this.pads.releasePad()
     hud.onRoom=()=>this.open()
     this.link.onChange=()=>this.changed()
     this.link.onFrame=f=>this.receive(f)
     this.shell.addEventListener('click',e=>{
       const a=(e.target as Element).closest<HTMLElement>('[data-wl]')
       if(a){e.stopPropagation();this.act(a.dataset.wl!)}
-      else if(e.target===this.glass)this.close()
     })
-    this.shell.oncontextmenu=e=>e.preventDefault()
+    this.shell.oncontextmenu=e=>{if(!(e.target instanceof HTMLInputElement))e.preventDefault()}
     this.shell.addEventListener('pointerdown',e=>e.stopPropagation())
     this.shell.addEventListener('pointerup',e=>e.stopPropagation())
     addEventListener('keydown',e=>this.keyboard(e),true)
@@ -80,7 +77,10 @@ export class CampusRoom{
     const release=()=>{if(this.active){this.pads.reset();this.pads.push()}}
     addEventListener('blur',release)
     document.addEventListener('visibilitychange',()=>{if(document.hidden)release()})
-    addEventListener('pagehide',()=>this.link.leave())
+    addEventListener('pagehide',()=>{
+      if(this.panel)this.close()
+      this.link.leave()
+    })
     addEventListener('offline',()=>this.link.disconnected())
     addEventListener('online',()=>this.link.recovered())
     // Pasting a second link over an open tab changes only the fragment.
@@ -88,10 +88,8 @@ export class CampusRoom{
     addEventListener('hashchange',()=>{
       if(!['offline','failed'].includes(this.link.state))return
       const code=incoming()
-      if(!code){this.autoJoin=false;return}
-      this.code.value=code
-      this.hall.handle('private')
-      this.autoJoin=true
+      this.lounge.incoming(code)
+      this.autoJoin=!!code&&!this.panel
     })
     this.sync()
   }
@@ -110,26 +108,25 @@ export class CampusRoom{
     }
     if(this.panel){
       e.stopImmediatePropagation()
-      if(press&&e.code==='Escape'){e.preventDefault();this.close()}
-      else if(press&&e.code==='Enter'&&e.target===this.code){e.preventDefault();this.act('join')}
-      if(press&&e.code==='Tab'){
-        const list=[...this.glass.querySelectorAll<HTMLElement>('button,input,summary')].filter(x=>x.getClientRects().length&&!x.matches(':disabled'))
-        if(list.length&&document.activeElement===(e.shiftKey?list[0]:list.at(-1))){
-          e.preventDefault();(e.shiftKey?list.at(-1)!:list[0]).focus()
-        }
-      }
+      this.lounge.cursor.keyboard(e,()=>this.lounge.back(),key=>this.act(key))
       return
     }
     if((e.ctrlKey||e.metaKey||e.altKey)&&(!this.active||e.type!=='keyup'))return
     if(!this.active){
-      if(press&&this.frame&&!this.hud.phone.open&&!this.hud.paused&&this.hud.controls.active){
-        const surface=this.get('invite').hidden?this.get('context'):this.get('invite')
-        const call=surface.querySelector<HTMLElement>('.wl-primary')
-        if(e.code==='Enter'&&call&&!surface.hidden){e.preventDefault();e.stopImmediatePropagation();this.act(call.dataset.wl!)}
+      if(this.frame&&this.hud.inviting&&this.hud.controls.active&&!this.hud.phone.open&&!this.hud.paused&&
+        (e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Backspace')){
+        if(e.type==='keydown'&&this.hud.answerInvitation(e.code,e.repeat)){
+          e.preventDefault();e.stopImmediatePropagation()
+        }
       }
       return
     }
+    if(this.match.inPrompt){
+      e.stopImmediatePropagation()
+      this.loungePrompt(e,press);return
+    }
     e.stopImmediatePropagation();e.preventDefault()
+    if(press&&e.code==='KeyH'){this.match.help();return}
     if(e.code==='Escape'||e.code==='KeyX'){
       if(press)this.act('quit')
       return
@@ -139,11 +136,21 @@ export class CampusRoom{
       if(press&&e.code==='Enter')this.act('again')
       return
     }
-    if(/^(Arrow(Up|Left|Down|Right)|Key[WASDJKIR]|Space|ShiftLeft|ShiftRight)$/.test(e.code))this.pads.key(e)
+    if(/^(Arrow(Up|Left|Down|Right)|Key[WASDJKIRO]|Space|ShiftLeft|ShiftRight)$/.test(e.code))this.pads.key(e)
+  }
+  private loungePrompt(e:KeyboardEvent,press:boolean){
+    e.preventDefault()
+    if(!press)return
+    if(e.code==='Escape'||e.code==='KeyX'){this.act('resume');return}
+    if(e.code==='Tab'||e.code.startsWith('Arrow')){
+      this.get('exit').querySelector<HTMLButtonElement>('button:not(:focus)')?.focus({preventScroll:true})
+    }else if(e.code==='Space'||e.code==='Enter'){
+      this.act((document.activeElement as HTMLElement)?.dataset.wl==='quit-now'?'quit-now':'resume')
+    }
   }
   private get controlling(){
     const f=this.frame,g=f?.game
-    return !!this.star&&this.link.state==='online'&&!!g&&g.phase!=='over'&&!f?.missing?.some(id=>g.players.includes(id))
+    return !this.match.inPrompt&&!!this.star&&this.link.state==='online'&&!!g&&g.phase!=='over'&&!f?.missing?.some(id=>g.players.includes(id))
   }
   private lock(){
     const want=this.active||this.panel,c=this.hud.controls
@@ -155,59 +162,43 @@ export class CampusRoom{
   }
   private open(){
     if(this.active||this.hud.editing)return
-    this.panel=true;this.declined=false;this.glass.hidden=false
+    this.lounge.open()
     this.hud.sound.click();this.lock();this.sync()
-    const focus=this.link.state==='online'?this.glass.querySelector<HTMLButtonElement>('[data-wl=share]'):
-      this.glass.querySelector<HTMLButtonElement>(this.code.value?'[data-wl=join]':'[data-wl=create]')
-    focus?.focus({preventScroll:true})
   }
   private close(){
-    this.panel=false;this.glass.hidden=true;this.clipboard.hidden=true
+    this.lounge.hide()
     ;(document.activeElement as HTMLElement)?.blur?.()
     this.lock();this.sync()
   }
   private message(text:string,ms=3100){
-    if(this.panel){this.get('error').textContent=text;this.statusUntil=performance.now()+ms}
-    else {this.get('say').textContent=text;this.get('say').hidden=false;this.calloutUntil=performance.now()+ms}
+    if(this.panel)this.lounge.note(text,ms)
+    else {
+      if(this.hud.inviting)this.dialogue.dismiss()
+      this.get('say').textContent=text;this.get('say').hidden=false;this.calloutUntil=performance.now()+ms
+    }
   }
   private changed(){
     const link=this.link
-    this.hall.changed()
+    this.lounge.changed()
     if(link.state==='retry'&&this.active)this.pads.reset()
     if(link.state==='offline'||link.state==='failed'){
-      this.nextEvent=this.lastPose=this.lastRoster=0
-      this.frame=undefined;this.star=undefined;this.arrival=undefined;this.declined=false
-      this.stage?.dispose();this.stage=undefined;this.view.sharedRoom=undefined;this.clipboard.hidden=true
-      this.waiting=false;this.watchUntil=this.previewUntil=0;this.gameplay(false)
+      this.nextEvent=this.lastPose=0
+      this.frame=undefined;this.star=undefined;this.arrival=undefined;this.dialogue=new PassingDialogue()
+      this.stage?.dispose();this.stage=undefined;this.view.sharedRoom=undefined
+      this.watchUntil=this.previewUntil=0;this.gameplay(false)
       this.get('say').hidden=true
-      if(link.state==='failed'){
-        this.message(link.error,6000)
-        if(/服务|地址|未连通/.test(link.error))this.get<HTMLDetailsElement>('advanced').open=true
-      }
+      if(link.state==='failed'&&!this.panel)this.message(link.error,6000)
     }
     if(link.state==='online'){
       this.checkSpawn=!this.stage
       this.stage??=new RoomStage(this.view,this.data)
       this.view.sharedRoom=this.stage
       this.pose()
-      this.code.value='';this.get('error').textContent=''
       if(incoming()){
         try{history.replaceState(null,'',location.pathname+location.search)}catch{}
       }
     }
     this.sync()
-  }
-  private copy(){
-    const local=location.protocol==='file:'||this.link.endpoint!==defaultEndpoint(location)
-    const value=local?this.link.invite:location.origin+location.pathname+'#room='+this.link.invite
-    const fallback=()=>{
-      this.clipboard.value=value;this.clipboard.hidden=false;this.clipboard.focus();this.clipboard.select()
-      let copied=false
-      try{copied=document.execCommand('copy')}catch{}
-      this.message(copied?'已复制，发给朋友就能加入。':'已选中邀请，请复制后发给朋友。')
-    }
-    if(navigator.clipboard?.writeText)void navigator.clipboard.writeText(value).then(()=>this.message(local?'邀请码已复制，朋友需连接同一房间服务。':'邀请链接已复制。'),fallback)
-    else fallback()
   }
   private readyToTravel(){
     const s=this.w.state
@@ -232,24 +223,20 @@ export class CampusRoom{
   private act(action:string){
     const link=this.link
     if(action==='menu'){this.hud.openRoom();return}
-    if(action==='back'){this.close();return}
-    if(this.hall.handle(action,this.frame?.lobby))return
-    if(action==='create'||action==='join'){
-      if(!this.address.value){this.get<HTMLDetailsElement>('advanced').open=true;this.address.focus();this.message('请输入房间服务地址，或使用下载包开房。');return}
-      const code=action==='join'?readInvite(this.code.value):undefined
-      if(action==='join'&&!code){this.message('请粘贴完整的邀请链接或邀请码。');this.code.focus();return}
-      try{link.connect(this.address.value,code)}
-      catch(err){this.get<HTMLDetailsElement>('advanced').open=true;this.message(err instanceof Error?err.message:'请检查服务地址')}
-      return
-    }
-    if(action==='leave'){link.leave();this.message('已退出房间。');return}
+    this.hud.sound.click()
+    if(this.lounge.handle(action,this.frame))return
+    if(action==='resume'){this.match.resume();return}
+    if(action==='quit'&&this.match.confirm())return
+    if(action==='quit-now')action='quit'
     if(action==='quit'&&this.watching){this.watchUntil=0;this.gameplay(false);this.sync();return}
     if(action==='quit'){link.send({op:'exit'});if(link.state!=='online')link.leave();return}
     if(link.state!=='online')return
-    if(action==='share'){this.copy();return}
     if(action==='wave'){link.send({op:'wave'});this.close();return}
-    if(action==='again'){link.send({op:'again'});this.waiting=true;return}
-    if(action==='decline'){this.declined=true;this.close();return}
+    if(action==='again'){
+      if(!this.match.again&&!this.frame?.missing?.some(id=>this.frame?.game?.players.includes(id))&&link.send({op:'again'}))this.match.request()
+      return
+    }
+    if(action==='decline'){this.dialogue.dismiss();this.close();return}
     if(action==='cancel'){link.send({op:'cancel'});return}
     if(action==='accept'){
       if(!this.readyToTravel())return
@@ -285,27 +272,26 @@ export class CampusRoom{
     if(this.active===on&&this.watching===watching)return
     this.watching=watching
     if(this.stage)this.stage.watching=watching
-    this.shell.classList.toggle('watching',watching)
-    this.shell.querySelector<HTMLElement>('.wl-quit')!.innerHTML=(watching?'结束观战 ':'离场 ')+ico('close')
-    this.active=on;this.pads.reset();this.waiting=false
+    this.active=on
+    this.match.show(on,watching,this.frame?.game)
     if(on){
       // Use the ordinary HUD handoff to dismiss a map or phone opened
       // while waiting. Our active flag prevents re-opening this panel.
       if(this.hud.worldMap.open||this.hud.phone.open)this.hud.openRoom()
       this.get('say').hidden=true;this.calloutUntil=0
       this.close()
-      this.showTipUntil=performance.now()+8500;this.instructed=false
-      const bird=this.frame!.game!.sport==='badminton'
-      fill(this.get('shots'),bindings(bird,true))
-      fill(this.get('help'),'<span><kbd>WASD</kbd> 移动</span>'+bindings(bird,false)+'<span><kbd>X</kbd> 离场</span>')
     }
     this.lock()
-    this.get('match').hidden=!on
-    this.shell.classList.toggle('playing',on)
+  }
+  private chime(kind:'arrival'|'invite',now:number){
+    if(document.hidden||this.active||now-this.lastChime<420&&kind==='arrival')return
+    this.hud.sound.remote(roomCue(kind,this.w.state.tick))
+    this.lastChime=now
   }
   private receive(f:RoomFrame){
     const l=this.link,id=l.id,now=performance.now(),o=f.offer
     if(f.game&&!this.frame?.game)this.previewUntil=now+7800
+    if(o&&!this.frame?.offer&&o.host!==id&&o.format!=='practice')this.chime('invite',now)
     const former=this.frame?.lobby,wasControlling=this.controlling
     this.frame=f
     if(former&&f.lobby?.owner===id&&former.owner!==id)this.message('你接任了房主，可在同行里管理房间。')
@@ -329,7 +315,6 @@ export class CampusRoom{
       }
     }
     this.stage?.push(f,id,now)
-    if(!o)this.declined=false
     if(o&&enrollment(o).includes(id)&&(o.guest||o.format==='practice')&&!o.ready.includes(id)){
       if(!this.arrival){
         if(!this.readyToTravel()){l.send({op:'cancel'});return}
@@ -346,7 +331,6 @@ export class CampusRoom{
         t.last=now;this.pose();l.send({op:'ready'})
       }
     }else this.arrival=undefined
-    if(f.game?.phase!=='over')this.waiting=false
     for(const e of f.events){
       if(e.id<=this.nextEvent)continue
       this.nextEvent=e.id
@@ -356,8 +340,13 @@ export class CampusRoom{
         const cue=matchCue(e,this.w.state.tick,dist(this.star.p,at),(at[0]-this.star.p[0])*.04)
         if(cue&&!document.hidden)this.hud.sound.remote(cue)
       }
-      if(e.kind==='line'||e.kind==='wave'&&e.actor!==id||e.kind==='arrival'&&e.actor!==id||e.kind==='goal'||e.kind==='point'){
+      // The speaker already has a response line for this proposal or handoff.
+      if(e.kind==='line'&&(o&&e.actor===venues[o.sport].actor||
+        f.parcel?.offerUntil&&e.actor===f.parcel.holder&&e.actor!==id||
+        f.parcel?.holder===id&&!f.parcel.accepted&&e.actor===stops.west.actor))continue
+      if(e.kind==='line'||e.kind==='wave'&&e.actor!==id||e.kind==='arrival'&&e.actor!==id){
         if(!this.active||e.kind!=='arrival'){
+          if(former&&e.kind==='arrival')this.chime('arrival',now)
           this.get('say').textContent=(e.by&&e.kind==='line'?e.by+'　':'')+e.text
           this.calloutUntil=now+(e.kind==='line'?3150:1680)
           this.get('say').hidden=false
@@ -368,75 +357,29 @@ export class CampusRoom{
   }
   private sync(){
     const l=this.link,id=l.id,f=this.frame,linked=l.state==='online'||l.state==='retry'
-    this.hall.sync(this.panel,f?.lobby)
-    this.get('state').textContent={offline:this.hall.status,dial:'入房中',online:'已连接',retry:'正在重连',failed:this.hall.status}[l.state]
-    this.get('connect').hidden=linked;this.get('lobby').hidden=!linked
-    for(const item of this.shell.querySelectorAll<HTMLButtonElement>('[data-wl=create],[data-wl=join]'))item.disabled=l.state==='dial'
-    const invite=this.get('invite'),context=this.get('context'),ribbon=this.get('ribbon')
-    const p=this.w.actor.p
-    const display=linked&&!!f&&!this.active&&!this.panel&&!this.hud.phone.open&&!this.hud.paused&&!this.hud.editing&&!this.view.transit?.active
-    if(display&&f){
-      const n=f.actors.filter(a=>!a.bot).length
-      fill(ribbon,btn('menu',ico('radio')+' '+(l.state==='retry'?'重连中':n+' 人同行')))
-      const raw=f.offer||f.game&&performance.now()<this.previewUntil?gathering(f,id,this.declined):''
-      fill(invite,raw)
-      let nearby=raw?'':parcelUI(f,id,p,true)
-      if(!nearby&&!raw&&!f.game&&!f.parcel){
-        const sport=(['badminton','football'] as const).find(k=>dist(p,venues[k].point)<8)
-        if(sport){
-          const loc=venues[sport]
-          nearby='<div class="wl-op">'+ico('hand')+'<div><strong>'+loc.host+' · '+loc.title+'</strong></div>'+btn('menu','约球','wl-primary')+'</div>'
-        }
-      }
-      fill(context,nearby)
-    }else invite.hidden=context.hidden=ribbon.hidden=true
-    if(f&&linked&&this.panel){
-      if(performance.now()-this.lastRoster>500||!this.get('friends').innerHTML){
-        fill(this.get('friends'),friends(f,id,p));this.lastRoster=performance.now()
-      }
-      this.get('choices').hidden=!!f.offer||!!f.game
-      fill(this.get('session'),gathering(f,id,false))
-      fill(this.get('errand'),f.offer&&enrollment(f.offer).includes(id)?'':parcelUI(f,id,p))
-    }
+    const p=this.w.actor.p,now=performance.now()
+    const prompt=l.state==='online'&&f&&!this.active?passingPrompt(f,id,p,now<this.previewUntil):undefined
+    const display=!this.panel&&this.hud.availableForInvitation
+    const line=this.dialogue.update(prompt,now,display)
+    this.hud.invite(line)
+    this.hud.roomShortcut(linked&&f?f.actors.filter(a=>!a.bot).length:0,l.state==='retry',!!prompt?.invite&&!line)
+    if(f&&linked&&this.panel)this.lounge.sync(f,p)
     const g=f?.game,me=this.star??(this.watching?f?.actors.find(a=>a.team===0):undefined)
     if(!this.active||!g||!me||!f)return
-    const bird=g.sport==='badminton',clock=bird?(g.phase==='ready'?'先得 5 分':g.hits+' 拍'):Math.floor(g.time/60)+':'+pad(g.time%60)
-    let hint=g.hint
-    if(l.state==='retry'||f.missing?.some(k=>g.players.includes(k)))hint='连接中断，正在重连'
-    else if(this.watching)hint='观战 · '+g.hint
-    else if(bird&&g.phase==='ready')hint=g.owner===id?(this.touch?'点高远或轻吊发球':'按 J 或 R 发球'):(me.team===g.serve?'队友发球':g.receiver===id?'准备接发球':'等对方发球')
-    else if(bird&&g.phase==='live'){
-      const coming=me.team===0?g.velocity[0]>0:g.velocity[0]<0
-      if(coming&&g.receiver===id&&g.ball[1]-court[1]<3.5&&Math.abs(g.ball[0]-me.p[0])<2.8)hint=this.touch?'挥拍':'挥拍　J / R / K'
-    }
-    if(!this.watching&&g.doubles&&g.phase==='live'&&g.receiver===id&&hint===g.hint)hint='你接 · '+hint
-    const title=(index:0|1)=>bird?(g.doubles?(index?'琥珀':'翡翠'):who(f,f.actors.find(a=>a.team===index)?.id)):index?'紫荆':'榕树'
-    const side=(index:0|1)=>'<span class="wl-side team'+index+'">'+title(index)+(!this.watching&&me.team===index?'<i>我</i>':'')+'</span>'
-    fill(this.get('score'),'<div>'+side(0)+'<b>'+g.score[0]+'</b><span class="wl-clock">'+clock+'</span><b>'+g.score[1]+'</b>'+side(1)+'</div><small>'+esc(hint)+'</small>')
-    const pitch=this.get<HTMLCanvasElement>('pitch')
-    pitch.hidden=bird||this.watching
-    if(!pitch.hidden)radar(pitch,f,me)
-    fill(this.get('result'),g.phase==='over'?'<small>'+venues[g.sport].title+'</small><h3>'+esc(g.hint)+'</h3><div class="wl-row">'+
-      btn('quit','回到场边')+(this.watching?'':btn('again',this.waiting?'等朋友确认':'再来一局','wl-primary'))+'</div>':'')
+    this.match.draw(f,g,me,l.state==='retry',this.hud.controls.usingPad)
   }
   update(){
     if(this.autoJoin&&!this.hud.editing&&!this.active&&!this.view.transit?.active&&!this.view.journey.pending&&!document.getElementById('boot')){
       this.autoJoin=false;this.hud.openRoom()
     }
     const now=performance.now()
-    if(this.panel)this.hall.update(now)
+    if(this.panel)this.lounge.update(now,this.hud.controls.usingPad)
     if(this.link.state==='online'&&now-this.lastPose>=(this.active?55:83)){
       this.lastPose=now
       if(this.star)this.pads.push()
       else this.pose()
     }
-    if(this.active){
-      if(!this.instructed&&now>this.showTipUntil){this.get('help').hidden=true;this.instructed=true}
-      const t=this.get('timing'),power=this.pads.power
-      t.hidden=!power
-      if(power)t.style.setProperty('--shot',Math.round(power*100)+'%')
-    }
-    if(this.statusUntil&&now>this.statusUntil){this.get('error').textContent='';this.statusUntil=0}
+    if(this.active)this.match.update(now)
     if(this.calloutUntil&&now>this.calloutUntil){this.get('say').hidden=true;this.calloutUntil=0}
   }
 }

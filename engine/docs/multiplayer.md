@@ -26,7 +26,7 @@ node local/playable/wushan-room.mjs --menu
 | 西园接力 | 小宁 `town.ning` 和阿禾 `town.he`。一位玩家在西园领饭，另一位靠近接过，送到体育馆门口 | 只有一个持有者。交接窗口 12 秒，限距 3 米，先确认者接到。可以退回，长时间未送达会收回 |
 | 中途观战 | 比赛中进房，点「观战」 | 羽毛球固定全场，足球跟球。观众占房间席位，不占球员位置，也不能发球。结束观战不影响比赛 |
 
-游戏里每个房间同时进行一场正式比赛。有人约球，其他人可以应约，也可以留在原处。多于两人时，双打及足球会短暂等候余下报名者。参赛者抵达同一高度的场地后才开局。未报名者不随队传送。场内按 X 或 Esc 先退出当前活动，从同行中再退出房间。
+游戏里每个房间同时进行一场正式比赛。有人约球，其他人可以应约，也可以留在原处。多于两人时，双打及足球会短暂等候余下报名者。参赛者抵达同一高度的场地后才开局。未报名者不随队传送。场内按 X 或 Esc 可确认离场，继续留在房间。回到校园后，原快捷栏多一个双人图标。打开同行，再确认退出才会释放座位。
 
 网络中断时保留 30 秒的席位。仅当场上真人离线，暂停相应比赛，普通观众掉线不暂停。重连恢复原角色并轮换票据。房主主动退出或保留期满后，服务把管理权交给最早仍在线的人。最后一人离开后回收房间。进程不保存世界数据库或跨场历史。
 
@@ -43,8 +43,15 @@ node local/playable/wushan-room.mjs --menu
 1. 地点、模型、角色继续从现有内容包找。把稳定实体 ID 和到场点登记到 [venues.ts](../src/online/venues.ts)，补一个用实际包核对锚点的测试。局部发生的动作不应搬动无关玩家或重设个人存档。
 2. 定义玩家能提出的意图，扩展 [RoomInput 和 RoomFrame](../src/online/types.ts)。在 [RoomGame](../src/online/room.ts) 验证成员、位置、距离、阶段、限频与物权。网络身份取自连接。拒绝客户端自报角色 ID、分数或任意内核命令。
 3. 球类实现 `MatchEngine` 的 `play` 和 `step`，需要替补则实现 `substitute`。参考 [双打](../src/online/shuttles.ts) 和 [足球](../src/online/soccer.ts)。退出补位应保留比分、正在飞行的球和发接关系，同时删除旧玩家的残留按键。输赢、重开和重连均用无画面测试验证。
-4. 在 [link.ts](../src/online/link.ts) 增加消息校验，接上 [镜头与表现](../src/online/stage.ts)、[触控与按键](../src/online/input.ts)、[同行面板](../src/online/client.ts)。确保临时隐藏的单机模型在离场、加载失败或断线后恢复。协议不兼容时更换双方使用的 world 版本前缀。
+4. 在 [link.ts](../src/online/link.ts) 增加消息校验，接上 [镜头与表现](../src/online/stage.ts)、[触控与按键](../src/online/input.ts)、[同行面板](../src/online/panel.ts) 和[会话生命周期](../src/online/client.ts)。确保临时隐藏的单机模型在离场、加载失败或断线后恢复。协议不兼容时更换双方使用的 world 版本前缀。
 5. 浏览器中调用 `window.wushan.room()` 获取只读快照副本。包含活动、席位、球、任务和最近事件，不提供邀请或重连票。公开 JSON 玩法包沿用 [gamekit 白名单](../../tools/gamekit/PACKS.md)。房间逻辑需要审查过的 TypeScript 代码，上传 JSON 不会在房主的电脑上执行脚本。
+
+## 共用界面与交互
+
+- [校园快捷栏](../src/ui/hud.ts) 用 `roomShortcut` 挂载一个原生按钮。人数只在房间与无障碍名称中更新，重连沿用该按钮。手机首页、应用列表和快捷栏共用 [friends 图标](../src/ui/icons.ts)。同伴加入时不要重建正在触摸的整排控件。
+- [房间层](../src/online/panel.ts) 管理返回、隐私、公开范围、重试与退出。[入口](../src/online/shell.ts) 引用现有开场素材。[邀请](../src/online/share.ts) 在本地生成二维码，离开分享页即清除。只有同源的可玩网址能生成链接，回环地址不显示扫码，独立服务只分享邀请码。不要把邀请放进日志、公开截图或 Agent 状态。
+- [场地邀请](../src/online/dialogue.ts) 和送餐交接复用校园的[共用对白](../src/ui/exchange.ts)。两处都从同一帧读取主办人和报名状态。让手机、剧情、操作反馈优先，玩家可以边走边回复。约球对白显示十秒后收起，保留快捷栏的提示点，直到场地招满或邀约结束。[房内详情](../src/online/layout.ts) 局部更新秒数，保持点击目标和焦点稳定。
+- 比赛复用 [scoreLine](../src/ui/sportHud.ts)、[触控外观](../src/app/style.css)、[强制横屏坐标与摇杆](../src/app/display.ts) 和声音总线。运动方向在 [MatchControls](../src/online/input.ts) 中换算为球场坐标，得分以房主服务为准。
 
 ## 验证
 
@@ -56,9 +63,13 @@ npm run test:rooms:browser
 QA_MODE=hall npm run test:rooms:browser
 QA_MODE=files npm run test:rooms:browser
 QA_MODE=stand npm run test:rooms:browser
+QA_MODE=journey npm run test:rooms:browser
+QA_MODE=conversation npm run test:rooms:browser
+QA_NARROW=1 npm run test:rooms:browser
+node scripts/qa/room-share.mjs
 ```
 
-常规用例验证私邀、手机入口、角色避让、双方击球、同一比分、双打、五人制传球、NPC 补位和接力。其余三组覆盖大厅管理、离线文件模式、比赛中加入与观战。浏览器用例在本机回环端口启动临时进程，依赖本机 Chrome 和 WebGL，产物默认写到 `local/shared-qa/`。可用 `QA_GAME` 指定解压后的目录，`QA_OUT` 分开保留测试，`QA_PORT` 避免端口冲突。
+常规用例验证私邀、手机入口、角色避让、双方击球、同一比分、双打、五人制传球、NPC 补位和接力。hall、files 和 stand 分别覆盖大厅管理、离线文件模式、比赛中加入与观战。journey 使用两个浏览器客户端和四个只占座位的协议客户端，检查满房、横竖屏、手柄、断线重连、终场与重赛。conversation 验证手机占用时延后邀请、双指边走边回答、横竖屏按钮边界、稍后回应和超时后从房间赴约。QA_NARROW 将常规触屏窗口改为 770 × 354。room-share 使用拦截的静态页面和虚拟邀请，不访问外部服务，检查二维码布局、手动复制和清理。浏览器用例在本机回环端口启动临时进程，依赖本机 Chrome 和 WebGL，产物默认写到 `local/shared-qa/`。可用 `QA_GAME` 指定解压后的目录，`QA_OUT` 分开保留测试，`QA_PORT` 避免端口冲突。
 
 ## 当前边界
 

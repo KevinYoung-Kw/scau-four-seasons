@@ -14,7 +14,7 @@ export function bindTapActions(root:HTMLElement,play:HTMLElement,act:(name:strin
     if(!button)return
     handled.delete(button)
     if(e.isPrimary||e.pointerType!=='touch'||blocked(button)||
-      !(play.contains(button)||button.closest('#modal,#camera')))return
+      !(play.contains(button)||button.closest('#modal,#camera,.exchange.passing')))return
     if([...secondary.values()].some(entry=>entry.button===button))return
     secondary.set(e.pointerId,{button,name:button.dataset.action,x:e.clientX,y:e.clientY})
     button.setPointerCapture(e.pointerId)

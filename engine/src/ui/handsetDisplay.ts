@@ -82,8 +82,8 @@ export function paintHandset(canvas:HTMLCanvasElement,panel:HTMLElement){
       label(suggestion,51,222,12,paper,'left',room?108:140)
       label(read('.suggest small'),51,237,9,'#e4efef','left',room?108:140)
       if(room){
-        box(164,202,45,46,12,'#287c70')
-        icon(p,room,186,217,16,paper)
+        box(164,202,45,46,12,'#fff2')
+        icon(p,room,186,217,16,'#ffdf96')
         label('同行',186,239,10,paper)
       }
     }

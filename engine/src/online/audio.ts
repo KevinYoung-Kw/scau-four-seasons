@@ -1,7 +1,19 @@
 // SPDX-License-Identifier: MIT
 import type {RoomEvent} from './types'
-import type {Cue} from '../systems/acoustics'
+import {click,type Cue} from '../systems/acoustics'
 import {clamp} from '../kernel/math'
+
+/** One familiar UI tap. A second, soft note marks an actual arrival or
+ * invitation, never a roster refresh, timer tick or repeated network frame. */
+export function roomCue(kind:'arrival'|'invite',tick:number):Cue{
+  const cue=click(),invite=kind==='invite'
+  cue.tick=tick;cue.label='room.'+kind;cue.gain=.7
+  cue.parts[0].level=.028
+  const notes=invite?[659.26,987.77]:[493.88,659.26]
+  notes.forEach((hz,i)=>cue.parts.push({kind:'tone',hz,end:hz*.998,
+    attack:.007,level:i?.032:.026,delay:.018+i*.074,duration:i?.24:.13}))
+  return cue
+}
 
 // Reuse the game's sample bank, mixer, recording and mute path. A remote hit
 // is a presentation cue only: never inject a fabricated fact into solo play.

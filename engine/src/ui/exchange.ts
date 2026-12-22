@@ -2,7 +2,7 @@
 
 /** One speaker and one answer list for an in-world conversation. Actions
  * are existing HUD commands. This view has no knowledge of any activity. */
-export type Answer={label:string;action:string;key:string;variant?:'join'|'other'|'later'}
+export type Answer={label:string;action:string;key:string;variant?:'join'|'other'|'later';legend?:string;padLegend?:string}
 export type ExchangeLine={
   speakerId:string;name:string;text:string;cause:number;answers:Answer[]
   defaultAction?:string;aside?:boolean
@@ -29,7 +29,11 @@ export class Exchange{
     const b=document.createElement('button')
     b.type='button'
     b.innerHTML='<span></span><kbd aria-hidden="true"></kbd>'
-    b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')this.highlight(b)})
+    b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!this.element.classList.contains('passing'))this.highlight(b)})
+    // A timed invitation can appear underneath a stationary cursor.
+    b.addEventListener('pointermove',e=>{
+      if(e.pointerType==='mouse'&&(e.movementX||e.movementY)&&this.element.classList.contains('passing'))this.highlight(b)
+    })
     b.addEventListener('focus',()=>this.highlight(b))
     this.list.append(b)
     this.choices.push(b)
@@ -72,7 +76,7 @@ export class Exchange{
       return
     }
     const {name,text,answers,defaultAction}=line
-    const page=line.cause+'|'+answers.map(a=>a.key+':'+a.action).join('|')
+    const page=line.speakerId+'|'+line.cause+'|'+answers.map(a=>a.key+':'+a.action).join('|')
     const changed=this.first!==page
     const speaking=this.message.querySelector('p')!.textContent!==text
     el.hidden=false
@@ -98,12 +102,12 @@ export class Exchange{
       }
       set(b.querySelector('span')!,a.label)
       const legend=line.aside?'→':b.classList.contains('chosen')?'A':a.key==='X'?'B':'↕'
-      set(b.querySelector('kbd')!,this.pad()?legend:a.key)
+      set(b.querySelector('kbd')!,this.pad()?a.padLegend??legend:a.legend??a.key)
     }
     if(changed){
       const target=this.choices.find(b=>defaultAction!==undefined&&b.dataset.action===defaultAction)
       this.highlight(target)
-      if(target&&this.pad())set(target.querySelector('kbd')!,'A')
+      if(target&&this.pad())set(target.querySelector('kbd')!,answers[this.choices.indexOf(target)].padLegend??'A')
     }
     if((changed||speaking)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
       this.message.animate([{opacity:.42,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],

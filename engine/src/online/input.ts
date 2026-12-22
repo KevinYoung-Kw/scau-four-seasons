@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 import type {CourtInput,RoomActor,Stroke} from './types'
 import {clamp} from '../kernel/math'
+import {paintStick,stickVector} from '../app/display'
+import type {PadState} from '../app/gamepad'
 const strokes:Record<string,Stroke>={KeyJ:'primary',Space:'primary',KeyR:'short',KeyK:'power',KeyI:'through'}
 /** Screen-forward is netward for either half. A guest attacks the opposite
  * end; the server always receives a movement vector in shared world axes. */
@@ -11,6 +13,7 @@ export function toWorld(a:RoomActor,x:number,y:number){
 export class MatchControls{
   private keys=new Set<string>()
   private stick={x:0,y:0}
+  private gamepad={x:0,y:0,fast:false}
   private finger?:number
   private hold?:number
   private ball?:number
@@ -18,10 +21,7 @@ export class MatchControls{
   constructor(private pad:HTMLElement,private padActions:HTMLElement,private actor:()=>RoomActor|undefined,private send:(cmd:CourtInput)=>void){
     const move=(e:PointerEvent)=>{
       if(this.finger!==e.pointerId)return
-      const rect=pad.getBoundingClientRect(),r=Math.max(1,rect.width*.36)
-      const x=(e.clientX-rect.x-rect.width/2)/r,y=(e.clientY-rect.y-rect.height/2)/r
-      const n=Math.max(1,Math.hypot(x,y))
-      this.stick=n===1&&Math.hypot(x,y)<.13?{x:0,y:0}:{x:x/n,y:y/n}
+      this.stick=stickVector(pad,e,.13)
       this.moveThumb()
     }
     const release=(e:PointerEvent)=>{
@@ -40,6 +40,7 @@ export class MatchControls{
       e.preventDefault()
       const key=button.dataset.stroke as Stroke
       if(key==='power'&&this.actor()?.mode==='football'){
+        if(this.hold!==undefined)return
         this.ball=e.pointerId;padActions.setPointerCapture(e.pointerId);this.charge('touch')
       }else this.push(key)
     }
@@ -49,9 +50,28 @@ export class MatchControls{
     }
   }
   private moveThumb(){
-    this.pad.firstElementChild!.setAttribute('style','transform:translate('+this.stick.x*82+'%,'+this.stick.y*82+'%)')
+    this.pad.classList.toggle('pressed',this.finger!==undefined)
+    paintStick(this.pad,this.stick)
+  }
+  releasePad(){
+    this.gamepad={x:0,y:0,fast:false}
+    if(this.powerKey==='pad')this.hold=undefined
+  }
+  controller(p:PadState){
+    const actor=this.actor()
+    if(!actor)return
+    this.gamepad={x:p.left.x+Number(p.down('right'))-Number(p.down('left')),
+      y:p.left.y+Number(p.down('down'))-Number(p.down('up')),fast:p.rt>.25}
+    if(actor.mode==='football'){
+      if(p.hit('b'))this.charge('pad')
+      else if(!p.down('b'))this.shoot('pad')
+      if(p.hit('y'))this.push('through')
+    }else if(p.hit('b'))this.push('power')
+    if(p.hit('a'))this.push('primary')
+    else if(p.hit('x'))this.push('short')
   }
   reset(){
+    this.releasePad()
     this.keys.clear();this.hold=this.ball=this.finger=undefined;this.powerKey=''
     this.stick={x:0,y:0};this.moveThumb()
   }
@@ -60,10 +80,11 @@ export class MatchControls{
     if(!this.actor()||down&&e.repeat)return
     if(down)this.keys.add(code)
     else this.keys.delete(code)
-    if(strokes[code]==='power'&&this.actor()?.mode==='football'){
+    const stroke=code==='KeyO'&&this.actor()?.mode==='football'?'short':strokes[code]
+    if(stroke==='power'&&this.actor()?.mode==='football'){
       if(down)this.charge(code)
       else this.shoot(code)
-    }else this.push(down?strokes[code]:undefined)
+    }else this.push(down?stroke:undefined)
   }
   private charge(code:string){
     if(this.hold!==undefined)return
@@ -78,9 +99,9 @@ export class MatchControls{
     const a=this.actor()
     if(!a)return
     const k=(a:string,b:string)=>Number(this.keys.has(a)||this.keys.has(b))
-    const x=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft')+this.stick.x
-    const y=k('KeyS','ArrowDown')-k('KeyW','ArrowUp')+this.stick.y
+    const x=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft')+this.stick.x+this.gamepad.x
+    const y=k('KeyS','ArrowDown')-k('KeyW','ArrowUp')+this.stick.y+this.gamepad.y
     const move=toWorld(a,x,y)
-    this.send({op:'play',...move,fast:this.keys.has('ShiftLeft')||this.keys.has('ShiftRight')||Math.hypot(this.stick.x,this.stick.y)>.83,key,power})
+    this.send({op:'play',...move,fast:this.gamepad.fast||this.keys.has('ShiftLeft')||this.keys.has('ShiftRight')||Math.hypot(this.stick.x,this.stick.y)>.83,key,power})
   }
 }

@@ -8,13 +8,13 @@ import {Viewfinder,viewfinder} from './viewfinder'
 import {SportHud} from './sportHud'
 import {singlesFrame} from './singles'
 import {journey} from '../systems/shuttleService'
-import {nativeEditor,screenPoint,screenBox,orientationLabel,turnScreen,screenWidth} from '../app/display'
+import {nativeEditor,stickVector,paintStick,orientationLabel,turnScreen,screenWidth} from '../app/display'
 import {footballActions} from '../app/footballKeys'
 import {SkinCycle} from '../systems/skinCycle'
 import {isPace} from '../systems/clock'
 import {isClimate,isSeason} from '../systems/weather'
 import {weatherName} from './weather'
-import {btn,ico,esc,distance,clock,timeLeft,type Icon} from './icons'
+import {touchFace,btn,ico,esc,distance,clock,timeLeft,type Icon} from './icons'
 import {WorldMap} from './worldMap'
 import {enRoute,platform} from '../systems/shuttleService'
 import {shuttleId} from './shuttle'
@@ -23,6 +23,7 @@ import {Phone,type Page} from './phone'
 import {Atlas} from './map'
 import {Locator} from './locator'
 import {CommunityHud} from './community'
+import type {ExchangeLine} from './exchange'
 import {PadMenu} from './padMenu'
 import {Presence} from './presence'
 import {CatchGuide} from './catchGuide'
@@ -143,7 +144,7 @@ export class HUD{
         <div id="vehicle-title" hidden><strong></strong><small></small></div>
         <div id="interaction"></div><div id="hold"><strong></strong><div><i></i><em></em></div></div>
         <div id="keys"></div><div id="mark-center"></div><i id="line-aim" aria-hidden="true" hidden></i>
-        <div id="stick"><i></i></div>
+        <div id="stick" class="game-stick"><i></i></div>
         <div id="touch-buttons"></div>
         <section id="status"></section>
         <div id="stamp-note" role="status" aria-live="polite" aria-atomic="true" hidden></div>
@@ -276,6 +277,33 @@ export class HUD{
     this.update(0)
   }
   onRoom?:()=>void
+  onRoomChoice?:(key:string)=>void
+  get inviting(){return this.community.inviting}
+  get availableForInvitation(){
+    return this.community.invitationReady&&this.controls.active&&!this.muted&&!this.paused&&!this.photo&&!this.editing&&
+      !this.view.cinema&&!this.view.transit?.active&&!this.view.journey.pending&&!this.phone.open&&!this.worldMap.open&&
+      !this.w.actor.riding&&!this.w.actor.transition&&!this.subtitle&&!document.hidden
+  }
+  invite(line?:ExchangeLine){this.community.invitation=line}
+  answerInvitation(code:string,repeat=false){return this.community.invitationKey(code,repeat)}
+  private roomLabel=''
+  private roomRetry=false
+  private roomPending=false
+  /** A room is another campus shortcut. Reuse the toolbar hit area, idle
+   * fade and menu dispatch. Changes to occupancy do not rebuild the row. */
+  roomShortcut(count:number,retry=false,pending=false){
+    const label=retry?'五山同行 · 正在重连':count?'五山同行 · '+(pending?'收到邀请 · ':'')+count+' / 6 · F2':''
+    if(this.roomLabel===label)return
+    const mount=!!this.roomLabel!==!!label
+    this.roomLabel=label;this.roomRetry=retry;this.roomPending=pending
+    if(mount)this.buttons()
+    const button=this.cache.quick.querySelector<HTMLButtonElement>('[data-action=room]')
+    if(button){
+      button.title=label;button.setAttribute('aria-label',label)
+      button.classList.toggle('reconnecting',retry)
+      button.classList.toggle('waiting-invite',pending)
+    }
+  }
   openRoom(){
     if(!this.onRoom||this.editing||this.view.transit?.active||this.photo)return
     if(this.phone.open||this.worldMap.open)this.close(false,false)
@@ -330,18 +358,14 @@ export class HUD{
     }
   }
   private bindTouch(cancelTaps:()=>void){
-    const stick=this.cache.stick,knob=stick.firstElementChild as HTMLElement,c=this.controls
+    const stick=this.cache.stick,c=this.controls
     const reset=()=>{
-      knob.style.transform='translate(0,0)';c.releaseStick();stick.classList.remove('pressed');this.moveId=-1
+      paintStick(stick,{x:0,y:0});c.releaseStick();stick.classList.remove('pressed');this.moveId=-1
     }
     const steer=(e:PointerEvent)=>{
       if(e.pointerId!==this.moveId)return
-      const r=screenBox(stick),radius=r.width*.34,pt=screenPoint(e)
-      let x=(pt.x-r.left-r.width/2)/radius,y=(pt.y-r.top-r.height/2)/radius
-      const k=Math.max(1,Math.hypot(x,y))
-      x/=k;y/=k
-      knob.style.transform='translate('+x*radius+'px,'+y*radius+'px)'
-      c.joystick={x,y}
+      c.joystick=stickVector(stick,e)
+      paintStick(stick,c.joystick)
     }
     stick.addEventListener('pointerdown',e=>{
       if(!(c.active||c.phoneWalk)||this.moveId!==-1)return
@@ -399,6 +423,7 @@ export class HUD{
       btn('sound',this.sound.enabled?'sound':'mute',this.sound.enabled?'关闭声音':'开启声音')+
       btn('help','menu','操作和设置')+
       btn('map','map','世界地图','<kbd>M</kbd>','open-atlas')+
+      (this.roomLabel?btn('room','friends',this.roomLabel,'',this.roomRetry?'reconnecting':this.roomPending?'waiting-invite':''):'')+
       btn('phone','phone','打开手机','<b>手机</b><kbd>P</kbd>','main-btn'))
     this.inputHints()
     this.cache['mark-center'].classList.toggle('active',v.first&&v.holding)
@@ -638,6 +663,7 @@ export class HUD{
       case 'seats':p.show('seats',id);break
       case 'locate-bike':send({type:'bell',id});break
       case 'room':this.openRoom();break
+      case 'room-answer':if(this.inviting&&c.active)this.onRoomChoice?.(id);break
       case 'admission':this.onAdmission?.();break
       case 'atelier':this.onAtelier?.();break
       case 'skin':{
@@ -1068,7 +1094,7 @@ export class HUD{
     const tip=!(court||foot?.canAsk||foot?.training||w.state.football)&&(guided||cabinet||greeting||person&&cmd==='use'&&!item&&!canSit&&!focus)&&label&&!holding&&(this.controls.usingPad||!v.compact||!cmd)?btn(cmd,symbol,label,'<strong>'+esc(label)+'</strong>'+(key?'<kbd>'+esc(key)+'</kbd>':''),'context'):''
     setHTML(c.interaction,tip)
     if(v.compact){
-      const touch=(id:string,i:Icon,text:string,cls='',hold=false)=>'<button data-'+(hold?'hold':'action')+'="'+esc(id)+'" class="'+cls+'" aria-label="'+esc(text)+'">'+ico(i)+'<span>'+esc(text)+'</span></button>'
+      const touch=(id:string,i:Icon,text:string,cls='',hold=false)=>'<button data-'+(hold?'hold':'action')+'="'+esc(id)+'" class="'+cls+'" aria-label="'+esc(text)+'">'+touchFace(i,text)+'</button>'
       const swim=a.water?.swimming
       const rise=swim?touch('surface','up','上浮','minor',true):touch('jump','jump','跳跃','minor')
       const main=floor&&!greeting?touch(cmd,symbol,label,'primary'):a.loading?touch('cancel','close','取消','primary'):loading?touch('use','garage',label,'primary'):a.tether&&!a.grounded?touch('transfer','send',a.tether.other?'脱离':'接索','primary'):a.righting?touch('cancel','close','松手','primary'):a.transition?touch('cancel','close','取消','primary'):a.seated?touch('use','up',label,'primary'):canSit?touch('use','hand',label,'primary'):vehicle?touch('brake','brake','刹车','primary',true):item?touch('shoot',shooting?'ball':'send',shooting?'投篮':'投出','primary',true):
@@ -1223,10 +1249,12 @@ export class HUD{
     this.rhythm?.sync()
     this.sound.update(this.paused)
     if(w.rhythm.active)return
-    this.community.frame(!this.controls.active||this.muted||this.photo,v.eyeView)
+    this.community.frame(!this.controls.active||this.muted||this.photo,v.eyeView,
+      !this.phone.open&&!this.worldMap.open&&!c.messages.classList.contains('show'))
     const award=this.phone.stampNotice
     if(award?.busy)award.frame(performance.now(),document.hidden||this.phone.open||this.editing||this.muted||
-      this.photo||!!v.cinema||!!v.transit?.active||this.worldMap.open||!!this.subtitle,c.score.classList.contains('show'))
+      this.photo||!!v.cinema||!!v.transit?.active||this.worldMap.open||!!this.subtitle||this.inviting||
+      !this.controls.active&&document.body.classList.contains('wl-busy'),c.score.classList.contains('show'))
     if(this.paused)return
     if(dt>0){
       this.fps+=.05*(1/dt-this.fps)

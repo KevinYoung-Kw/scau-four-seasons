@@ -459,7 +459,7 @@ export class Phone{
       '<span class="home-locale">'+ico('pin')+esc(w.place)+'</span><time>'+clock(w.state.hour)+'</time>'+
       '<span class="home-weather">'+ico(weatherIcon(sky,w.state.hour))+esc(weatherName(sky))+'</span></button>'+
       (w.def.id==='campus'?'<div class="suggest with-companions">'+next+
-        '<button class="phone-companions" data-action="room">'+ico('radio')+'同行</button></div>':'<div class="suggest">'+next+'</div>')+
+        '<button class="phone-companions" data-action="room" aria-label="同行 · 局域网联机">'+ico('friends')+'同行</button></div>':'<div class="suggest">'+next+'</div>')+
       '<div class="launcher-grid">'+garage+
       (w.tools.length?tile('gear','box','超市'):tile('weather',weatherIcon(sky,w.state.hour),'天气'))+
       tile('closet','shirt','衣柜')+tile('missions','flag','任务')+
@@ -471,7 +471,7 @@ export class Phone{
   library(){
     const w=this.w,extra=w.apps.list(w.state)
     return '<div class="app-directory">'+
-      (w.def.id==='campus'?row('room','radio','五山同行','公共大厅、好友邀请和联机约球'):'')+
+      (w.def.id==='campus'?row('room','friends','五山同行','公共大厅、好友邀请和联机约球'):'')+
       extra.map(app=>row('addon:'+app.id,app.icon,app.title,app.description)).join('')+
       (this.stamps?row('footprints','medal','五山足迹',this.stamps.earned.length+' / '+this.stamps.list.length+' 枚校园成就'):'')+
       row('powers','ride','能力装备','腕部飞索与面罩')+

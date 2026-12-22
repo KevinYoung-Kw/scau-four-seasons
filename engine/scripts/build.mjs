@@ -228,7 +228,7 @@ const legal=[...outputFiles.filter(f=>f.path.endsWith('.LEGAL.txt')).map(f=>f.te
   // The trolley is rebuilt in the client. Both the file and HTTP edition
   // also carry its editable, unminified dimensions and component list.
   ...(maps.includes('campus')?['art/vehicles/campus-cart.json','art/vehicles/zijing-shuttle.json']:[]),
-  'node_modules/lucide/LICENSE','node_modules/three/LICENSE','node_modules/fflate/LICENSE','node_modules/meshoptimizer/LICENSE.md',...(maps.includes('campus')?['content/campus/Apache-2.0.txt']:[])
+  'node_modules/uqr/LICENSE','node_modules/lucide/LICENSE','node_modules/three/LICENSE','node_modules/fflate/LICENSE','node_modules/meshoptimizer/LICENSE.md',...(maps.includes('campus')?['content/campus/Apache-2.0.txt']:[])
 ].map(path=>readFileSync(path,'utf8'))].join('\n\n')
 const script='engine.'+hash(js).slice(0,12)+'.js'
 // A content-only change replaces a small data block and the changed map.

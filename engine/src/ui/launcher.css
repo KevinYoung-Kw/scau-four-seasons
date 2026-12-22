@@ -194,3 +194,18 @@
 @media(max-height:600px) and (orientation:landscape){
   #handset{--curve:clamp(24px,7.5vh,34px);--rim:5px;border-width:5px}
 }
+
+/* The campus widget and the LAN shortcut share a single glass surface. */
+#handset .suggest.with-companions{display:grid;grid-template-columns:minmax(0,1fr) clamp(50px,19cqw,68px);align-items:stretch;overflow:hidden}
+#handset .with-companions>.row,#handset .with-companions>.local-games{min-width:0;overflow:hidden}
+#handset .suggest .phone-companions{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;
+  color:#fff9e6;font-size:clamp(11px,4cqw,14px);line-height:1.2;border-left:1px solid #ffffff38;
+  background:linear-gradient(135deg,#ffd2731f,#e7b34c0d);font-weight:600;letter-spacing:.075em
+}
+#handset .suggest .phone-companions:active{background:#ffc35f45}
+#handset .phone-companions>svg{width:clamp(19px,7.4cqw,25px);height:clamp(19px,7.4cqw,25px);color:#ffdf96;filter:drop-shadow(0 1px 2px #30250744)}
+@container case (max-width:249px){
+  #handset .springboard .suggest.with-companions>.row{padding-inline:6px;gap:5px}
+  #handset .springboard .suggest.with-companions>.row>svg:last-child{display:none}
+}

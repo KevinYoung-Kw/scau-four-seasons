@@ -4,7 +4,7 @@ import {dist} from '../kernel/math'
 import {RATE,type MatchEngine,type RoomFrame,type RoomEvent,type Offer,type RoomActor,type RoomInput,type Parcel,type Say} from './types'
 import {ShuttleMatch} from './shuttles'
 import {Soccer} from './soccer'
-import {stops,venues,capacity,enrollment} from './venues'
+import {stops,venues,capacity,enrollment,invitationLine} from './venues'
 
 const names=['榕风','木棉','青禾','晚樱','知夏','照野']
 const num=(x:unknown,max:number)=>typeof x==='number'&&Number.isFinite(x)&&Math.abs(x)<=max
@@ -198,8 +198,7 @@ export class RoomGame {
       case 'ask':
         if(m||o||carrying||!this.allow(id,'ask',RATE))break
         this.offer={host:id,sport:v.sport,format:v.format,ends:this.tick+RATE*65,ready:[],extra:[]}
-        this.say('line',v.sport==='badminton'?(v.format==='practice'?'我来陪你热个身。':v.format==='doubles'?'四号场打双打，缺人我来补。':'四号场还空着，谁跟'+a.name+'来一局？'):
-          v.format==='together'?'你俩一队，我把另外几个人喊齐。':'六一这边缺人，来踢三分钟？',venues[v.sport].host,venues[v.sport].actor)
+        this.say('line',invitationLine(this.offer,a.name),venues[v.sport].host,venues[v.sport].actor)
         break
       case 'accept':
         if(o&&!enrollment(o).includes(id)&&enrollment(o).length<capacity(o)&&!carrying&&(!o.lockAt||this.tick<o.lockAt)){
