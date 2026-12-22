@@ -16,7 +16,7 @@ export type LayerHost={
   prepareRegion?:(mesh:T.Object3D,asset:string)=>void
 }
 export type Layer={
-  stream?:Pick<Landscape,'prime'|'preloadLanding'|'prepareArrival'|'settle'|'metrics'|'setStockHidden'|'focus'|'lampAt'|'lintels'>
+  stream?:Pick<Landscape,'prime'|'preloadLanding'|'prepareArrival'|'settle'|'metrics'|'setStockHidden'|'aerialOverview'|'focus'|'lampAt'|'lintels'>
   showcase?:(entity:Entity,mesh:T.Object3D)=>void
   attach:(entity:Entity,mesh:T.Object3D)=>void
   chaseCeiling?:(pivot:Vec,goal:Vec)=>number|undefined

@@ -20,12 +20,17 @@ export type TransferSpace=Pick<Physics,'cast'|'support'|'canStand'|'traceWalk'|'
 /** HUD and inspectors may read the player's resident contacts, but a
  * possible boarding path must never start streaming a neighbouring tile.
  * Executing the command always replans against the authoritative world. */
-export function residentTransfers(p:Physics):TransferSpace{
+export function residentTransfers(p:Physics,stowing?:string):TransferSpace{
+  const omit=(ids:string[]=[])=>stowing?[...ids,stowing]:ids
   return {
-    cast:p.cast.bind(p),support:p.support.bind(p),traceWalk:p.traceWalk.bind(p),
-    object:p.object.bind(p),blocked:p.blocked.bind(p),previewSegment:p.clearStandingSegment.bind(p),
+    cast:(a,b,r,ids,...rest)=>p.cast(a,b,r,omit(ids),...rest),
+    support:(q,above,below,ids)=>p.support(q,above,below,omit(ids)),
+    traceWalk:(a,b,ids,h)=>p.traceWalk(a,b,omit(ids),h),
+    object:p.object.bind(p),
+    blocked:(q,shape,ids,...rest)=>p.blocked(q,shape,omit(ids),...rest),
+    previewSegment:(a,b,ids,h)=>p.clearStandingSegment(a,b,omit(ids),h),
     contactBox:p.contactBox.bind(p),
-    canStand:(q,id,sole=0)=>!p.outside(q)&&!p.standBlocker(q,['player',id??''],sole)
+    canStand:(q,id,sole=0)=>!p.outside(q)&&!p.standBlocker(q,omit(['player',id??'']),sole)
   }
 }
 

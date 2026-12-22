@@ -11,3 +11,9 @@ content/campus/scau-logo-green.svg text eol=lf
 art/carry/*.glb binary
 art/carry/*.webp binary
 art/carry/NOTICE.md text eol=lf
+# Sources copied into the optional pack verbatim
+optional/breakout/cover.svg text eol=lf
+optional/breakout/*.css text eol=lf
+optional/art/*.glb binary
+optional/art/*.webp binary
+optional/art/NOTICE.md text eol=lf

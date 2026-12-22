@@ -80,7 +80,8 @@ try{
       const thumb=page.locator('#grid [data-id="'+a.id+'"] img')
       assert.ok(await thumb.evaluate(async i=>{await i.decode();return i.naturalWidth>0}),a.file)
     }
-    for(const [query,pack,notice] of [['训练包','campus.carry','art/carry/NOTICE.md']]){
+    for(const [query,pack,notice] of [['训练包','campus.carry','art/carry/NOTICE.md'],
+      ['双发通勤飞机','optional.breakout','optional/art/NOTICE.md']]){
       const art=files.assets.find(a=>a.refs.some(ref=>ref.name===query&&ref.pack===pack))
       assert.ok(art,query)
       await page.fill('#search',query)

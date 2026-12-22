@@ -1,0 +1,106 @@
+// SPDX-License-Identifier: MIT
+// Against the real production build. Chromium launches with an isolated profile.
+import assert from 'node:assert/strict'
+import {pathToFileURL} from 'node:url'
+import {resolve} from 'node:path'
+import {readFileSync} from 'node:fs'
+import {launch} from '../chrome.mjs'
+
+const url=new URL(process.argv[2]??pathToFileURL(resolve('dist/worlds/campus/五山引擎.html')))
+url.hash='backpack'
+url.searchParams.set('capture','1')
+url.searchParams.set('flight','1')
+const file=resolve('local/outing/五山突围.wspack')
+const app=await launch()
+try{
+  const ctx=await app.newContext({viewport:{width:1280,height:800}})
+  const errors=[],requested=[]
+  ctx.on('page',page=>page.on('pageerror',err=>errors.push(String(err))))
+  ctx.on('request',r=>{if(r.url().includes('.wspack'))requested.push(r.url())})
+  const open=async()=>{
+    const page=await ctx.newPage()
+    page.setDefaultTimeout(30000)
+    await page.goto(url.href,{waitUntil:'domcontentloaded',timeout:120000})
+    await page.waitForFunction(()=>!!window.wushan?.backpack,null,{timeout:120000})
+    const act=key=>page.locator('[data-bag="'+key+'"]:visible').first().click()
+    const data=()=>page.evaluate(()=>wushan.backpack())
+    return {page,act,data}
+  }
+  const a=await open(),b=await open()
+  assert.equal((await a.data()).installed,null)
+  await a.act('tab:near')
+  await a.act('gather')
+  await b.page.waitForFunction(()=>wushan.backpack().everyday.bag.sports===1)
+  await b.act('select:bread')
+  await b.act('store:bread')
+  await a.page.waitForFunction(()=>wushan.backpack().everyday.locker.bread===1)
+  await a.act('tab:bag')
+  await a.act('select:water')
+  await a.act('use:water')
+  await b.page.waitForFunction(()=>wushan.backpack().everyday.energy===84)
+  const saved=(await a.data()).everyday
+  assert.deepEqual((await b.data()).everyday,saved)
+  assert.equal(saved.locker.bread,1)
+  assert.equal(saved.bag.water,undefined)
+  assert.deepEqual(saved.stashes[0].items,{})
+  console.log('Alternating pickups, storage and food synchronized across tabs')
+  await b.page.close()
+  await a.page.bringToFront()
+  await a.act('select:notebook')
+  await a.act('tool:notebook')
+  assert.equal(await a.page.evaluate(()=>wushan.overlay()),'missions')
+  await a.page.keyboard.press('p')
+  await a.page.keyboard.press('b')
+  await a.act('tab:extras')
+  const input=a.page.locator('#market-file')
+  const market=key=>a.page.locator('[data-action="market-'+key+'"]:visible').first().click()
+  const changed=Buffer.concat([readFileSync(file),Buffer.from(' ')])
+  await input.setInputFiles({name:'unexpected.wspack',mimeType:'application/octet-stream',buffer:changed})
+  await a.page.locator('.store-flash').filter({hasText:'不匹配'}).waitFor()
+  assert.equal((await a.data()).installed,null)
+  await input.setInputFiles(file)
+  const log=await a.page.evaluate(()=>wushan.record())
+  await market('open:wushan.breakout')
+  await a.act('brief')
+  // Select a patch of open ground away from all eleven landmark buttons.
+  const [x,y]=await a.page.locator('.wo-map:visible').first().evaluate(svg=>{
+    const p=new DOMPoint(-1238,-638).matrixTransform(svg.getScreenCTM())
+    return [p.x,p.y]
+  })
+  await a.page.mouse.click(x,y)
+  assert.match((await a.data()).session.drop.label,/自选落点/)
+  await a.page.locator('button[data-bag="drop:center"]').click()
+  await a.act('back')
+  assert.equal((await a.data()).session.drop.key,'center')
+  await a.act('start')
+  const step=n=>a.page.evaluate(n=>{wushan.renderSteps(n)},n)
+  const advance=async n=>{while(n>0){const k=Math.min(n,800);await step(k);n-=k}}
+  await advance(Math.floor((await a.data()).session.match.line.release*90)-8)
+  await a.page.keyboard.press('Space')
+  await advance(594)
+  assert.equal((await a.data()).session.match.phase,'glide')
+  await advance(1330)
+  assert.equal((await a.data()).session.match.phase,'play')
+  await a.page.keyboard.press('m')
+  await a.act('near')
+  await a.act('ground')
+  await a.page.locator('button[data-bag="pin:M"]').click()
+  assert.equal((await a.data()).session.destination,'M')
+  await a.page.keyboard.press('m')
+  await a.page.keyboard.press('Escape')
+  await a.act('quit')
+  await a.act('abandon')
+  await a.act('campus')
+  assert.deepEqual((await a.data()).everyday,saved)
+  assert.deepEqual(await a.page.evaluate(()=>wushan.record()),log)
+  await a.page.keyboard.press('b')
+  await a.act('tab:extras')
+  await market('installed')
+  await market('remove:wushan.breakout')
+  await market('remove:wushan.breakout')
+  await a.page.waitForFunction(()=>!wushan.market().job&&!wushan.market().installed.length)
+  assert.equal((await a.data()).installed,null)
+  assert.deepEqual(requested,[])
+  assert.deepEqual(errors,[])
+  console.log('Rejected altered bytes, installed manually, jumped, returned with campus replay and backpack, removed without auto-download')
+}finally{await app.close()}

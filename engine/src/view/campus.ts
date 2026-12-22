@@ -113,6 +113,7 @@ export class Landscape{
     this.failure(f,url,error)
     return f.retry===Infinity
   },url=>this.faults.delete(url))
+  aerialOverview=false
   focus(p:[number,number,number],radius:number){
     this.woods.focus.set(p[0],p[1],p[2],radius)
   }
@@ -557,19 +558,21 @@ export class Landscape{
     c.cloud.value=this.sky.overcast
     setRangeFog(c.veil.value,this.sky.outdoorFog,this.range[0],this.woods.reach)
     const wasVisible=this.stage.visible
-    this.stage.visible=!indoors
+    // Keep the approach streaming under the overflight mesh. The local
+    // sky-coloured horizon must not cover the atlas on a downward view.
+    this.stage.visible=!indoors&&!this.aerialOverview
     if(indoors&&wasVisible){
       this.requests.replace([])
       this.deferred=0
     }
     if(!indoors)this.frustum.setFromProjectionMatrix(this.clip.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse))
-    this.woods.update(eye,this.frustum,indoors,time,this.sky)
+    this.woods.update(eye,this.frustum,indoors||this.aerialOverview,time,this.sky)
     this.lintels.reset()
     if(indoors){this.sites?.frame(eye,0);return}
     if(this.detail)this.focal=.5*this.detail.screen.height*eye.projectionMatrix.elements[5]
     this.wear.update(eye.position)
     this.aim.fromArray(velocity).multiplyScalar(1.7).add(eye.position)
-    if(!wasVisible||this.clock%8===1||this.near.distanceToSquared(eye.position)>6||this.lastView.angleTo(eye.quaternion)>.29){
+    if((!wasVisible&&!this.aerialOverview)||this.clock%8===1||this.near.distanceToSquared(eye.position)>6||this.lastView.angleTo(eye.quaternion)>.29){
       this.lastView.copy(eye.quaternion)
       this.plan(eye.position,this.frustum)
     }

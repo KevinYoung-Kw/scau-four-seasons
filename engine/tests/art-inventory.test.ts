@@ -30,7 +30,9 @@ test('art inventory fingerprints file bytes, preserves path IDs and skips privat
   write('content/campus/atlas.json',JSON.stringify({textures:[{path:'campus/sky.webp.gz'}]}))
   write('unrelated/skip.webp','hidden')
   write('art/carry/preview.webp','unregistered')
+  write('optional/art/unused.glb','unregistered')
   write('scripts/build.mjs','')
+  write('scripts/outing/package.mjs','')
   // A Windows junction exercises directory link handling without elevation.
   symlinkSync(join(root,'unrelated'),join(root,'public','ignored'),process.platform==='win32'?'junction':'dir')
   await t.test('ignores file symlinks in public assets and pack manifests',async child=>{
@@ -71,7 +73,10 @@ test('shipped map volumes, fleet and character have production references',async
   assert.equal(byFile.get('public/models/player.bin.gz')?.kind,'character')
   assert.equal(byFile.get('art/carry/duffel.glb')?.kind,'model')
   assert.equal(byFile.get('art/carry/denim.webp')?.refs[0].pack,'campus.carry')
-  assert.equal(assets.filter(a=>a.refs.some(ref=>ref.pack==='campus.carry')).length,7)
+  assert.equal(byFile.get('optional/art/commuter.glb')?.refs[0].pack,'optional.breakout')
+  assert.equal(byFile.get('optional/art/metal_plate_02.webp')?.refs[0].source,'scripts/outing/package.mjs')
+  for(const [pack,n] of [['campus.carry',7],['optional.breakout',4]] as const)
+    assert.equal(assets.filter(a=>a.refs.some(ref=>ref.pack===pack)).length,n)
   assert.equal(byFile.get('public/campus/art/qilin37.json.gz')?.refs[0].pack,'campus.art')
   assert.equal(byFile.get('public/campus/overflight.bin.gz')?.refs[0].pack,'campus.flight')
   assert.ok([...byFile].some(([file,row])=>file.startsWith('public/campus/flight/')&&row.refs[0].pack==='campus.flight'))
