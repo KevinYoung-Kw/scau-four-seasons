@@ -29,9 +29,20 @@ test('art inventory fingerprints file bytes, preserves path IDs and skips privat
   write('content/packs/credentials.json','must never parse')
   write('content/campus/atlas.json',JSON.stringify({textures:[{path:'campus/sky.webp.gz'}]}))
   write('unrelated/skip.webp','hidden')
-  symlinkSync(join(root,'unrelated'),join(root,'public','ignored'))
-  symlinkSync(join(root,c),join(root,'public','alias.webp'))
-  symlinkSync(join(root,c),join(root,'content','packs','other.json'))
+  write('art/carry/preview.webp','unregistered')
+  write('scripts/build.mjs','')
+  // A Windows junction exercises directory link handling without elevation.
+  symlinkSync(join(root,'unrelated'),join(root,'public','ignored'),process.platform==='win32'?'junction':'dir')
+  await t.test('ignores file symlinks in public assets and pack manifests',async child=>{
+    try{
+      symlinkSync(join(root,c),join(root,'public','alias.webp'))
+      symlinkSync(join(root,c),join(root,'content','packs','other.json'))
+    }catch(e){
+      if(process.platform!=='win32'||(e as NodeJS.ErrnoException).code!=='EPERM')throw e
+      return child.skip('File symlink creation requires Windows Developer Mode or elevation')
+    }
+    assert.deepEqual((await inventory(root)).assets.map(x=>x.file),[a,b,c])
+  })
   const report=await inventory(root)
   assert.deepEqual(report,await inventory(root))
   assert.deepEqual(report,JSON.parse(JSON.stringify(report)))
@@ -58,6 +69,9 @@ test('shipped map volumes, fleet and character have production references',async
   assert.equal(byFile.get('public/campus/scene.000.wsp')?.refs[0].pack,'campus.world')
   assert.equal(byFile.get('public/models/so7.glb.gz')?.kind,'vehicle')
   assert.equal(byFile.get('public/models/player.bin.gz')?.kind,'character')
+  assert.equal(byFile.get('art/carry/duffel.glb')?.kind,'model')
+  assert.equal(byFile.get('art/carry/denim.webp')?.refs[0].pack,'campus.carry')
+  assert.equal(assets.filter(a=>a.refs.some(ref=>ref.pack==='campus.carry')).length,7)
   assert.equal(byFile.get('public/campus/art/qilin37.json.gz')?.refs[0].pack,'campus.art')
   assert.equal(byFile.get('public/campus/overflight.bin.gz')?.refs[0].pack,'campus.flight')
   assert.ok([...byFile].some(([file,row])=>file.startsWith('public/campus/flight/')&&row.refs[0].pack==='campus.flight'))

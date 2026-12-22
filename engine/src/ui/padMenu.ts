@@ -96,10 +96,12 @@ export class PadMenu{
       const body=origin.closest('.phone-body')
       if(!vertical)this.column=undefined
       else if(origin.closest('.launcher-grid,.launch-dock')){
-        // The four-column launcher wraps from the dock to the first row.
+        // The campus market adds a fifth column to match the dock.
         const apps=buttons.filter(b=>b.closest('.launcher-grid,.launch-dock'))
-        const column=apps.indexOf(origin)+(forward?4:-4)
-        target=apps[column]??(forward?apps[column%4]:buttons[buttons.indexOf(apps[0])-1])??target
+        const at=apps.indexOf(origin)
+        const columns=origin.closest('.springboard')?.querySelector('.with-market')?5:4
+        const column=Math.min(at,3*columns-1)+(forward?columns:-columns)
+        target=apps[column]??(forward?apps[column%columns]:buttons[buttons.indexOf(apps[0])-1])??target
       }else if(body){
         const options=buttons.filter(b=>body.contains(b))
         const cells=options.map(cell),at=options.indexOf(origin)

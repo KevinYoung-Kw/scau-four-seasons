@@ -1,4 +1,5 @@
 import {World} from '../kernel/world'
+import {attachBackpack} from './backpack'
 import {enterWorld} from './entry'
 import {isSeason} from '../systems/weather'
 import {vehicleDirectory,type VehicleFilter} from '../systems/vehicleDirectory'
@@ -39,6 +40,7 @@ import '../ui/dressing.css'
 import '../ui/mobility.css'
 import '../ui/viewfinder.css'
 import '../ui/footprints.css'
+import '../ui/market.css'
 
 declare const __SPATIAL__:boolean
 
@@ -71,6 +73,14 @@ async function start(){
   addEventListener('resize',()=>view.resize())
   const input=new Controls(w,view)
   const hud=new HUD(w,view,input,capture,()=>!!playback)
+  if(w.def.id==='campus')hud.campusUI=attachBackpack(w,view,input,hud,data.body)
+  function activeStep(){
+    input.tick(DT)
+    hud.campusUI?.beforeStep()
+    const facts=w.step()
+    hud.afterStep()
+    hud.campusUI?.afterStep(facts)
+  }
   const plate=manifest.maps[mapId].overflight
   if(__SPATIAL__&&plate&&(!capture||params.has('flight'))){
     const canvas=view.renderer.domElement
@@ -118,7 +128,7 @@ async function start(){
       else playback.advance(n)
     }else for(let i=0;i<n&&!hud.paused&&!view.transit?.hold;i++){
       if(fraction<1&&i===n-1)view.remember()
-      input.tick(DT);w.step();hud.afterStep()
+      activeStep()
     }
     previousFraction=fraction
     const dt=Math.min(duration*DT,.117)
@@ -182,6 +192,8 @@ async function start(){
       progress:(...args:Parameters<typeof w.space.progress>)=>structuredClone(w.space.progress(...args))
     },
     equipment:()=>w.equipment(),
+    backpack:()=>hud.campusUI?.status(),
+    market:()=>hud.campusUI?.market.describe(),
     cargo:(id:string,vehicle?:string)=>w.cargo(id,vehicle),
     fleet:(filter?:VehicleFilter)=>vehicleDirectory(w)(filter),
     data:()=>w.save(),nearby:(m?:number)=>w.nearby(m),
@@ -218,7 +230,7 @@ async function start(){
     acc+=seconds
     while(acc>=DT){
       if(acc<2*DT)view.remember()
-      input.tick(DT);w.step();hud.afterStep();acc-=DT
+      activeStep();acc-=DT
       if(hud.paused||view.transit?.hold){acc=0;break}
     }
     pacing.recordSim(performance.now()-now,w.state.tick-tick)
@@ -249,6 +261,7 @@ async function start(){
   if(capture)view.frame(.018);else pacing.draw(performance.now(),.018,false)
   Object.assign(window,{wushan:api})
   if(route==='atelier')hud.onAtelier?.()
+  else if(route==='market'||route==='extensions')input.onAction('market')
   else if(params.get('open')==='map')hud.enterMap()
   else if(opening(route,params,!!student.seen,!!manifest.preview))admission.start()
   handOver(capture)

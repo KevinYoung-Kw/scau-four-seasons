@@ -246,7 +246,7 @@ const titles={all:'全部素材',...kinds,...presets}
 const loading={regional:'分区加载',base:'随基础场景', 'near-detail':'近景细节'}
 const units={clumps:'丛',trees:'株',faces:'个面',instances:'个实例',frontage:'处',connection:'处',anchor:'个落点'}
 const layers={signs:'标识图集',facade:'立面图集',quay:'岸线与码头',architecture:'建筑结构',roadbed:'道路基层',ascent:'竖向通行',interiors:'室内通行',jsrf:'教三',dorm9:'九栋',huize:'惠泽',garden:'园林',districts:'分区建筑',central:'中心区',taishan:'泰山',southwest:'西南区',qilin:'启林',northbank:'北岸',hsreal:'华山',community:'社区模型',sitefit:'地表与接缝',gates:'出入口'}
-const title=r=>r.kind==='atlas'&&layers[r.id.slice(6)]||r.name
+const title=r=>r.kind==='atlas'&&layers[r.id.slice(6)]||r.kind==='file'&&r.detail.refs.find(ref=>ref.preview)?.name||r.name
 const classes={map:'地图数据',model:'模型',source:'创作来源',arrival:'加载图',vehicle:'载具',texture:'纹理',character:'角色',audio:'声音'}
 const sourceCount=files.totals.byKind.source?.count||0
 const records=files.assets.map(a=>({id:a.id,kind:'file',name:a.file,files:[{...a,path:a.file}],hosts:[],assets:[],uses:[],detail:a}))
@@ -320,7 +320,7 @@ function metric(r){
   return bytes(r)?size(bytes(r)):titles[r.kind]
 }
 function card(r){
-  const image=r.kind==='project'&&sort.value!=='library'?false:hasImage(r)
+  const image=(r.kind==='project'||r.kind==='file')&&sort.value!=='library'?false:hasImage(r)
   const b=button(grid,null,()=>openRow(r),image?'card':'row')
   b.dataset.id=r.id
   if(r.kind==='project')b.classList.add('project')
@@ -348,7 +348,7 @@ function draw(){
   view.sort(order[sort.value])
   $('#count').textContent=count(view.length)+(mode==='file'?' 份':' 项')
   grid.replaceChildren()
-  grid.className=view.some(hasImage)&&(mode!=='project'||sort.value==='library')?'':'list'
+  grid.className=view.some(hasImage)&&(!['project','file'].includes(mode)||sort.value==='library')?'':'list'
   if(!view.length){
     const box=item('div',grid)
     box.id='empty'
@@ -356,6 +356,11 @@ function draw(){
     item('p',box,'试试地名、楼号、文件名或资源 ID')
     if(mode!=='file')button(box,'在全项目文件中找',()=>change('file'),'line')
     button(box,'查看全部素材',()=>change('all',true),'line')
+  }else if(mode==='file'&&sort.value==='library'){
+    view.filter(hasImage).forEach(card)
+    const remaining=view.filter(r=>!hasImage(r))
+    if(remaining.length&&remaining.length<view.length)item('h2',grid,'其他文件')
+    remaining.forEach(card)
   }else if(mode==='project'&&sort.value==='library'){
     const remaining=view.filter(r=>!hasImage(r))
     const pictured=view.filter(hasImage)
@@ -460,7 +465,8 @@ function show(pictureRow,name,context){
     const metres=photos[pictureRow.id]?.metres
     if(pictureRow.kind==='project')item('p',figure,'工程附图 · '+pictureRow.detail.cover.split('/').pop())
     const scene=photos[pictureRow.id]?.scene
-    const desc=scene?'游戏实景 · '+scene.title:metres?'外包尺寸约 '+metres.map(n=>Number(n.toFixed(2))).join(' × ')+' 米':
+    const desc=pictureRow.kind==='file'?(metres?'原始模型 · 游戏中会调整比例、配色和材质':'原始贴图 · 缩略图'):
+      scene?'游戏实景 · '+scene.title:metres?'外包尺寸约 '+metres.map(n=>Number(n.toFixed(2))).join(' × ')+' 米':
       ({flight:'从已安装的传送底图解码',finish:'材质样片',apron:'现场地面与种植范围'})[pictureRow.kind]
     if(desc)item('p',figure,desc)
   }
@@ -508,7 +514,7 @@ function openRow(r,append=true){
   button(bar,'复制 ID',()=>copy(r.id,'资源 ID',actions),'solid')
   if(r.kind==='project')button(bar,'复制工程路径',()=>copy(r.detail.directory,'路径',actions),'line')
   else if(r.kind!=='file')button(bar,'复制 Agent 查询',()=>copy(JSON.stringify({schema:1,id:r.id}),'查询',actions),'line')
-  else button(bar,'复制文件路径',()=>copy(r.name,'路径',actions),'line')
+  else button(bar,'复制文件路径',()=>copy(r.detail.file,'路径',actions),'line')
   if(online){
     bar.classList.add('share')
     button(bar,'复制链接',()=>copy(location.href,'素材链接',actions),'line')
@@ -553,9 +559,14 @@ function openRow(r,append=true){
     return
   }
   if(r.kind==='file'){
+    if(hasImage(r))record(info,'原始文件',d.file)
     record(info,'文件类型',classes[d.kind]||d.kind)
     record(info,'收录范围',d.kind==='source'?'创作资料':'运行资源')
+    const values=key=>[...new Set(d.refs.map(ref=>ref[key]).filter(Boolean))].join('、')
+    record(info,'素材名称',values('name'))
+    record(info,'所属包',values('pack'))
     record(info,'登记位置',d.refs.map(ref=>ref.source+(ref.pointer?'#'+ref.pointer:'')).join('、'))
+    record(info,'来源记录',values('metadata'))
   }
   record(info,'加载方式',loading[d.loading])
   if(d.triangles)record(info,'三角面',count(d.triangles))

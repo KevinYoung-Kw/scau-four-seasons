@@ -7,6 +7,7 @@
 node scripts/art/inventory.mjs
 node scripts/art/inventory.mjs --kind vehicle --query so7
 node scripts/art/inventory.mjs --query campus.world
+node scripts/art/inventory.mjs --query campus.carry
 node scripts/art/inventory.mjs --with-sources --kind source
 node --import tsx --test tests/art-inventory.test.ts
 ~~~
@@ -18,6 +19,7 @@ node --import tsx --test tests/art-inventory.test.ts
 - id 取路径 SHA-256 的前 24 位十六进制字符，加 art. 前缀。同路径替换文件保留 ID，重命名产生新 ID。
 - bytes 和 sha256 针对磁盘原始字节，压缩文件不解包。地图分卷分别计量。refs 中的 source 指向使用它的清单或脚本，已知时附带包名、键、JSON 指针或分卷编号。
 - 覆盖 public 的正式地图、材质图、场景、载具及角色，另含 content/audio 的音频、src/app/arrival 的加载图。类型为 map、texture、model、vehicle、character、audio、arrival。
+- 背包模型和材质见 [构建清单](../scripts/art/gear.mjs)。`campus.carry` 对应主包的 [随身物品](../art/carry/NOTICE.md)，可以在图册的全项目文件表中查找。
 - 只读取明确的目录和清单。不跟随符号链接，跳过隐藏、私有、凭据及待审目录。模型和二进制数据须已有正式引用。新增格式或来源应同时补充登记规则和测试。
 
 署名沿用 [项目来源与署名](../content/campus/CREDITS.md) 和 [上游记录](../content/campus/upstream.json)。工具代码采用 MIT。每项素材仍遵循各自原始条款，索引不推断许可。

@@ -12,6 +12,8 @@ import {taskPage,taskShortcut,updateDistances} from './tasks'
 import {Gallery} from './gallery'
 import {ShuttlePage,shuttleId} from './shuttle'
 import {homeWallpaper,paintPapers,wallpapers as wallPage} from './homeWallpaper'
+import type {GameMarket} from '../app/market'
+import {marketPage,marketAction,shortcuts,appRows} from './market'
 import {paintHandset} from './handsetDisplay'
 import {HandsetTouch} from '../view/handsetTouch'
 import {Garage} from './garage'
@@ -28,8 +30,8 @@ import {Studio,studioPage} from './studio'
 import {screenLift,stepHandset} from './handset'
 import {weatherIcon,skyPage,weatherName} from './weather'
 
-export type Page='footprints'|'github'|'shuttle'|'wallpapers'|'album'|'powers'|'library'|'missions'|'gear'|'weather'|'addon'|'home'|'garage'|'seats'|'rides'|'activities'|'settings'|'help'|'saves'|'worlds'|'closet'|'models'
-const pages:Record<Page,string>={footprints:'五山足迹',shuttle:'紫荆小巴',wallpapers:'壁纸',album:'相册',powers:'能力装备',library:'应用',github:'GitHub',missions:'任务',gear:'超市',weather:'季节与天气',addon:'我的应用',home:'五山',garage:'紫荆出行',seats:'选择座位',rides:'全部车辆',activities:'场地活动',settings:'偏好设置',help:'操作指南',saves:'我的进度',worlds:'选择世界',closet:'衣柜',models:'人物模型'}
+export type Page='market'|'footprints'|'github'|'shuttle'|'wallpapers'|'album'|'powers'|'library'|'missions'|'gear'|'weather'|'addon'|'home'|'garage'|'seats'|'rides'|'activities'|'settings'|'help'|'saves'|'worlds'|'closet'|'models'
+const pages:Record<Page,string>={market:'应用市场',footprints:'五山足迹',shuttle:'紫荆小巴',wallpapers:'壁纸',album:'相册',powers:'能力装备',library:'应用',github:'GitHub',missions:'任务',gear:'超市',weather:'季节与天气',addon:'我的应用',home:'五山',garage:'紫荆出行',seats:'选择座位',rides:'全部车辆',activities:'场地活动',settings:'偏好设置',help:'操作指南',saves:'我的进度',worlds:'选择世界',closet:'衣柜',models:'人物模型'}
 const cap=(v:string)=>'<h3>'+esc(v)+'</h3>'
 export type LocalSave={at:number;place:string;save:Save}
 export class Phone{
@@ -195,6 +197,12 @@ export class Phone{
     }
     if(page!=='saves')this.recovery=undefined
     const last=this.page,starting=!last
+    if(page==='market'&&last!==page&&this.store){
+      if(choice==='local'){
+        this.store.tab='installed'
+        this.store.confirm=this.store.error=this.store.statusText=''
+      }else this.store.visit()
+    }
     if(page==='home'||starting)this.stack=[]
     else if(page!==last&&last!=='home'&&last&&!(page==='shuttle'&&this.shuttleSeats)&&!['garage','rides','seats'].includes(page)){
       if(page===this.stack.at(-1))this.stack.pop()
@@ -449,6 +457,45 @@ export class Phone{
     if(changed&&!this.taps.current&&(this.pushed>t||t-this.pushed>=30)){this.pushed=t;this.syncDisplay()}
   }
   missions(){return taskPage(this.tracker)}
+  private store?:GameMarket
+  private packageFile?:HTMLInputElement
+  connectMarket(store:GameMarket){
+    this.store=store
+    const file=this.packageFile=document.createElement('input')
+    file.id='market-file';file.type='file';file.hidden=true;file.accept='.wspack'
+    file.setAttribute('aria-label','选择玩法包')
+    this.root.append(file)
+    file.onchange=()=>{
+      const item=file.files?.[0]
+      file.value=''
+      if(item&&this.page==='market')void store.file(item)
+    }
+    store.onChange=kind=>{
+      const page=this.page
+      if(page!=='market'&&(kind!=='list'||(page!=='home'&&page!=='library')))return
+      const body=this.panel.querySelector<HTMLElement>(page==='home'?'.launch-extras':'.phone-body')
+      if(!body)return
+      if(kind==='progress'){
+        const progress=body.querySelector('progress'),caption=body.querySelector('.store-progress b')
+        if(progress&&caption&&store.job){
+          progress.value=store.job.percent
+          caption.textContent=progress.value+'%'
+        }
+        return
+      }
+      const top=body.scrollTop,active=document.activeElement
+      const key=active instanceof HTMLElement&&body.contains(active)&&active.dataset.action
+      body.innerHTML=page==='home'?shortcuts(store,!!this.stamps):this[page]()
+      body.scrollTop=top
+      if(key)Array.from(body.querySelectorAll('button')).find(b=>b.dataset.action===key)?.focus({preventScroll:true})
+      this.syncDisplay()
+    }
+    store.local()
+  }
+  market(){return marketPage(this.store)}
+  marketAction(command:string,id:string){
+    if(this.store&&this.packageFile)marketAction(this.store,command,id,this.packageFile)
+  }
   home(){
     const w=this.w,sky=w.state.weather,night=w.state.hour<6||w.state.hour>=18.8
     const next=this.lastShortcut=this.shortcut()
@@ -460,18 +507,21 @@ export class Phone{
       '<span class="home-weather">'+ico(weatherIcon(sky,w.state.hour))+esc(weatherName(sky))+'</span></button>'+
       (w.def.id==='campus'?'<div class="suggest with-companions">'+next+
         '<button class="phone-companions" data-action="room">'+ico('radio')+'同行</button></div>':'<div class="suggest">'+next+'</div>')+
-      '<div class="launcher-grid">'+garage+
+      '<div class="launcher-grid'+(this.store?' with-market':'')+'">'+garage+
       (w.tools.length?tile('gear','box','超市'):tile('weather',weatherIcon(sky,w.state.hour),'天气'))+
       tile('closet','shirt','衣柜')+tile('missions','flag','任务')+
       tile('activities','game','活动')+(this.stamps?tile('footprints','medal','五山足迹'):tile('album','camera','相册'))+
-      tile('saves','saves','进度')+tile('github','github','GitHub')+'</div>'+
+      tile('saves','saves','进度')+tile('github','github','GitHub')+
+      (this.store?'<div class="launch-extras">'+shortcuts(this.store,!!this.stamps)+'</div>':'')+'</div>'+
       '<div class="launch-dock">'+(bus?tile('shuttle','bus','呼叫小八'):tile('help','keys','操作指南'))+
+      (w.def.id==='campus'?tile('backpack','box','背包'):'')+
       tile('photo','camera','相机')+tile('library','list','应用','help')+tile('settings','settings','设置')+'</div></div>'
   }
   library(){
     const w=this.w,extra=w.apps.list(w.state)
-    return '<div class="app-directory">'+
+    return '<div class="app-directory">'+appRows(this.store)+
       (w.def.id==='campus'?row('room','radio','五山同行','公共大厅、好友邀请和联机约球'):'')+
+      (w.def.id==='campus'?row('backpack','box','背包','随身物品、储物柜和校园物资点'):'')+
       extra.map(app=>row('addon:'+app.id,app.icon,app.title,app.description)).join('')+
       (this.stamps?row('footprints','medal','五山足迹',this.stamps.earned.length+' / '+this.stamps.list.length+' 枚校园成就'):'')+
       row('powers','ride','能力装备','腕部飞索与面罩')+
@@ -629,6 +679,7 @@ export class Phone{
       ['羽毛球','左摇杆选方向，A 发球，Y 高远，B 吊球，X 扣杀，RB 跳跃'],
       ['球类运动','RT 冲刺，↓ 离场或放下器材'],['圆廊对抗赛','LT 瞄准，RT 发射，RB 装填，← 取回器材，B 退出']]
     const guide=(title:string,rows:string[][])=>cap(title)+'<div class="tips">'+rows.map(([a,b])=>'<div><b>'+a+'</b><span>'+b+'</span></div>').join('')+'</div>'
+    if(this.w.def.id==='campus')tips.unshift([touch?'手机 · 背包':'B / 手机 · 背包','步行漫游时打开背包，查看物资点和扩展包'])
     const controller=guide('手柄 · Xbox 键位',pad),local=guide(touch?'触屏':'键盘和鼠标',tips)
     return (this.padActive()?controller+local:local+controller)+'<p>走进场馆即可拿球。打开手机能从罚球线开始，也能选择限时挑战。按住投球，指示线到达绿色区间时松手。</p>'
   }
@@ -649,7 +700,7 @@ export class Phone{
     const date=s?new Date(s.at).toLocaleString('zh-CN',{hour12:false}):''
     return cap('本机存档')+row('save','save',s?'保存并更新进度':'保存进度',this.w.place)+
       (s?row(ok?'restore':'outdated','load',s.place,ok?date:'地图版本已变化，保留旧档'):'')+
-      cap('文件')+row('export','json','导出当前世界状态','含可交互物件、车辆、活动和计时')+
+      cap('文件')+row('export','json','导出当前世界状态',this.w.def.id==='campus'?'含日常背包和储物柜，扩展进度单独保留':'含可交互物件、车辆、活动和计时')+
       row('import','load','导入状态文件','接受同一地图上物理与玩法兼容的存档')+
       row('record','history','下载本次操作记录')+cap('统计')+
       '<div class="tips"><div>进球 <b>'+Object.values(this.w.state.points).reduce((n,m)=>n+m,0)+'</b></div><div>世界版本 <b>'+esc(this.w.def.version.slice(0,10))+'</b></div></div>'

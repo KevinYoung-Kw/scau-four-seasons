@@ -87,7 +87,9 @@ for(const row of map.atlas.pages){
 }
 const js=check(script)
 assert(script==='engine.'+sha(js).slice(0,12)+'.js')
-const content=check('index.html').toString()
+// The source preview reads play.html as UTF-8 with universal newlines.
+// Emit the same bytes on Windows and Linux before hashing the staged page.
+const content=check('index.html').toString().replace(/\r\n?/g,'\n')
 assert(content.includes('src="./'+script+'" integrity="sha256-'+Buffer.from(sha(js),'hex').toString('base64')+'"'))
 assert(!content.includes('window.__packed='))
 for(const m of content.matchAll(/rel="preload"[^>]+href="\.\/([^"]+)"/g))assert(Object.hasOwn(manifest.files,m[1])&&written.has(m[1].toLowerCase()),m[1])
