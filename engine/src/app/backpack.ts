@@ -53,11 +53,12 @@ export function attachBackpack(w:World,v:View,c:Controls,hud:HUD,body:ArrayBuffe
   const chests=day.stashes.map(s=>drawChest(s.p,s.kind,s.yaw))
   chests.forEach(ch=>v.scene.add(ch.root))
   const nearby=()=>day.stashes.find(s=>withinReach(w,s))
-  // Do not steal the normal Use key from vehicles, people and held objects.
-  // A nearby box is always reachable through B / Nearby.
+  // On the pitch B can still return a loose ball before training starts.
+  const ballReset=()=>!!w.football.context()?.zone
   const roaming=()=>c.active&&!hud.editing&&!v.transit?.active&&!v.phoneLens&&!v.cinema&&!c.replying()&&
     !w.challenge&&!w.state.football&&!w.state.training&&!w.state.badminton&&!w.actor.racket&&!w.actor.riding&&
     !w.actor.transition&&!hud.phone.open&&!hud.worldMap.open
+  // Do not steal the normal Use key from vehicles, people and held objects.
   const quickStash=()=>roaming()&&!w.actor.held&&!w.parcelPrompt()&&!w.floorTransfer&&nearby()&&
     !w.focus()&&!w.seatChoice()&&!w.panelFocus()&&
     !w.society.touch()&&!w.society.errands.target()&&!w.society.errands.greeting()&&!w.society.objective()
@@ -279,8 +280,9 @@ export function attachBackpack(w:World,v:View,c:Controls,hud:HUD,body:ArrayBuffe
       if(['Enter','Space','Tab'].includes(key))return
       if(!launching&&!e.repeat&&(key==='Escape'||key==='KeyB'||key==='KeyP'))modal(false)
     }else{
-      if(!roaming())return
-      if(key!=='KeyB'&&!(key==='KeyE'&&quickStash()))return
+      if(key==='KeyB'){
+        if(!roaming()||ballReset())return
+      }else if(key!=='KeyE'||!quickStash())return
       if(!e.repeat)open(key==='KeyB'?'bag':'near')
     }
     e.preventDefault();e.stopImmediatePropagation()
@@ -335,7 +337,7 @@ export function attachBackpack(w:World,v:View,c:Controls,hud:HUD,body:ArrayBuffe
     const near=!previous&&!shown&&roaming()?nearby():undefined
     hint.hidden=!near
     if(near){
-      const key=quickStash()?'E':'B · 附近'
+      const key=quickStash()?'E':ballReset()?'手机 · 背包':'B · 附近'
       if(hint.dataset.stash!==near.name+key){
         hint.dataset.stash=near.name+key
         hint.innerHTML=icon('open')+esc(near.name)+' <kbd>'+key+'</kbd>'

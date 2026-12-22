@@ -40,6 +40,15 @@ try{
   await page.locator('.market-app').waitFor()
   await page.keyboard.press('p')
   assert.equal(await page.evaluate(()=>wushan.backpack().visible),false)
+  // B still retrieves the loose football before any training session exists.
+  await page.evaluate(()=>wushan.command({type:'travel',id:'liuyi.kickoff'}))
+  await page.waitForFunction(()=>wushan.football()?.context?.zone)
+  const football=()=>page.evaluate(()=>wushan.football().context)
+  assert.equal((await football()).training,false)
+  await page.keyboard.press('b')
+  assert.equal(await page.evaluate(()=>wushan.backpack().visible),false,'B must return the ball on the pitch')
+  await page.waitForFunction(()=>wushan.football()?.context?.training)
+  assert.equal((await football()).field,'liuyi.pitch')
   assert.deepEqual(errors,[])
   console.log('Campus, phone and backpack work without preinstalling anything. Catalog entries:',state.apps.length)
 }finally{await browser.close()}
