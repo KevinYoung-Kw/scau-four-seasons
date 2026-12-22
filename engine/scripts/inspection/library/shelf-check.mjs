@@ -17,7 +17,9 @@ const projectData=await readFile(join(shelf,'共建工程索引.json'),'utf8').t
 })
 const file=pathToFileURL(resolve(shelf,'五山校园美术库.html')).href
 assert.deepEqual(catalogue.issues,[],'Stale catalogue dependencies')
-const expected=catalogue.rows.filter(r=>['model','tree','cover','finish','apron','flight'].includes(r.kind)&&r.id!=='floor.authored').map(r=>r.id).sort()
+const standalone=files.assets.filter(a=>a.refs.some(ref=>ref.preview))
+const expected=catalogue.rows.filter(r=>['model','tree','cover','finish','apron','flight'].includes(r.kind)&&r.id!=='floor.authored')
+  .concat(standalone).map(r=>r.id).sort()
 const digest=body=>createHash('sha256').update(body).digest('hex')
 await mkdir(output,{recursive:false})
 const browser=await launch()
@@ -73,6 +75,27 @@ try{
     await page.keyboard.press('Escape')
     await select(phone?'file':'全项目文件')
     assert.equal(await results.count(),files.assets.length)
+    await page.selectOption('#sort','library')
+    for(const a of standalone){
+      const thumb=page.locator('#grid [data-id="'+a.id+'"] img')
+      assert.ok(await thumb.evaluate(async i=>{await i.decode();return i.naturalWidth>0}),a.file)
+    }
+    for(const [query,pack,notice] of [['训练包','campus.carry','art/carry/NOTICE.md']]){
+      const art=files.assets.find(a=>a.refs.some(ref=>ref.name===query&&ref.pack===pack))
+      assert.ok(art,query)
+      await page.fill('#search',query)
+      await click('#grid [data-id="'+art.id+'"]')
+      const detail=await page.textContent('#detail')
+      for(const value of [query,pack,notice,art.file])assert.ok(detail.includes(value),value)
+      await page.locator('#detail figure img').evaluate(i=>i.decode())
+      if(pack==='campus.carry')await shot('carry')
+      await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,
+        value:{writeText:async value=>{window.copiedFile=value}}}))
+      await click('#detail button:has-text("复制文件路径")')
+      assert.equal(await page.evaluate(()=>window.copiedFile),art.file)
+      assert.ok(await page.locator('#detail').evaluate(d=>d.scrollWidth<=d.clientWidth+1))
+      await click('.remove')
+    }
     const id=catalogue.rows.find(r=>r.id==='model.qilin37').files[0].id
     await page.fill('#search',id)
     assert.equal(await results.count(),1)

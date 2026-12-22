@@ -6,3 +6,8 @@
 *.mjs text eol=lf
 *.py text eol=lf
 *.csv -text
+# Byte-checked campus asset and portable inventory sources
+content/campus/scau-logo-green.svg text eol=lf
+art/carry/*.glb binary
+art/carry/*.webp binary
+art/carry/NOTICE.md text eol=lf

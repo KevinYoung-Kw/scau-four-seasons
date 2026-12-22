@@ -102,6 +102,7 @@ export class View{
   renderer:T.WebGLRenderer
   camera=new T.PerspectiveCamera(54,1,.055,330)
   scene=new T.Scene()
+  onCampusFrame?:(dt:number)=>void
   sky:Sky
   readonly weather:Precipitation
   readonly water:ReturnType<typeof createWater>
@@ -1254,6 +1255,7 @@ export class View{
     // Improve the precision of distant faces in follow view. Keep the
     // entire near rectangle inside the .185 m camera sweep. Close poses,
     // hands and cockpit views retain the original clipping plane.
+    this.onCampusFrame?.(dt)
     const cam=this.camera,tan=Math.tan(cam.fov*Math.PI/360)
     const near=this.looking?.035:(this.first||this.nearWall||this.orbit||this.witness) ? .055 :
       Math.max(.055,Math.min(.122,.174/Math.hypot(1,tan,tan*cam.aspect*(1+Math.abs(cam.projectionMatrix.elements[8])))))

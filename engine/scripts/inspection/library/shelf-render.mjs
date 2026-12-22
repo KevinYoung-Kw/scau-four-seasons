@@ -171,21 +171,24 @@ function photo(root,kind,id,view){
   free(root)
   return {image:data,metres:dim.toArray().map(n=>+n.toFixed(3))}
 }
-async function aerial(data,mime){
+async function imageSample(data,mime,limit=W){
   const img=await createImageBitmap(new Blob([decode(data)],{type:mime}))
   const pad=document.createElement('canvas')
-  pad.width=W
-  pad.height=Math.round(W*img.height/img.width)
-  pad.getContext('2d').drawImage(img,0,0,W,pad.height)
+  pad.width=limit
+  pad.height=Math.round(limit*img.height/img.width)
+  pad.getContext('2d').drawImage(img,0,0,limit,pad.height)
   img.close()
   return {image:pad.toDataURL('image/webp',.89)}
 }
 window.paintSample=async({id,kind,spec,data,size,mime,view})=>{
-  if(kind==='flight')return aerial(data,mime)
+  if(kind==='flight')return imageSample(data,mime)
+  if(kind==='texture')return imageSample(data,mime,288)
   let root
   if(kind==='model'){
-    const b=new Blob([decode(data)]).stream().pipeThrough(new DecompressionStream('gzip'))
-    root=(await loader.parseAsync(await new Response(b).arrayBuffer(),'')).scene
+    const raw=decode(data)
+    const glb=mime==='model/gltf-binary'?raw.buffer:
+      await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+    root=(await loader.parseAsync(glb,'')).scene
   }else if(kind==='cover')root=asPaint(new T.Mesh(groundcover(spec.slot)))
   else if(kind==='tree')root=wood(spec)
   else if(kind==='apron')root=asPaint(assembleApron({spec,data:decode(data)},new T.ShaderMaterial(),false))

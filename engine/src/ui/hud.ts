@@ -193,6 +193,11 @@ export class HUD{
         if(p.hit('menu')||p.hit('b'))document.querySelector<HTMLButtonElement>('.admission[data-entry] [data-id="skip"]')?.click()
         return
       }
+      if(this.campusUI?.blocked){
+        if(p.hit('b'))this.act('escape')
+        else padMenu.navigate(this.campusUI.panel,p,dt)
+        return
+      }
       const map=this.worldMap
       if(view.transit?.active){if(p.hit('b'))this.act('escape');return}
       if(p.hit('menu')){this.act('map');return}
@@ -258,7 +263,7 @@ export class HUD{
         })
       }
       w.events.subscribe(list=>{
-        if(replaying())return
+        if(replaying()||this.campusUI?.inActivity)return
         const earned=stamps.observe(w,list)
         if(earned.length){
           notice.push(earned)
@@ -269,11 +274,17 @@ export class HUD{
     this.buttons()
     this.update(0)
   }
+  roomInUse?:()=>boolean
   onRoom?:()=>void
   openRoom(){
-    if(!this.onRoom||this.editing||this.view.transit?.active||this.photo)return
+    if(!this.onRoom||this.editing||this.view.transit?.active||this.photo||this.campusUI?.blocked||this.campusUI?.inActivity)return
     if(this.phone.open||this.worldMap.open)this.close(false,false)
     this.onRoom()
+  }
+  campusUI?:import('../app/extraApi').CampusUI
+  modalMode(on:boolean){
+    if(on)this.suspend(false)
+    else this.close(false,false)
   }
   onAtelier?:()=>void
   onAdmission?:()=>void
@@ -284,7 +295,7 @@ export class HUD{
     return !!seat&&!!this.w.state.vehicles[seat.host]?.service
   }
   get paused(){
-    return this.editing||this.worldMap.open||this.phone.open&&!this.walkingPhone&&
+    return this.campusUI?.blocked||this.editing||this.worldMap.open||this.phone.open&&!this.walkingPhone&&
       (!this.passenger||this.phone.page==='saves')
   }
   private onFoot(){
@@ -410,7 +421,7 @@ export class HUD{
     label(this.cache['world-map'],'.directory kbd',pad?'X':'/')
     label(this.cache['world-map'],'[data-action=dismiss] kbd',pad?'B':'Esc')
   }
-  enterMap(){this.open('map')}
+  enterMap(choice?:string){this.open('map',choice)}
   introduceLook(){
     if(!this.controls.active||!matchMedia('(any-pointer:fine)').matches)return
     const key='wushan.look.intro.1'
@@ -478,6 +489,7 @@ export class HUD{
       this.phone.show(page,choice)
     }
   }
+  closeForActivity(){this.close(false,false)}
   private close(keepWalk=this.walkingPhone,resume=true){
     this.padMenu.clear()
     this.view.suspended=false
@@ -492,10 +504,16 @@ export class HUD{
     else this.presence.fade()
     this.buttons()
   }
-  private restoreSave(input:Save,park=false){
+  private portableSave(){
+    const state=this.w.save()
+    return this.campusUI?{...state,campusBag:this.campusUI.snapshot()}:state
+  }
+  private restoreSave(input:Save&{campusBag?:unknown},park=false){
     try{
+      const restoreBag=this.campusUI?.prepareRestore(input.campusBag)
       if(park&&this.phone.recovery)this.w.resume(input,{recover:'parking',vehicle:this.phone.recovery.vehicle})
       else this.w.resume(input)
+      restoreBag?.()
     }catch(error){
       // Never repair a malformed or unrelated file. The kernel exposes this
       // error only for validated saves which overlap replacement geometry.
@@ -515,7 +533,7 @@ export class HUD{
   }
   private save(){
     try{
-      localStorage.setItem(this.phone.slot,JSON.stringify({at:Date.now(),place:this.w.place,save:this.w.save()}))
+      localStorage.setItem(this.phone.slot,JSON.stringify({at:Date.now(),place:this.w.place,save:this.portableSave()}))
       return true
     }catch{this.notice('浏览器未允许本地保存，可以导出文件','info');return false}
   }
@@ -534,6 +552,7 @@ export class HUD{
   }
   private act(action:string){
     if(this.editing)return
+    if(this.campusUI?.route(action))return
     const [name,id,partner]=action.split(':')
     const w=this.w,c=this.controls,v=this.view,p=this.phone,a=w.actor
     if(v.transit?.active){
@@ -562,6 +581,7 @@ export class HUD{
     const refresh=()=>{this.buttons();if(p.page)p.show(p.page)}
     if(p.open&&name!=='dismiss')this.sound.click()
     if(p.open&&p.studio.input(name,id))return
+    if(p.page==='market'&&name.startsWith('market-')){p.marketAction(name.slice(7),id);return}
     switch(name){
       case 'pace':this.notice(id==='walk'?'步行':'小跑','walk',850);break
       case 'escape':case 'phone-back':
@@ -632,6 +652,14 @@ export class HUD{
       case 'locate-bike':send({type:'bell',id});break
       case 'room':this.openRoom();break
       case 'admission':this.onAdmission?.();break
+      case 'market':if(this.campusUI)this.open('market');break
+      case 'launch':
+        if(p.open&&this.campusUI?.market.ready.some(item=>item.id===id)){
+          this.open('market','local')
+          void this.campusUI.market.launch(id)
+        }
+        break
+      case 'backpack':this.close(false,false);this.campusUI?.route('open-bag');break
       case 'atelier':this.onAtelier?.();break
       case 'skin':{
         if(c.active&&!this.photo)send({type:'appearance',...this.skins.step(w.state.appearance,v.wardrobe.entries,id==='previous')})
@@ -686,7 +714,7 @@ export class HUD{
         p.recovery=undefined;p.show('saves')
         break
       case 'outdated':this.notice('请使用匹配的地图版本打开','info');break
-      case 'export':fileJson('五山状态',w.save());break
+      case 'export':fileJson('五山状态',this.portableSave());break
       case 'record':fileJson('五山操作',w.recording);break
       case 'import':this.cache['restore-file'].click();break
       case 'lock':c.lock();break

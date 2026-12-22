@@ -121,6 +121,9 @@ export class World{
   readonly seats:SeatIndex
   readonly recording:Recording
   state:TravelState
+  // A mounted local activity can restrict ordinary commands while it owns
+  // the actor. Normal exploration, recording and other maps have no filter.
+  activityAllows?:(cmd:Cmd)=>boolean
   private queue:Request[]=[]
   // Directional input is quiet. Remember who actually applied it for
   // observers, without changing the event journal, a save or a recording.
@@ -2745,6 +2748,7 @@ export class World{
       const requests=this.queue;this.queue=[]
       for(const req of requests){
         const {cmd,origin}=req
+        if(this.activityAllows&&!this.activityAllows(cmd))continue
         if(this.recording.steps.length<200000)this.recording.steps.push({...req,tick:this.recording.ticks})
         else this.recording.truncated=true
         this.origin=origin

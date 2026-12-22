@@ -79,6 +79,23 @@ function sample(row){
   }else if(!['tree','cover'].includes(kind))return
   return item
 }
+const files=scope.length?null:await inventory(resolve('.'),{withSources:true})
+function* samples(){
+  for(const row of rows){
+    const task=sample(row)
+    if(task)yield task
+  }
+  // Render only models and swatches explicitly marked for display by the
+  // build registry. The file table retains its existing stable asset IDs.
+  for(const asset of files?.assets??[]){
+    const ref=asset.refs.find(r=>r.preview)
+    if(!ref)continue
+    const bytes=readFileSync(asset.file)
+    if(hash(bytes)!==asset.sha256)throw Error('Art changed during export '+asset.file)
+    yield {id:asset.id,kind:ref.preview,data:bytes.toString('base64'),
+      mime:ref.preview==='model'?'model/gltf-binary':'image/webp'}
+  }
+}
 const browser=await launch()
 try{
   const page=await browser.newPage({offline:true,serviceWorkers:'block'})
@@ -86,26 +103,23 @@ try{
   page.on('pageerror',e=>errors.push(String(e)))
   page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())})
   await page.addScriptTag({content:script})
-  for(const row of rows){
-    const task=sample(row)
-    if(!task)continue
+  for(const task of samples()){
     const key=hash(stamp+JSON.stringify(task))
     const path=join(cache,key+'.json')
     if(!existsSync(path)){
-      console.log('Render',row.id)
+      console.log('Render',task.id)
       const photo=await page.evaluate(args=>window.paintSample(args),task)
       if(errors.length)throw Error(errors.join('\n').slice(0,1024))
-      if(!/^data:image\/webp;base64,/.test(photo.image)||photo.image.length<850)throw Error('Empty sample '+row.id)
-      writeFileSync(path,JSON.stringify({id:row.id,...photo}),{flag:'wx'})
+      if(!/^data:image\/webp;base64,/.test(photo.image)||photo.image.length<850)throw Error('Empty sample '+task.id)
+      writeFileSync(path,JSON.stringify({id:task.id,...photo}),{flag:'wx'})
     }
     const photo=JSON.parse(readFileSync(path,'utf8'))
-    if(photo.id!==row.id||!/^data:image\/webp;base64,[a-zA-Z0-9+/=]+$/.test(photo.image))throw Error('Invalid cache '+row.id)
-    photos[row.id]=photo
+    if(photo.id!==task.id||!/^data:image\/webp;base64,[a-zA-Z0-9+/=]+$/.test(photo.image))throw Error('Invalid cache '+task.id)
+    photos[task.id]=photo
   }
 }finally{await browser.close()}
 console.log(Object.keys(photos).length,'previews',rows.length,'entries')
-if(!scope.length){
-  const files=await inventory(resolve('.'),{withSources:true})
+if(files){
   const registered=new Map(files.assets.map(f=>[f.id,f]))
   const found=new Set()
   for(const r of rows){

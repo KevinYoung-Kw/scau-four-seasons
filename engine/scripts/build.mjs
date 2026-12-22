@@ -1,5 +1,6 @@
 import {build} from 'esbuild'
 import {arrival} from './arrival.mjs'
+import {carryArt} from './art/gear.mjs'
 import {createHash} from 'node:crypto'
 import {createWriteStream,mkdirSync,readFileSync,writeFileSync,renameSync,existsSync} from 'node:fs'
 import {once} from 'node:events'
@@ -198,18 +199,20 @@ if(tile){
 // Freeze the standalone manifest after every shared asset has been registered.
 // The HTTP transfer codec below then augments its own directory only.
 const nativeDirectory=compact||preview?directory(preview):''
+const carry=maps.includes('campus')?Object.fromEntries(
+  Object.keys(carryArt).map(file=>[file,readFileSync('art/carry/'+file,'base64')])):{}
 const worker=compact?await (await import('./contactDelivery.mjs')).contactDelivery(manifest,emit,out,hash):''
 const client=(decoder='')=>build({
   inject:maps.includes('campus')?['src/adapters/campusView.ts']:[],
   entryPoints:['src/app/index.ts'],bundle:true,platform:'browser',format:'iife',outdir:'dist',write:false,
   target:['es2022','safari17','chrome118'],minify:!dev,charset:'utf8',legalComments:'external',metafile:true,
-  define:{__FOOTPRINT_TILE__:JSON.stringify(tile),__HANDSET_ICONS__:JSON.stringify('data:image/webp;base64,'+readFileSync('art/handset/apps.webp','base64')),__CONTACT_DECODER__:JSON.stringify(decoder),__BUILTIN_AVATARS__:String(process.argv.includes('--builtin-avatars')),__HAS_CAST__:String(!!manifest.characters?.length),__VEHICLE_RIG__:String(vehicleRig),__SPATIAL__:String(spatial),__GLB__:String(models)},loader:{'.woff2':'dataurl'}
+  define:{__CAMPUS_CARRY__:JSON.stringify(carry),__FOOTPRINT_TILE__:JSON.stringify(tile),__HANDSET_ICONS__:JSON.stringify('data:image/webp;base64,'+readFileSync('art/handset/apps.webp','base64')),__CONTACT_DECODER__:JSON.stringify(decoder),__BUILTIN_AVATARS__:String(process.argv.includes('--builtin-avatars')),__HAS_CAST__:String(!!manifest.characters?.length),__VEHICLE_RIG__:String(vehicleRig),__SPATIAL__:String(spatial),__GLB__:String(models)},loader:{'.woff2':'dataurl'}
 })
 const {outputFiles,metafile}=await client(worker)
 const js=outputFiles.find(f=>f.path.endsWith('.js')).text
 const css=outputFiles.find(f=>f.path.endsWith('.css'))?.text??''
 const legal=[...outputFiles.filter(f=>f.path.endsWith('.LEGAL.txt')).map(f=>f.text),...[
-  ...(maps.includes('campus')?['content/campus/CREDITS.md','content/campus/LICENSE-MIT','content/campus/LICENSE']:[]),
+  ...(maps.includes('campus')?['content/campus/CREDITS.md','art/carry/NOTICE.md','content/campus/LICENSE-MIT','content/campus/LICENSE']:[]),
   ...(manifest.characters?.length||maps.includes('campus')?['art/NOTICE.md']:[]),
   ...(manifest.atelier?['art/atelier/NOTICE.md','art/atelier/upstream/LICENSE.ASSETS.md']:[]),
   // The trolley is rebuilt in the client. Both the file and HTTP edition

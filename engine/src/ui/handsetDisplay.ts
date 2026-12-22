@@ -88,16 +88,18 @@ export function paintHandset(canvas:HTMLCanvasElement,panel:HTMLElement){
       }
     }
     box(8,383,208,64,21,'#e4fffb33')
-    let i=0
+    let i=0,j=0
+    const count=panel.querySelectorAll('.launch-dock .app-tile').length
+    const columns=q('.launcher-grid.with-market')?5:4
     for(const b of panel.querySelectorAll<HTMLElement>('.springboard .app-tile')){
-      const x=35+51*(i%4),dock=!!b.closest('.launch-dock'),y=dock?415:278+60*Math.floor(i/4);i++
+      const dock=!!b.closest('.launch-dock'),x=dock?10+204*(j++ + .5)/count:10+204*(i%columns+.5)/columns,y=dock?415:278+60*Math.floor(i++/columns)
       const printed=b.dataset.image==='footprints'&&medal(b,x,y,35)
       if(!printed&&!drawMark(p,b.dataset.image!,x,y,35)){
         const colors=tiles[b.dataset.action!]??['#46cdbb','#007957']
         box(x-17,y-17,34,34,9,gradient(y-17,y+17,...colors))
         if(!medal(b,x,y,31))icon(p,b,x,y,20,colors[0]==='#fcfcfc'||colors[0]==='#ebedf5'?ink:paper)
       }
-      if(!dock)label(b.textContent??'',x,y+31,9.5,paper,'center',46)
+      if(!dock)label(b.textContent??'',x,y+31,9.5,paper,'center',columns===5?38:46)
     }
   }else{
     const preview=panel.querySelector<HTMLCanvasElement>('.bike-preview,.model-stage')
@@ -179,6 +181,20 @@ export function paintHandset(canvas:HTMLCanvasElement,panel:HTMLElement){
           }
           label(read('.stamp-empty strong'),112,250,12,muted)
         }
+      }
+    }else if(page==='market'){
+      box(12,77,200,30,12,'#dfebe8')
+      label(read('.market-app nav [aria-pressed=true]'),112,96,12,'#116057')
+      drawMark(p,'market',112,155,48)
+      label(read('.store-flash')||read('.store-empty b')||read('.store-caption span'),112,201,11,muted)
+      let y=222
+      for(const card of panel.querySelectorAll('.store-card')){
+        box(14,y,196,61,12,paper)
+        drawMark(p,'playable',38,y+30,32)
+        label(card.querySelector('strong')?.textContent??'',64,y+25,12,ink,'left',81)
+        label(card.querySelector('small')?.textContent??'',64,y+43,9,muted,'left',125)
+        label(card.querySelector('button,.store-progress')?.textContent??'',199,y+25,11,'#126a57','right',54)
+        if((y+=66)>383)break
       }
     }else if(page==='github'||page==='shuttle'||page==='album'||page==='wallpapers'){
       drawMark(p,page,112,113,54)

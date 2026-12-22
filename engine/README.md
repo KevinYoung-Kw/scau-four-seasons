@@ -121,6 +121,8 @@ LANDING_FAIL=1 node scripts/inspection/sitefit/flight-web.mjs dist local/missing
 
 ## 内容和工具
 
+- [手机应用市场与选装玩法包 v1 草案](docs/app-market.md) 说明基础校园和服务器目录如何分开构建。进校园后按 **P** 打开「应用市场」，在「已安装」管理本机玩法。
+
 - [校区清单](content/campus/README.md) 与 [上游项目](https://github.com/KevinYoung-Kw/scau-four-seasons)。旧客户端见[归档](../docs/archive/letters.md)。用 python3 scripts/campus_index.py --query NQ-017 核查场馆。
 - [工坊与 Blender 面板](docs/workshop.md)、[场馆外部](docs/grounds.md)、[主角动作](docs/avatar.md)。运行模型随 [public/models](public/models/) 一起提供。在浏览器和无画面测试中无需安装 Blender。
 - src/content 和 src/adapters 负责编译模型、玩法、来源。src/kernel、src/systems 管理固定步模拟、事件、规则与命令。src/view 和 src/ui 是表现层。content/packs 中的 JSON 是独立玩法或地图。content/examples 下的道路样例目前未挂载到应用。

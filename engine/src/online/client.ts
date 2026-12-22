@@ -65,6 +65,7 @@ export class CampusRoom{
       '离线版可单机游玩。两台设备想一起玩，请打开房主发来的局域网网址，或在房间服务中填写同一地址。':
       this.address.value?'离开房间后，单机进度仍在这台设备。':'本站仅提供游戏。填入自建的 wss:// 地址，或用下载包在同一网络开房。'
     hud.onRoom=()=>this.open()
+    hud.roomInUse=()=>this.panel||this.active||!['offline','failed'].includes(this.link.state)
     this.link.onChange=()=>this.changed()
     this.link.onFrame=f=>this.receive(f)
     this.shell.addEventListener('click',e=>{
