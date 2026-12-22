@@ -869,7 +869,7 @@ export class World{
     const v=this.state.vehicles[e.id]
     return interactAt(vehicleFoot(p,s,v.yaw,v.pitch,v.roll),s,v,this.actor.p)
   }
-  private isNear(e:Entity){
+  private isNear(e:Entity,putAway=false){
     if(this.state.social?.loan?.item===e.id||this.society.errands.holds(e.id))return false
     const a=this.actor,p=this.hotspot(e),from=vadd(a.p,[0,1.12,0]),diff=delta(p,from)
     if(Math.abs(diff[1])>1.5)return false
@@ -888,6 +888,7 @@ export class World{
       return !hit||hit.id===e.id
     }
     const ignore=['player',e.id]
+    if(putAway&&a.held)ignore.push(a.held)
     if(e.ride?.basket)for(const [item,host] of this.loads)if(host===e.id)ignore.push(item)
     return !this.physics.cast(from,p,.035,ignore)
   }
@@ -928,6 +929,27 @@ export class World{
       const seat=s&&!s.cabin&&!s.cart?vadd(vehicleFoot(body,s,v.yaw,v.pitch,v.roll),toVehicle(s.seat,v.yaw,v.pitch,v.roll)):undefined
       return {e,at:s?.cabin||s?.cart?this.hotspot(e):body,body,seat}
     }))
+  }
+  // Preview the actual boarding route before a held item is put away.
+  rideFocus(){
+    const a=this.actor
+    if(!a.grounded||a.transition||a.riding||a.righting||a.seated)return
+    const choices=this.physics.fleet.near(a.p,this.fleetReach)
+      .filter(e=>!e.ride?.cart&&!this.state.vehicles[e.id].service&&!this.state.vehicles[e.id].fall)
+      .sort((l,r)=>dist(a.p,this.hotspot(l))-dist(a.p,this.hotspot(r)))
+    if(!choices.length)return
+    const space=a.held?residentTransfers(this.physics,a.held):this.resident
+    let blocked:Entity|undefined
+    for(const e of choices){
+      const plan=this.planBoarding(e.id,space,true)
+      if(typeof plan!=='string')return {vehicle:e,ready:true}
+      if(plan==='boarding-blocked')blocked??=e
+    }
+    if(blocked)return {vehicle:blocked,ready:false}
+  }
+  availableRide(){
+    const focus=this.rideFocus()
+    return focus?.ready?focus.vehicle:undefined
   }
   focus(){
     const e=this.focusCandidate()
@@ -1135,6 +1157,7 @@ export class World{
     }
     if(d?.offhand?.id===partner&&a.held===id&&partner)return
     if(!a.held&&!partner&&hand!=='left'){
+      if(p.stored.get(id)?.carrier==='player')return this.supply(id,true)
       if(near||this.isNear(item))return this.grab(id)
       return this.supply(id)
     }
@@ -1280,16 +1303,17 @@ export class World{
     this.gripOn(id)
     return
   }
-  private supply(id:string){
+  private supply(id:string,unpack=false){
     if(this.actor.held===id)return
     if(this.actor.held||this.actor.riding)return 'actor-busy'
-    if(this.physics.stored.has(id))return 'in-device'
+    if(!unpack&&this.physics.stored.has(id))return 'in-device'
     const e=this.defs.get(id)!
     const target=this.carryPoint(e)
     const hit=this.physics.cast(vadd(this.actor.p,[0,1.15,0]),target,.13,['player',id])
     if(hit)return 'no-clearance'
     const pose=e.grip?.tool==='racket'?this.racketPose(e):e.grip?.tool?devicePose(e,this.state):undefined
     if(pose&&this.physics.blocked(target,this.physics.object(id).collider(0).shape,['player',id],pose.q))return 'no-clearance'
+    if(unpack)this.physics.packTool(id,false)
     this.physics.warp(id,target,pose?.q);this.gripOn(id)
     this.emit('item.served',id,'player')
     return
@@ -1699,11 +1723,12 @@ export class World{
     if(!e?.ride||e.body?.shape!=='box')return 'not-a-vehicle'
     if(a.held&&!preview||a.riding||a.seated||a.transition||a.righting)return 'actor-busy'
     if(!a.grounded)return 'not-grounded'
-    if(!this.isNear(e))return 'not-in-reach'
+    const stowing=preview&&space!==this.physics&&a.held||undefined
+    if(!this.isNear(e,!!stowing))return 'not-in-reach'
     const v=s.vehicles[id],foot=vehicleFoot(this.position(id),e.ride,v.yaw,v.pitch,v.roll)
     if(v.service&&journey(id,v.service).moving)return 'boarding-blocked'
     if(v.fall)return 'needs-righting'
-    if(this.riderHit(e,foot,v.yaw)||this.noRide(e,foot,v.yaw))return 'boarding-blocked'
+    if(this.riderHit(e,foot,v.yaw,stowing)||this.noRide(e,foot,v.yaw))return 'boarding-blocked'
     if(e.ride.cart)return cartTransfer(space,a,e,v,foot,this.current)??'boarding-blocked'
     if(e.ride.cabin)return cabinTransfer(space,a,e,v,foot,false,v.side,this.current)??'boarding-blocked'
     return planTransfer(space,a,'mount',id,id,foot,v.yaw,v.side,this.current,e.body.size,
@@ -1989,8 +2014,9 @@ export class World{
     }
     return 'no-parking'
   }
-  private riderHit(e:Entity,foot:Vec,yaw:number){
+  private riderHit(e:Entity,foot:Vec,yaw:number,stowing?:string){
     const v=this.state.vehicles[e.id],s=e.ride!
+    const omit=(ids:string[])=>stowing?[...ids,stowing]:ids
     // The parked shell already exists. Testing its entire volume as if
     // spawning a second car rejects a bag on the bonnet, a bank under
     // one bumper or a neighbouring vehicle at a perfectly clear door.
@@ -1999,13 +2025,13 @@ export class World{
       if(!s.cabin.trike){
         // Keep fixed overhead/door obstructions. Loose items above the
         // passenger shell are supported cargo, not a lintel.
-        return vehicleClearance(this.physics,e,foot,yaw,v.pitch,0,true,v.roll,this.physics.pushables())
+        return vehicleClearance(this.physics,e,foot,yaw,v.pitch,0,true,v.roll,omit(this.physics.pushables()))
       }
       if(e.body?.shape!=='box'||s.cabin.eye[1]+.16<=e.body.size[1])return
       const head=vadd(foot,toVehicle(s.cabin.eye,yaw,v.pitch,v.roll))
-      return this.physics.box(head,[.39,.32,.39],['player',e.id],yaw)
+      return this.physics.box(head,[.39,.32,.39],omit(['player',e.id]),yaw)
     }
-    return vehicleClearance(this.physics,e,foot,yaw,v.pitch,0,true,e.ride?.cabin||e.ride?.cart?v.roll:0,e.ride?.cart?this.basketContents(e.id):e.ride?.basket?basketLoad(this.physics,e,v):[])
+    return vehicleClearance(this.physics,e,foot,yaw,v.pitch,0,true,e.ride?.cabin||e.ride?.cart?v.roll:0,omit(e.ride?.cart?this.basketContents(e.id):e.ride?.basket?basketLoad(this.physics,e,v):[]))
   }
   private noRide(e:Entity,point:Vec,yaw:number,roll=0){
     // Only explicitly authored custom-course boundaries have authority.
@@ -2976,6 +3002,7 @@ export class World{
     if(this.stepping)throw Error('busy')
     const data=validateSave(this,input)
     const p=this.physics,s=data.state,a=s.actor
+    for(const e of this.tools)if(p.stored.get(e.id)?.carrier==='player')p.packTool(e.id,false)
     for(const e of this.tools)if(capacity(e)){
       p.loadRounds(e,reading(s,e.id).spent)
       p.moveRounds(e,indexOfRound(s,e),exchange(e,s)?.offset)

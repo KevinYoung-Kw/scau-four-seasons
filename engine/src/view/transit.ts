@@ -36,6 +36,16 @@ export class Transit{
     this.plate.select(this.w.actor.p,place&&place.anchor?.travel?place.p:undefined)
     return this.plate.warm()
   }
+  async overview(){
+    await this.plate.warm()
+    return this.plate.overview
+  }
+  prepareLanding(at:Vec){
+    if(!this.trip)this.plate.select(at,at)
+  }
+  landingAt(at:Vec){
+    if(!this.trip)return this.plate.detailAt(at)
+  }
   get active(){return !!this.trip}
   get hold(){
     const t=this.trip

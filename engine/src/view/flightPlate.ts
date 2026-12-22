@@ -143,6 +143,19 @@ export class FlightPlate{
     mesh.frustumCulled=false
     this.scene.add(mesh)
   }
+  /** Borrow the resident campus atlas without changing its sampler or
+   * taking ownership of the decoded bitmaps. */
+  get overview(){
+    const {colour,relief}=this.uniforms
+    if(this.box&&colour.value&&relief.value)
+      return {bounds:this.box,colour:colour.value,relief:relief.value}
+  }
+  /** A borrowed local pair is valid for the current selection only. */
+  detailAt(p:number[]){
+    const tile=nearestSector(this.entries.keys(),p)
+    const image=tile&&this.entries.get(tile)?.image
+    if(image)return {bounds:image.bounds,colour:image.colour,relief:image.relief}
+  }
   get metrics(){
     const live=[...this.entries.values()].flatMap(e=>e.image?[e.image.pixels]:[])
     return {plate:this.status,decoded:live.reduce((a,b)=>a+b,this.decoded),tiles:live.length,

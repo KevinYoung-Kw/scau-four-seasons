@@ -103,6 +103,8 @@ export class View{
   camera=new T.PerspectiveCamera(54,1,.055,330)
   scene=new T.Scene()
   onCampusFrame?:(dt:number)=>void
+  activityVista?:number
+  activityPose?:()=>Pick<import('./avatar').AvatarFrame,'line'|'flight'>|undefined
   sky:Sky
   readonly weather:Precipitation
   readonly water:ReturnType<typeof createWater>
@@ -573,6 +575,7 @@ export class View{
       const brace=landingBrace(w.physics,a.p,a.v)
       flight={bank:clamp(.84*x-.89*yaw-.21*(a.facing?.rate??0),-1,1),brace,seconds:(s.tick-a.flight.start)/HZ}
     }
+    const activityPose=this.activityPose?.()
     const activeLine=a.tether,secondLine=activeLine?.other??activeLine?.next
     const strand=(t:Cable,hand:Wrist)=>({aim:local(t.point),elapsed:(s.tick-t.start)/HZ,tension:t.tension,hand})
     const underShoe=seatedCart?(x:number,z:number)=>{
@@ -587,7 +590,7 @@ export class View{
         ?(s.tick-s.football.called)/HZ:undefined,
       kickoff,strike:!a.held&&!ride&&!a.seated&&!a.transition?playerStrike(w,s,angle,this.footballWind,kickoff):undefined,
       basketSeat:seatedCart?{origin:local(seatedCart.mesh.position.toArray()),stroke:vehicle!.cartSeat!,height:underShoe,air:vehicle!.axles?.air===3}:undefined,
-      suspended:this.suspended,handset:physical?this.handset:0,righting,flight,acquisition,
+      suspended:this.suspended,handset:physical?this.handset:0,righting,flight:flight??activityPose?.flight,acquisition,
       ...physical&&this.handsetTap&&{handsetTap:this.handsetTap},crouch:crouchDepth(a),
       crouchRoom:this.crouchRoom.sample(p,a,angle,s.tick,w.events.epoch),
       tool:a.device&&held&&size&&carry?{kind:a.device.kind,phase:devicePhase(s,held.id),progress:a.device.lift,
@@ -600,7 +603,7 @@ export class View{
         held?.grip?.tool==='racket'&&size&&carry?{p:carry,height:size[1],
           q:new T.Quaternion().setFromAxisAngle(up,-angle).multiply(this.bindings.get(held.id)!.mesh.quaternion).toArray()}:undefined),
       line:activeLine?{...strand(activeLine,wrist(activeLine)),
-        ...(secondLine?{other:strand(secondLine,spare(activeLine))}:{})}:undefined,
+        ...(secondLine?{other:strand(secondLine,spare(activeLine))}:{})}:activityPose?.line,
       dribble:dribblePose(a),pickup:sample.pickup,
       ground:sample.grounded&&!seatedCart&&(!t||!!cartBody)&&!ride&&!seat&&!a.water?.swimming?this.footing.frame(a.p,angle,actual):undefined,
       contact,side:sample.side,still:ride?.cabin?0:sample.still,yaw:angle,rain:sample.rain,water:a.water,
@@ -1174,7 +1177,7 @@ export class View{
   }
   /** Project the physical launch axis after gravity, at a maximum of
    * 350 ms. An intervening wall shortens this reference, never the shot. */
-  bead(){
+  bead(velocity?:number){
     const w=this.w,d=w.actor.device
     if(!d||d.kind!=='blaster'||d.lift<.62||this.phone)return
     const target=actionTarget(w.defs,w.state)
@@ -1185,7 +1188,7 @@ export class View{
     let last=r.start
     const skip=[...eachHand(d),'player']
     for(let i=1;i<=5;i++){
-      const t=.07*i,at=vadd(r.start,r.velocity,t)
+      const t=.07*i,at=vadd(r.start,velocity===undefined?r.velocity:mul(r.axis,velocity),t)
       at[1]-=.5*G*t*t
       const hit=p.cast(last,at,radiusOf(e),skip)
       if(hit){
@@ -1268,6 +1271,8 @@ export class View{
     this.lamplight+=(lamp-this.lamplight)*(1-Math.exp(-dt*8))
     const enclosure=this.weather.enclosure(eye,cam.quaternion)
     this.sky.update(s.tick/HZ,s.hour,eye,this.roof,s.weather,w.def.sky,this.lamplight,enclosure)
+    if(this.activityVista)this.sky.fog.density*=1-.73*this.activityVista
+    if(this.landscape)this.landscape.aerialOverview=(this.activityVista??0)>.96
     this.practicals.update(this.sky.day)
     this.beam.update(s)
     this.weather.update(this.sky.fog.color)

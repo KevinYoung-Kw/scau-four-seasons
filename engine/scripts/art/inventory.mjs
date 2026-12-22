@@ -4,7 +4,7 @@ import {createReadStream,lstatSync,readdirSync,readFileSync} from 'node:fs'
 import {isAbsolute,join} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {parseArgs} from 'node:util'
-import {carryArt} from './gear.mjs'
+import {carryArt,planeArt} from './gear.mjs'
 
 const image=/\.(?:webp|png|jpe?g|avif|ktx2|svg)(?:\.gz)?$/i
 const sound=/\.(?:wav|ogg|mp3|m4a|flac)$/i
@@ -75,7 +75,8 @@ function catalog({files,text,json,regular}){
   // Only collect files in the build lists. In particular, don't index
   // unrelated source art or pending downloads beside the shipped models.
   for(const [dir,items,source,pack] of [
-    ['art/carry',carryArt,build,'campus.carry']
+    ['art/carry',carryArt,build,'campus.carry'],
+    ['optional/art',planeArt,'scripts/outing/package.mjs','optional.breakout']
   ]){
     if(!regular(source))continue
     for(const [key,name] of Object.entries(items)){
@@ -193,7 +194,7 @@ export async function inventory(root,{withSources=false}={}){
     refs.set(file,{kind:'source',refs:[{pack:'campus.'+name,map:'campus',source,pointer,site:site.id,
       role,...(asset&&{key:asset})}]})
   }
-  const gear=dirs.files('art/carry').filter(file=>refs.has(file))
+  const gear=['art/carry','optional/art'].flatMap(dir=>dirs.files(dir)).filter(file=>refs.has(file))
   const paths=[...registered,...gear,...dirs.files('public',true),...dirs.files('content/audio').filter(f=>sound.test(f)),
     ...dirs.files('src/app/arrival').filter(f=>image.test(f))].sort()
   const assets=[]
@@ -212,7 +213,7 @@ export async function inventory(root,{withSources=false}={}){
     assets.push({id,kind,file,sha256:digest.digest('hex'),bytes,refs:declaration?.refs??[]})
   }
   const notices=['CREDITS.md','LICENSE-MIT','LICENSE','Apache-2.0.txt','upstream.json']
-    .map(f=>'content/campus/'+f).concat('art/carry/NOTICE.md').filter(dirs.regular)
+    .map(f=>'content/campus/'+f).concat('art/carry/NOTICE.md','optional/art/NOTICE.md').filter(dirs.regular)
   return report(assets,notices)
 }
 
