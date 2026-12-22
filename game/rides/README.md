@@ -42,6 +42,70 @@ python3 -I tools/gamekit/build.py --rides --serve
 
 [装配器](../../tools/gamekit/rides.py)在临时站点中写入车型、资源摘要和来源索引，保留其他车辆、玩法包和引擎脚本。车型复用两轮与汽车控制器。三轮车显示单前轮，地面接触沿用汽车四接地点。前后轮不等大时，以较小半径处理共用接触半径。限速和转向按校园场景调整。
 
+## 五山试车场
+
+在仓库根目录安装引擎依赖，启动带试车场的本机预览。
+
+```sh
+npm --prefix engine ci
+python3 -I tools/gamekit/build.py --source --track --serve 8765
+```
+
+打开 [五山 26 常速偏撞](http://127.0.0.1:8765/track/?car=formula&crash=110&mode=offset&overlap=50&demo&realtime)。按 **P** 接管，按 **R** 复位，按 **J** 回放。手机浏览器可在已装配的站点打开 `/track/?realtime`，横屏点「试验」展开切换车型与工况，使用左右转向和油门、制动触控键。选择「校园漫游」返回 `/play.html`，或关闭试车场页面。预览服务器只绑定本机回环地址。
+
+试车场独立加载校园的车型和两处场景模型，优先使用近景网格。车队按资源去重，沿用现有实体 ID 和质量，缺失质量时使用估算值。碰撞、试验控制和回放只在当前页面生效，校园驾驶、角色和存档保持原样。去掉 `--track` 再构建即可移除。也可以在固定运行版预览中加 `--track`，或配合 `--rides` 测试自行烘焙的车型。默认无需 Blender、外部模型或编译器。
+
+**粗粮酥7** 使用 `car=su7`，默认复用同仓 [So七的原创车身](../../engine/docs/electric-series.md) 和灯组，调整车漆、轮组与前后悬。试车场另设 2,050 kg 的后驱动力学和碰撞参数，原生 `fleet.so7` 仍可单独选择。可在本地使用自备高模替换试验车外观，仓库不附外部模型。
+
+**常速驾驶** 可以直接打开 `/track/?car=formula&realtime&perf`。默认使用精细模式。加 `lite` 启用轻量模式，简化碎片和松脱零件之间的碰撞。加 `realtime` 启用实时模式，沿用轻量物理，按实际经过的时间推进，忽略 `slow` 参数和 G 键，J 键以常速回看。固定演示会在起步前预计算一段，手动接管后根据当前输入继续。设备负载高时画面可能跳帧。
+
+- **五山 26 · 110 km/h 右前 50% 偏撞** `/track/?car=formula&crash=110&mode=offset&overlap=50&demo&slow` 可以逐步看翼尖、主翼支座和鼻锥的先后失效。
+- **粗粮酥7 · 80 km/h 右前 50% 偏撞** `/track/?car=su7&crash=80&mode=offset&overlap=50&demo`。用 B 对照前舱、座舱和尾部的运动。
+- **粗粮酥7 · 同车质量试验** `/track/?car=su7&crash=64&mass=2430&mode=left&overlap=40&gate&barrier=deformable&demo&slow`。切到基准 2,050 kg 比较同一车身的压缩量。两次用同一个 64 km/h 接触速度。
+- **移动台车侧碰** `/track/?car=su7&crash=50&target=mdb-2017&mode=cross&demo&slow`。主车静止，左侧台车接近。选择另一代台车时会切换到它的标称速度。
+- **带载两轮车** `/track/?car=delivery&crash=40&mode=full&gate&rider&demo&slow`。观察前叉、假人和外卖箱。
+- **两辆五山 26 · 各 56 km/h 迎面碰撞** `/track/?car=formula&target=formula&crash=56&mode=opposed&overlap=100&demo` 使用相互独立的车辆状态。
+
+| 操作 | 功能 |
+| --- | --- |
+| 1 / 2 / 3 / 4 | 压坎、转向、制动、碰撞 |
+| P、W / S、A / D、空格 | 演示或接管、前进 / 制动至倒车、左右转向、制动 |
+| Q、T、R | 干湿、切换本车、复位并清除损伤 |
+| V | 起步速度 15、25、40、45、50、56、60、64、80、110 km/h |
+| X | 固定壁障可选右前、正面、左前、24° 斜撞、右侧窄面碰撞。双车可选正撞静止车、追尾、横撞、迎面对驶 |
+| 碰撞页的质量菜单 | 调节主车和对车的试验质量，保留梁、材料和轮组。台车质量固定 |
+| I | 偏撞时切换刚性壁障和分区压溃壁障 |
+| Y | 坐式电动两轮车可添加或移除独立的 75 kg 关节假人 |
+| O | 适用工况下切换默认重叠率、25%、40%、50%、75%、100%。双车按较窄一车计算 |
+| B | 结构透视、胎面和车头 / 座舱 / 车尾位移曲线 |
+| L | 在精细、轻量和实时之间切换，重置当前试验 |
+| J、G、K | 接触前 0.1 秒起回看、十分之一速度（实时模式禁用）、暂停 / 继续 |
+| 逗号 / 句点 | 暂停后向后 / 向前推进一个物理步，每步 1/360 秒。向后与时间轴拖动用于碰撞演示 |
+| M、C、拖动、H | 合成音效开关、切换机位、环视、隐藏按钮 |
+
+地址中的 `mass`、`targetMass` 为主车、对车的试验质量（kg）。`crash` 为起步速度，支持 10 到 140 km/h 内的小数。固定正面和左右偏撞可加 `gate`，保持直线牵引直到首次接触。碰前面板显示接触前一个物理步的地面动量大小和水平平移动能。壁障的 `mode` 可填 `offset`、`left`、`full`、`angle` 或 `side`。有 `target` 时用 `head`、`rear`、`cross`、`opposed`。网页的 `overlap=50` 表示 50%。`demo` 自动起步，`beams` 打开结构显示，`slow` 以慢速播放。演示可以回看前八秒内已经发生的过程。向后跳转时按初始条件重新积分。手动接管或更换路面会结束这次回看。
+
+### 可选依赖和测试
+
+默认复用 `engine/` 锁定的 three@0.187.0。兼容旧预览时可将 `WUSHAN_TRACK_THREE` 指向本地 three@0.180.0 的包根目录。可选的 [WebAssembly 空间梁与编译说明](../../tools/gamekit/softbody/README.md) 包含经校验的 Rigs of Rods 普通梁本构、项目的空间结构积分以及网格约束。设置 `WUSHAN_ROR_SOURCE` 和可选的 `WUSHAN_ZIG` 后构建。已安装的网页可用 `?solver=standard` 切回 JavaScript。未配置该模块时沿用 JavaScript。
+
+若要替换粗粮酥7的外观，请用有权使用的 2024 版源文件在本地执行转换，将 `WUSHAN_TRACK_SU7` 指向新生成的文件。输出文件名须未被占用。源文件、模型和纹理的发布授权需另行确认。
+
+```sh
+blender --background --factory-startup --disable-autoexec --offline-mode --python-exit-code 1 Xiaomi_SU7_2024.blend -P tools/gamekit/bake_su7.py -- su7.glb
+```
+
+从仓库根目录运行回归测试。最后一条命令需要传入构建产物中的试车场目录。
+
+```sh
+node --test tools/gamekit/test_track.mjs tools/gamekit/test_softbody.mjs tools/gamekit/test_bonds.mjs tools/gamekit/test_contacts.mjs tools/gamekit/test_trial.mjs
+node tools/gamekit/impact_sweep.mjs path/to/track
+```
+
+测试时将 `WUSHAN_TEST_TRACK` 指向包含 `models.json` 的已装配目录，可测试装配后的车队。若构建时生成了空间梁模块，还可设置 `WUSHAN_TEST_SOLVER=truss` 测试该后端。[通用碰撞接口、试验方法与资料](track/VALIDATION.md) 给出了无需美术模型的新增车型示例和各读数的含义。
+
+试车场使用估算参数，未做实车标定。测试读数只适合比较仿真版本和工况，不能用于车辆评价或事故重建。
+
 ## 验证
 
 ```sh

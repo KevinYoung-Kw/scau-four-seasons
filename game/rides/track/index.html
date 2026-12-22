@@ -1,0 +1,248 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>五山试车场 · 华农四季</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23132326'/%3E%3Cpath d='M6 10l4 13 6-10 6 10 4-13' fill='none' stroke='%2368fbc0' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script type="importmap">{"imports":{"three":"./build/three.module.js"}}</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#fff;background:#132326;font:15px/1.35 "Microsoft Yahei",sans-serif;overflow:hidden;user-select:none}
+canvas{width:100vw;height:100vh;display:block;touch-action:none}
+#load{position:fixed;inset:0;background:#122623;display:grid;place-content:center;text-align:center;letter-spacing:.16em;color:#a5f6d1;z-index:10}
+#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;--a:#68fbc0;--b:#ffbf55}
+header,footer{display:flex;align-items:center;justify-content:space-between;padding:2.6vw 3.5vw;gap:2vw}
+header{background:linear-gradient(#07191eaa,transparent);padding-bottom:5vw;text-shadow:0 1px 8px #0017}
+footer{background:linear-gradient(transparent,#061316da 78%);align-items:end;padding-top:5vw}
+#mark{position:relative;border-left:.33vw solid var(--a);padding-left:1vw}
+#cadence{font:600 clamp(10px,.87vw,16px)/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:0;color:var(--a)}
+#mark:has(#cadence:not([hidden])) #brand{display:none}
+@media(max-width:600px){#mark:has(#cadence:not([hidden])) #solverSource{display:inline-block;font-size:8px}}
+#cadence[data-busy]{color:var(--b)}
+h1{margin:0;font-size:clamp(16px,2.04vw,34px);letter-spacing:.04em;line-height:1.24}
+small{font:bold clamp(9px,.87vw,16px) Arial,sans-serif;letter-spacing:.2em;color:var(--a)}
+#section{text-align:right}
+#title{font-size:clamp(14px,1.67vw,32px);font-weight:bold}
+#desc{font-size:clamp(11px,1.05vw,22px);opacity:.94;letter-spacing:.05em;margin-top:.25vw}
+b,output{font-family:Bahnschrift,Arial,sans-serif;font-variant-numeric:tabular-nums}
+#speed{font:bold italic clamp(40px,5.6vw,110px)/.91 Bahnschrift,Arial;letter-spacing:-.06em}
+#speed+small{color:white;letter-spacing:.06em;margin-left:1vw;font-size:clamp(10px,1.13vw,22px)}
+#surface{font-weight:bold;color:var(--a);font-size:clamp(12px,1.1vw,22px);margin-bottom:.5vw}
+#gear{margin-left:1.2vw;font-size:1.25em;color:white}
+#data{display:flex;align-items:end;gap:2.6vw}
+.group{min-width:8.2vw}
+.group span{display:block;font-size:clamp(10px,1vw,20px);letter-spacing:.06em;color:#dce6e6}
+.group b{font-size:clamp(22px,2.26vw,44px);line-height:1.28}
+.group em{font:clamp(10px,1vw,20px) Arial;color:var(--a);margin-left:.4vw}
+.bar{height:4px;background:#e9fffa50;width:100%;overflow:hidden}
+.bar div{height:100%;background:var(--a);transform-origin:left}
+#susp{display:flex;gap:.95vw;align-items:flex-end}
+#susp div{text-align:center;font:600 clamp(10px,.9vw,16px) Arial}
+#susp i{display:block;position:relative;height:4.4vw;min-height:28px;width:.63vw;min-width:6px;background:#fff3;margin:0 auto .45vw}
+#susp i:after{content:'';position:absolute;left:-20%;width:140%;height:1px;top:50%;background:#fff}
+#susp u{position:absolute;left:0;width:100%;background:var(--b)}
+nav{position:fixed;top:max(12.1vh,6.9vw,68px);left:3.5vw;display:flex;flex-wrap:wrap;gap:5px;max-width:94vw}
+button,a{border:1px solid #ffffff38;background:#0f2027c9;color:#eef9f8;padding:7px 10px;cursor:pointer;text-decoration:none;border-radius:5px;font:13px "Microsoft Yahei",sans-serif}
+button:disabled{opacity:.58;cursor:default}
+button.active{background:#a4f6d2;color:#0a2721}
+@media(hover:hover){button:enabled:hover,a:hover{background:#a4f6d2;color:#0a2721}}
+#impact:not([hidden]){display:flex;gap:5px}
+#damage{position:fixed;bottom:17vh;right:3.5vw;background:#081c21df;border-right:3px solid var(--a);font-size:clamp(11px,1vw,19px);line-height:1.55;padding:.65em 1em}
+#damage b{padding-left:.55em;color:var(--a)}
+#damage #fail,#legend span:last-child{color:#ff776a}
+#legend{margin-top:.4em;font-size:.91em;letter-spacing:.03em}
+#legend span{color:var(--a)}
+#legend span:nth-child(3){color:#ffbf55}
+#review:not([hidden]){display:flex;gap:12px;align-items:center;position:fixed;bottom:17vh;left:3.5vw;width:min(49vw,700px);background:#061623dc;padding:9px 14px;border-radius:5px;font-size:13px}
+#seek{accent-color:#68fbc0;min-width:25px;flex:1;cursor:ew-resize}
+#stamp{font-variant-numeric:tabular-nums}
+#review:not([hidden])~#notice,.clean #review:not([hidden]){display:none}
+#time{color:var(--b);margin-right:1em}
+#notice{position:fixed;bottom:16vh;left:50%;transform:translateX(-50%);text-align:center;padding:7px 14px;background:#112022b3;font-size:14px;border-radius:4px;white-space:nowrap}
+#pad{display:none}
+.clean nav,.clean #notice,.clean #pad{display:none}
+@media (pointer:coarse){
+ #pad{display:flex;position:fixed;touch-action:none}
+ #pad button{touch-action:none}
+ #pad button:nth-child(3){margin-left:auto}
+ #notice{display:none}
+}
+@media (max-width:960px){
+ nav{top:max(14.5%,58px);gap:3px}button,a{font-size:11px;padding:5px}
+ #notice{display:none}#damage{bottom:18vh;font-size:10px}
+ #review:not([hidden]){font-size:10px;padding:6px;gap:5px}#data{gap:1.8vw}.group span{letter-spacing:0}
+}
+@media (max-aspect-ratio:1/1){#damage{bottom:15vh}#review:not([hidden]){bottom:17vh;width:54vw}#data{display:grid;grid-template-columns:auto auto}nav{top:11%}#notice{bottom:25%}}
+@media (max-width:560px){
+  #mark{min-width:40vw}
+  #mark small{letter-spacing:.06em;font-size:8px}
+  #desc{font-size:10px;letter-spacing:0;text-wrap:balance}
+  #name{font-size:14px}#title{font-size:13px}
+  #impact:not([hidden]){flex-wrap:wrap}
+}
+@media(max-height:600px){
+  #review:not([hidden]){bottom:21vh}
+  #damage{font-size:10px;bottom:19vh}
+  nav{top:13%;gap:3px}button,a{font-size:11px;padding:5px}
+  #notice{display:none}
+}
+#pulse:not([hidden]){position:fixed;left:19vw;bottom:2.55vw;width:27vw;height:auto;background:#081c21e8;padding:.5vw .7vw;border-bottom:2px solid var(--a)}
+#pulse[hidden]{display:none}
+@media(max-width:1050px){#pulse:not([hidden]){width:26vw;left:17.5vw}}
+@media(max-width:880px),(max-aspect-ratio:1/1){
+  #pulse:not([hidden]){width:min(42vw,260px);left:3.5vw;bottom:18vh}
+  body:has(#review:not([hidden])) #pulse:not([hidden]){bottom:26vh}
+}
+nav{align-items:center}
+nav label{position:relative;z-index:1;margin:0 -26px 0 10px;color:#91f3ce;font:600 13px Arial;pointer-events:none}
+nav select{background:#10272be8;color:#eef9f8;border:1px solid #70f0c488;border-radius:5px;font:13px "Microsoft YaHei",sans-serif;padding:6px 5px 6px 27px;cursor:pointer;max-width:186px}
+nav select optgroup{background:#14272c;color:#8bffdc}
+nav select option{color:#fff}
+nav select:focus-visible,button:focus-visible{outline:2px solid #70f0c4;outline-offset:1px}
+@media(max-width:960px){nav select{max-width:156px;font-size:11px;padding:4px 0 4px 22px}nav label{font-size:11px}}
+#impact:not([hidden]){flex-wrap:wrap;align-items:center}
+#peer{padding-left:.6em}
+#opponent{padding:0 0 .5em;margin:0 0 .42em;border-bottom:1px solid #879b9b4a}
+#peerLabel{padding-left:0;color:#ffcf87}
+#transfer{font-variant-numeric:tabular-nums}
+#solverSource{pointer-events:auto;color:inherit;text-decoration:none}
+#solverSource:hover{text-decoration:underline}
+#network,#footprint{margin-bottom:.35em;color:#baddd6}
+#footprint{color:#feeb82;font-size:.92em}
+#mass,#targetMass{padding-left:7px}
+#launch{border-bottom:1px solid #879b9b4a;margin-bottom:.42em;padding-bottom:.42em;font-variant-numeric:tabular-nums}
+#readout{color:var(--a);font-weight:bold}
+#pairEnergy{color:#ffcf87}
+@media(max-width:700px),(max-height:620px){
+  #damage{font-size:10px;line-height:1.38}
+  #mass,#targetMass{max-width:136px}
+}
+@media(max-width:600px){
+  #mark #brand{font-size:0}
+  #brand::before{content:'SCAU';font-size:9px}
+  #mark #solverSource{letter-spacing:0}
+  #mark small{display:block;white-space:nowrap}
+  #impact:not([hidden]){gap:3px}
+  nav{top:max(68px,10vh);max-height:25vh;overflow-y:auto}
+  #damage{max-height:32vh;overflow-y:auto;pointer-events:auto;touch-action:pan-y;font-size:10px}
+  #review:not([hidden]){width:43vw}
+}
+@media(max-height:620px) and (min-aspect-ratio:1/1){
+  header{align-items:flex-start;padding:1.7vh 3.5vw 5vh}
+  #desc{margin:0}
+  #name{font-size:15px}
+  #title{font-size:14px}
+  nav{top:max(47px,10.5vh);max-height:23vh;overflow-y:auto}
+  #damage{max-height:43vh;overflow-y:auto;pointer-events:auto;touch-action:pan-y}
+  #damage #opponent{margin-bottom:.24em;padding-bottom:.2em}
+}
+.touchOnly{display:none}
+@media(pointer:coarse){
+  body{--left:max(3.5vw,env(safe-area-inset-left));--right:max(3.5vw,env(safe-area-inset-right));
+    --bottom:env(safe-area-inset-bottom,0px);--pad:max(19vh,64px);--tools:max(13vh,48px);
+    -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+  #view{height:100dvh}
+  header,footer{padding-left:var(--left);padding-right:var(--right)}
+  header{padding-top:calc(1.7vh + env(safe-area-inset-top))}
+  footer{padding-bottom:calc(1.7vh + var(--bottom))}
+  #mark{min-width:0}#name,#title,#desc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #section{flex:none;max-width:43%}
+  .touchOnly:not([hidden]){display:block}
+  nav{left:var(--left);right:var(--right);top:calc(var(--tools) + env(safe-area-inset-top));
+    gap:4px;max-width:none;max-height:none;overflow:visible;z-index:2}
+  nav label,nav .key,nav:not(.open)>:not(.quick),nav:not(.open) #impact{display:none}
+  #solverSource{padding:0 3px;background:transparent;border:none}
+  nav:not(.open){pointer-events:none}
+  nav .quick{order:-2;pointer-events:auto}
+  nav #fleet{flex:1 1 0;min-width:0;max-width:200px;padding:0 4px}
+  nav.open{max-height:calc(100% - var(--tools) - env(safe-area-inset-top) - var(--bottom) - var(--pad) - 56px);
+    overflow:auto;overscroll-behavior:contain;align-content:flex-start;background:#0a1f25ed;border-radius:7px;
+    box-shadow:0 3px 20px #00181966}
+  nav.open::before{content:"";order:-1;flex-basis:100%;border-top:1px solid #b5faed33}
+  nav #impact:not([hidden]){flex-wrap:wrap;gap:4px}
+  nav button,nav select,nav a{height:44px;min-width:44px;padding:0 8px;font-size:12px;touch-action:manipulation}
+  nav a{line-height:42px}
+  nav .quick{font-size:13px;padding:0 6px}
+  nav select{appearance:none;-webkit-appearance:none;color-scheme:dark;
+    background-color:#10272bf2;
+    background-image:linear-gradient(45deg,transparent 49%,#aff4df 52%),linear-gradient(135deg,#aff4df 49%,transparent 52%);
+    background-size:5px 5px;background-position:right 12px center,right 7px center;background-repeat:no-repeat}
+  nav select,nav #fleet{padding-right:21px}
+  nav option{background:#10272b}
+  #pad{left:var(--left);right:var(--right);bottom:calc(var(--pad) + var(--bottom));pointer-events:none;gap:6px}
+  #pad button{pointer-events:auto;padding:0;height:clamp(46px,12vh,58px);width:clamp(46px,13vw,70px);
+    font-size:15px;font-weight:600;border-radius:11px;background:#082127ca;color:white}
+  #pad [data-hold="KeyW"]{color:#aaffde;border-color:#77ffd8ad}
+  #pad button[data-down],#pad button:active,nav button[aria-expanded=true],nav button[aria-pressed=true]{
+    background:#a4f6d2;color:#0a2721}
+  #review:not([hidden]){left:var(--left);bottom:calc(var(--pad) + var(--bottom));height:44px}
+  #seek{height:100%;touch-action:none}
+  #review:not([hidden])~#pad,body:not(.readings) #damage,.clean #damage{display:none}
+  #damage{right:var(--right);bottom:calc(var(--pad) + var(--bottom) + 56px);max-height:calc(100vh - var(--pad) - var(--tools) - 114px - var(--bottom) - env(safe-area-inset-top));
+    overflow:auto;pointer-events:auto;touch-action:pan-y;font-size:11px;overscroll-behavior:contain}
+  #pulse:not([hidden]),body:has(#review:not([hidden])) #pulse:not([hidden]){
+    left:var(--left);width:min(37vw,250px);bottom:calc(var(--pad) + var(--bottom) + 56px)}
+}
+@media(pointer:coarse) and (max-aspect-ratio:1/1){
+  body{--pad:max(16vh,122px);--tools:max(7.4vh,56px)}
+  #review:not([hidden]){width:auto;right:var(--right)}
+  #damage{max-height:20vh}
+  footer{gap:4px}
+  #data{grid-template-columns:repeat(2,minmax(0,1fr));width:max(52vw,164px)}
+  .group span{white-space:nowrap}
+  #time:not(:empty){display:block}
+  #surface{font-size:11px}
+}
+@media(pointer:coarse) and (max-height:445px){
+  #pad button:nth-child(n+3){transform:translateY(7px)}
+  #damage{max-height:calc(100vh - var(--tools) - var(--pad) - 72px - var(--bottom) - env(safe-area-inset-top))}
+  nav.open{max-height:calc(100vh - var(--tools) - 12px - var(--bottom) - env(safe-area-inset-top))}
+}
+</style>
+<body>
+<canvas id="view"></canvas>
+<div id="load">SCAU　 /　 五山试车场<br><br>正在装配车辆与场地</div>
+<div id="hud">
+<header>
+<div id="mark"><small><span id="brand">SCAU　/　VEHICLE DYNAMICS</span><span id="cadence" hidden title="过去一秒的画面更新率、最长帧间隔和仿真时间倍率"></span><a id="solverSource" download href="./solver-source.zip" title="下载求解器及配套源码（GPLv3）" hidden>　/　RoR · WASM</a></small><h1 id="name">华农四季</h1></div>
+<div id="section"><div id="title"></div><div id="desc"></div></div>
+</header>
+<aside id="damage" hidden>
+<div id="launch" hidden title="接触前一帧的水平动量大小与平移动能。相对平动能扣除了两车质心的平移，不等于实际吸能"><div id="testMass"></div><div id="readout"></div><div id="pairEnergy" hidden></div></div>
+<div id="network" hidden></div>
+<div id="footprint" hidden></div>
+<div>屈服<b id="yield"></b>　断裂<b id="fail"></b></div>
+<div title="脱落原模型的实体块数和当前可见粒子数">脱落件<b id="parts"></b>　粒子<b id="chips"></b></div>
+<div id="opponent" hidden><b id="peerLabel"></b><div>目标车速<b id="peerSpeed"></b> km/h</div><div>目标永久变形<b id="peerCrush"></b> mm</div><div>目标脱落件<b id="otherParts"></b></div><div>法向冲量<b id="transfer"></b> N·s</div></div>
+<div>塑性耗能<b id="energy"></b> kJ</div>
+<div>车架位移峰值<b id="flex"></b> mm</div>
+<div>转向拉杆<b id="rod"></b></div>
+<div id="fixture" title="试验壁障各分区的最大压缩行程和累计塑性功" hidden>壁障压缩<b id="stroke"></b> mm<br>壁障吸能<b id="absorbed"></b> kJ</div>
+<div id="uprights" hidden>轮组<b id="axle"></b></div>
+<div>前翼<b id="wing"></b></div>
+<div>最低胎压<b id="pressure"></b></div>
+<div id="legend" hidden><span style="color:#83bfff">车架</span>　<span style="color:#68fbc0">外层</span>　<span>屈服</span>　<span>断裂</span></div>
+</aside>
+<canvas id="pulse" width="720" height="184" role="img" aria-label="最近半秒车头、座舱和车尾节点相对位移曲线与全程峰值"></canvas>
+<footer>
+<div><div id="surface"><strong id="time"></strong><span></span><b id="gear"></b></div><output id="speed">0</output><small>km/h</small></div>
+<div id="data">
+<div class="group"><span id="channel">横向加速度</span><b id="g">0.00</b><em>g</em><div class="bar"><div id="force"></div></div></div>
+<div class="group"><span>轮胎抓地利用率</span><b id="grip">0</b><em>%</em><div class="bar"><div id="use"></div></div></div>
+<div class="group"><span id="measure">悬挂压缩峰值</span><b id="value"></b><em id="unit">mm</em><div class="bar"><div id="amount"></div></div></div>
+<div id="susp"></div>
+</div>
+</footer></div>
+<nav id="tools" aria-label="试车控制">
+<button id="expand" class="quick touchOnly" aria-controls="tools" aria-expanded="false">试验</button><button data-key="Digit1"><span class="key">1 </span>压坎</button><button data-key="Digit2"><span class="key">2 </span>转向</button><button data-key="Digit3"><span class="key">3 </span>制动</button><button data-key="Digit4"><span class="key">4 </span>碰撞</button>
+<label for="fleet" title="T 下一辆">T</label><select id="fleet" class="quick" aria-label="选择载具"></select><button data-key="KeyQ"><span class="key">Q </span>干湿</button><button class="quick" data-key="KeyC"><span class="key">C </span>视角</button><button class="quick" data-key="KeyR"><span class="key">R </span>复位</button><button data-key="KeyP"><span class="key">P </span>演示</button><button data-key="KeyM"><span class="key">M </span>声音</button><button data-key="KeyH"><span class="key">H </span>隐藏</button>
+<button data-key="KeyL" aria-pressed="false" title="切换精细、轻量、实时并重置试验。实时模式锁定正常速度。"><span class="key">L </span>精细</button><button data-key="KeyB"><span class="key">B </span>结构</button><button data-key="KeyG"><span class="key">G </span>慢放</button><button class="quick" data-key="KeyK"><span class="key">K </span>暂停</button>
+<div id="impact" hidden><select id="mass" aria-label="主车试验质量" title="只变试验质量和相应惯量，车身材料与梁保持不变。假设工况仅用于对比"></select><select id="peer" aria-label="碰撞目标" title="碰撞目标"><option value="">固定壁障</option></select><select id="targetMass" aria-label="对车试验质量" title="对车质量可独立调节"></select><button data-key="KeyV"></button><button data-key="KeyX"></button><button data-key="KeyO"></button><button data-key="KeyI" title="偏置试验使用刚性或可压溃壁障" hidden></button><button data-key="KeyY" hidden title="带关节的测试假人，仅用于碰撞试验"></button><button data-key="KeyJ"><span class="key">J </span>回放</button></div>
+<button id="numbers" class="quick touchOnly" aria-controls="damage" aria-pressed="false">数据</button>
+<a href="../play.html">校园漫游 ↗</a></nav>
+<div id="review" hidden><span>回看</span><input type="range" id="seek" min="0" max="0" step="1" aria-label="碰撞回看"><output id="stamp"></output></div>
+<div id="notice">W 加速　S 减速 / 倒车　A D 转向　空格 制动　拖动环视　J 撞击回放　K 暂停　, . 逐帧</div>
+<div id="pad" role="group" aria-label="驾驶"><button data-hold="KeyA" aria-label="左转">◀</button><button data-hold="KeyD" aria-label="右转">▶</button><button data-hold="KeyS" aria-label="倒车">倒车</button><button data-hold="Space" aria-label="刹车">刹车</button><button data-hold="KeyW" aria-label="油门">油门</button></div>
+<script type="module" src="./main.mjs"></script>
+</body></html>

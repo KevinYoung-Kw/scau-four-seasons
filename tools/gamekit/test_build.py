@@ -121,7 +121,7 @@ class Preview(unittest.TestCase):
             kit.mkdir(parents=True)
             for script in ("new.py", "build.py", "runtime.py", "packs.py"):
                 shutil.copyfile(ROOT / "tools/gamekit" / script, kit / script)
-        run = subprocess.run([sys.executable, "-I", "-B", kit / "new.py", *args],
+        run = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", kit / "new.py", *args],
                              cwd=self.root, capture_output=True, encoding="utf-8")
         self.assertEqual(run.returncode, 0 if valid else 1, run.stderr or run.stdout)
         return run.stdout if valid else run.stderr
@@ -229,6 +229,49 @@ class Preview(unittest.TestCase):
         lock_file.write_bytes(json.dumps(lock).encode())
         with self.assertRaisesRegex(ValueError, "索引版本"):
             build.inputs(self.root)
+
+
+class VehicleTrack(unittest.TestCase):
+    def test_collision_envelope_is_independent_of_vertex_order(self):
+        from vehicle_catalog import envelope
+        # A panel behind the leading 95 mm must not raise the contact point.
+        points = [(0, 1.1, -.80), (0, .48, -.88), (0, .33, -.96)]
+        def measure(vertices):
+            return envelope(vertices, .5, 1, 1, 1.2, False, 1)
+        front = measure(points)
+        self.assertEqual(front, measure(points[::-1]))
+        self.assertEqual(front[4], [.96, .33, .48])
+
+    def test_native_formula_uses_detailed_asset_without_changing_campus(self):
+        import gzip
+        import struct
+        from types import SimpleNamespace
+        from vehicle_catalog import catalog
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            track = root / "track"
+            track.mkdir()
+            names = ["Frame", "wheelFL", "wheelFR", "wheelRL", "wheelRR"]
+            body = json.dumps({"nodes": [{"name": key} for key in names]}).encode()
+            body += b" " * (-len(body) % 4)
+            raw = struct.pack("<4sIII4s", b"glTF", 2, 28+len(body), len(body), b"JSON") + body
+            raw += struct.pack("<I4s", 0, b"BIN\0")
+            source = root / "near.glb.gz"
+            source.write_bytes(gzip.compress(raw))
+            paths = {"f76ArrowNear": source.name}
+            site = SimpleNamespace(root=root, manifest={"maps": {"campus": {"paths": paths}}})
+            view = {"asset": "f76Arrow", "detailAsset": "f76ArrowNear"}
+            world = {"entities": [{"id": "fleet.arrow", "view": view, "ride": {"maxSpeed": 40}}]}
+            rows, ids = catalog(site, track, world, {"f76Arrow": "formula"})
+            self.assertEqual((rows, ids), ([], {"fleet.arrow": "formula"}))
+            self.assertEqual((track / "wsformula.glb").read_bytes(), raw)
+            self.assertEqual(gzip.decompress(source.read_bytes()), raw)
+            self.assertEqual(view["asset"], "f76Arrow")
+
+    def test_preview_serves_modules_and_wasm(self):
+        self.assertEqual(build.Server.extensions_map[".mjs"], "text/javascript")
+        self.assertEqual(build.Server.extensions_map[".wasm"], "application/wasm")
 
 
 class CampusRides(unittest.TestCase):

@@ -108,7 +108,7 @@ def variant(release, base, sources):
     return release.assemble(model)
 
 
-def build(target, source, lock, base, sources, roads=None, vehicles=None, blender=None):
+def build(target, source, lock, base, sources, roads=None, vehicles=None, blender=None, *, track=False):
     if target.is_symlink() or (target.exists() and (not target.is_dir() or any(target.iterdir()))):
         raise ValueError("请使用不存在或空的输出目录，以免覆盖已有文件")
     target = target.resolve()
@@ -135,6 +135,9 @@ def build(target, source, lock, base, sources, roads=None, vehicles=None, blende
         # A plain preview must preserve the entire pinned world, including save upgrades.
         if not (sources or roads or vehicles) and checked.game != lock["game"]:
             raise ValueError("空预览修改了原生地图或入口，禁止重复安装分区")
+        if track:
+            from track import install
+            install(checked)
         if target.exists():
             target.rmdir()  # Only an empty directory, including on Windows.
         staged.rename(target)
@@ -149,7 +152,8 @@ class PreviewServer(ThreadingHTTPServer):
 
 class Server(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".gz": "application/gzip",
-                      ".js": "text/javascript", ".webp": "image/webp", ".glb": "model/gltf-binary"}
+                      ".js": "text/javascript", ".mjs": "text/javascript",
+                      ".wasm": "application/wasm", ".webp": "image/webp", ".glb": "model/gltf-binary"}
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")
@@ -216,18 +220,21 @@ def run(args):
         target = args.out or Path(stack.enter_context(tempfile.TemporaryDirectory())) / "site"
         if args.source:
             from from_source import compile_site
-            compile_site(target, sources, baseline=args.base_only)
+            compile_site(target, sources, baseline=args.base_only, track=args.track)
         else:
-            build(target, source, lock, base, sources, roads, vehicles, args.blender)
+            build(target, source, lock, base, sources, roads, vehicles, args.blender, track=args.track)
         if args.serve is not None:
             handler = partial(Server, directory=str(target.resolve()))
             with PreviewServer(("127.0.0.1", args.serve), handler) as server:
                 print(f"本机试玩 http://127.0.0.1:{server.server_port}/play.html · Ctrl+C 停止", flush=True)
+                if args.track:
+                    print(f"五山试车场 http://127.0.0.1:{server.server_port}/track/?realtime", flush=True)
                 server.serve_forever()
 
 
 def main():
     cli = argparse.ArgumentParser(description="五山引擎 · 从当前源码或固定运行版生成个人试玩站")
+    cli.add_argument("--track", action="store_true", help="在 /track/ 单独装配本地载具试车场")
     cli.add_argument("--rides", action="store_true", help="从 Blender 源码构建并接入 11 款校园载具")
     cli.add_argument("--blender", type=Path, help="为 --rides 指定 Blender 可执行文件")
     cli.add_argument("--check", action="store_true", help="仅用随仓库提供的索引离线检查")
@@ -247,6 +254,8 @@ def main():
         cli.error("--base-only 仅配合 --source，不能加入示例")
     if args.source and (args.base or args.check or args.rides or args.blender or args.original_roads):
         cli.error("--source 直接编译当前引擎，不能叠加固定运行版、旧路网或 Blender 预览选项")
+    if args.track and (args.base_only or args.check):
+        cli.error("--track 需要实际装配试玩站，不能与 --base-only 或 --check 同用")
     if args.blender and not args.rides:
         cli.error("--blender 仅用于 --rides")
     if args.check and (args.out or args.serve is not None or args.base):
