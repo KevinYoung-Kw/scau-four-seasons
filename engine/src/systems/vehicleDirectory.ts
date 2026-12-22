@@ -48,7 +48,7 @@ function collect(w:Source){
       ...e.ride?.cart&&{cart:{push:{type:'ride',id},sit:{type:'sit',id},seated:!!v.cartSeat,
         ...v.cartSeat&&{stroke:{...v.cartSeat}}}},
       address,distance:dist(p,a.p),state,summon:!!e.ride?.summon,lastUsed:v.lastUsed,
-      odometer:v.odometer,speed:v.speed,...v.fall&&{tilt:v.roll,balance:{...v.fall}},...v.coast?.slide&&{slide:{...v.coast.slide}},marked:a.destination===id}}
+      odometer:v.odometer,speed:v.speed,...v.damage&&{damage:v.damage.slice()},...v.fall&&{tilt:v.roll,balance:{...v.fall}},...v.coast?.slide&&{slide:{...v.coast.slide}},marked:a.destination===id}}
   })
 }
 type Item=ReturnType<typeof collect>[number]

@@ -1109,7 +1109,9 @@ export class HUD{
     }
     let output=''
     if(guided&&vehicle&&bike){
-      output='<div class="speed"><b>'+Math.round(Math.abs(vehicle.speed)*3.6)+'</b><span>km/h<small>'+esc(vehicleTitle(bike).name)+'</small></span></div>'
+      const wear=vehicle.damage&&Math.max(...vehicle.damage)
+      const dent=wear?'<small class="dent">'+(wear>=168?'重损':wear>=72?'受损':'轻损')+'</small>':''
+      output='<div class="speed"><b>'+Math.round(Math.abs(vehicle.speed)*3.6)+'</b><span>km/h<small>'+esc(vehicleTitle(bike).name)+'</small>'+dent+'</span></div>'
     }else if(guided&&(game?.item&&w.defs.get(game.item)?.tags?.includes('basketball')||w.rings.some(e=>dist(e.p,a.p)<14))){
       output='<div class="points">'+ico('ball')+'<b>'+Object.values(w.state.points).reduce((k,n)=>k+n,0)+'</b><span>进球</span></div>'
     }
@@ -1189,13 +1191,18 @@ export class HUD{
       // in real presentation frames should ever resize the backbuffer.
       if(!force&&!v.software&&!document.hidden&&this.phone.automatic){
         this.samples.push(dt)
-        if(this.samples.length>=90){
-          const q=this.samples.sort((a,b)=>a-b)[64];this.samples=[]
+        // React within one second on a struggling phone. Leave the clock,
+        // collision contacts and manual resolution choice untouched.
+        const driving=!!a.riding
+        if(this.samples.length>=(driving?24:90)){
+          const q=this.samples.sort((a,b)=>a-b)[Math.floor(this.samples.length*.72)]
+          this.samples=[]
           const t=performance.now()
           this.headroom=q<.018?this.headroom+1:0
-          const down=q>.026&&(v.scale>.77||q>.036)
-          if(t-this.lastQuality>(down?4200:12000)){
-            const scale=down?Math.max(.68,v.scale-.08):this.headroom>=5?Math.min(1,v.scale+.08):v.scale
+          const down=driving?q>.028:q>.026&&(v.scale>.77||q>.036)
+          if(t-this.lastQuality>(down?(driving?850:4200):12000)){
+            const drop=driving&&q>.036?.16:.08
+            const scale=down?Math.max(.68,v.scale-drop):this.headroom>=5?Math.min(1,v.scale+.08):v.scale
             if(v.scale!==scale){v.scale=scale;v.resize();this.lastQuality=t;this.headroom=0}
           }
         }

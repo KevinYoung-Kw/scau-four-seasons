@@ -55,6 +55,7 @@ import {actorSample} from '../systems/actor'
 import {seated,transferSample} from '../systems/transfer'
 import {deskRest} from '../systems/chairStep'
 import {detailDriver} from './detail'
+import {damageBinding} from './vehicle/damage'
 import {FleetViews} from './vehicle/fleet'
 import {VehicleDetails} from './vehicle/proximity'
 import {chassis} from './vehicle/models'
@@ -83,7 +84,7 @@ import {baskets} from './basket'
 import {NearbyParts} from '../../scripts/inspection/huize/loader'
 
 declare const __VEHICLE_RIG__:boolean, __HAS_CAST__:boolean, __GLB__:boolean, __SPATIAL__:boolean
-type Binding={e:Entity;mesh:T.Object3D;cart?:ReturnType<typeof mountCart>;tool?:ReturnType<typeof bindTool>;shadow?:ReturnType<typeof contact>;front?:T.Object3D;rear?:T.Object3D;fork?:T.Object3D;axis?:T.Vector3;detail?:ReturnType<typeof detailDriver>;helmet?:T.Group;pedals?:{arm:T.Object3D;spindles:T.Object3D[]};stand?:ReturnType<typeof attachStand>;rig?:ReturnType<typeof mountRig>}
+type Binding={e:Entity;mesh:T.Object3D;damage?:ReturnType<typeof damageBinding>;cart?:ReturnType<typeof mountCart>;tool?:ReturnType<typeof bindTool>;shadow?:ReturnType<typeof contact>;front?:T.Object3D;rear?:T.Object3D;fork?:T.Object3D;axis?:T.Vector3;detail?:ReturnType<typeof detailDriver>;helmet?:T.Group;pedals?:{arm:T.Object3D;spindles:T.Object3D[]};stand?:ReturnType<typeof attachStand>;rig?:ReturnType<typeof mountRig>}
 const up=new T.Vector3(0,1,0)
 const vector=(p:Vec)=>new T.Vector3(...p)
 function prepare(group:T.Object3D){
@@ -383,6 +384,9 @@ export class View{
     this.resize()
   }
   private attachRide(b:Binding,details:Assets['details']){
+    b.damage=damageBinding(b.mesh,b.e,()=>this.rigRide(b,details))
+  }
+  private rigRide(b:Binding,details:Assets['details']){
     const {e,mesh}=b,r=e.ride!,asset=e.view!.asset
     if(r.cart){b.cart=mountCart(mesh,r,contact());return}
     if(__VEHICLE_RIG__)b.rig=r.cabin?mountCoach(mesh,e.id,r):mountRig(mesh,e.id,r.grip)
@@ -471,6 +475,7 @@ export class View{
       if(hail&&!this.first&&!this.phone&&!a.held&&!a.seated&&!a.transition&&!a.riding)hailAge=(s.tick-hail.tick)/HZ
       b.tool?.(s)
       if(vehicle&&e.ride){
+        b.damage?.(vehicle)
         b.cart?.(vehicle,vehicleId===id?sample.stage:0)
         b.stand?.(a,id,!!(vehicle.coast||vehicle.fall))
         if(b.helmet)b.helmet.visible=a.helmet!==id&&(vehicleId!==id||!engage)
@@ -1164,12 +1169,21 @@ export class View{
   sharedRoom?:Pick<import('../online/stage').RoomStage,'draw'|'mask'|'carry'|'resident'|'onPitch'|'exchangeYaw'>
   private renderScene(){
     const restore=this.sharedRoom?.mask([this.player.root,this.shade,...this.shoeShades])
+    const auto=this.scene.matrixWorldAutoUpdate
     try{
       this.shuttle.cover(this.w.state,this.bindings)
+      // Three normally descends through every hidden parking slot,
+      // off-camera resident and inactive rig. Visible roots still update
+      // their complete skeleton before any pass, including all bones.
+      if(auto&&this.w.actor.riding&&!this.water?.throughWater){
+        this.scene.updateWorldMatrix(false,false)
+        for(const child of this.scene.children)if(child.visible)child.updateMatrixWorld(true)
+        this.scene.matrixWorldAutoUpdate=false
+      }
       if(this.water?.throughWater)this.water.render(this.renderer,this.camera)
       else if(this.finish)this.finish.render(this.renderer,this.scene,this.camera,this.contactShading,this.sky)
       else this.renderer.render(this.scene,this.camera)
-    }finally{this.shuttle.restore();restore?.()}
+    }finally{this.scene.matrixWorldAutoUpdate=auto;this.shuttle.restore();restore?.()}
   }
   /** Project the physical launch axis after gravity, at a maximum of
    * 350 ms. An intervening wall shortens this reference, never the shot. */

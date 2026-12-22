@@ -7,11 +7,12 @@ import {dist} from '../../kernel/math'
 import {detailDriver} from '../detail'
 import {attachStand} from '../vehicle'
 import {assignVehicle} from '../vehicleLighting'
+import {parkedDamage} from './damage'
 import {chassis} from './models'
 
 type Binding={e:Entity;mesh:T.Object3D;shadow?:T.Object3D;rig?:unknown}
 type Ready<T>=Map<string,T>
-type Batch={local:T.Matrix4;instance:T.InstancedMesh}
+type Batch={local:T.Matrix4;instance:T.InstancedMesh;buffers:T.InstancedBufferAttribute[]}
 type Row={root:T.Group;parts:Batch[];ids:string[];count:number}
 const scale=new T.Vector3(1,1,1)
 const offset=new T.Vector3(),world=new T.Matrix4(),transform=new T.Matrix4()
@@ -38,13 +39,14 @@ class ParkedViews{
     mesh.updateMatrixWorld(true)
     mesh.traverseVisible(node=>{
       if(!(node instanceof T.Mesh))return
-      const instance=new T.InstancedMesh(node.geometry,node.material,capacity)
+      const {material,buffers}=parkedDamage(e,node,capacity)
+      const instance=new T.InstancedMesh(node.geometry,material,capacity)
       instance.count=0
       instance.name='Parked.'+node.name;instance.frustumCulled=false
       instance.instanceMatrix.setUsage(T.DynamicDrawUsage)
       instance.userData.vehicles=row.ids
       instance.receiveShadow=true
-      row.parts.push({local:node.matrixWorld.clone(),instance})
+      row.parts.push({local:node.matrixWorld.clone(),instance,buffers})
       row.root.add(instance)
     })
     this.scene.add(row.root)
@@ -61,14 +63,22 @@ class ParkedViews{
     position.fromArray(p)
     if(e.view?.offset)position.add(offset.fromArray(e.view.offset).applyQuaternion(rotation))
     world.compose(position,rotation,scale)
-    for(const part of row.parts)part.instance.setMatrixAt(index,transform.multiplyMatrices(world,part.local))
+    const d=this.w.state.vehicles[e.id].damage
+    for(const part of row.parts){
+      part.instance.setMatrixAt(index,transform.multiplyMatrices(world,part.local))
+      for(let i=0;i<4;i++){
+        const array=part.buffers[i].array
+        for(let j=0;j<3;j++)array[3*index+j]=d?.[3*i+j]??0
+      }
+    }
   }
   end(){
     for(const r of this.rows.values()){
       r.root.visible=r.count>0
-      for(const {instance} of r.parts){
+      for(const {instance,buffers} of r.parts){
         instance.count=r.count
         if(!r.count)continue
+        for(const attr of buffers)attr.needsUpdate=true
         const buffer=instance.instanceMatrix
         buffer.clearUpdateRanges();buffer.addUpdateRange(0,r.count*16);buffer.needsUpdate=true
       }
@@ -140,7 +150,10 @@ export class FleetViews<T extends Binding>{
     for(const id of chosen)if(!this.active.has(id))this.attach(w.defs.get(id)!)
     const suppress=new Set(chosen)
     this.batch.begin();this.far=0
-    for(const id of p.fleet.displaced){
+    // Pinned vehicles can be damaged without leaving the original bay.
+    const displaced=new Set(p.fleet.displaced)
+    for(const id of this.all)if(s.vehicles[id].damage)displaced.add(id)
+    for(const id of displaced){
       if(!this.all.has(id)||chosen.has(id))continue
       suppress.add(id)
       const q=w.position(id)

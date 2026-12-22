@@ -3,6 +3,7 @@ import type {Entity,Vec} from '../content/schema'
 import {DT,type Vehicle} from '../kernel/protocol'
 import {chassisMass,type Physics} from '../kernel/physics'
 import {approach,clamp,delta,dot,forward,mul,norm,right,rot,vadd,vec,wave,xyz} from '../kernel/math'
+import {crush} from './vehicleDamage'
 import {rollCorners} from './cabin'
 import {rollAxles} from './axles'
 import {roadFit} from './suspension'
@@ -56,11 +57,16 @@ export function strike(p:Physics,fleet:Record<string,Vehicle>,request:Crash){
   // A vehicle pinned between a bumper and masonry can't acquire free
   // flight on every tick. Inspect the space just ahead of its full shell.
   if(impulse>0&&!w.coast){
-    const at=vehicleFoot(pb,b.ride,w.yaw,w.pitch,w.roll)
-    const q=vadd(at,n,Math.min(.012,Math.max(.001,impulse/m*DT)))
+    const foot=vehicleFoot(pb,b.ride,w.yaw,w.pitch,w.roll)
+    const q=vadd(foot,n,Math.min(.012,Math.max(.001,impulse/m*DT)))
     const skip=[a.id,...basketLoad(p,b,w)]
     const obstacle=vehicleClearance(p,b,q,w.yaw,w.pitch,w.steer,false,w.roll,skip)
-    if(obstacle&&!p.fleet.has(obstacle))return
+    if(obstacle&&!p.fleet.has(obstacle)){
+      // A pinned vehicle still receives a load even though it cannot slide.
+      crush(a,v,pa,n,closing,at)
+      crush(b,w,pb,mul(n,-1),impulse/m,at)
+      return
+    }
   }
   const post=vadd(incoming,n,-impulse/own)
   if(occupied){
@@ -68,6 +74,8 @@ export function strike(p:Physics,fleet:Record<string,Vehicle>,request:Crash){
     v.speed=clamp(dot(post,drive),-limit,limit)
   }
   if(impulse<=1e-6)return
+  crush(a,v,pa,n,impulse/own,at)
+  crush(b,w,pb,mul(n,-1),impulse/m,at)
   const linear=vadd(previous,n,impulse/m),speed=norm(linear)
   const spin=clamp(turn+impulse*lever/inertia,-35,35)
   if(speed<.016&&Math.abs(spin)<.018)return

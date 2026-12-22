@@ -208,20 +208,25 @@ async function start(){
     command:(cmd:Cmd)=>w.request(cmd,'agent'),...(w.debug?{debug:(cmd:Cmd)=>w.request(cmd,'debug')}:{})
   }
   let then=performance.now(),sim=then,acc=0,paintedPhone=false,lastWidth=0,lastHeight=0,lastLift=-1,lastDisplay=-1,lastTap=-1
-  // CPU WebGL can hold a compositor frame much longer than an input tick.
-  // Catch up on the same fixed-step clock between animation callbacks.
+  // Carry driving time across compositor stalls. Always integrate at 90 Hz,
+  // including contacts. Yield between batches rather than dropping ticks
+  // or monopolising input and rendering for the whole backlog.
+  let queued=false
+  function resumeTicks(){queued=false;advance()}
   function advance(){
-    const now=performance.now(),seconds=Math.min(.12,(now-sim)*.001)
+    const now=performance.now(),seconds=Math.max(0,(now-sim)*.001)
     sim=now
-    if(hud.paused||document.hidden||view.journey.waiting||view.transit?.hold)return
-    const tick=w.state.tick
-    acc+=seconds
+    if(hud.paused||hud.editing||document.hidden||view.journey.waiting||view.transit?.hold){acc=0;return}
+    const tick=w.state.tick,driving=!!w.actor.riding
+    acc+=driving?seconds:Math.min(.12,seconds)
     while(acc>=DT){
+      if(driving&&w.state.tick-tick>=3&&performance.now()-now>=13)break
       if(acc<2*DT)view.remember()
       input.tick(DT);w.step();hud.afterStep();acc-=DT
       if(hud.paused||view.transit?.hold){acc=0;break}
     }
     pacing.recordSim(performance.now()-now,w.state.tick-tick)
+    if(acc>=DT&&!queued){queued=true;setTimeout(resumeTicks,0)}
   }
   function frame(t:number){
     const dt=Math.min(.12,Math.max(0,(t-then)*.001))
@@ -237,7 +242,7 @@ async function start(){
     const tap=view.handsetTap?.phase??-1
     if(!hud.paused||view.journey.pending||!paintedPhone||view.handset!==lastLift||tap!==lastTap||
       view.player.display.revision!==lastDisplay||canvas.width!==lastWidth||canvas.height!==lastHeight){
-      paintedPhone=pacing.draw(t,dt,hud.paused,acc/DT)&&hud.paused
+      paintedPhone=pacing.draw(t,dt,hud.paused,Math.min(1,acc/DT))&&hud.paused
       hud.projectGuides()
       if(paintedPhone){lastLift=view.handset;lastTap=tap;lastDisplay=view.player.display.revision}
       lastWidth=canvas.width;lastHeight=canvas.height
