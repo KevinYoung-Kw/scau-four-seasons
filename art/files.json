@@ -2777,8 +2777,8 @@
       "id": "art.832bd54d149a1f10c8bea379",
       "kind": "source",
       "file": "content/authoring/huashan/huashan-bank.json.gz",
-      "sha256": "5c9cb7a929944532e789bb6c28b1bef3293db1854ee55d2a62df456281086034",
-      "bytes": 683,
+      "sha256": "0377f134e6fab2dfcaeeb9db55a349f0af5c7900f66dfb2a36139862b506544c",
+      "bytes": 682,
       "refs": [
         {
           "pack": "campus.huashan",
@@ -2921,8 +2921,8 @@
       "id": "art.10cd29462a8188d73ed575bd",
       "kind": "source",
       "file": "content/authoring/huashan/huashan-lane.json.gz",
-      "sha256": "e1b21f3e5b1cb87eeb88b4816cf3858cec89ed7a77d05d2d224af9ddf10771c4",
-      "bytes": 1006,
+      "sha256": "adbf1a3d664daa8e8edb94ea36db1171675431c7af802027f718e5d49194cc84",
+      "bytes": 1004,
       "refs": [
         {
           "pack": "campus.huashan",
@@ -3011,8 +3011,8 @@
       "id": "art.e961eae499b20b3264a48eed",
       "kind": "source",
       "file": "content/authoring/huashan/huashan-porch.json.gz",
-      "sha256": "973b757ef6c1edd8efdb3d413540528dfd7937d03ede7ba4b0905410de1e9445",
-      "bytes": 842,
+      "sha256": "624fe187a0ae3996cbd73e286905aa7292147a4b92aeb33fd950292b5960bad0",
+      "bytes": 843,
       "refs": [
         {
           "pack": "campus.huashan",
@@ -3885,8 +3885,8 @@
       "id": "art.f65db9e8acd94e4b9a6a2177",
       "kind": "map",
       "file": "public/campus/flight/sector--1100--424.bin.gz",
-      "sha256": "da8d4cea37916f680970a6c82d18311ce15972eb43078c8fa9f6b4d85e6693e3",
-      "bytes": 810990,
+      "sha256": "6b6ffdc4f5cc739c6f490a573a752448455f5114a977dd4cecbe13bcb359ee70",
+      "bytes": 810696,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
@@ -3917,8 +3917,8 @@
       "id": "art.f8a4611368fb6ee5b21a2aa9",
       "kind": "map",
       "file": "public/campus/flight/sector--1252--564.bin.gz",
-      "sha256": "c6666d397b18b34f56fb7431961e5f4ad43680529916af2bb9022ca4bc218cfa",
-      "bytes": 913597,
+      "sha256": "2cc0658c7a9aba68e6dc151bfceecdcd9d0d442e411777eb7565ce82286a9758",
+      "bytes": 913621,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
@@ -3965,8 +3965,8 @@
       "id": "art.8e1a8bdec8cb2b71bf9761fe",
       "kind": "map",
       "file": "public/campus/flight/sector--1332--532.bin.gz",
-      "sha256": "644411f055fa1e5d5d82b863af66a8332c3ebcf5bde53cf73973eabe8dff6b1f",
-      "bytes": 504842,
+      "sha256": "87d4bfada20468d92c88e39c9e9678b9477267064ee46a2e69164fa43dd1dba6",
+      "bytes": 505945,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
@@ -3997,8 +3997,8 @@
       "id": "art.a773e230377363f8d4cd0939",
       "kind": "map",
       "file": "public/campus/flight/sector--1472--240.bin.gz",
-      "sha256": "8137a0c2402f8753f611b7798c22290f0f29f97d529a0442567db10cac3a99a0",
-      "bytes": 340088,
+      "sha256": "541c16007496189fccffd022ee5d605ddf25dbd99f85d571c6b179b9533f67d4",
+      "bytes": 339794,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
@@ -4013,8 +4013,8 @@
       "id": "art.60b81d7ed9d4ed87a7868b13",
       "kind": "map",
       "file": "public/campus/flight/sector--1508--392.bin.gz",
-      "sha256": "b777a22931ee7c3fe31b39a0e8bcdc016a8b37e4b904e635770b258889c0f7df",
-      "bytes": 725088,
+      "sha256": "5bb6d90161c253255bd4e92dda807bf1222af9be7afd9115c248c17b765551c1",
+      "bytes": 726783,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
@@ -4666,8 +4666,8 @@
       "id": "art.f13b03385dedcde9ba187303",
       "kind": "map",
       "file": "public/campus/hsreal.bin.gz",
-      "sha256": "b4bb954d0d15eb6e031ac8a21d420530a4beab3c617bbf49733733cc209b5c3a",
-      "bytes": 917947,
+      "sha256": "abdd31ccb98dd37a029be4f46e30a0185df39ba5bebaac88c83d55d7e918571e",
+      "bytes": 918253,
       "refs": [
         {
           "source": "content/campus/atlas.json",
@@ -4786,8 +4786,8 @@
       "id": "art.efa210afdcf9681aac71d2bf",
       "kind": "map",
       "file": "public/campus/overflight.bin.gz",
-      "sha256": "51eec93fc4a6ffe05111347065c32cab705a79796e0a8e65ae820e641a9250f2",
-      "bytes": 2845406,
+      "sha256": "b1e09ecfcc35d2017f19d990f4dd75792a01079e5659282e3a5c9e5df92af1fa",
+      "bytes": 2845205,
       "refs": [
         {
           "source": "content/authoring/overflight.json",
@@ -5068,8 +5068,8 @@
       "id": "art.c183c5b1c202500603f6e3eb",
       "kind": "map",
       "file": "public/campus/sitefit.bin.gz",
-      "sha256": "685ff6aee50d3fa39c74500f88543ded5401e7bba9e3a0f71825beb079c2adc7",
-      "bytes": 717140,
+      "sha256": "3d686d214e22c00fc49fa9bf5258d1717c67d8b0d3b4b205083542d1dba3ba0a",
+      "bytes": 716589,
       "refs": [
         {
           "source": "content/campus/atlas.json",
@@ -5882,8 +5882,8 @@
       "id": "art.6cd6516063d9ba946a746d2e",
       "kind": "model",
       "file": "public/models/hsbank.glb.gz",
-      "sha256": "1ef20cce219703983119774f042e608946bf9d0ffa0f40ee1a0ce282691e5cc4",
-      "bytes": 434244,
+      "sha256": "3e0fd706c61626f3b4a40a4d2afd5d12cc9859cc30a7e77a7b1b421740db6e15",
+      "bytes": 437223,
       "refs": [
         {
           "source": "content/packs/campus.hsroads.json",
@@ -6002,8 +6002,8 @@
       "id": "art.8c621732819b74ac323c6d5c",
       "kind": "model",
       "file": "public/models/hslane.glb.gz",
-      "sha256": "398a97484ce85b5abb5206c8fd29970e6d480015eb6749c114e30666321a10d2",
-      "bytes": 1284758,
+      "sha256": "a141d93c87bae8114022936ef8b1aa507718b1f1e700e6c929446992fc937c6d",
+      "bytes": 1284698,
       "refs": [
         {
           "source": "content/packs/campus.hsroads.json",
@@ -6077,8 +6077,8 @@
       "id": "art.790c41c67d3f421567e97498",
       "kind": "model",
       "file": "public/models/hsporch.glb.gz",
-      "sha256": "439b3df5776418f5fa6bbbf34c8324463f8fa92b327d99957095f819298d5b40",
-      "bytes": 676044,
+      "sha256": "daf3ac20abf68d31f87a9a4b2c69dba20786a1d46712b7cdcbd5043e69a701da",
+      "bytes": 676983,
       "refs": [
         {
           "source": "content/packs/campus.hsroads.json",
@@ -7088,7 +7088,7 @@
   "duplicates": [],
   "totals": {
     "count": 440,
-    "bytes": 354153124,
+    "bytes": 354158768,
     "byKind": {
       "audio": {
         "count": 108,
@@ -7096,11 +7096,11 @@
       },
       "source": {
         "count": 81,
-        "bytes": 2284241
+        "bytes": 2284239
       },
       "map": {
         "count": 122,
-        "bytes": 137800421
+        "bytes": 137802209
       },
       "texture": {
         "count": 2,
@@ -7108,7 +7108,7 @@
       },
       "model": {
         "count": 98,
-        "bytes": 181597236
+        "bytes": 181601094
       },
       "character": {
         "count": 8,

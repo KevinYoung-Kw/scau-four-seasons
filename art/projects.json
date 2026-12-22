@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "9686a99f85bbb4f5dd57e2e5dc2be011b68b4f1c23f5243f3d58bcd9d177ac9e",
+  "version": "e03d082d597761b3690b0662721bfd7e440f921f20bb54081a5b914f90b0f538",
   "root": "src/districts",
   "counts": {
     "districts": 10,
@@ -14,7 +14,7 @@
       "sha256": 6
     }
   },
-  "fingerprint": "05aa0666e90cce6bf2767638addce6a5bc9d8a02c0b26ec2cd3277c7864133eb",
+  "fingerprint": "d62455c683303956a9e6556790482d1636e15798905aad9ce3d65b77e5174b91",
   "projects": [
     {
       "id": "project.root",
@@ -644,7 +644,12 @@
           "path": "src/districts/history/jiaosan/west-v16.jpg",
           "id": "art.809b049f9e94316f906b3027",
           "bytes": 255880,
-          "sha256": "088cce761c255211b7a66273b673a27020e5b35e93c40c23f5c08397307d4ae6"
+          "sha256": "088cce761c255211b7a66273b673a27020e5b35e93c40c23f5c08397307d4ae6",
+          "preview": {
+            "bytes": 255816,
+            "sha256": "c21c83021c272f132f8d4246fa96e66f732845b965a9acd2ed579d62234ad9e8",
+            "omitted": "Blender:File"
+          }
         }
       ],
       "matches": []
@@ -2454,7 +2459,12 @@
           "path": "src/districts/yanshan/hospital/west.jpg",
           "id": "art.fb2b3c917f68cac299757342",
           "bytes": 236404,
-          "sha256": "c865831e8679584b3ec17c5b99b088738d21dc7f19b00e69de3cd6741e70e5c5"
+          "sha256": "c865831e8679584b3ec17c5b99b088738d21dc7f19b00e69de3cd6741e70e5c5",
+          "preview": {
+            "bytes": 236269,
+            "sha256": "91bbd7e066f7072452507b6930f4c2271fb4429f57483cdcd11943eabf930fc5",
+            "omitted": "Blender:File"
+          }
         }
       ],
       "matches": []

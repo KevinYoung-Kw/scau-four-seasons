@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>五山 · 构件图册</title>
+<style>
+:root{--ink:#182c28;--dim:#56645f;--accent:#145f4c;--rule:#dbe2df;--paper:#fff;--mist:#edf0ee;--soft:#f6f8f7;--hover:#e2eee6;--warm:#84522c;--input:#768981;--pad:clamp(16px,4vw,72px)}
+*{box-sizing:border-box}
+body,h1,h2,p,dl,dd,figure{margin:0}
+body{font:1rem/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit;min-width:0;max-width:100%}
+button,a{cursor:pointer;touch-action:manipulation}
+button,select{border:0;border-radius:6px;background:none;min-height:44px;padding:0;text-align:start}
+a{color:var(--accent);text-underline-offset:.25em}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+header{border-bottom:1px solid var(--rule)}
+.inner,main{max-width:1600px;margin:auto;padding-inline:var(--pad)}
+.inner,.intro,.line,.flex,.row,.bar,.buttons{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.inner,.intro,.bar,.row{justify-content:space-between}
+.inner{min-height:72px;padding-block:6px}
+.brand{display:inline-flex;align-items:center;gap:13px;font-weight:600;font-size:1.0625rem;color:var(--ink);text-decoration:none;min-height:44px}
+.brand b{font:800 1.69rem "Songti SC",STSong,serif;color:var(--accent);letter-spacing:-.02em}
+.brand span{border-inline-start:1px solid var(--input);padding-inline-start:13px;line-height:1.2}
+svg{width:1.25rem;height:1.25rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+#guide,.link{color:var(--accent);display:inline-flex;align-items:center;gap:8px;font-size:.9375rem;font-weight:550}
+.intro{padding-block:clamp(24px,4vw,52px) 20px}
+h1,h2{font-weight:650;line-height:1.28;text-wrap:balance}
+h1{font-size:clamp(1.65rem,2.7vw,2.25rem);letter-spacing:-.02em}
+h2{font-size:1.62rem}
+.line{gap:16px;align-items:baseline}
+#total,.context,.meta,dt,#id,.note,footer{color:var(--dim);font-size:.875rem}
+.find{display:flex;align-items:center;border:1px solid var(--input);border-radius:8px;color:var(--dim);padding-inline:14px 9px;gap:10px;width:min(100%,24rem);background:var(--soft)}
+input{flex:1;padding-block:10px;border:0;background:none;color:var(--ink)}
+input::placeholder{color:var(--dim)}
+.find:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.find input:focus{outline:none}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px}
+nav button{color:var(--dim);display:flex;align-items:center;gap:6px;padding:0 2px;border-radius:0;border-block:2px solid transparent}
+nav button span{font-size:.8125rem;font-weight:400}
+nav button[aria-pressed=true]{color:var(--accent);font-weight:650;border-block-end-color:currentColor}
+.bar{border-block-end:1px solid var(--rule);gap:6px 16px;padding-block:4px 0;margin-block-end:22px}
+select{cursor:pointer;color:var(--dim);font-size:1rem}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,244px),1fr));gap:32px clamp(14px,1.8vw,26px);align-items:start}
+.tile{display:grid;gap:4px;width:100%;color:var(--ink);font-size:1rem}
+img,canvas{display:block;max-width:100%;border-radius:8px;background:var(--mist)}
+.tile img{width:100%;aspect-ratio:768/536;margin-block-end:8px;outline:1px solid oklch(0 0 0/.1);outline-offset:-1px}
+.tile b{font-weight:600}
+.meta{display:flex;gap:5px 13px;justify-content:space-between;flex-wrap:wrap;font-size:.8125rem}
+.meta span,.row>*{min-width:0}
+#empty{margin:8vh auto;text-align:center;max-width:36em}
+#empty button{margin-top:18px}
+.lineButton,.solid{border:1px solid var(--input);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:.9375rem;font-weight:550;min-height:44px;padding:9px 15px;text-align:center}
+.solid{color:var(--paper);background:var(--accent);border-color:var(--accent)}
+footer{border-top:1px solid var(--rule);padding:22px 0 42px;margin-top:42px}
+dialog{padding:0;color:var(--ink);background:var(--paper);border:0;border-radius:14px;width:min(calc(100% - 32px),1040px);max-width:none;max-height:91dvh;overscroll-behavior:contain;overflow:auto;scroll-padding-block-start:70px}
+dialog::backdrop{background:rgb(10 30 23 / .38)}
+body:has(dialog[open]){overflow:hidden}
+.row{min-height:58px;padding:6px 18px 6px 24px;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--paper);z-index:1;gap:6px}
+.row button,#camera button{display:grid;place-items:center;min-width:44px}
+.row span{flex:1}
+.detail{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+.detail>*,.stage>*{min-width:0}
+.stage{background:var(--mist);display:grid;grid-template-rows:1fr auto;align-items:center;min-height:360px;position:relative}
+.stage img,.stage canvas{width:100%;height:100%;min-height:0;object-fit:contain;border-radius:0}
+.stage canvas{position:absolute;inset:0;cursor:grab;touch-action:none}
+.stage canvas:active{cursor:grabbing}
+.figure{width:100%;height:100%;position:relative}
+#camera{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;padding:8px 10px 19px}
+#camera button,.stage .lineButton{background:var(--paper)}
+#look{display:flex;justify-content:center;margin:0 auto 20px}
+#facts{padding:clamp(18px,3vw,36px)}
+#id{font-family:ui-monospace,monospace;display:block;margin-top:7px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-block:24px}
+.facts dd{font-size:1.25rem;font-weight:600;margin-block-start:3px}
+dl.data{display:grid;grid-template-columns:4.4em 1fr;gap:11px 14px;font-size:.9375rem;align-items:baseline}
+#level{display:flex;gap:4px;margin-top:15px;background:var(--soft);border-radius:9px;padding:4px}
+#level button{flex:1;padding:7px 5px;border-radius:7px;font-size:.96rem;min-height:44px}
+#level button[aria-pressed=true]{color:var(--paper);background:var(--accent);font-weight:650}
+#marker{margin-block:18px;color:var(--warm);font-size:.9375rem}
+.buttons{margin-block-start:22px}
+details{margin-top:22px;font-size:.875rem}
+summary{cursor:pointer;color:var(--accent);min-height:42px;display:list-item}
+code{font-size:.875rem;line-height:1.55;display:block;padding:12px;background:var(--soft);user-select:all;white-space:pre-wrap;overflow-wrap:anywhere}
+.note{margin-block:12px}
+#manual{width:min(650px,calc(100% - 32px))}
+.read{padding:24px;max-width:70ch}
+.read h2{margin-block-end:18px}
+.read p{margin-block:14px}
+#state{font-size:.875rem;color:var(--accent);margin-block:8px}
+.skip{position:absolute;inset-block-start:-20rem;color:var(--accent);background:var(--paper);padding:12px;z-index:3}
+.skip:focus{inset-block-start:6px;inset-inline-start:10px}
+@media(hover:hover){
+  .tile:hover b,.brand:hover span,#guide:hover{text-decoration:underline;text-underline-offset:.25em}
+  .tile:hover img{outline:2px solid var(--accent);outline-offset:-2px}
+  .lineButton:hover,.row button:hover,#camera button:hover{background:var(--hover)}
+  nav button:hover,.tile:hover{color:var(--accent)}
+  .solid:hover{background:#0c493a}
+}
+@media(max-width:800px){
+  .detail{grid-template-columns:minmax(0,1fr)}
+  .stage{min-height:0}
+  .figure{height:clamp(168px,34dvh,340px)}
+  .inner{min-height:60px}
+  #camera{padding:8px}
+  .find{width:100%}
+  .row{padding-inline:14px}
+  #look{margin-bottom:12px}
+}
+@media(max-width:585px){
+  #grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
+  nav{gap:3px 14px}
+  nav button{font-size:.9375rem}
+  .bar{margin-block-end:16px}
+  .tile{font-size:.9375rem}
+  .meta{gap:4px}
+  .meta span{width:100%}
+  #facts{padding:18px 16px}
+  dialog{width:calc(100% - 20px)}
+  .row{min-height:48px}
+  .facts{gap:5px}
+  .facts dd{font-size:1.05rem}
+  .brand{gap:8px}
+  .brand span{padding-inline-start:8px}
+}
+@media(max-width:510px){
+  nav{width:100%;justify-content:space-between;gap:4px 8px}
+  nav button span{display:none}
+  #sort{font-size:.9375rem;margin-inline-start:auto}
+  .bar{gap:0}
+}
+@media(max-width:370px){#guide svg{display:none}}
+@media(max-height:420px){.row{position:static}}
+@media(forced-colors:active){:focus-visible,.find:focus-within{outline-color:Highlight}nav button[aria-pressed=true]{border-color:Highlight}}
+</style>
+<a class="skip" href="#main">跳到构件列表</a>
+<header><div class="inner">
+<a href="../index.html" class="brand"><b>五山</b><span>校园美术库</span></a>
+<button id="guide"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 2 2 5v14q6-3 10 1 4-4 10-1V5Q16 2 12 6v14"/></svg>使用方法</button>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="intro"><div class="line"><h1>构件图册</h1><span id="total" role="status"></span></div>
+<label class="find"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+<input id="search" aria-label="搜索构件、地点或编号" type="search" placeholder="搜索构件、地点或编号" autocomplete="off" spellcheck="false"></label></div>
+<div class="bar"><nav id="categories" aria-label="按用途筛选"></nav>
+<select id="sort" aria-label="构件排序"><option value="gallery">图册顺序</option><option value="faces">面数从少到多</option><option value="size">文件从小到大</option><option value="height">高度从低到高</option></select></div>
+<div id="grid"></div>
+<section id="empty" hidden><h2>没有找到匹配的构件</h2><p id="query"></p><button id="clear" class="lineButton">清除筛选</button></section>
+<footer>尺寸以米为单位。构件沿用原作的使用条件，署名见项目记录。</footer>
+</main>
+<dialog id="item" aria-labelledby="name">
+<div class="row"><span class="context" id="trail"></span><button aria-label="关闭构件详情"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<div class="detail">
+<div class="stage"><div class="figure"><img id="photo" alt=""></div>
+<button class="lineButton" id="look">查看三维模型</button><div id="camera" hidden></div></div>
+<div id="facts"><h2 id="name"></h2><span id="id"></span>
+<div id="level" role="group" aria-label="选择模型精度" hidden><button>近景原件</button><button>成排种植</button></div>
+<dl class="facts"></dl><dl class="data"></dl>
+<p id="marker" hidden></p>
+<div class="buttons"></div><div id="state" role="status"></div>
+<details><summary>来源与取用</summary><div id="origin"></div></details>
+</div></div></dialog>
+<dialog id="manual" aria-labelledby="guide-title">
+<div class="row"><span class="context">五山 · 构件图册</span><button aria-label="关闭使用方法"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<div class="read"><h2 id="guide-title">在自己的地块里组装</h2>
+<p id="steps"></p>
+<p>图册列出 Blender 的 X、Y、Z 尺寸。模型以米为单位。导入 GLB 时由导入器处理向上轴，先核对比例，再贴合地面或天花。</p>
+<p>同一个构件放多次，请复用集合实例。座位、通行面与碰撞仍需在新地点单独登记。先试装一件，从两个方向检查接缝，再扩大范围。</p>
+<p>室外光线会随时间和天气变化。模型仅保留基础材质，图册内的灯光和投影无需随模型导入。</p></div></dialog>
+<!--VIEWER-->
+<script>
+'use strict'
+const {items,web}={"items":[{"key":"xy-booth","label":"湖侧双排卡座","category":"餐区","bytes":235732,"size":[2.164,1.465,1.082],"mount":"floor","triangles":7696,"finish":"cycles-corner","instances":1,"meshes":1,"materials":10,"source":"西园饭堂 V11","names":["湖侧双排卡座 001"],"reference":"models/xiyuan/README.md","authoring":"Xiyuan-v11.blend","code":"xy","sha256":"5fa8bf9f9790af47778909fb9f148824daf505088e5a6bbf0bba2c5c15fe9619","input":"93bf20c6be7ded052b6e812a17d06b8ce35a5ff15cb0e1259063e6ccc69dd0b9","image":"c93dcb6c305ded245307e0e0.webp"},{"key":"js-bamboo","label":"教三竹丛","category":"绿化","bytes":1601456,"size":[2.2767,2.2874,3.5542],"mount":"floor","triangles":18592,"finish":"cycles-corner","instances":1,"meshes":1,"materials":4,"source":"第三教学楼 V16","names":["场地_场地_竹丛"],"reference":"engine/content/campus/CREDITS.md","authoring":"jiaosan3-v16.blend","code":"js","sha256":"a5e8a2e35ed468cf463888c319ef2d0db46b2e9ce369431fcf11676e70fdbd41","input":"c80ae13c308fda97f22b6d7c78f08b65cb4ff07da3c74cc6a4ee168eedca268c","image":"05dda841c1f5ac0d1ef9738f.webp"},{"key":"xy-pan","label":"菜盆与餐勺","category":"餐区","bytes":133724,"size":[0.24,0.4261,0.1569],"mount":"floor","triangles":4036,"finish":"cycles-corner","instances":1,"meshes":1,"materials":5,"source":"西园饭堂 V11","names":["菜盆与餐勺 007"],"reference":"models/xiyuan/README.md","authoring":"Xiyuan-v11.blend","code":"xy","sha256":"eecd7ad91aa70f60c17cec73ce16341e91efda6d181935d52ff5d42e9e0ffad5","input":"93bf20c6be7ded052b6e812a17d06b8ce35a5ff15cb0e1259063e6ccc69dd0b9","image":"d7c14b060daa03ead841b7a9.webp"},{"key":"hs-study","label":"华山书架连桌","category":"家具","bytes":22556,"size":[0.6098,0.9248,1.664],"mount":"floor","triangles":444,"finish":"original","instances":1,"meshes":1,"materials":1,"source":"华山 12、13 栋学生宿舍","names":["HS17 12/1F/0 R2 Study"],"reference":"content/packs/campus.hs17.json","authoring":"hs17","code":null,"sha256":"5874eeed17b703f7575be67c3cced9c5d8d32c1f147fbb4fc74d1890026649cb","input":"d6780b1b1fb80223bd9b30718cef369e1c8c2583b333db331a400a6a0493b018","image":"135266691adc40c186e77a1d.webp"},{"key":"arena-basket","label":"训练篮球架","category":"场馆","bytes":200900,"size":[5.4699,1.852,4.755],"mount":"floor","triangles":4888,"finish":"original","instances":1,"meshes":1,"materials":3,"source":"南区 · 综合体育馆竞赛馆","names":["basket.001"],"reference":"content/venues/arena.json","authoring":"arena","code":null,"sha256":"236a21c37ebbe31df515d818c8a8dcc8a497768ca4b33fc32458eef3b4b6a3f5","input":"2f3e5f2857424aa239c78ee3c21b529ba3d7bcbd59b2555f13ec57faca103c9a","image":"2845cf6f01a66e8a863af29f.webp"},{"key":"xy-wood","label":"西园木椅","category":"餐区","bytes":103552,"size":[0.4383,0.451,0.828],"mount":"floor","triangles":2832,"finish":"cycles-corner","instances":1,"meshes":1,"materials":2,"source":"西园饭堂 V11","names":["木椅 001"],"reference":"models/xiyuan/README.md","authoring":"Xiyuan-v11.blend","code":"xy","view":{"turn":-1.43},"sha256":"be3a8405977f4e1e23c5f3f87621f525e7941cf7ad5276ee4d8b7688ace88ea4","input":"93bf20c6be7ded052b6e812a17d06b8ce35a5ff15cb0e1259063e6ccc69dd0b9","image":"8b1f86705a07c84ad5f57bef.webp"},{"key":"xy-prep","label":"备餐台器皿","category":"餐区","bytes":119412,"size":[0.516,0.3403,0.289],"mount":"floor","triangles":3540,"finish":"cycles-corner","instances":1,"meshes":1,"materials":5,"source":"西园饭堂 V11","names":["备餐台器皿 001"],"reference":"models/xiyuan/README.md","authoring":"Xiyuan-v11.blend","code":"xy","sha256":"1bc268d249a43522fbbddd8256e892e82110ea7f7f206a2f4f1660c72a609caf","input":"93bf20c6be7ded052b6e812a17d06b8ce35a5ff15cb0e1259063e6ccc69dd0b9","image":"745bd8e8c0739f29d3388be6.webp"},{"key":"xy-picnic","label":"露台弯管桌椅","category":"餐区","bytes":265060,"size":[1.39,1.728,0.7529],"mount":"floor","triangles":7884,"finish":"cycles-corner","instances":1,"meshes":1,"materials":8,"source":"西园饭堂 V11","names":["露台弯管连体桌 001"],"reference":"models/xiyuan/README.md","authoring":"Xiyuan-v11.blend","code":"xy","view":{"turn":-1.6},"sha256":"4012e443cb22de23da1325cf635b9abbe06dbde758ebfabb983639b1966b86d6","input":"93bf20c6be7ded052b6e812a17d06b8ce35a5ff15cb0e1259063e6ccc69dd0b9","image":"a6c0c1ea18af77e621c4aa04.webp"},{"key":"hs-ground","label":"华山地被","category":"绿化","bytes":121516,"size":[1.3043,1.1176,0.2606],"mount":"floor","triangles":1360,"finish":"cycles-corner","instances":1,"meshes":1,"materials":4,"source":"华山 12、13 栋与内院","names":["HS_场地_绿化_地被_地被"],"reference":"src/districts/huashan/dorm_12_13/README.md","authoring":"huashan-12-13.blend","code":"hs","sha256":"8503497d95b02f9c4e634d7c2b15cabe10eba8ffbfbd5f8ef38b94ae058c6144","input":"eaa30e38edc84033d4973d935206769ae486d1e2f47e62f4f3698c48b218fa7d","image":"e2a73fd3e3f93d1a179c8bc7.webp"},{"key":"xy-till","label":"双面读卡器","category":"餐区","bytes":90864,"size":[0.194,0.111,0.2372],"mount":"floor","triangles":3172,"finish":"cycles-corner","instances":1,"meshes":1,"materials":7,"source":"西园饭堂 V11","names":["双面读卡器 001"],"reference":"models/xiyuan/README.md","authoring":"Xiyuan-v11.blend","code":"xy","sha256":"6fa1f657a4d3478ee8acb403abdd6cf99ed226193b0a258e72c16443405a273f","input":"93bf20c6be7ded052b6e812a17d06b8ce35a5ff15cb0e1259063e6ccc69dd0b9","image":"7f8e2b9927004ad521f45572.webp"},{"key":"hs-seat","label":"华山书椅","category":"家具","bytes":27936,"size":[0.4571,0.4131,0.814],"mount":"floor","triangles":620,"finish":"original","instances":1,"meshes":1,"materials":1,"source":"华山 12、13 栋学生宿舍","names":["HS17 12/1F/0 R2 Chair"],"reference":"content/packs/campus.hs17.json","authoring":"hs17","code":null,"view":{"turn":3.14159},"sha256":"fd273366d3c10d48c2b3b7401ad4616264cb4241e6395c033bda6a0d14529cc5","input":"d6780b1b1fb80223bd9b30718cef369e1c8c2583b333db331a400a6a0493b018","image":"d38b3ab47519e604af5cdc1e.webp"},{"key":"sc-chair","label":"思创园活动椅","category":"家具","bytes":43856,"size":[0.4525,0.505,0.881],"mount":"floor","triangles":656,"finish":"assembly","instances":2,"meshes":2,"materials":2,"source":"启林南 36 栋 · 生科院创想堂","names":["活动椅 1","活动椅 1"],"reference":"content/packs/campus.community.json","authoring":"sichuang36","code":null,"view":{"turn":3.14159},"sha256":"82fb3f2fc9b26757147fb1256584a27339364159ed0e09f8fe5e08fe18d9b479","input":"a5a173971bb1753effff070612528b229708a47159452b7bafd5f6046536222b","image":"a780f264da87a1af840a819b.webp"},{"key":"tai-cabinet","label":"泰九实木贴面组合柜","category":"家具","bytes":168968,"size":[0.7915,1.9756,1.577],"mount":"floor","triangles":7080,"finish":"original","instances":1,"meshes":1,"materials":2,"source":"泰山九栋 · R79","names":["泰九 · 01 · 实木贴面组合柜"],"reference":"content/packs/campus.dorm9.json","authoring":"dorm9","code":null,"sha256":"28a2a2be48238004c014873b50f6d3c811c3bc1f3d2e38fd7d50a2f5d9a37176","input":"d828ac8dcda1a907fc8958ce16bbab712ad0f613e6fbacba06f868b0a48b2912","image":"e5f9932135b44865e4ef222f.webp"},{"key":"xy-amber","label":"橙色连体桌","category":"餐区","bytes":463804,"size":[1.7183,1.272,0.7599],"mount":"floor","triangles":17308,"finish":"cycles-corner","instances":1,"meshes":1,"materials":10,"source":"西园饭堂 V11","names":["橙色连体桌 001"],"reference":"models/xiyuan/README.md","authoring":"Xiyuan-v11.blend","code":"xy","sha256":"cca127ae3f524d4366d1226342c02d4a58076f93d81e09ff89ded5ac1431dd9b","input":"93bf20c6be7ded052b6e812a17d06b8ce35a5ff15cb0e1259063e6ccc69dd0b9","image":"5e458d8d93018cb64407f118.webp"},{"key":"xy-tree-hero","label":"西园实拍乔木 02","category":"绿化","bytes":3925248,"size":[15.0628,14.5508,22.9018],"mount":"root","triangles":900172,"finish":"cycles-corner","instances":185,"meshes":7,"materials":6,"source":"西园 V11 建模输入","names":["场地·绿化·实拍乔木02"],"reference":"models/xiyuan/xiyuan_v11.py","authoring":"kit.blend","code":"seed","sha256":"d4dee6692d96755b7c1d8874a4c8d84f220cb206890c63ecb40428462971a253","input":"16949ac46b723402829c2e62774d277a8cbe5d3715dfe5d50f2392560b110405","image":"d6f2a134b924458538e667e2.webp","grove":{"key":"xy-tree-hero-grove","size":[15.16,14.841,23.094],"bytes":591644,"sha256":"1952691883e1b67dd1ec405b28be3b7cda254530005af9e4d9e8747dc4fe2170","triangles":7036,"materials":2,"instances":1,"meshes":1,"finish":"branch","draws":2,"image":"1bf64d7fbcf4664c8cbe3762.webp"}},{"key":"arena-long","label":"场边长凳","category":"场馆","bytes":6916,"size":[1.8,0.463,0.467],"mount":"floor","triangles":84,"finish":"original","instances":1,"meshes":1,"materials":2,"source":"南区 · 综合体育馆竞赛馆","names":["阵列 / bench.011"],"reference":"content/venues/arena.json","authoring":"arena","code":null,"sha256":"576b06c45993df9c85695e5da51cfe71aa2f13958d77e2d2cec467027b087b2d","input":"2f3e5f2857424aa239c78ee3c21b529ba3d7bcbd59b2555f13ec57faca103c9a","image":"cb8732b72c3de4d8357ab7d9.webp"},{"key":"arena-chair","label":"看台座椅","category":"场馆","bytes":3156,"size":[0.448,0.458,0.826],"mount":"floor","triangles":20,"finish":"original","instances":1,"meshes":1,"materials":1,"source":"南区 · 综合体育馆竞赛馆","names":["阵列 / seat.seat"],"reference":"content/venues/arena.json","authoring":"arena","code":null,"view":{"turn":3.14159},"sha256":"25209d46bb452fee70ccfbb39b68e15208c68f56fde668d36f9203f78c17ff2a","input":"2f3e5f2857424aa239c78ee3c21b529ba3d7bcbd59b2555f13ec57faca103c9a","image":"f59d8bbfabd4c00083e50a2f.webp"},{"key":"eastlab-mould","label":"东实模压椅","category":"家具","bytes":76652,"size":[0.5342,0.4595,0.811],"mount":"floor","triangles":2556,"finish":"original","instances":1,"meshes":1,"materials":2,"source":"东区实验楼 · TS-006","names":["423 · 第 01 席"],"reference":"content/packs/eastlab.json","authoring":"eastlab","code":null,"sha256":"181b6ff4c4773395645da0898ffa2fa65997586962211a42d2e36b3bf3e60aef","input":"691166d2421f93355c056e1486cab03186346dfc99afbb7b786cef9e89399196","image":"a7c25e4528a1be9c5131724c.webp"},{"key":"supermarket-steel","label":"泰山钢椅","category":"家具","bytes":39480,"size":[0.4491,0.5343,0.8404],"mount":"floor","triangles":2607,"finish":"original","instances":1,"meshes":1,"materials":1,"source":"西亚兴安 · 入口、内装和外摆","names":["泰山13 / 白色钢椅"],"reference":"content/packs/ts13.json","authoring":"ts13","code":null,"view":{"turn":3.14159},"sha256":"29fa44cc50c13080b3956f0ab9097f18899c2513879f1be36456088f42a84709","input":"b30335f303c47ae3f3717d5c2697a7812a7e40128635ce59667038b3c8e3c032","image":"48e200e217555f5c8e22ae57.webp"},{"key":"tai-door","label":"泰九门扇","category":"建筑","bytes":26344,"size":[0.9336,0.1515,2.105],"mount":"floor","triangles":472,"finish":"original","instances":1,"meshes":1,"materials":2,"source":"泰山九栋 · R79","names":["泰九 · 201 · 宿舍门"],"reference":"content/packs/campus.dorm9.json","authoring":"dorm9","code":null,"view":{"turn":3.14159},"sha256":"606c59bc6103d8a1fdad58ec64e0f0e699c3020e1b3465fbd19111c8b37108c9","input":"d828ac8dcda1a907fc8958ce16bbab712ad0f613e6fbacba06f868b0a48b2912","image":"db1bf01b2ee0892efe9c0290.webp"},{"key":"tai-pot","label":"泰九盆栽","category":"绿化","bytes":21716,"size":[0.2565,0.2036,0.3004],"mount":"floor","triangles":604,"finish":"original","instances":1,"meshes":1,"materials":1,"source":"泰山九栋 · R79","names":["泰九 · 花盆.004"],"reference":"content/packs/campus.dorm9.json","authoring":"dorm9","code":null,"sha256":"690f2202731fb55bfbc2b96d2c7d658a99b94b98b0f349209a74b2eedffa5ab3","input":"d828ac8dcda1a907fc8958ce16bbab712ad0f613e6fbacba06f868b0a48b2912","image":"60b58d94d0d8b84cdb9effa9.webp"},{"key":"qi-pot","label":"窗台绿萝","category":"绿化","bytes":75952,"size":[0.1826,0.2269,0.246],"mount":"floor","triangles":3288,"finish":"original","instances":1,"meshes":1,"materials":1,"source":"启林南 40 栋","names":["北 1 排 1 跨 窗台盆栽"],"reference":"content/packs/campus.qilin.json","authoring":"qilin40","code":null,"sha256":"e25c00f27cb471822470fe1292efec8ca6a886bec0ef9dc03fe8e4295f0fe6b0","input":"aad9469730755d58faf68ba9bf804a017c2a4a1772fb0d4b7e39a4b8609981d6","image":"9164ffdd2ca6fedbcd7add77.webp"},{"key":"qi-tube","label":"启林吸顶灯","category":"建筑","bytes":5312,"size":[0.1997,1.0224,0.1085],"mount":"ceiling","triangles":60,"finish":"original","instances":1,"meshes":1,"materials":1,"source":"启林南 40 栋","names":["北 1 排 1 跨 顶灯"],"reference":"content/packs/campus.qilin.json","authoring":"qilin40","code":null,"sha256":"e53d455ff4f631d358ef82aeee425c5df8977f722d12adb2de2629ce709229e0","input":"aad9469730755d58faf68ba9bf804a017c2a4a1772fb0d4b7e39a4b8609981d6","image":"660b48554b9a2171656726a7.webp"},{"key":"qi-chair","label":"启林木椅","category":"家具","bytes":119688,"size":[0.4744,0.4353,0.8369],"mount":"floor","triangles":4900,"finish":"original","instances":1,"meshes":1,"materials":1,"source":"启林南 40 栋","names":["木椅"],"reference":"content/packs/campus.qilin.json","authoring":"qilin40","code":null,"sha256":"222011000ff75c51f5d8c6a0aaf637ef3808c88fa2c46f8883558bd0002af53c","input":"aad9469730755d58faf68ba9bf804a017c2a4a1772fb0d4b7e39a4b8609981d6","image":"ec57155f854085668de1fc8d.webp"},{"key":"tai-bench","label":"泰九等候长凳","category":"家具","bytes":42812,"size":[0.502,1.9248,0.481],"mount":"floor","triangles":1944,"finish":"original","instances":1,"meshes":1,"materials":2,"source":"泰山九栋 · R79","names":["泰九 · 等候长凳"],"reference":"content/packs/campus.dorm9.json","authoring":"dorm9","code":null,"sha256":"a35c35331e849a802aacf2ef28e370593f13439456bc0a2df2d7f5bfea3ee2f8","input":"d828ac8dcda1a907fc8958ce16bbab712ad0f613e6fbacba06f868b0a48b2912","image":"7e10ec15de365a0ec27bd354.webp"},{"key":"xy-fern","label":"环形树池地被","category":"绿化","bytes":79888,"size":[1.1381,1.1413,0.146],"mount":"floor","triangles":2112,"finish":"cycles-corner","instances":1,"meshes":1,"materials":4,"source":"西园饭堂 V11","names":["树池地被 001"],"reference":"models/xiyuan/README.md","authoring":"Xiyuan-v11.blend","code":"xy","sha256":"e439db437a84f66e28506add1ff22c730139c3db733399883ece94653fd07c1a","input":"93bf20c6be7ded052b6e812a17d06b8ce35a5ff15cb0e1259063e6ccc69dd0b9","image":"053634924948f8e077cb9b07.webp"},{"key":"xy-carved","label":"圆桌雕花椅","category":"餐区","bytes":129480,"size":[0.4478,0.454,0.984],"mount":"floor","triangles":3752,"finish":"cycles-corner","instances":1,"meshes":1,"materials":4,"source":"西园饭堂 V11","names":["圆桌雕花椅 001"],"reference":"models/xiyuan/README.md","authoring":"Xiyuan-v11.blend","code":"xy","sha256":"95983a78d88ab0a591d03d807e843ef31f08a94a28ac6ae7a4c128e26d908fe8","input":"93bf20c6be7ded052b6e812a17d06b8ce35a5ff15cb0e1259063e6ccc69dd0b9","image":"523a69ad2dbf5c8d946871d2.webp"},{"key":"xy-unit","label":"分体机外机","category":"建筑","bytes":1372288,"size":[0.9597,0.6242,0.8625],"mount":"floor","triangles":21375,"finish":"cycles-corner","instances":1,"meshes":1,"materials":10,"source":"西园饭堂 V11","names":["空调外机 001"],"reference":"models/xiyuan/README.md","authoring":"Xiyuan-v11.blend","code":"xy","view":{"turn":3.14159},"sha256":"3c6d013f2c5ebd38db4ed1fb7e466f238d94bb335643a53cc2871afd8c30199b","input":"93bf20c6be7ded052b6e812a17d06b8ce35a5ff15cb0e1259063e6ccc69dd0b9","image":"75c873c810537e46a7f58a9e.webp"},{"key":"xy-steel","label":"金属排椅餐桌","category":"餐区","bytes":543000,"size":[1.624,1.337,0.849],"mount":"floor","triangles":16300,"finish":"cycles-corner","instances":1,"meshes":1,"materials":11,"source":"西园饭堂 V11","names":["排桌与金属椅 001"],"reference":"models/xiyuan/README.md","authoring":"Xiyuan-v11.blend","code":"xy","sha256":"004e515fda1c78b0d683b61f746d46c5e13420a6d3ee4f124ffa9377a44266e5","input":"93bf20c6be7ded052b6e812a17d06b8ce35a5ff15cb0e1259063e6ccc69dd0b9","image":"29793386d4ceb95b1e73d721.webp"},{"key":"xy-cushion","label":"高窗拉扣软座","category":"餐区","bytes":959428,"size":[1.278,2.164,1.084],"mount":"floor","triangles":26136,"finish":"cycles-corner","instances":1,"meshes":1,"materials":12,"source":"西园饭堂 V11","names":["高窗拉扣软座 001"],"reference":"models/xiyuan/README.md","authoring":"Xiyuan-v11.blend","code":"xy","sha256":"325856d63cae901a6ed0954530a21ed7b65c46e302f48f4451dffce278f243b7","input":"93bf20c6be7ded052b6e812a17d06b8ce35a5ff15cb0e1259063e6ccc69dd0b9","image":"1d15b57a3f17d8826296e63c.webp"},{"key":"js-palm","label":"教三散尾葵","category":"绿化","bytes":1317892,"size":[3.0443,3.0334,7.4824],"mount":"floor","triangles":15280,"finish":"cycles-corner","instances":1,"meshes":1,"materials":5,"source":"第三教学楼 V16","names":["场地_场地_散尾葵"],"reference":"engine/content/campus/CREDITS.md","authoring":"jiaosan3-v16.blend","code":"js","sha256":"f09dc6a625bdbc229bc0b0be74abf0f9cecd6b2b2b33766a547b7663f064a507","input":"c80ae13c308fda97f22b6d7c78f08b65cb4ff07da3c74cc6a4ee168eedca268c","image":"358074fc6e84add75d7cee43.webp"},{"key":"js-tree","label":"教三乔木","category":"绿化","bytes":3067900,"size":[3.1204,3.2872,20.4186],"mount":"floor","triangles":35684,"finish":"cycles-corner","instances":1,"meshes":1,"materials":5,"source":"第三教学楼 V16","names":["场地_场地_乔木"],"reference":"engine/content/campus/CREDITS.md","authoring":"jiaosan3-v16.blend","code":"js","sha256":"a3ef633332b5db1dab121ac7ccd4953c06e213136446910fec8f91018898b808","input":"c80ae13c308fda97f22b6d7c78f08b65cb4ff07da3c74cc6a4ee168eedca268c","image":"9670f727af6e5463cd971d10.webp"},{"key":"xy-tree","label":"西园乔木 74","category":"绿化","bytes":3713092,"size":[6.7169,7.3267,13.5685],"mount":"root","triangles":587560,"finish":"cycles-corner","instances":121,"meshes":7,"materials":6,"source":"西园 V11 建模输入","names":["场地·绿化·乔木74"],"reference":"models/xiyuan/xiyuan_v11.py","authoring":"kit.blend","code":"seed","sha256":"edda6d1b668a14283f28ba67182f4b1922472ccebc0974b936297f42ec925322","input":"16949ac46b723402829c2e62774d277a8cbe5d3715dfe5d50f2392560b110405","image":"19c8be1b438b967b4cd01234.webp","grove":{"key":"xy-tree-grove","size":[7.13,7.837,13.658],"bytes":476160,"sha256":"f240801101cbb6813e06c530a91c45df38512c2e6c1f6674f71b07db890368e5","triangles":5080,"materials":2,"instances":1,"meshes":1,"finish":"branch","draws":2,"image":"3988c633b2445270aa5cd408.webp"}},{"key":"hs-door","label":"华山阳台门","category":"建筑","bytes":68496,"size":[0.885,0.1779,2.02],"mount":"floor","triangles":996,"finish":"cycles-corner","instances":1,"meshes":1,"materials":7,"source":"华山 12、13 栋与内院","names":["HS_12栋_1F_阳台门与洗手台_阳台单扇门"],"reference":"src/districts/huashan/dorm_12_13/README.md","authoring":"huashan-12-13.blend","code":"hs","sha256":"cee2fbfebb8ef0103dec1b980efd48ba76f2b11dd97a094060c02d5aa123b358","input":"eaa30e38edc84033d4973d935206769ae486d1e2f47e62f4f3698c48b218fa7d","image":"6294220a227aed0383869b8f.webp"},{"key":"hs-wash","label":"阳台洗衣台组","category":"家具","bytes":1484820,"size":[1.198,2.039,3.596],"mount":"floor","triangles":22750,"finish":"cycles-corner","instances":2,"meshes":2,"materials":28,"source":"华山 12、13 栋与内院","names":["HS_12栋_1F_阳台门与洗手台_洗衣机与软管_长","HS_12栋_1F_阳台门与洗手台_悬空瓷砖洗台_长_首层.001"],"reference":"src/districts/huashan/dorm_12_13/README.md","authoring":"huashan-12-13.blend","code":"hs","sha256":"afeaf3b627777d2554f4dd6fddbef59cf0d73cee3a696ed4689fea51d03c3f24","input":"eaa30e38edc84033d4973d935206769ae486d1e2f47e62f4f3698c48b218fa7d","image":"03e0d4c2748b4b7a2ed5c25f.webp"}],"web":true}
+const $=s=>document.querySelector(s)
+const number=new Intl.NumberFormat('zh-CN')
+const bytes=n=>n<1048576?Math.ceil(n/1024)+' KB':(n/1048576).toFixed(1)+' MB'
+const mount={floor:'底面中心',root:'原树根',ceiling:'顶面中心'}
+const tips={
+  'xy-tree':'保留原作枝叶实例，适合建模和近景。远景先制作低面数版本。',
+  'xy-tree-hero':'保留原作枝叶实例，适合建模和近景。远景先制作低面数版本。',
+  'hs-wash':'靠墙安装。镜面、管线与洗衣机按同一户的原始位置成组。',
+  'xy-unit':'外机包含支架及管线。安装时以支架背面贴墙，底面用于对高。',
+  'sc-chair':'座面和支架来自两个部件，摆放时保留整组。',
+  'qi-tube':'使用顶面中心贴合天花。照明在新场景内单独布置。'
+}
+const item=$('#item'),manual=$('#manual'),search=$('#search'),sort=$('#sort'),camera=$('#camera')
+const make=(host,tag,value,cls)=>{
+  const e=document.createElement(tag)
+  if(value!=null)e.textContent=value
+  if(cls)e.className=cls
+  host.append(e)
+  return e
+}
+let group='全部',current=null,serial=0
+const groups=[group,...[...new Set(items.map(r=>r.category))].sort((a,b)=>a.localeCompare(b,'zh-CN'))]
+const buttons=groups.map(label=>{
+  const b=make($('#categories'),'button',label)
+  make(b,'span',items.filter(v=>label==='全部'||v.category===label).length)
+  b.onclick=()=>{group=label;display()}
+  return b
+})
+function display(){
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(group===groups[i])))
+  const terms=search.value.trim().toLowerCase().split(/\s+/)
+  const visible=items.filter(r=>{
+    if(group!=='全部'&&r.category!==group)return false
+    const text=[r.source,r.key,r.label,r.category,r.authoring,r.grove?r.grove.key+' 轻量 成排种植 远景':'',...r.names].join(' ').toLowerCase()
+    return terms.every(q=>text.includes(q))
+  })
+  if(sort.value==='faces')visible.sort((a,b)=>a.triangles-b.triangles)
+  if(sort.value==='size')visible.sort((a,b)=>a.bytes-b.bytes)
+  if(sort.value==='height')visible.sort((a,b)=>a.size[2]-b.size[2])
+  const grid=$('#grid')
+  grid.replaceChildren()
+  $('#empty').hidden=visible.length>0
+  $('#query').textContent=[group,search.value.trim()].filter(Boolean).join(' · ')
+  $('#total').textContent=visible.length===items.length?'共 '+items.length+' 件':visible.length+' / '+items.length+' 件'
+  for(const r of visible){
+    const tile=make(grid,'button',null,'tile')
+    tile.dataset.key=r.key
+    tile.setAttribute('aria-haspopup','dialog')
+    const shot=make(tile,'img')
+    shot.loading='lazy';shot.alt='';shot.src=r.image
+    shot.onerror=()=>{shot.alt='预览未载入，重新打开图册可重试'}
+    make(tile,'b',r.label)
+    const meta=make(tile,'span',null,'meta')
+    make(meta,'span',r.source.replace('南区 · 综合体育馆竞赛馆','南区体育馆').replace(/ · .*/,'').replace(/ V\d+$/,''))
+    make(meta,'span',r.grove?'含轻量版':number.format(r.triangles)+' 面')
+    tile.onclick=()=>openPart(r)
+  }
+}
+function save(body,name,type){
+  const url=URL.createObjectURL(new Blob([body],{type}))
+  const link=document.createElement('a')
+  link.download=name;link.href=url;link.click()
+  setTimeout(()=>URL.revokeObjectURL(url),8000)
+}
+async function model(r){
+  const bin=Uint8Array.from(atob(document.getElementById('part-'+r.key).textContent),c=>c.charCodeAt(0))
+  const data=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+  if(data.byteLength!==r.bytes)throw Error('GLB size changed')
+  return data
+}
+function control(label,fn,primary=false){
+  const b=make($('.buttons'),'button',label,primary?'solid':'lineButton')
+  b.onclick=fn
+}
+function notice(t){$('#state').textContent=t}
+function exitView(){
+  serial++
+  window.componentViewer?.close()
+  $('.stage canvas')?.remove()
+  $('#photo').hidden=false
+  $('#look').hidden=web
+  camera.hidden=true
+}
+function openPart(base,light=!!base.grove){
+  const r=light?{...base,...base.grove}:base
+  const swap=item.open&&!!$('.stage canvas')
+  const level=$('#level')
+  level.hidden=!base.grove
+  const options=Array.from(level.querySelectorAll('button'))
+  options.forEach((b,i)=>{
+    b.setAttribute('aria-pressed',String(i===Number(light)))
+    b.onclick=()=>{if(i!==Number(light))openPart(base,!!i)}
+  })
+  current=r;notice('')
+  exitView()
+  $('#name').textContent=r.label
+  $('#id').textContent=r.key
+  $('#trail').textContent=r.category+'　/　'+r.source
+  $('#photo').alt=r.label+'的三维效果图'
+  $('#photo').src=r.image
+  $('.facts').replaceChildren()
+  $('.data').replaceChildren()
+  r.size.forEach((v,i)=>{
+    const box=make($('.facts'),'div')
+    make(box,'dt',['宽 X','深 Y','高 Z'][i]+' · 米')
+    make(box,'dd',v.toFixed(3))
+  })
+  const finish={branch:'保留树干与主枝，细枝烘焙成贴图','cycles-corner':'原材质烘焙为顶点色',original:'保留原 GLB 材质',assembly:'原部件组合导出'}
+  for(const [label,value] of [['基点',mount[r.mount]],['模型',number.format(r.triangles)+' 个三角面 · '+r.materials+' 种材质'],
+    ['组合',light?'单株 · '+r.draws+' 次绘制':r.instances+' 个实例 · '+r.meshes+' 份网格'],['表面',finish[r.finish]]]){
+    make($('.data'),'dt',label);make($('.data'),'dd',value)
+  }
+  const hint=base.grove?(light?'原树根位置不变。尺寸包含透明枝片边界，碰撞请沿树干设置。':'保留原作枝叶实例，适合近景和修改。成排种植可切到轻量版。'):tips[r.key]
+  $('#marker').hidden=!hint
+  $('#marker').textContent=hint??''
+  const origin=$('#origin')
+  origin.replaceChildren()
+  $('details').open=false
+  make(origin,'p',r.authoring+'　/　'+r.names.join('、'),'note')
+  make(origin,'p',r.reference,'note')
+  make(origin,'p','原件 SHA-256','note')
+  make(origin,'code',r.input)
+  const command=light?'python3 scripts/inspection/library/tree_parts.py 五山校园构件 乔木轻量件':
+    'node --import tsx scripts/inspection/library/components.ts local/选件-'+r.key+' '+r.key
+  make(origin,'p','在含有此配方的源码版本中进入 engine 目录，生成独立选件目录。若已存在同名目录，请修改输出名。','note')
+  make(origin,'code',command)
+  if(light)make(origin,'p','这组轻量件需要已核验的西园乔木两份原件和构件清单。','note')
+  else if(r.code)make(origin,'p','这件需要另备 '+r.authoring+'，烘焙时使用参数 --source '+r.code+'=原件路径。','note')
+  make(origin,'p','GLB SHA-256','note')
+  make(origin,'code',r.sha256)
+  $('.buttons').replaceChildren()
+  if(web){
+    control('复制选件命令',async()=>{
+      $('details').open=true
+      try{await navigator.clipboard.writeText(command);notice('已复制选件命令')}
+      catch{notice('复制未成功。展开下方来源，选中命令手动复制。')}
+    },true)
+    control('保存构件记录',()=>save(JSON.stringify(r,null,2),r.key+'.json','application/json'))
+  }else{
+    control('下载 GLB · '+bytes(r.bytes),async()=>{
+      try{save(await model(r),r.key+'.glb','model/gltf-binary')}
+      catch{notice('模型未解压。请从配套构件包取出 '+r.key+'.glb。')}
+    },true)
+    control('保存来源记录',()=>save(document.getElementById('source-'+r.key).textContent,r.key+'.json','application/json'))
+  }
+  if(!item.open){item.showModal();item.scrollTop=0}
+  if(swap&&!web)$('#look').click()
+}
+$('#look').onclick=async()=>{
+  const token=++serial
+  const r=current
+  $('#look').hidden=true
+  notice('正在加载 '+r.label)
+  try{
+    const data=await model(r)
+    if(token!==serial)return
+    const canvas=make($('.figure'),'canvas')
+    canvas.setAttribute('aria-label',r.label+'三维预览。使用下方按钮转动和缩放。')
+    canvas.setAttribute('role','img')
+    $('#photo').hidden=true
+    await window.componentViewer.open(canvas,data,r.view)
+    if(token!==serial)return
+    camera.hidden=false
+    if(!$('#level').contains(document.activeElement))camera.querySelector('button').focus({preventScroll:true})
+    notice('')
+  }catch{
+    if(token!==serial)return
+    exitView()
+    notice('三维预览未能打开。可下载 GLB，用 Blender 查看。')
+  }
+}
+for(const [key,title,path] of [
+  ['left','向左转','M10 6 4 12l6 6M4 12h16'],['right','向右转','m14 6 6 6-6 6M20 12H4'],
+  ['up','从上方看','m6 10 6-6 6 6M12 4v16'],['down','从下方看','m6 14 6 6 6-6M12 20V4'],
+  ['out','缩小','M5 12h14'],['in','放大','M5 12h14M12 5v14'],
+  ['reset','还原视角','M3 4v6h6M3 10a9 9 0 1 1 2 8']]){
+  const b=make(camera,'button')
+  b.setAttribute('aria-label',title)
+  b.title=title
+  b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'
+  b.onclick=()=>window.componentViewer.action(key)
+}
+manual.querySelector('.row button').onclick=()=>manual.close()
+item.querySelector('.row button').onclick=()=>item.close()
+item.onclose=()=>{exitView();current=null}
+$('#steps').textContent=web?'选择构件后复制选件命令。使用对应版本的代码和原件生成可编辑集合。本页仅提供预览与来源记录。':
+'选择构件后可直接下载 GLB。要保留可编辑材质，将配套的构件包解压到新文件夹，在 Blender 的偏好设置中把该文件夹添加为资产库，再从资产浏览器拖入集合。'
+$('#guide').onclick=()=>manual.showModal()
+search.oninput=sort.onchange=display
+$('#clear').onclick=()=>{search.value='';group='全部';display();search.focus()}
+display()
+</script>
+</html>

@@ -1,20 +1,20 @@
 {
   "schema": 1,
   "map": "campus",
-  "version": "9686a99f85bbb4f5dd57e2e5dc2be011b68b4f1c23f5243f3d58bcd9d177ac9e",
+  "version": "e03d082d597761b3690b0662721bfd7e440f921f20bb54081a5b914f90b0f538",
   "counts": {
     "model": 72,
     "tree": 5,
     "cover": 6,
     "finish": 11,
     "apron": 8,
-    "road": 4,
+    "road": 7,
     "atlas": 31,
     "flight": 48
   },
   "issues": [],
   "files": 278,
-  "bytes": 303342840,
+  "bytes": 303348484,
   "rows": [
     {
       "kind": "model",
@@ -2298,14 +2298,14 @@
         {
           "path": "public/models/hsporch.glb.gz",
           "id": "art.790c41c67d3f421567e97498",
-          "bytes": 676044,
-          "sha256": "439b3df5776418f5fa6bbbf34c8324463f8fa92b327d99957095f819298d5b40"
+          "bytes": 676983,
+          "sha256": "daf3ac20abf68d31f87a9a4b2c69dba20786a1d46712b7cdcbd5043e69a701da"
         },
         {
           "id": "art.e961eae499b20b3264a48eed",
           "path": "content/authoring/huashan/huashan-porch.json.gz",
-          "sha256": "973b757ef6c1edd8efdb3d413540528dfd7937d03ede7ba4b0905410de1e9445",
-          "bytes": 842
+          "sha256": "624fe187a0ae3996cbd73e286905aa7292147a4b92aeb33fd950292b5960bad0",
+          "bytes": 843
         }
       ],
       "detail": {
@@ -2326,12 +2326,12 @@
             "source": "Qiongkura · scau-four-seasons / ec95852 + 9825629",
             "sha256": "eaa12ab22d92ea74579fddf43b5aff7ce6166bbd4e62bbce6c73a1dbf59ce3dc",
             "status": "installed",
-            "model": "439b3df5776418f5fa6bbbf34c8324463f8fa92b327d99957095f819298d5b40",
+            "model": "daf3ac20abf68d31f87a9a4b2c69dba20786a1d46712b7cdcbd5043e69a701da",
             "file": {
               "id": "art.e961eae499b20b3264a48eed",
               "path": "content/authoring/huashan/huashan-porch.json.gz",
-              "sha256": "973b757ef6c1edd8efdb3d413540528dfd7937d03ede7ba4b0905410de1e9445",
-              "bytes": 842
+              "sha256": "624fe187a0ae3996cbd73e286905aa7292147a4b92aeb33fd950292b5960bad0",
+              "bytes": 843
             }
           }
         ],
@@ -2379,14 +2379,14 @@
         {
           "path": "public/models/hsbank.glb.gz",
           "id": "art.6cd6516063d9ba946a746d2e",
-          "bytes": 434244,
-          "sha256": "1ef20cce219703983119774f042e608946bf9d0ffa0f40ee1a0ce282691e5cc4"
+          "bytes": 437223,
+          "sha256": "3e0fd706c61626f3b4a40a4d2afd5d12cc9859cc30a7e77a7b1b421740db6e15"
         },
         {
           "id": "art.832bd54d149a1f10c8bea379",
           "path": "content/authoring/huashan/huashan-bank.json.gz",
-          "sha256": "5c9cb7a929944532e789bb6c28b1bef3293db1854ee55d2a62df456281086034",
-          "bytes": 683
+          "sha256": "0377f134e6fab2dfcaeeb9db55a349f0af5c7900f66dfb2a36139862b506544c",
+          "bytes": 682
         }
       ],
       "detail": {
@@ -2406,12 +2406,12 @@
             "source": "Qiongkura · scau-four-seasons / ec95852",
             "sha256": "d48170bd503da23fb4a3d0250c6792c480e902926fd299f2c32170c0c8616399",
             "status": "installed",
-            "model": "1ef20cce219703983119774f042e608946bf9d0ffa0f40ee1a0ce282691e5cc4",
+            "model": "3e0fd706c61626f3b4a40a4d2afd5d12cc9859cc30a7e77a7b1b421740db6e15",
             "file": {
               "id": "art.832bd54d149a1f10c8bea379",
               "path": "content/authoring/huashan/huashan-bank.json.gz",
-              "sha256": "5c9cb7a929944532e789bb6c28b1bef3293db1854ee55d2a62df456281086034",
-              "bytes": 683
+              "sha256": "0377f134e6fab2dfcaeeb9db55a349f0af5c7900f66dfb2a36139862b506544c",
+              "bytes": 682
             }
           }
         ],
@@ -2540,14 +2540,14 @@
         {
           "path": "public/models/hslane.glb.gz",
           "id": "art.8c621732819b74ac323c6d5c",
-          "bytes": 1284758,
-          "sha256": "398a97484ce85b5abb5206c8fd29970e6d480015eb6749c114e30666321a10d2"
+          "bytes": 1284698,
+          "sha256": "a141d93c87bae8114022936ef8b1aa507718b1f1e700e6c929446992fc937c6d"
         },
         {
           "id": "art.10cd29462a8188d73ed575bd",
           "path": "content/authoring/huashan/huashan-lane.json.gz",
-          "sha256": "e1b21f3e5b1cb87eeb88b4816cf3858cec89ed7a77d05d2d224af9ddf10771c4",
-          "bytes": 1006
+          "sha256": "adbf1a3d664daa8e8edb94ea36db1171675431c7af802027f718e5d49194cc84",
+          "bytes": 1004
         }
       ],
       "detail": {
@@ -2569,12 +2569,12 @@
             "source": "Qiongkura · scau-four-seasons / ec95852 + 9825629",
             "sha256": "eaa12ab22d92ea74579fddf43b5aff7ce6166bbd4e62bbce6c73a1dbf59ce3dc",
             "status": "installed",
-            "model": "398a97484ce85b5abb5206c8fd29970e6d480015eb6749c114e30666321a10d2",
+            "model": "a141d93c87bae8114022936ef8b1aa507718b1f1e700e6c929446992fc937c6d",
             "file": {
               "id": "art.10cd29462a8188d73ed575bd",
               "path": "content/authoring/huashan/huashan-lane.json.gz",
-              "sha256": "e1b21f3e5b1cb87eeb88b4816cf3858cec89ed7a77d05d2d224af9ddf10771c4",
-              "bytes": 1006
+              "sha256": "adbf1a3d664daa8e8edb94ea36db1171675431c7af802027f718e5d49194cc84",
+              "bytes": 1004
             }
           }
         ],
@@ -7531,8 +7531,8 @@
         "way": "613986273.0",
         "layers": {
           "campus/roadbed.bin.gz": "054769467cbf11aeacfd926957ab39527d8901c1be2e59c7a0bca5dc02ce7391",
-          "campus/hsreal.bin.gz": "b4bb954d0d15eb6e031ac8a21d420530a4beab3c617bbf49733733cc209b5c3a",
-          "campus/sitefit.bin.gz": "685ff6aee50d3fa39c74500f88543ded5401e7bba9e3a0f71825beb079c2adc7"
+          "campus/hsreal.bin.gz": "abdd31ccb98dd37a029be4f46e30a0185df39ba5bebaac88c83d55d7e918571e",
+          "campus/sitefit.bin.gz": "3d686d214e22c00fc49fa9bf5258d1717c67d8b0d3b4b205083542d1dba3ba0a"
         },
         "definition": "src/view/roadSurfaces.json",
         "resources": [
@@ -7543,6 +7543,35 @@
         "pages": [
           "181bf4c80ada1e4e",
           "dc6b79a77f550a83"
+        ]
+      }
+    },
+    {
+      "id": "road.pool-walk",
+      "kind": "road",
+      "name": "693341422.0",
+      "hosts": [],
+      "assets": [],
+      "uses": [],
+      "files": [],
+      "detail": {
+        "way": "693341422.0",
+        "layers": {
+          "campus/roadbed.bin.gz": "054769467cbf11aeacfd926957ab39527d8901c1be2e59c7a0bca5dc02ce7391",
+          "campus/hsreal.bin.gz": "abdd31ccb98dd37a029be4f46e30a0185df39ba5bebaac88c83d55d7e918571e",
+          "campus/sitefit.bin.gz": "3d686d214e22c00fc49fa9bf5258d1717c67d8b0d3b4b205083542d1dba3ba0a"
+        },
+        "definition": "src/view/roadSurfaces.json",
+        "resources": [
+          "path.stone"
+        ],
+        "fragments": 8,
+        "recipe": "scripts/inspection/sitefit/project_roads.py",
+        "pages": [
+          "2950f329a51f6197",
+          "47e72438f3984a44",
+          "63a978b7546dacd5",
+          "b0295ee984dfe8dd"
         ]
       }
     },
@@ -7566,7 +7595,7 @@
         "way": "1052608578.0",
         "layers": {
           "campus/roadbed.bin.gz": "054769467cbf11aeacfd926957ab39527d8901c1be2e59c7a0bca5dc02ce7391",
-          "campus/sitefit.bin.gz": "685ff6aee50d3fa39c74500f88543ded5401e7bba9e3a0f71825beb079c2adc7"
+          "campus/sitefit.bin.gz": "3d686d214e22c00fc49fa9bf5258d1717c67d8b0d3b4b205083542d1dba3ba0a"
         },
         "definition": "src/view/roadSurfaces.json",
         "resources": [
@@ -7581,6 +7610,95 @@
           "72f55a4b2a058613",
           "3837698546d6f720",
           "146cefcf1c8507f7"
+        ]
+      }
+    },
+    {
+      "id": "road.xinghu-north",
+      "kind": "road",
+      "name": "星湖桥 · 北岸步道与沿湖路",
+      "hosts": [
+        "district.hsroads.bank",
+        "district.hsroads.lake",
+        "district.hsroads.arch"
+      ],
+      "assets": [
+        "hsbank",
+        "hslake",
+        "hsarch"
+      ],
+      "uses": [
+        {
+          "id": "district.hsroads.bank",
+          "count": 1,
+          "unit": "connection"
+        },
+        {
+          "id": "district.hsroads.lake",
+          "count": 1,
+          "unit": "connection"
+        },
+        {
+          "id": "district.hsroads.arch",
+          "count": 1,
+          "unit": "connection"
+        }
+      ],
+      "files": [],
+      "detail": {
+        "way": "613986274.0",
+        "layers": {
+          "campus/roadbed.bin.gz": "054769467cbf11aeacfd926957ab39527d8901c1be2e59c7a0bca5dc02ce7391",
+          "campus/hsreal.bin.gz": "abdd31ccb98dd37a029be4f46e30a0185df39ba5bebaac88c83d55d7e918571e",
+          "campus/sitefit.bin.gz": "3d686d214e22c00fc49fa9bf5258d1717c67d8b0d3b4b205083542d1dba3ba0a"
+        },
+        "definition": "src/view/roadSurfaces.json",
+        "resources": [],
+        "fragments": 1,
+        "recipe": "scripts/inspection/sitefit/xinghu_shoulders.py",
+        "pages": [
+          "b3405fd77b75ca5d"
+        ]
+      }
+    },
+    {
+      "id": "road.xinghu-south",
+      "kind": "road",
+      "name": "星湖桥 · 南岸步道与沿湖路",
+      "hosts": [
+        "district.hsroads.lake",
+        "district.hsroads.arch"
+      ],
+      "assets": [
+        "hslake",
+        "hsarch"
+      ],
+      "uses": [
+        {
+          "id": "district.hsroads.lake",
+          "count": 1,
+          "unit": "connection"
+        },
+        {
+          "id": "district.hsroads.arch",
+          "count": 1,
+          "unit": "connection"
+        }
+      ],
+      "files": [],
+      "detail": {
+        "way": "613986272.0",
+        "layers": {
+          "campus/roadbed.bin.gz": "054769467cbf11aeacfd926957ab39527d8901c1be2e59c7a0bca5dc02ce7391",
+          "campus/hsreal.bin.gz": "abdd31ccb98dd37a029be4f46e30a0185df39ba5bebaac88c83d55d7e918571e",
+          "campus/sitefit.bin.gz": "3d686d214e22c00fc49fa9bf5258d1717c67d8b0d3b4b205083542d1dba3ba0a"
+        },
+        "definition": "src/view/roadSurfaces.json",
+        "resources": [],
+        "fragments": 1,
+        "recipe": "scripts/inspection/sitefit/xinghu_shoulders.py",
+        "pages": [
+          "b3405fd77b75ca5d"
         ]
       }
     },
@@ -8848,6 +8966,7 @@
         "apron.hsarch37",
         "apron.hsmech",
         "road.lake",
+        "road.pool-walk",
         "road.qnsouth",
         "district.qilin37",
         "district.hsroads.yard",
@@ -8894,6 +9013,11 @@
           "unit": "faces"
         },
         {
+          "id": "road.pool-walk",
+          "count": 67,
+          "unit": "faces"
+        },
+        {
           "id": "road.qnsouth",
           "count": 745,
           "unit": "faces"
@@ -8919,6 +9043,7 @@
           "建筑系 37 号楼雨棚至园路",
           "机械工程楼北侧门前沿墙步道",
           "西园湖侧 · 台阶弯道",
+          "693341422.0",
           "教五组团 · 服务路",
           "启林南 37 栋",
           "华山 14 至 16 栋",
@@ -10171,8 +10296,8 @@
         {
           "path": "public/campus/hsreal.bin.gz",
           "id": "art.f13b03385dedcde9ba187303",
-          "bytes": 917947,
-          "sha256": "b4bb954d0d15eb6e031ac8a21d420530a4beab3c617bbf49733733cc209b5c3a"
+          "bytes": 918253,
+          "sha256": "abdd31ccb98dd37a029be4f46e30a0185df39ba5bebaac88c83d55d7e918571e"
         }
       ]
     },
@@ -10205,8 +10330,8 @@
         {
           "path": "public/campus/sitefit.bin.gz",
           "id": "art.c183c5b1c202500603f6e3eb",
-          "bytes": 717140,
-          "sha256": "685ff6aee50d3fa39c74500f88543ded5401e7bba9e3a0f71825beb079c2adc7"
+          "bytes": 716589,
+          "sha256": "3d686d214e22c00fc49fa9bf5258d1717c67d8b0d3b4b205083542d1dba3ba0a"
         }
       ]
     },
@@ -10323,8 +10448,8 @@
         {
           "path": "public/campus/overflight.bin.gz",
           "id": "art.efa210afdcf9681aac71d2bf",
-          "bytes": 2845406,
-          "sha256": "51eec93fc4a6ffe05111347065c32cab705a79796e0a8e65ae820e641a9250f2"
+          "bytes": 2845205,
+          "sha256": "b1e09ecfcc35d2017f19d990f4dd75792a01079e5659282e3a5c9e5df92af1fa"
         }
       ],
       "detail": {
@@ -10529,8 +10654,8 @@
         {
           "path": "public/campus/flight/sector--1252--564.bin.gz",
           "id": "art.f8a4611368fb6ee5b21a2aa9",
-          "bytes": 913597,
-          "sha256": "c6666d397b18b34f56fb7431961e5f4ad43680529916af2bb9022ca4bc218cfa"
+          "bytes": 913621,
+          "sha256": "2cc0658c7a9aba68e6dc151bfceecdcd9d0d442e411777eb7565ce82286a9758"
         }
       ],
       "uses": [
@@ -11956,8 +12081,8 @@
         {
           "path": "public/campus/flight/sector--1508--392.bin.gz",
           "id": "art.60b81d7ed9d4ed87a7868b13",
-          "bytes": 725088,
-          "sha256": "b777a22931ee7c3fe31b39a0e8bcdc016a8b37e4b904e635770b258889c0f7df"
+          "bytes": 726783,
+          "sha256": "5bb6d90161c253255bd4e92dda807bf1222af9be7afd9115c248c17b765551c1"
         }
       ],
       "uses": [
@@ -12060,8 +12185,8 @@
         {
           "path": "public/campus/flight/sector--1100--424.bin.gz",
           "id": "art.f65db9e8acd94e4b9a6a2177",
-          "bytes": 810990,
-          "sha256": "da8d4cea37916f680970a6c82d18311ce15972eb43078c8fa9f6b4d85e6693e3"
+          "bytes": 810696,
+          "sha256": "6b6ffdc4f5cc739c6f490a573a752448455f5114a977dd4cecbe13bcb359ee70"
         }
       ],
       "uses": [
@@ -12158,8 +12283,8 @@
         {
           "path": "public/campus/flight/sector--1332--532.bin.gz",
           "id": "art.8e1a8bdec8cb2b71bf9761fe",
-          "bytes": 504842,
-          "sha256": "644411f055fa1e5d5d82b863af66a8332c3ebcf5bde53cf73973eabe8dff6b1f"
+          "bytes": 505945,
+          "sha256": "87d4bfada20468d92c88e39c9e9678b9477267064ee46a2e69164fa43dd1dba6"
         }
       ],
       "uses": [
@@ -12723,8 +12848,8 @@
         {
           "path": "public/campus/flight/sector--1472--240.bin.gz",
           "id": "art.a773e230377363f8d4cd0939",
-          "bytes": 340088,
-          "sha256": "8137a0c2402f8753f611b7798c22290f0f29f97d529a0442567db10cac3a99a0"
+          "bytes": 339794,
+          "sha256": "541c16007496189fccffd022ee5d605ddf25dbd99f85d571c6b179b9533f67d4"
         }
       ],
       "uses": [
