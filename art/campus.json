@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "map": "campus",
-  "version": "e03d082d597761b3690b0662721bfd7e440f921f20bb54081a5b914f90b0f538",
+  "version": "04b19410bc1ebcfabdef6a781f8573986ef07a72d5bca77e11562e2e66610516",
   "counts": {
     "model": 72,
     "tree": 5,
@@ -14,7 +14,7 @@
   },
   "issues": [],
   "files": 278,
-  "bytes": 303348484,
+  "bytes": 303356254,
   "rows": [
     {
       "kind": "model",
@@ -12467,6 +12467,48 @@
     },
     {
       "kind": "flight",
+      "id": "flight.sector-956-564",
+      "name": "创客空间 · 星湖回响音游机 · 附近航拍",
+      "hosts": [
+        "campus.arcade",
+        "district.maker18.lobby"
+      ],
+      "assets": [],
+      "files": [
+        {
+          "path": "public/campus/flight/sector-956-564.bin.gz",
+          "id": "art.33df093e2ee2a717cb6304d5",
+          "bytes": 329359,
+          "sha256": "269781ec290df64a9b2233470748fd803ca87f2b986bd2a0d4c6dd01f8f42900"
+        }
+      ],
+      "uses": [
+        {
+          "id": "campus.arcade",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.maker18.lobby",
+          "count": 1,
+          "unit": "anchor"
+        }
+      ],
+      "detail": {
+        "box": [
+          956,
+          564,
+          1168,
+          772
+        ],
+        "places": [
+          "创客空间 · 星湖回响音游机",
+          "泰山18栋 · 创新创业学院与创客空间 · 展厅"
+        ]
+      }
+    },
+    {
+      "kind": "flight",
       "id": "flight.sector--288-452",
       "name": "茶山教工住宅 · 附近航拍",
       "hosts": [
@@ -13183,41 +13225,6 @@
         ],
         "places": [
           "华农酸奶文化馆"
-        ]
-      }
-    },
-    {
-      "kind": "flight",
-      "id": "flight.sector-956-564",
-      "name": "泰山18栋 · 创新创业学院与创客空间 · 展厅 · 附近航拍",
-      "hosts": [
-        "district.maker18.lobby"
-      ],
-      "assets": [],
-      "files": [
-        {
-          "path": "public/campus/flight/sector-956-564.bin.gz",
-          "id": "art.33df093e2ee2a717cb6304d5",
-          "bytes": 321589,
-          "sha256": "b2fc5a6ceb5a817a25732556032e7bef1cab2c23052e82bd6ea00d243c723a68"
-        }
-      ],
-      "uses": [
-        {
-          "id": "district.maker18.lobby",
-          "count": 1,
-          "unit": "anchor"
-        }
-      ],
-      "detail": {
-        "box": [
-          956,
-          564,
-          1164,
-          772
-        ],
-        "places": [
-          "泰山18栋 · 创新创业学院与创客空间 · 展厅"
         ]
       }
     },

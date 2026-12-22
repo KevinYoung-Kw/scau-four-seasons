@@ -3877,7 +3877,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--1056--80",
-          "pointer": "/tiles/36"
+          "pointer": "/tiles/37"
         }
       ]
     },
@@ -3909,7 +3909,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--112-396",
-          "pointer": "/tiles/38"
+          "pointer": "/tiles/39"
         }
       ]
     },
@@ -3941,7 +3941,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--1268--164",
-          "pointer": "/tiles/32"
+          "pointer": "/tiles/33"
         }
       ]
     },
@@ -3957,7 +3957,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--1272--288",
-          "pointer": "/tiles/42"
+          "pointer": "/tiles/43"
         }
       ]
     },
@@ -4005,7 +4005,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--1472--240",
-          "pointer": "/tiles/34"
+          "pointer": "/tiles/35"
         }
       ]
     },
@@ -4069,7 +4069,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--288-452",
-          "pointer": "/tiles/25"
+          "pointer": "/tiles/26"
         }
       ]
     },
@@ -4101,7 +4101,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--348-300",
-          "pointer": "/tiles/40"
+          "pointer": "/tiles/41"
         }
       ]
     },
@@ -4133,7 +4133,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--456--4",
-          "pointer": "/tiles/26"
+          "pointer": "/tiles/27"
         }
       ]
     },
@@ -4213,7 +4213,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--624--404",
-          "pointer": "/tiles/35"
+          "pointer": "/tiles/36"
         }
       ]
     },
@@ -4277,7 +4277,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--704-244",
-          "pointer": "/tiles/43"
+          "pointer": "/tiles/44"
         }
       ]
     },
@@ -4293,7 +4293,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--788-396",
-          "pointer": "/tiles/41"
+          "pointer": "/tiles/42"
         }
       ]
     },
@@ -4357,7 +4357,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--932-104",
-          "pointer": "/tiles/28"
+          "pointer": "/tiles/29"
         }
       ]
     },
@@ -4373,7 +4373,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-1096--568",
-          "pointer": "/tiles/37"
+          "pointer": "/tiles/38"
         }
       ]
     },
@@ -4389,7 +4389,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-1132--724",
-          "pointer": "/tiles/39"
+          "pointer": "/tiles/40"
         }
       ]
     },
@@ -4405,7 +4405,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-1208--476",
-          "pointer": "/tiles/33"
+          "pointer": "/tiles/34"
         }
       ]
     },
@@ -4421,7 +4421,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-160-384",
-          "pointer": "/tiles/30"
+          "pointer": "/tiles/31"
         }
       ]
     },
@@ -4549,7 +4549,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-872--396",
-          "pointer": "/tiles/31"
+          "pointer": "/tiles/32"
         }
       ]
     },
@@ -4581,7 +4581,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-908--600",
-          "pointer": "/tiles/29"
+          "pointer": "/tiles/30"
         }
       ]
     },
@@ -4597,7 +4597,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-924--488",
-          "pointer": "/tiles/27"
+          "pointer": "/tiles/28"
         }
       ]
     },
@@ -4605,15 +4605,15 @@
       "id": "art.33df093e2ee2a717cb6304d5",
       "kind": "map",
       "file": "public/campus/flight/sector-956-564.bin.gz",
-      "sha256": "b2fc5a6ceb5a817a25732556032e7bef1cab2c23052e82bd6ea00d243c723a68",
-      "bytes": 321589,
+      "sha256": "269781ec290df64a9b2233470748fd803ca87f2b986bd2a0d4c6dd01f8f42900",
+      "bytes": 329359,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-956-564",
-          "pointer": "/tiles/44"
+          "pointer": "/tiles/25"
         }
       ]
     },
@@ -7088,7 +7088,7 @@
   "duplicates": [],
   "totals": {
     "count": 440,
-    "bytes": 354158768,
+    "bytes": 354166538,
     "byKind": {
       "audio": {
         "count": 108,
@@ -7100,7 +7100,7 @@
       },
       "map": {
         "count": 122,
-        "bytes": 137802209
+        "bytes": 137809979
       },
       "texture": {
         "count": 2,
