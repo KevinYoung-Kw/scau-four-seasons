@@ -205,4 +205,49 @@
   #hud.in-dialogue.touch .exchange:not(:has(aside:not([hidden])))>div{margin-bottom:134px}
   #hud.in-dialogue.touch .exchange.small-talk aside{min-height:101px}
 }
+/* Short invitations leave the camera, radar, stick and jump controls live.
+   Reserve only the space between touch controls, even in forced landscape. */
+#hud.hearing-invitation :is(#interaction,#keys){visibility:hidden}
+#community .passing.exchange{--wing:clamp(178px,19vw,412px)}
+#community .passing.exchange p{max-width:29em}
+#community .passing.exchange>div{--edge-shadow:0 1px 2px #030a11a3;text-shadow:var(--edge-shadow)}
+#community .passing.exchange button kbd{font-family:system-ui,sans-serif}
+#community .passing.exchange button:not(.later) kbd{font-size:1em}
+#community .passing.exchange::before{
+  height:calc(100% + max(6vh,45px));
+  background:linear-gradient(0deg,#061016c2,#071016b3 46%,#07101672 70%,transparent)
+}
+@media(orientation:landscape){
+  #hud.touch #community .passing.exchange::before{
+    mask-image:linear-gradient(90deg,#0003,#000 25%,#000 75%,#0003)
+  }
+}
+#hud.touch #community .passing.exchange{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:0 var(--right) max(env(safe-area-inset-bottom),10px) var(--left)
+}
+#hud.touch #community .passing.exchange>div{
+  align-self:center;max-width:min(32em,calc(100vw - var(--left) - var(--right) - clamp(236px,36vw,376px)));
+  padding:0;margin:0;font-size:clamp(15px,1.94vw,18px);line-height:1.45;text-wrap:balance
+}
+#hud.touch #community .passing.exchange strong{display:inline;font-size:.94em}
+#hud.touch #community .passing.exchange strong::after{content:"";display:inline-block;width:1px;background:#fffb;height:.88em;vertical-align:-.05em;margin:0 .7em}
+#hud.touch #community .passing.exchange p{display:inline;font:inherit;letter-spacing:.025em;margin:0}
+#hud.touch #community .passing.exchange aside{
+  flex-direction:row;align-self:center;gap:clamp(10px,2.3vw,42px);
+  align-items:center;justify-content:center;margin:0;max-width:calc(100vw - 228px)
+}
+#hud.touch #community .passing.exchange button{min-width:5.7em;justify-content:center;font-size:clamp(14px,1.84vw,18px)}
+#hud.touch #community .passing.exchange button::after{inset:auto 8px 2px;height:1px}
+#hud.touch #community .passing.exchange button.chosen::after{height:2px}
+@media(orientation:portrait){
+  #hud.touch.hearing-invitation{--reply-safe:calc(var(--bottom) + var(--touch-stack) + 8px)}
+  #hud.touch.hearing-invitation:has(#touch-buttons .ball-action){--reply-safe:calc(var(--bottom) + 275px)}
+  #hud.touch #community .passing.exchange{gap:7px;padding-bottom:var(--reply-safe)}
+  #hud.touch #community .passing.exchange::before{
+    background:linear-gradient(0deg,transparent max(12px,var(--reply-safe) - 76px),#061016bf var(--reply-safe),#061016ac calc(100% - 55px),transparent)
+  }
+  #hud.touch #community .passing.exchange>div{max-width:min(33em,100%);font-size:clamp(16px,4.15vw,20px)}
+  #hud.touch #community .passing.exchange aside{max-width:100%}
+}
 @media(prefers-reduced-motion:reduce){#community .exchange button{transition:none}}

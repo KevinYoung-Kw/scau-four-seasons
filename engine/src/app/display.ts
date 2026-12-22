@@ -31,6 +31,21 @@ export function screenBox(el:Element){
   const r=el.getBoundingClientRect()
   return turned?new DOMRect(r.top,innerWidth-r.right,r.height,r.width):r
 }
+/** Use one travel radius and one coordinate plane in exploration and on a shared court. */
+export function stickVector(stick:HTMLElement,e:PointerEvent,deadZone=0){
+  const r=screenBox(stick),radius=Math.max(1,r.width*.34),point=screenPoint(e)
+  const x=(point.x-r.left-r.width/2)/radius,y=(point.y-r.top-r.height/2)/radius
+  const length=Math.hypot(x,y)
+  const scale=length<deadZone?0:1/Math.max(1,length)
+  return {x:x*scale,y:y*scale}
+}
+export function paintStick(stick:HTMLElement,vector:{x:number;y:number}){
+  const knob=stick.firstElementChild as HTMLElement
+  // The knob occupies 43% of the well. Use fractions of its own width to
+  // avoid a second layout read as the viewport rotates.
+  const scale=100*.34/.43
+  knob.style.transform='translate('+vector.x*scale+'%,'+vector.y*scale+'%)'
+}
 export function orientationLabel(){return screenWidth()>screenHeight()?'切换竖屏':'切换横屏'}
 
 let source:string|undefined,turnedCss:string|undefined

@@ -7,7 +7,7 @@ import {remaining} from '../systems/handheld'
 import {capacity} from '../content/loads'
 import {ico} from './icons'
 import {singlesTalk} from '../systems/singlesTalk'
-import {Exchange,type Answer} from './exchange'
+import {Exchange,type Answer,type ExchangeLine} from './exchange'
 import {teamTalk} from '../systems/football/dialogue'
 import {SubtitleChannel} from './subtitles'
 
@@ -20,6 +20,14 @@ export class CommunityHud{
   private asking=false
   get replying(){return this.asking}
   private readonly exchange:Exchange
+  /** A passing invitation uses the same speaker and replies as local NPCs.
+   * It never takes over movement, forces a camera cut or enters solo history. */
+  invitation?:ExchangeLine
+  invitationReady=false
+  get inviting(){return !this.el.hidden&&this.exchange.element.classList.contains('passing')&&!this.exchange.element.hidden}
+  invitationKey(code:string,repeat:boolean){
+    return this.inviting&&this.exchange.key(code,repeat,id=>this.controls.onAction(id))
+  }
   private choosing=false
   private sent?:{cause:number;tick:number}
   private get=(id:string)=>this.el.querySelector<HTMLElement>('.'+id)!
@@ -91,7 +99,7 @@ export class CommunityHud{
     this.w.request(yes?{type:'talk',id,...choice&&{choice}}:{type:'cancel'})
     return true
   }
-  frame(hidden:boolean,first=false){
+  frame(hidden:boolean,first=false,allowInvites=true){
     const s=this.w.state.social
     const t=this.w.state.tick,m=this.w.state.football
     const talk=teamTalk(m,this.w.football.current,t)
@@ -115,6 +123,13 @@ export class CommunityHud{
     this.root.classList.toggle('in-dialogue',this.choosing||!!r&&!hidden)
     this.root.classList.toggle('on-court',!!b)
     if(this.el.hidden!==hidden)this.el.hidden=hidden
+    // Advertise the same free slot to the room clock that we draw below.
+    // A story or an ongoing solo match must not spend a new invitation.
+    this.invitationReady=allowInvites&&!hidden&&!r&&!m&&!match&&!b&&!q&&!result&&!this.w.state.training&&
+      !s?.coaching&&!s?.errands?.note&&!s?.journal?.cue
+    const passing=this.invitationReady&&this.invitation
+    this.exchange.element.classList.toggle('passing',!!passing)
+    this.root.classList.toggle('hearing-invitation',!!passing)
     if(hidden)return this.subtitles.clear()
     const lead=this.get('escorting'),board=this.get('scoring'),end=this.get('settled')
     if(bird&&match){
@@ -164,7 +179,7 @@ export class CommunityHud{
       if(ask&&!r.farewell)answers.push({label:aside?.step==='reply'||r.page==='story'?'先走了':'下次吧',action:'decline',key:'X',variant:'later'})
       this.exchange.show({speakerId:r.id,name:r.name,text:r.text,cause:s.reply.cause,
         defaultAction:ask?'accept':undefined,aside:!ask&&!!r.other,answers})
-    }else this.exchange.show()
+    }else this.exchange.show(passing||undefined)
     if(!s)return this.subtitles.clear()
     const goal=q?this.w.society.objective():this.w.society.coaching??this.w.society.errands.cue()??this.w.society.stories.note()
     lead.hidden=!goal||!!r;board.hidden=!b

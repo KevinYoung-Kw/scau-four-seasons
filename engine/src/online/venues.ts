@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import type {Vec} from '../content/schema'
-import type {Sport} from './types'
+import type {Sport,Offer} from './types'
 
 // Coordinates from the campus packs. Tests resolve each ID and check its position.
 export const venues:Record<Sport,{id:string;point:Vec;title:string;host:string;actor:string}>={
@@ -13,10 +13,21 @@ export const stops={
  steps:{id:'errand.steps',point:[99.67908,.112,468.71778] as Vec,who:'阿禾',name:'体育馆门口',actor:'town.he'}
 }
 
-export function capacity(o:import('./types').Offer){
+/** A single line for a server announcement and a late joiner's reply. */
+export function invitationLine(o:Offer,name:string){
+  if(o.sport==='badminton'){
+    if(o.format==='practice')return '我来陪你热个身。'
+    return o.format==='doubles'?name+'想打羽毛球双打，一起来吗？':
+      '四号场空了，跟'+name+'打局羽毛球？'
+  }
+  if(o.format==='practice')return '来，传两脚，先热热身。'
+  return o.format==='together'?'去六一踢五人制，跟'+name+'一队？':
+    name+'在六一等你，来踢场五人制？'
+}
+export function capacity(o:Offer){
   if(o.format==='practice')return 1
   return o.sport==='football'?6:o.format==='doubles'?4:2
 }
-export function enrollment(o:import('./types').Offer){
+export function enrollment(o:Offer){
   return [o.host,...(o.guest?[o.guest]:[]),...o.extra]
 }

@@ -33,6 +33,8 @@ export class Controls{
   private padHold?:World['actor']['dribble']
   usingPad=false
   replying=()=>false
+  onRoomPad?:(state:PadState)=>boolean
+  onRoomPadEnd?:()=>void
   onPadMenu?:(state:PadState,dt:number)=>void
   onPadStart?:()=>void
   onPadEnd?:()=>void
@@ -398,7 +400,7 @@ export class Controls{
     if(this.usingPad===active)return
     this.usingPad=active
     if(active)this.onPadStart?.()
-    else this.onPadEnd?.()
+    else {this.onRoomPadEnd?.();this.onPadEnd?.()}
   }
   // A second device may still be holding the same wrist, aiming or
   // charging a shot. Only release the actions this pad owns.
@@ -448,6 +450,10 @@ export class Controls{
       return
     }
     if(p.engaged||p.directionHit)this.padHints(true)
+    if(this.usingPad&&this.onRoomPad?.(p)){
+      if(previous.used)this.releasePad()
+      return
+    }
     if(!this.active||this.editing){
       if(previous.used)this.releasePad()
       if(this.usingPad)this.onPadMenu?.(p,dt)

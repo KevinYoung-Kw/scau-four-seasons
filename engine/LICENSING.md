@@ -6,7 +6,7 @@
 
 - 项目原创的运行时、客户端、编译器、工具和测试代码默认为 [MIT](LICENSE-MIT)。带有文件级 SPDX 或独立声明的部分沿用原许可。
 - 由校园建模脚本改编的部分导入器、检查器和场景组件标明 [GPL-3.0-only](content/campus/LICENSE)。分发这些部分时保留原许可、作者记录和相应源码。根目录的建模脚本见[仓库授权说明](../REFERENCE.md#使用与商用)。
-- Three.js、Rapier、Lucide 等依赖版本见 [package-lock.json](package-lock.json)。构建时汇入各依赖声明，网页目录提供 `NOTICE.txt`，单文件版内嵌同一份说明。
+- Three.js、Rapier、Lucide、uqr 等依赖版本见 [package-lock.json](package-lock.json)。构建时汇入各依赖声明，网页目录提供 `NOTICE.txt`，单文件版内嵌同一份说明。
 
 ## 资源
 

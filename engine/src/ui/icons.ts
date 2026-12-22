@@ -1,4 +1,5 @@
 import {
+  UsersRound,UserRoundPlus,KeyRound,Crown,Wifi,LockKeyhole,LockKeyholeOpen,Copy,LogOut,Leaf,Flower2,Wheat,Flower,Trees,
   CloudRain,CloudSun,CloudFog,Smartphone,Bus,CarFront,Bike,ShoppingCart,Map as FoldMap,MapPin,Compass,Sun,Camera,SwitchCamera,Volume2,VolumeX,Menu,X,Check,Footprints,
   ArrowUp,ArrowLeft,ArrowRight,LocateFixed,Navigation,Crosshair,Move3d,Box,Package,Timer,Flag,CircleDot,Gamepad2,
   User,Hand,Grab,RotateCcw,RotateCw,ChevronRight,ChevronLeft,Play,CornerUpLeft,Bell,Zap,CircleStop,Focus,
@@ -9,6 +10,9 @@ import {
   BetweenHorizontalEnd,ChevronUp,ChartNoAxesCombined,Locate,Rotate3d,Send,Flashlight,Search,RotateCwSquare,Github,Clapperboard,Heart,Shuffle,Image as StillImage,PhoneCall,PackageOpen,ShoppingBag,CameraOff
 } from 'lucide'
 const symbols={
+  friends:UsersRound,invite:UserRoundPlus,ticket:KeyRound,crown:Crown,wifi:Wifi,lock:LockKeyhole,unlock:LockKeyholeOpen,
+  copy:Copy,leave:LogOut,
+  leaf:Leaf,bloom:Flower2,wheat:Wheat,flower:Flower,trees:Trees,
   heart:Heart,shuffle:Shuffle,picture:StillImage,call:PhoneCall,unbox:PackageOpen,bag:ShoppingBag,cameraOff:CameraOff,github:Github,film:Clapperboard,
   rain:CloudRain,cloud:CloudSun,fog:CloudFog,phone:Smartphone,bus:Bus,car:CarFront,bike:Bike,cart:ShoppingCart,map:FoldMap,pin:MapPin,compass:Compass,sun:Sun,camera:Camera,switch:SwitchCamera,
   sound:Volume2,mute:VolumeX,menu:Menu,close:X,check:Check,walk:Footprints,up:ArrowUp,back:ArrowLeft,next:ArrowRight,
@@ -42,6 +46,8 @@ export function timeLeft(s:number){
   const left=Math.ceil(Math.max(s,0))
   return Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
 }
+/** Inline symbol and caption shared by the campus and network touch pads. */
+export const touchFace=(icon:Icon,label:string)=>ico(icon)+'<span>'+esc(label)+'</span>'
 export function btn(action:string,icon:Icon,name:string,label='',cls=''){
   return '<button type="button" class="'+cls+'" data-action="'+esc(action)+'" aria-label="'+esc(name)+'" title="'+esc(name)+'">'+ico(icon)+label+'</button>'
 }
