@@ -1,0 +1,24 @@
+{
+  "forest": [
+    {
+      "asset": "hscourts",
+      "sha256": "d33db4aee9464ade8ef43582d9e8438d1b460aa35e1c5216dd387ce96e98646c",
+      "source": "tools/gamekit/huashan_bank.py#verge",
+      "trunks": [
+        {"id":542, "x":-992.25, "z":-298.97, "radius":0.127, "height":7.61, "wash":1.337},
+        {"id":604, "x":-982.85, "z":-296.39, "radius":0.192, "height":7.46, "wash":1.337}
+      ]
+    }
+  ],
+  "authored": [
+    {
+      "asset": "zhuyuan",
+      "sha256": "a15d3b4a6e2f6ba2d4b8311314990d0c97d9547669d93fb6f43b1116efb40ac6",
+      "page": "districts/center-zhuyuan",
+      "stem": ["庭棕 · 入土干", "庭棕 · 干节", "庭棕 · 叶痕"],
+      "frond": ["庭棕 · 叶轴", "庭棕 · 复叶"],
+      "node": "zhuyuan.paint",
+      "faces": [[389408,6224,1],[395632,20800,2]]
+    }
+  ]
+}

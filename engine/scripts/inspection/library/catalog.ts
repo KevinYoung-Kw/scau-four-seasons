@@ -44,7 +44,7 @@ export function sourcePages(root:string,documents=mapDocuments(root),withSurveys
   return rows
 }
 
-function addresses(root:string,asset:string,sha:string,revisions:Record<string,string>,pages:ReturnType<typeof sourcePages>){
+export function addresses(root:string,asset:string,sha:string,revisions:Record<string,string>,pages:ReturnType<typeof sourcePages>){
   const byId=new Map<string,Source>(),byDraw=new Map<string,Source[]>()
   for(const {name,site} of pages.get(asset)??[]){
     const id=site.id
