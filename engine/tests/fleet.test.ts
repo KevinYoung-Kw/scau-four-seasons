@@ -163,6 +163,7 @@ const beforeBankJoin='e9236f4c94c9724d96ea9b4d878032b73b3f7c99a82d14f336df898669
 const firstCabinet='dbccd5da10ca4da22d64b92ac0dc0350a477d3ca9d76c2aa096d7d48e25c7d3f'
 const secondCabinet='f2ed94af5006c78531d2a10053159e41f9832c7d962716c5bbcbbbc72d50c43a'
 const beforeCollection='ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1'
+const beforeExpressPath='9255ffa0f23784923c453507cc04d23e40e7018678e90f57f2d385136f657044'
 const alreadyParked=[beforePoolJoin,beforeBankJoin,firstCabinet,secondCabinet,beforeCollection,
   'd37a4f990f2dde9ae5c8d2ddcdae2910003609b5300c11158757f1272e948832',
   '08ae0e7bb4d69c74aa02e182ee4b05d0282e3169d08401b693166aa78b1dd780',
@@ -172,8 +173,33 @@ const alreadyParked=[beforePoolJoin,beforeBankJoin,firstCabinet,secondCabinet,be
   'dc4f18a106e030272450cf24cb511c986d8fbf2a6f75b47511a675691a813beb',
   'c74386eaccaa2d664b3044d7801b4d2993b79459a1fc0d17a50ba7e46a68f825',
   '5c2c17f88ce2bef1d41b79a59cf31666b8b7f7a4d2cd30538ceaed8b94dcd338',
-  '523d0f800ec7f7345a51ea956cf746d6c7bcbdfb930ecacc5a4fdd86b193d0e7']
+  '523d0f800ec7f7345a51ea956cf746d6c7bcbdfb930ecacc5a4fdd86b193d0e7',beforeExpressPath]
 const loopBays=['fleet.arrow','fleet.cove','fleet.furrow','fleet.orchard','fleet.ruby']
+test('checkpoints / a new walking path leaves a borrowed bike, parked fleet and active destination in place',()=>{
+  const w=new World(def),copy=new World(def)
+  try{
+    const id='fleet.commuter.hs-067-09',target='district.tsexpress.aisle'
+    assert(!w.run({type:'summon',id}).some(e=>e.type==='command.rejected'))
+    w.advance(30)
+    assert(dist(w.position(id),w.defs.get(id)!.p)>1)
+    w.run({type:'mark',id:target})
+    w.advance(10)
+    const data=w.save()
+    assert.equal(data.state.actor.destination,target)
+    data.version=data.compatibility=beforeExpressPath
+    const input=structuredClone(data)
+    assert.equal(copy.resume(data),'upgrade')
+    assert.deepEqual(data,input)
+    const after=copy.save()
+    assert.equal(after.state.actor.destination,target)
+    assert.deepEqual(after.state.vehicles,data.state.vehicles)
+    for(const key of Object.keys(data.state.vehicles))
+      assert(dist(after.objects[key].p,data.objects[key].p)<.001,key)
+    const route=copy.space.route({id:target},'walk')
+    assert(route.reachable&&route.arrival&&dist(route.arrival,w.defs.get(target)!.p)<.06)
+  }finally{w.dispose();copy.dispose()}
+})
+
 test('checkpoints / the new Huashan ground preserves every current bay and borrowed vehicle',()=>{
   const w=new World(def),copy=new World(def)
   try{
