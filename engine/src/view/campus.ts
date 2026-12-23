@@ -116,6 +116,7 @@ export class Landscape{
   focus(p:[number,number,number],radius:number){
     this.woods.focus.set(p[0],p[1],p[2],radius)
   }
+  get grove(){return this.woods.grove}
   lampAt(p:Vec){return this.lighting.lampAt(p[0],p[1]+1.2,p[2])}
   readonly lintels=new Lintels()
   reflection=(camera:T.PerspectiveCamera)=>this.woods.reflection(camera)

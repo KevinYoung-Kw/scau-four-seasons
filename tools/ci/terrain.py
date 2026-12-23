@@ -21,7 +21,7 @@ TESTS = (
     "map-site-cuts", "map-site-stream", "map-terraces", "map-rigid-placements", "map-ascent-access",
     "map-ascent-roof", "garden-bays", "garden-finishes", "garden-upgrade", "grounds",
     "site-planting", "map-ground", "water", "map-ascent-qilin", "map-gates",
-    "map-shore", "map-threshold", "footpath-assembly", "garage-overhead", "botany",
+    "map-shore", "map-threshold", "footpath-assembly", "garage-overhead", "botany", "tree-finishes",
 )
 
 

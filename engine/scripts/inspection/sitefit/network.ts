@@ -4,6 +4,7 @@
 // The centreline comes from the current map source, never a hand-painted mask.
 import {writeFileSync,mkdirSync} from 'node:fs'
 import {join} from 'node:path'
+import {roadSupport} from './roadSupport'
 import {compile} from '../../../src/content/compiler'
 import {loadSources} from '../../../src/content/load'
 import type {Vec} from '../../../src/content/schema'
@@ -32,20 +33,7 @@ const car=def.entities.find(e=>e.ride?.cabin&&!e.ride.cabin.trike&&e.body?.shape
 let near:Vec|undefined
 const n3=(x:number)=>+x.toFixed(3)
 let total=0,count=0
-const height=(x:number,z:number)=>{
-  const bed=s.roadHeight(x,z)
-  const layers=s.levels(x,z)
-  const water=s.isWet(x,z)
-  const upper=s.roads?.upper(x,z)
-  if(upper!==undefined){
-    const deck=layers.find(q=>q.id.includes('deck')||q.id.includes('bridge'))
-    return {y:upper,bed,id:deck?.id??'navigation.deck',water:false}
-  }
-  // A footpath may cross an open gallery. Select a floor nearest the
-  // measured grade, and keep the original owner to allow review.
-  const hit=layers.sort((a,b)=>Math.abs(a.y-bed)-Math.abs(b.y-bed))[0]
-  return {y:hit?.y??bed,bed,id:hit?.id,water}
-}
+const height=(x:number,z:number)=>roadSupport(s,x,z)
 try{
   for(const [id,name,width,type,line]of ways){
     if(ids.size&&!ids.has(id)&&!ids.has(name)&&!ids.has(id.split('.')[0]))continue

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>五山地形 · 华南农业大学</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;color:var(--ink);background:#f8f9f5;font-size:14px}
+:root{--ink:#1a302e;--muted:#536a68;--subtle:#71827e;--jade:#006853;--pale:#e5f2eb;--line:#dce3dc;--paper:#fffffc;--shadow:0 1px 2px #122a2b0b,0 5px 17px #142c2f13;--p:26px;--side:clamp(330px,26vw,398px);--head:72px;--map:#eef0e8}
+body{display:grid;grid-template-rows:var(--head) minmax(0,1fr);height:100dvh;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5}
+body,button,input{font-variant-numeric:tabular-nums}
+button,input{color:inherit;font:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:7px;background:none;cursor:pointer;padding:0;white-space:nowrap;transition:background .15s,color .15s}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #197c68;outline-offset:3px}
+button:disabled{opacity:.45;pointer-events:none}
+@media(hover:hover){button:hover{color:var(--jade);background:#edf4ee}button.on:hover{background:#d1e9df}.primary:hover{color:white;background:#034837}}
+[hidden]{display:none!important}svg{display:block;flex:none}.ico{width:19px;height:19px;stroke:currentColor;stroke-width:1.72;fill:none;stroke-linecap:round;stroke-linejoin:round}.num,.code{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;font-size:12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;position:relative;z-index:3;background:var(--paper);padding:0 24px;border-bottom:1px solid #d7dfd9}
+.logo{display:flex;gap:12px;align-items:center;cursor:pointer;white-space:nowrap}.brand{display:flex;align-items:baseline;gap:16px}.brand b{font-size:22px;font-weight:650;letter-spacing:1px}.brand small{font-size:12px;color:var(--muted);letter-spacing:.06em;border-left:1px solid var(--line);padding-left:16px}.logo svg{width:40px}
+nav{display:flex;align-items:stretch;gap:28px;align-self:stretch;position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%)}
+nav button{border-radius:0;padding:0 4px;position:relative;color:var(--muted);font-size:14px}
+nav button[aria-selected=true]{color:var(--jade);font-weight:650}
+nav button[aria-selected=true]:after{content:"";position:absolute;bottom:0;height:3px;background:var(--jade);left:0;right:0;border-radius:3px 3px 0 0}
+header .actions{display:flex;align-items:center;gap:13px}.help{height:40px;padding:0 8px;color:var(--muted);font-size:13px}
+.primary{height:39px;padding:0 15px;font-weight:500;color:#fff;background:var(--jade);letter-spacing:.02em}.primary.on{background:#e8f3ea;color:var(--jade);box-shadow:inset 0 0 0 1px var(--jade)}
+main{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) var(--side)}
+#view{min-width:0;overflow:hidden;position:relative;background:var(--map)}
+#map{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#map.grabbing{cursor:grabbing}#map.line{cursor:crosshair}
+.float{background:#fffffcfa;border:1px solid #2639321a;box-shadow:var(--shadow);border-radius:10px}
+#finder{position:absolute;top:20px;left:21px;width:min(335px,calc(100% - 90px));z-index:2}
+.search{display:flex;align-items:center;gap:12px;height:46px;padding:0 14px;color:#3c5652}
+.search input{width:100%;height:100%;min-width:0;outline:none;background:none;border:none;padding:0;font-size:14px}
+.search input::placeholder{color:#647672;font-size:13px}.search:focus-within{box-shadow:0 0 0 2px #16735e}
+#escape{border:1px solid var(--line);width:22px;height:23px;color:#70817e;border-radius:5px;background:#fafbf8;flex-shrink:0}
+#results{overflow:auto;max-height:min(440px,60vh);margin-top:6px;padding:6px}
+#results button{display:flex;width:100%;justify-content:space-between;padding:10px 9px;text-align:left}
+#results b{font-weight:500;overflow:hidden;text-overflow:ellipsis}#results small{color:var(--muted);font-size:11px}
+#results .active{background:var(--pale)}#results p{margin:11px}
+#tools{position:absolute;right:20px;top:20px;display:flex;align-items:flex-end;flex-direction:column;gap:8px;z-index:1}
+#tools>button{height:45px;padding:0 14px;font-weight:500;font-size:13px}
+#tools>button[aria-expanded=true]{color:var(--jade);background:#e4f4ed}
+details.links summary{cursor:pointer;font-weight:550;line-height:28px;color:#226055}details.links[open] summary{margin-bottom:5px}
+#layers{max-height:calc(100dvh - 165px);overflow:auto;width:224px;padding:8px 14px 12px}#layers label{padding:8px 0;display:flex;align-items:center;justify-content:space-between;cursor:pointer;color:#23433e}#layers input{width:17px;height:17px;accent-color:var(--jade)}#layers hr{height:1px;border:0;background:var(--line);margin:2px 0}
+#scaleTools{position:absolute;right:20px;bottom:51px;display:flex;flex-direction:column;align-items:center;gap:10px}
+#scaleTools button{width:42px;height:42px}#scaleTools .zoom{display:flex;flex-direction:column;padding:1px}#scaleTools .zoom button+button{border-top:1px solid var(--line);border-radius:0 0 9px 9px}
+.compass{height:57px;text-align:center;display:flex;align-items:center}
+#foot{position:absolute;bottom:0;left:0;right:0;height:29px;display:flex;align-items:center;justify-content:space-between;gap:16px;background:#f7f9f2e8;backdrop-filter:blur(8px);border-top:1px solid #d1dccc;padding:0 19px;color:#4d615c;font-size:11px}
+#coords{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#legend{position:absolute;bottom:51px;left:20px;display:flex;gap:20px;align-items:flex-end;pointer-events:none}
+#key{background:#fffffcf2;border:1px solid #dce3dc;border-radius:9px;padding:10px 13px;font-size:11px;box-shadow:0 1px 3px #1c484408;color:#445b55}
+#key strong{display:block;font-size:12px;color:#2c4139;font-weight:550}
+.ramp{margin:7px 0 4px;width:172px;display:block;height:6px;border-radius:3px}
+#key .marks{display:flex;justify-content:space-between}
+#key em{width:9px;height:9px;border-radius:50%;background:#1a6955;display:inline-block;margin-right:4px}
+#ruler{text-align:center;line-height:18px;font-size:11px;color:#354d43;font-weight:500;text-shadow:0 1px #fff,1px 0 #fff,-1px 0 #fff}
+#scale{min-width:24px;height:5px;border:1.5px solid #37584d;border-top:0;box-shadow:0 1px #fff}
+#notice{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);text-align:center;white-space:nowrap;color:white;background:#1a3834ed;padding:11px 15px;font-size:13px;border-radius:10px;box-shadow:var(--shadow)}
+aside{background:var(--paper);border-left:1px solid #ccd9cf;z-index:1;min-width:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#d6ded7 transparent;overscroll-behavior:contain}
+#info{padding:var(--p);min-height:100%;display:flex;flex-direction:column}
+.eyebrow{display:flex;align-items:center;gap:6px;color:var(--jade);font-weight:600;letter-spacing:.06em;font-size:12px}
+.eyebrow:before{content:"";width:7px;height:7px;background:#138768;border-radius:50%;display:inline-block}
+h1,h2,h3,p{margin:0}h1{font-size:23px;line-height:1.35;font-weight:650;letter-spacing:.5px;overflow-wrap:anywhere}
+h2{font-size:14px;font-weight:600;letter-spacing:.04em;line-height:1.65}
+h3{font-size:14px;margin:14px 0 2px}
+p{font-size:13px;color:var(--muted);line-height:1.78}
+.headrow{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px;gap:10px}
+.soft{color:var(--muted);font-size:12px}.lead{font-size:13px;line-height:1.74}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);padding:15px 0 17px;gap:12px;border-bottom:1px solid var(--line)}
+.metrics span,.stats span{display:block;font-size:12px;color:var(--muted)}.metrics b{display:block;font-size:22px;font-weight:560;letter-spacing:-.035em}.metrics i,.stats i{font-size:11px;font-style:normal;font-weight:400;letter-spacing:0;margin-left:3px;color:#5d6f6a}
+.rule{height:1px;background:var(--line);margin:20px 0;flex-shrink:0}
+.cols,.district{display:grid;grid-template-columns:1fr 1.35fr .65fr 16px;gap:10px;align-items:center;text-align:left}
+.cols{font-size:11px;color:#63756f;margin-top:17px;padding:0 0 6px}
+.cols span:nth-child(3){text-align:right}.cols span:nth-child(2){white-space:nowrap}
+.district{width:100%;min-height:clamp(34px,4.5vh,46px);border-bottom:1px solid #edf0eb;border-radius:0;flex-shrink:0}
+.district:last-child{border-bottom:0}
+.district .nm{font-weight:500;font-size:14px}.district .meter{position:relative;height:5px;background:#e9efea;border-radius:3px}.meter i{display:block;background:#2a8972;border-radius:3px;height:100%}.district .percent{text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:#34534c}
+.district svg,.go svg{width:15px;height:15px;color:#7c9189}
+.district.no .percent{color:#926649}.district.on{background:#e9f3ec}
+.note{margin-top:auto;padding-top:18px;font-size:12px;line-height:1.7;color:#64746d}
+.back{height:28px;margin:0 0 12px -4px;color:#49635b;align-self:flex-start;font-size:13px}.back .ico{width:16px}
+.go{min-height:43px;justify-content:start;width:100%;text-align:left;gap:12px;border-radius:0;border-bottom:1px solid #edf1eb}
+.go :first-child{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis}
+ .go small{max-width:50%;white-space:normal;overflow-wrap:anywhere;text-align:right;font-size:11px;color:#526c62}
+.links{margin-top:17px}.links .go{font-size:13px;min-height:38px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.stats{margin:15px 0}
+.stats div{display:flex;justify-content:space-between;align-items:baseline;gap:15px;min-height:32px;border-bottom:1px solid #edf1ec;padding:6px 0;overflow-wrap:anywhere;font-size:13px}
+.stats b{text-align:right;font-weight:500}.stats span{flex-shrink:0}
+.solid{font-size:13px;line-height:1.65;border-left:3px solid #138768;background:#edf5ee;color:#254e43;padding:12px 14px;margin:7px 0 9px;overflow-wrap:anywhere}
+.solid.warn{border-color:#b06c23;background:#f8f3e9;color:#695334}
+.chart{margin:19px 0 6px}#section{display:block;width:100%;height:177px;touch-action:pan-y}
+#tip{font-size:12px;min-height:22px}
+.hint{font-size:12px;color:#536b65;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.hint i{display:inline-block;height:2px;width:15px;background:#08735e}.hint i.prior{background:#879087}.hint i.observation{background:#bb7140}
+.ctas{display:flex;gap:10px;margin:17px 0 0}.ctas button{font-weight:500;min-height:39px;flex:1;border:1px solid #cddcd3;color:var(--jade);font-size:13px}
+.json{border:0;background:#f3f6f0;max-height:240px;width:100%;font-size:11px;resize:vertical;font-family:ui-monospace,monospace;color:var(--ink)}
+#about{padding:27px 28px 23px;max-width:min(542px,92vw);background:var(--paper);border:1px solid var(--line);border-radius:17px;color:var(--ink);max-height:85dvh}
+#about::backdrop{background:#172c2b63;backdrop-filter:blur(3px)}#about p{margin:6px 0}
+#close{width:36px;height:36px}
+#loading{position:absolute;inset:0;display:grid;place-items:center;z-index:4;background:#f4f6f0;color:#485e55}
+@media(min-width:761px){
+.district{min-height:clamp(32px,calc((100dvh - 484px)/10),46px)}
+.note{padding-top:12px}.links .go{min-height:35px}
+}
+@media(max-width:1160px){:root{--p:21px}.brand small{display:none}nav{gap:18px}}
+@media(max-width:920px){:root{--side:301px;--p:18px}header{padding-inline:17px}nav{gap:14px}.help span{display:none}#tools>button span{display:none}#tools>button{padding-inline:11px}.cols,.district{gap:7px}#legend{left:12px;gap:12px}#finder{left:13px}#scaleTools,#tools{right:14px}}
+@media(max-width:760px){
+:root{--head:101px;--p:19px}
+header{padding:0 15px 42px;gap:8px}.brand b{font-size:18px}.logo svg{width:34px}.logo{gap:9px}.primary{height:35px;font-size:13px;padding-inline:11px}header .actions{gap:5px}
+nav{top:auto;bottom:0;left:0;right:0;transform:none;gap:0;height:42px;justify-content:space-around}nav button{padding-inline:14px}
+main{grid-template-columns:100%;grid-template-rows:minmax(248px,55%) minmax(0,1fr)}
+#view{border-bottom:1px solid var(--line)}#finder,#tools{top:10px}#finder{left:11px;width:calc(100% - 74px)}.search{height:41px;padding:0 11px;gap:9px}.search input{font-size:16px}#escape{display:none}#tools{right:10px}#tools>button{height:41px}
+#results,#layers{max-height:max(165px,calc((100dvh - 101px)*.55 - 73px));overflow:auto}
+#results button{align-items:flex-start;gap:4px;flex-direction:column}
+#results b{display:block;max-width:100%}#results small{white-space:normal;overflow-wrap:anywhere}
+#scaleTools{right:10px;bottom:29px;gap:4px}#scaleTools button{height:36px;width:36px}#scaleTools .ico{width:17px}.compass{height:35px}.compass svg{height:33px}
+#foot{height:22px;padding:0 10px;font-size:10px;gap:6px}#coords{font-size:10px}#foot .credit{display:none}#legend{bottom:30px;left:10px;gap:12px}
+#key{padding:6px 9px;font-size:10px}#key strong{font-size:10px}.ramp{margin:5px 0 2px;width:122px;height:4px}#ruler{font-size:10px}
+#notice{font-size:12px;bottom:86px;max-width:calc(100vw - 103px);white-space:normal;left:43%}
+aside{border-left:0}#info{padding-bottom:max(20px,env(safe-area-inset-bottom))}.district{min-height:44px}h1{font-size:21px}
+.metrics{padding:11px 0}.metrics b{font-size:20px}.back{margin-bottom:5px}.stats{margin:8px 0}.chart{margin-top:9px}#section{height:135px}#about{padding:17px 19px}
+}
+@media(max-height:550px) and (orientation:landscape){:root{--head:49px;--side:278px;--p:15px}
+main{grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:100%}
+header{padding:0 11px}.logo svg{width:30px}.brand b{font-size:15px}
+nav{height:auto;position:static;transform:none;gap:3px}nav button{font-size:12px;padding:0 7px}
+#finder,#tools{top:9px}.search{height:37px}#tools>button{height:37px}
+#key .ramp{width:110px}.compass{display:none}#scaleTools button{height:32px;width:32px}#results,#layers{max-height:calc(100dvh - 126px)}
+#legend{bottom:34px}.help{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo" id="brand"><svg viewBox="0 0 44 44" role="img" aria-label="五山"><rect width="44" height="44" rx="13" fill="#006854"/><g transform="translate(1.4 1.5)" stroke="#f1f6e1" stroke-width="1.45" stroke-linejoin="round" fill="none"><path d="M5 26Q4 19 10 17C17 15 13 8 21 6Q29 4 32 14C33 20 41 24 34 30Q30 34 19 34C12 35 7 34 5 26Z"/><path d="M9.5 26Q8.5 22 14 20C21 17 17 12 23 11Q26 11 28 17C29 21 35 24 30.5 27.5Q28 30 19 30Q10 31 9.5 26Z"/><path d="M16 25Q16 23 19 22Q21 21 22 18Q23.5 15 25 20C27 23 30 25 25 25.5Q15 27 16 25Z"/></g></svg><div class="brand"><b>五山地形</b><small>华南农业大学 · 五山校区</small></div></div>
+<nav role="tablist" aria-label="地图主题">
+<button role="tab" data-mode="relief" aria-selected="true">地形试算</button>
+<button role="tab" data-mode="survey" aria-selected="false">旧图依据</button>
+<button role="tab" data-mode="diff" aria-selected="false">高程变化</button>
+</nav>
+<div class="actions"><button class="help" id="help" aria-label="使用说明" title="使用说明"><i data-icon="help"></i><span>说明</span></button>
+<button class="primary" id="measure" aria-pressed="false"><i data-icon="line"></i><span>量取剖面</span></button></div>
+</header>
+<main>
+<div id="view">
+<canvas id="map" tabindex="0" aria-label="校内地形与分区，可平移放大、选择道路或点位。键盘方向键移动，回车查看中央位置。"></canvas>
+<div id="finder"><div class="search float"><i data-icon="search"></i><input type="search" id="search" placeholder="搜楼名、路名、区块或 X, Y 坐标" aria-label="搜索位置" autocomplete="off" spellcheck="false" aria-controls="results"><button class="code" id="escape" title="搜索快捷键">/</button></div><div hidden id="results" class="float"></div></div>
+<div id="tools">
+<button id="layerToggle" aria-expanded="false" aria-controls="layers" class="float" title="显示图层" aria-label="图层"><i data-icon="layers"></i><span>图层</span></button>
+<div class="float" id="layers" hidden>
+<label>协作分区<input type="checkbox" checked data-layer="districts"></label>
+<label>楼栋轮廓<input type="checkbox" checked data-layer="buildings"></label>
+<label>游戏路网<input type="checkbox" checked data-layer="roads"></label>
+<label>地形等高线<input type="checkbox" checked data-layer="contours"></label>
+<label>128 米分块<input type="checkbox" data-layer="grid"></label>
+<label>保护格点<input type="checkbox" data-layer="guards"></label>
+<label id="treeBox">待复查的树根<input type="checkbox" data-layer="trees"></label>
+<label>原生模型位置<input type="checkbox" data-layer="models"></label>
+<hr>
+<label>旧图点高与标高线<input type="checkbox" data-layer="stations"></label>
+<label id="sketch">总平图手绘分区<input type="checkbox" data-layer="plan"></label>
+<label id="candidateBox">待接入的试装线位<input type="checkbox" data-layer="candidates"></label>
+<label>道路复查线索<input type="checkbox" data-layer="issues"></label>
+</div>
+</div>
+<div id="scaleTools">
+<div class="compass"><svg viewBox="0 0 34 55" width="32" height="55" aria-label="北向"><text x="17" y="12" text-anchor="middle" fill="#273c37" font-size="12" font-weight="600">N</text><path d="M17 18 6 48 17 41 28 48 Z" fill="#fefefa" stroke="#263d36" stroke-width="1.25"/><path d="M17 18 6 48 17 41 Z" fill="#263d36"/></svg></div>
+<button class="float" id="home" aria-label="回到全校" title="回到全校"><i data-icon="home"></i></button>
+<div class="zoom float"><button id="add" aria-label="放大" title="放大"><i data-icon="add"></i></button><button id="sub" aria-label="缩小" title="缩小"><i data-icon="sub"></i></button></div>
+</div>
+<div id="legend"><div id="key"></div><div id="ruler"><span></span><div id="scale"></div></div></div>
+<div id="notice" hidden role="status"></div>
+<div id="foot"><span id="coords" class="num">X 东 · Y 北 · Z 上</span><span class="credit">© OpenStreetMap 贡献者 · GEDTM30 · Copernicus</span><span>本地试算</span></div>
+<div id="loading" role="status">正在读取本地地形…</div>
+</div>
+<aside aria-label="选区数据"><div id="info"></div></aside>
+</main>
+<dialog id="about"><div class="headrow"><h1>怎样读这张图</h1><button id="close" aria-label="关闭"><i data-icon="close"></i></button></div>
+<h3>选区建模</h3><p>选一个片区，在交付目录打开同名的分区工作台。点地图查坐标，点道路看纵断面。选择「量取剖面」后连续点两次可检查横坡。按 Esc 退出当前工具。按住 Shift 点选可直接查土面。紫灰色格点保留原标高，树根标记表示需要核对的植被，未做自动位移。</p>
+<h3>三个主题</h3><p>地形试算按 R74 场地面和局部改变量着色，细线来自平滑后的场地面。点查与剖面取土面，路基位置的两层高程可能不同。旧图依据显示历史点高和有明确数值的线段，着色范围是可插值范围。灰区缺少依据。高程变化只显示相对 R74 的地形改变量。</p>
+<h3>高程与尺度</h3><p>局部坐标以米计。旧图高程基准未确认，试算沿用 Z + 30 的工程假设。楼栋轮廓留出检查的偏差中位数为 <span id="residual"></span> 米。这份资料不能直接确定门槛。剖面的竖向比例随范围变化。</p>
+<h3>边界与道路</h3><p>手绘线来自落款 2009 年的总平面图，按四个运动场近似定位。分工遵循工程十区。紫荆桥等现行设施保留，路面与下方地形分别取值。点位高程按原网格对角线插值。复查线索来自游戏物理世界的静态抽样。单点有支撑不代表整条路可通行。红点标出地库口与岸线，橙点提示核查净空。</p>
+<h3>来源</h3><p>本机提供的两张旧图、五山工程 R74、R79 与 R80 等作者底本、当前装配路网。地理数据 © OpenStreetMap 贡献者，ODbL 1.0。地形含 GEDTM30 v1.1 与 Copernicus DEM。完整署名见交付说明。仅限本地研判。</p></dialog>
+<script>
+'use strict';
+const payload=/* DATA */;
+/* SCRIPT */
+</script>
+</body>
+</html>

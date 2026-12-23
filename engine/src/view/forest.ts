@@ -7,6 +7,7 @@ import type {Precipitation} from './precipitation'
 import type {Sky} from './sky'
 import {branchCrown,tree,families,family} from './botany/forms'
 import {materials} from './botany/materials'
+import {trunkPaint} from './botany/treeStyles'
 import {ShadeField} from './botany/shade'
 import {treeBand} from './stability'
 type Batch={wood:T.InstancedMesh;leaves:T.InstancedMesh;capacity:number}
@@ -48,11 +49,14 @@ export class Forest{
   private paint:ReturnType<typeof materials>
   readonly shade:ShadeField
   readonly reach:number
+  private readonly wash:Map<number,number>
+  get grove(){return this.paint.grove}
   get focus(){return this.paint.follow}
   visible=0
   constructor(private data:SurfaceData,private scene:T.Scene,roots:TreeRoot[],private compact:boolean,
               weather:Precipitation,noise:T.Texture,veil:T.IUniform<T.Vector4>,
               authored:readonly {p:[number,number,number];radius:number;h:number;code:number;white:number}[]=[],pruned:readonly TrainedTree[]=[]){
+    this.wash=trunkPaint(data)
     this.reach=compact?153:229
     const paint=this.paint=materials(compact,noise,weather,veil)
     this.roots=Float32Array.from([...roots.flat(),...authored.flatMap(v=>[...v.p,v.radius,v.h,v.code])])
@@ -177,7 +181,7 @@ export class Forest{
       wood.setMatrixAt(k,this.matrix)
       // Height is already encoded by the matrix. Channel 3 carries the
       // measured limewash line in metres, zero for natural bark.
-      wood.instanceColor!.setXYZ(k,code,seed,buffer===a?0:this.white[i/6])
+      wood.instanceColor!.setXYZ(k,code,seed,buffer===a?(this.wash.get(i/6)??0):this.white[i/6])
       wood.count++;leaves.count++;visible++
     }
     for(let i=0;i<this.roots.length;i+=6)add(this.roots,i)
