@@ -21,6 +21,7 @@ TESTS = (
     "map-site-cuts", "map-site-stream", "map-terraces", "map-rigid-placements", "map-ascent-access",
     "map-ascent-roof", "garden-bays", "garden-finishes", "garden-upgrade", "grounds",
     "site-planting", "map-ground", "water", "map-ascent-qilin", "map-gates",
+    "zijing", "taishan-express", "pathing",
     "map-shore", "map-threshold", "footpath-assembly", "garage-overhead", "botany", "tree-finishes",
 )
 
@@ -106,6 +107,25 @@ def evidence(landings, crossings, replays):
     return (len(landings), len(crossings), len(replays), [r for r in landings if r.get("hit")])
 
 
+def arrivals(routes, landings):
+    """Require a route for every landing in the same build, including linked floors."""
+    expected = {r["id"]: r["version"] for r in landings}
+    need(expected and len(routes) == len(expected) and {r["id"] for r in routes} == set(expected),
+         "步行导航与传送点清单不符")
+    for row in routes:
+        key = row["id"]
+        leg = row["route"]
+        need(row.get("version") == expected[key] and row.get("ok") is True and
+             leg.get("reachable") is True and not leg.get("approach") and 0 <= row["gap"] < .75,
+             "步行导航未抵达 " + ascii(key))
+        if leg.get("transfer"):
+            transfer = row.get("transfer") or {}
+            need(leg["transfer"].get("destination") == key and transfer.get("ok") is True and
+                 transfer.get("arrived") is True and 0 <= transfer["landing"] < .75 and
+                 0 <= transfer["gap"] < .75, "缺少实际换层与抵达证据 " + ascii(key))
+    return len(routes)
+
+
 def departures(plan, records, landings):
     """A broad box can clip a tree or a stair riser. Check real fixed-step exits."""
     need(plan and set(records) == set(plan), "缺少出发路线")
@@ -176,12 +196,13 @@ def world():
         print(result.stdout, end="", flush=True)
         result.check_returncode()
         count = unit_count(result.stdout)
-        for entry in ("landing", "bridges", "terrain"):
+        for entry in ("landing", "routes", "bridges", "terrain"):
             args = [tmp] if entry == "landing" else []
             subprocess.run([*node, "scripts/qa/"+entry+".ts", *args], check=True, cwd=ENGINE, env=env)
         landing, bridge, replay = (json.loads((folder / file).read_bytes())
                                    for file in ("landing.json", "bridges.json", "terrain.json"))
         land, bridges, replays, nearby = evidence(landing, bridge, replay)
+        reached = arrivals(json.loads((folder / "routes.json").read_bytes()), landing)
         versions = {r["version"] for r in landing}
         need(len(versions) == 1, "混用地图版本")
         walked, exits = walk(node, folder, env, landing)
@@ -191,7 +212,7 @@ def world():
         if nearby:
             ids = [re.sub(r"[^a-zA-Z0-9_.-]", "?", r["id"])[:80] for r in nearby[:8]]
             note = f" 落点预检盒有 {len(nearby)} 处接触，落稳后仍需复看。" + "、".join(ids)
-        return f"{count} 项地形测试，{land} 个传送落点，{walked} 条步行离开路线，{bridges} 次双向过桥，{replays} 次地形回放，{drives} 次实驾。" + note
+        return f"{count} 项地形测试，{land} 个传送落点，{reached} 条步行导航，{walked} 条步行离开路线，{bridges} 次双向过桥，{replays} 次地形回放，{drives} 次实驾。" + note
 
 
 def main():

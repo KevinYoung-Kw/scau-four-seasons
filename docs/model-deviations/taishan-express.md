@@ -19,6 +19,8 @@
 
 保留主场景四组 876,344 个三角面。修正树池一个零向量产生的越界顶点，给布料压边补充 UV。两张贴图、涂层法线和织物光泽随材质保存。按来源和材质合批为 19 次绘制。门面与工程新增衔接件共 223 条反查记录，见 [分区目录](../../engine/content/authoring/districts/index.json)。移栽 7 株原树，保留 ID，两株落在原件预留树穴。场地属于可步行场景。柜机保持投稿的空柜展示状态，不提供取件业务。
 
+从泰山一路到自提长廊的步行线沿入口坡面进入柜区，出站时可沿原路返回。导航数据在 [快递站场景包](../../engine/content/packs/campus.tsexpress.json) 的 `walk.district.tsexpress.aisle`。若移动门面，需要一并核对路缘、坡脚、门槛和柜前的四个支撑点。
+
 ## 复核
 
 参考环境为 Blender 5.2.2 LTS 和 STHeiti Medium。先按投稿说明设置 WUSHAN_LABEL_FONT，使用仓库的地形工具依赖，从仓库根目录运行以下命令。字体和 Blender 导出器版本会影响二进制结果。
@@ -33,6 +35,7 @@ cd engine
 node --import tsx scripts/inspection/tsexpress/survey.ts "$out/front.json"
 python3 -B scripts/inspection/tsexpress/install.py "$out/station.glb" "$out/front.json"
 node --import tsx --test tests/taishan-express.test.ts tests/roots.test.ts tests/map-district-catalog.test.ts
+QA_OUT="$out/routes" npm run test:routes
 ```
 
 最后的装配脚本默认只比对。仅在确认改动后加 `--install`，再按地图工具流程刷新俯视分区和存档兼容记录。修改地面前，核查原道路签名、草地页、树木 ID、物理支撑与 18 栋楼梯。保留原地形及旧站可用的横向坐标，存档落进新货架时就近移到同一侧的门口。上游建模脚本沿用 GPL-3.0-only。地图数据 © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)。

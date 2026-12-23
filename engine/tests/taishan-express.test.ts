@@ -8,9 +8,10 @@ import {compile} from '../src/content/compiler'
 import {loadSources} from '../src/content/load'
 import type {Vec} from '../src/content/schema'
 import {surfaceFor} from '../src/content/surface'
-import {clamp,look,plane} from '../src/kernel/math'
+import {clamp,dist,look,plane} from '../src/kernel/math'
 import {ready} from '../src/kernel/physics'
 import {World} from '../src/kernel/world'
+import {Navigation} from '../src/systems/route'
 
 await ready()
 const campus=compile(loadSources('campus'),'campus'),surface=surfaceFor(campus)!
@@ -36,6 +37,27 @@ test('Taishan express / both entrances and all four starts have an unobstructed 
       assert(surface.levels(x,z).some(l=>l.id.startsWith('surface.tsexpress-'+kind+'.')&&Math.abs(l.y-y)<.005))
     }
     assert.equal(surface.layers!.cuts!.all.filter(c=>c.asset==='maker18').length,1)
+  }finally{w.dispose()}
+})
+
+test('Taishan express / wayfinding from the plaza reaches the aisle and leads back out to campus',()=>{
+  const w=new World(campus)
+  try{
+    const nav=new Navigation(w),id='district.tsexpress.aisle',aisle=w.defs.get(id)!.p
+    const corridor=nav.corridors.get(id)!
+    assert.equal(corridor.site,'tsexpress')
+    for(const [x,y,z] of corridor.points)
+      assert(surface.levels(x,z).some(l=>Math.abs(l.y-y)<.02),JSON.stringify({x,y,z}))
+    const bridge=w.defs.get('campus.zijing')!.p
+    for(const mode of ['walk','ride'] as const){
+      const inbound=nav.to(id,w.actor.p,mode),outbound=nav.to('campus.zijing',aisle,mode)
+      for(const leg of [inbound,outbound]){
+        assert(leg.reachable&&!leg.approach,JSON.stringify({mode,blocked:leg.blocked}))
+        assert(leg.via.includes(corridor.id))
+      }
+      assert(dist(inbound.points.at(-1)!,aisle)<.06)
+      assert(dist(outbound.points.at(-1)!,bridge)<.06)
+    }
   }finally{w.dispose()}
 })
 

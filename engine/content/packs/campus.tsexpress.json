@@ -40,5 +40,19 @@
       "anchor": {"travel": true, "target": [1079.7, -3.45, 644.1], "aliases": ["顺丰", "京东快递", "泰山寄件"]},
       "tags": ["district.taishan"]
     }
+  ],
+  "paths": [
+    {
+      "id": "walk.district.tsexpress.aisle",
+      "destination": "district.tsexpress.aisle",
+      "walkOnly": true,
+      "site": "tsexpress",
+      "points": [
+        [1132.2, -2.828, 640],
+        [1132.2, -2.84, 640.55],
+        [1132.2, -2.65, 642.55],
+        [1132.2, -2.65, 647.81]
+      ]
+    }
   ]
 }

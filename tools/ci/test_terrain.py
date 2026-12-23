@@ -79,6 +79,21 @@ class Terrain(unittest.TestCase):
             self.assertTrue(data["rules"])
             self.assertFalse(data["terrain"] or data["web"])
 
+    def test_arrival_requires_the_correct_build_and_completed_transfer(self):
+        check = qa["arrivals"]
+        landings = [dict(id="hall", version="a"), dict(id="court", version="a")]
+        hall = dict(landings[0], ok=True, gap=0, route=dict(reachable=True))
+        court = dict(landings[1], ok=True, gap=0, route=dict(reachable=True, transfer=dict(destination="court")),
+                     transfer=dict(ok=True, arrived=True, gap=.01, landing=.01))
+        self.assertEqual(check([court, hall], landings), 2)
+        for case in ([hall], [hall, hall], [court, dict(hall, version="b")],
+                     [court, dict(hall, route=dict(reachable=True, approach=True))],
+                     [hall, dict(court, transfer=None)],
+                     [hall, dict(court, transfer=dict(court["transfer"], landing=70))],
+                     [hall, dict(court, transfer=dict(court["transfer"], arrived=False))]):
+            with self.assertRaises(ValueError):
+                check(case, landings)
+
     def test_valid_archive_and_bad_transforms(self):
         road = dict(id=815, part=0, width_m=4, bbox=[0, 0, 3, 4], xy=[[0, 0], [3, 4]], length_m=5)
         lines = {"815/ext@0,0": road["xy"]}
