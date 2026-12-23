@@ -28,8 +28,8 @@ import {Studio,studioPage} from './studio'
 import {screenLift,stepHandset} from './handset'
 import {weatherIcon,skyPage,weatherName} from './weather'
 
-export type Page='footprints'|'github'|'shuttle'|'wallpapers'|'album'|'powers'|'library'|'missions'|'gear'|'weather'|'addon'|'home'|'garage'|'seats'|'rides'|'activities'|'settings'|'help'|'saves'|'worlds'|'closet'|'models'
-const pages:Record<Page,string>={footprints:'五山足迹',shuttle:'紫荆小巴',wallpapers:'壁纸',album:'相册',powers:'能力装备',library:'应用',github:'GitHub',missions:'任务',gear:'超市',weather:'季节与天气',addon:'我的应用',home:'五山',garage:'紫荆出行',seats:'选择座位',rides:'全部车辆',activities:'场地活动',settings:'偏好设置',help:'操作指南',saves:'我的进度',worlds:'选择世界',closet:'衣柜',models:'人物模型'}
+export type Page='footprints'|'github'|'shuttle'|'wallpapers'|'album'|'powers'|'library'|'missions'|'gear'|'weather'|'addon'|'home'|'garage'|'rideReset'|'seats'|'rides'|'activities'|'settings'|'help'|'saves'|'worlds'|'closet'|'models'
+const pages:Record<Page,string>={footprints:'五山足迹',shuttle:'紫荆小巴',wallpapers:'壁纸',album:'相册',powers:'能力装备',library:'应用',github:'GitHub',missions:'任务',gear:'超市',weather:'季节与天气',addon:'我的应用',home:'五山',garage:'紫荆出行',rideReset:'重置车辆',seats:'选择座位',rides:'全部车辆',activities:'场地活动',settings:'偏好设置',help:'操作指南',saves:'我的进度',worlds:'选择世界',closet:'衣柜',models:'人物模型'}
 const cap=(v:string)=>'<h3>'+esc(v)+'</h3>'
 export type LocalSave={at:number;place:string;save:Save}
 export class Phone{
@@ -214,7 +214,7 @@ export class Phone{
     this.shuttleSeats=page==='seats'&&last==='shuttle'
     if(page==='seats'&&choice)this.fleet.open(choice,!this.shuttleSeats)
     if(page==='garage'){
-      if(last==='shuttle'&&this.backPage==='garage')this.stack.pop()
+      if((last==='shuttle'||last==='rideReset')&&this.backPage==='garage')this.stack.pop()
       this.fromList=(this.page==='rides'&&!!choice)||((this.page==='garage'||this.page==='seats')&&this.fromList)
       this.fleet.open(choice??(this.page==='rides'?this.fleet.current:undefined))
     }
@@ -542,6 +542,14 @@ export class Phone{
     const drive=ride&&!this.w.defs.get(ride)?.ride?.cart
     return (drive?this.drivingTools():'')+this.fleet.html()
   }
+  rideReset(){
+    const id=this.w.actor.riding,vehicle=id&&this.w.defs.get(id)
+    if(!vehicle)return row('dismiss','back','返回游戏')
+    const tow=this.w.state.collection
+    const tail=tow?.owner===id&&tow.train.length?'拖挂的桶会留在原地。':''
+    return cap(vehicle.name)+row('dismiss','back','保持原位','继续自己操控')+
+      row('ride-reset-confirm:'+id,'undo','确认重置','你和车会移到附近空地，停不下时尝试原车位。'+tail)
+  }
   private drivingTools(){
     const dest=this.tracker.destination
     return '<div class="drive-tools">'+row('autodrive','nav',this.autoDriving()?'结束自动驾驶':'自动驾驶',
@@ -675,6 +683,7 @@ export class Phone{
       row('minimap','locate','小地图',view.compact?'':'Z',tag(this.minimap?'显示':'隐藏'))+
       row('interface','eye','界面提示','',tag(this.guided?'完整':'沉浸'))+
       row('help','keys','操作指南')+row('worlds','compass','选择世界')+
-      row('recover','undo','回到安全位置')+row('inspect','axes','查看碰撞和性能')
+      (this.w.actor.riding?row('ride-reset','undo','重置车辆'):row('recover','undo','回到安全位置'))+
+      row('inspect','axes','查看碰撞和性能')
   }
 }

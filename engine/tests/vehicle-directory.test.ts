@@ -30,7 +30,9 @@ test('fleet / complete current map, stable pages and multi-term name, code and l
     for(let i=1;i<seen.length;i++)assert(dist(w.actor.p,w.position(seen[i-1]))<=dist(w.actor.p,w.position(seen[i])))
     assert.equal(find({kind:'car'}).matched,18)
     assert.equal(find({kind:'bus'}).matched,3)
-    assert.equal(find({kind:'bike'}).matched,288)
+    assert.equal(find({kind:'bike'}).matched,289)
+    assert.deepEqual(find({kind:'bike',text:'青柠'}).items.map(v=>v.id),['clean.mint'])
+    assert(!seen.includes('clean.patrol')&&!seen.includes('hn001.lab'))
     assert.equal(find({text:'小蓝 002'}).matched,0)
     assert.equal(find({text:'车牌002'}).items[0].id,id)
     const machine=find({text:'嵩山 小黄 ００２'}).items

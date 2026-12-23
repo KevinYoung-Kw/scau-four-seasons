@@ -181,9 +181,10 @@ export class DriveLane{
     // level approximation. Test again on all four tyre contacts.
     const cabin=this.spec.cabin
     if(!block||!cabin||!block.startsWith('surface.ground.'))return block
-    const r=cabin.track*.5,fl=ground(half,-r),fr=ground(half,r),rl=ground(-half,-r),rr=ground(-half,r)
+    const r=cabin.track*.5,rear=(cabin.rearTrack??cabin.track)*.5
+    const fl=ground(half,-r),fr=ground(half,r),rl=ground(-half,-rear),rr=ground(-half,rear)
     const slope=Math.atan2(fl+fr-rl-rr,half*4)
-    const bank=clamp(Math.atan2(fr+rr-fl-rl,r*4),-.215,.215)
+    const bank=clamp(Math.atan2(fr+rr-fl-rl,(r+rear)*2),-.215,.215)
     p[1]=(fl+fr+rl+rr)*.25+.01
     const center=vadd(p,toVehicle([0,this.height,0],yaw,slope,bank))
     return ph.blocked(center,this.hull,skip,vehicleQ(yaw,slope,bank))

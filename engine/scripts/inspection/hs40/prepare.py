@@ -23,10 +23,10 @@ def prepare(dest):
     for d in ('tmp','home','output','inputs','audited'):
         (dest/d).mkdir()
     for name,digest in PINS['files'].items():
-        src = Path('..')/name
-        if src.is_symlink() or not src.resolve().is_relative_to(Path('..').resolve()):
-            raise ValueError(name)
-        (dest/'audited'/src.name).write_bytes(checked(src.read_bytes(),digest))
+        # Replay the signed submission, even when a later survey has
+        # changed the generator or bridge in the current checkout.
+        data = subprocess.check_output(['git', 'show', PINS['revision'] + ':' + name])
+        (dest/'audited'/Path(name).name).write_bytes(checked(data, digest))
     atlas = json.loads(original('content/campus/atlas.json'))
     inp = dest/'inputs'
     (inp/'scene.wsp').write_bytes(geometry(atlas))

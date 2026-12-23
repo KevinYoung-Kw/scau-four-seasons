@@ -43,7 +43,7 @@ const view = z.strictObject({
   detailAsset:id.optional().describe('Optional near vehicle mesh. Match the regular asset’s rigid node names and local frames.'),
   footing:positive.optional().describe('Visible infill beneath a fixed slab, in metres. Top contact and clearance stay unchanged.'),
   badge:z.strictObject({name:label.max(24),category:label.max(16),short:label.max(6).optional()}).optional().describe('Vehicle model and category. A parking location or fleet number stays in the entity name.'),
-  kind:z.enum(['model','node','box','ball','football','crate','bench','sphere','vehicle','cart','lathe','case','sideline','camera','racket','blaster','takeaway','pickupCounter','rhythm']),
+  kind:z.enum(['model','node','box','ball','football','crate','bench','sphere','vehicle','cart','lathe','case','sideline','camera','racket','blaster','takeaway','pickupCounter','collectionBike','wheelieBin','rhythm']),
   design:z.enum(['alto','whirl']).optional().describe('Built-in sport toy mould. Rendering only.'),
   color:z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),asset:id.optional(),node:label.optional(),offset:vec.optional(),
 })
@@ -87,7 +87,8 @@ const ride = z.strictObject({
   cabin:z.strictObject({
     deck:z.array(z.tuple([z.number().min(-1).max(1),positive])).min(2).max(10).optional()
       .describe('Walkable body profile [longitudinal position as fraction of half-length, top in metres above road]. From nose (-1) through roof to tail (+1).'),
-    track:positive,eye:vec,entry:z.array(vec).min(1).max(16),headlights:z.array(vec).max(8),
+    track:positive,rearTrack:positive.optional().describe('Rear hub spacing if different from the front track, in metres.'),
+    eye:vec,entry:z.array(vec).min(1).max(16),headlights:z.array(vec).max(8),
     tyres:z.tuple([tyreSection,tyreSection,tyreSection,tyreSection]).optional()
       .describe('FL, FR, RL, RR tread widths and offsets in metres. Positive outset moves the section outboard of the steering pivot.'),
     trike:z.strictObject({front:singleTread,rear:z.tuple([tyreSection,tyreSection])}).optional()

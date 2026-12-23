@@ -4,7 +4,7 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {gunzipSync} from 'node:zlib'
-import {Mesh,MeshBasicMaterial,Vector3} from 'three'
+import {Mesh,MeshBasicMaterial,Vector3,type Object3D} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import type {Entity} from '../../src/content/schema'
 import {attachStand,foldStand,SIDE_STAND_ANGLE} from '../../src/view/vehicle'
@@ -18,7 +18,11 @@ type Rig=Pick<Spec,'deck'|'wheelRadius'|'rearHub'|'seat'|'stand'>
  * at seams. Spinning a rear tyre around X cannot increase its half-width. */
 export async function clearance(raw:ArrayBuffer,rig:Rig):Promise<Profile>{
   const loader=new GLTFLoader().register(()=>({name:'WS_clearance',loadMaterial:async()=>new MeshBasicMaterial()}))
-  const {scene}=await loader.parseAsync(raw,'')
+  return measureClearance((await loader.parseAsync(raw,'')).scene,rig)
+}
+
+/** Measure a freshly built procedural rig in the same frame as a loaded GLB. */
+export function measureClearance(scene:Object3D,rig:Rig):Profile{
   if(rig.stand){
     attachStand(scene,rig.stand)
     scene.getObjectByName('CentreStand')!.rotation.x=rig.stand.angle

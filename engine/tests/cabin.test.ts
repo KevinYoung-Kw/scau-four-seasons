@@ -52,7 +52,8 @@ for(const e of vehicles){
       const fit=roadFit(mock,s,zero,zero,0,v,0,0,DT,0,true)
       assert(typeof fit!=='string')
       for(let i=0;i<4;i++){
-        const x=(i%2?1:-1)*cab.track/2,z=i<2?s.frontHub![2]:s.rearHub![2]
+        const track=i<2?cab.track:cab.rearTrack??cab.track
+        const x=(i%2?1:-1)*track/2,z=i<2?s.frontHub![2]:s.rearHub![2]
         const r=i<2?s.frontRadius??s.wheelRadius:s.wheelRadius
         const y=fit.p[1]+toVehicle([x,fit.springs[i]+r,z],0,fit.pitch,fit.roll)[1]
         assert(Math.abs(y-r-road(x,z)-.003)<1e-6)

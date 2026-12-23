@@ -235,6 +235,9 @@ export class Controls{
       if(/^Key[WASD]$/.test(e.code)&&!this.onPitch())this.mouse.movementKey()
       this.keys.add(e.code)
       this.footballKeys.begin(this.onPitch(),this.keys)
+      if(e.code==='KeyT'&&w.actor.riding&&w.state.collection){
+        this.onAction('toggleTow');e.preventDefault();return
+      }
       if(this.onPitch()&&e.code==='KeyT'){this.switchFootballKeys();e.preventDefault();return}
       if(this.onPitch()&&(phase==='play'||!phase)){
         const action=this.footballKeys.press(e.code,w.state.tick)
@@ -276,7 +279,7 @@ export class Controls{
           break
         case 'KeyB':if(this.soccer('reset'))break;this.onAction(w.state.badminton||w.actor.racket?'smash':w.actor.riding?'bell':'serve');break
         case 'KeyR':if(this.soccer('through'))break;this.onAction(w.actor.device?'device-alt':w.state.badminton||w.actor.racket?'net-drop':'rotate');break
-        case 'KeyY':if(w.actor.device)this.onAction('device-swap');break
+        case 'KeyY':if(w.actor.riding&&w.state.collection?.train.length)this.onAction('unhook');else if(w.actor.device)this.onAction('device-swap');break
         case 'KeyQ':
           if(this.soccer('find'))break
           if(w.actor.water?.swimming)break

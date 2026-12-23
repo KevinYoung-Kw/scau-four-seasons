@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import type {Entity,Vec} from '../content/schema'
-import {RADIUS,type Transition,type Vehicle} from '../kernel/protocol'
+import {cabinTicks,RADIUS,type Transition,type Vehicle} from '../kernel/protocol'
 import {toVehicle} from './riding'
 import {handwheel} from './steering'
 import {approach,clamp,delta,dist,vadd} from '../kernel/math'
@@ -9,7 +9,8 @@ type Spec=NonNullable<Entity['ride']>
 // Save records retain their existing FL/FR/RL/RR layout. A single
 // steering wheel occupies both front slots but has just one contact.
 export const frontTrack=(s:Spec)=>s.cabin?.trike?0:(s.cart??s.cabin!).track
-export const hubX=(s:Spec,i:number)=>(i%2?1:-1)*.5*(i<2?frontTrack(s):s.cart?.rearTrack??s.cabin!.track)
+export const rearTrack=(s:Spec)=>s.cart?.rearTrack??s.cabin!.rearTrack??s.cabin!.track
+export const hubX=(s:Spec,i:number)=>(i%2?1:-1)*.5*(i<2?frontTrack(s):rearTrack(s))
 export function cornerSteer(s:Spec,steer:number,index:number){
   if(index>=2||!steer)return 0
   if(s.cabin?.trike)return steer
@@ -62,7 +63,9 @@ export const steeringTurn=(s:Spec,v:Vehicle)=>handwheel(s,v.steer)
 const curve=(x:number)=>x*x*(3-2*x)
 export function cabinDoor(t:Transition){
   const p=t.kind==='mount'?t.index/t.duration:1-t.index/t.duration
-  return curve(clamp((p-.015)/.19))*curve(clamp((1-p)/.18))
+  // Holding up a yoke extends the open interval, not the opening motion.
+  const scale=t.column?t.duration/cabinTicks:1
+  return curve(clamp((p*scale-.015)/.19))*curve(clamp((1-p)*scale/.18))
 }
 
 type Orientation=Pick<Vehicle,'yaw'|'pitch'|'roll'|'cartSeat'>

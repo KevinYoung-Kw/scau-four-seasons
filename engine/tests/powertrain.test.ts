@@ -96,7 +96,9 @@ for(const ride of cabins){
       for(const cancel of [true,false]){
         const start=w.run({type:'use'},'agent').find(e=>e.type==='transfer.started')!
         const events=[]
-        for(let i=0;i<320;i++){
+        const budget=w.actor.transition!.duration+1
+        assert(budget<=540,'unexpectedly long transfer')
+        for(let i=0;i<budget;i++){
           const facts=cancel&&i===39?w.run({type:'cancel'},'agent'):w.step()
           events.push(...facts)
           if(!w.actor.transition)break

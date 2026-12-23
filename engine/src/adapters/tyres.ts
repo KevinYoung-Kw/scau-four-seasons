@@ -25,10 +25,11 @@ function measure(spec:Wheels,asset:string,key:string,hub:number[],axle?:{track:n
 
 /** Bounds are chassis local, including the hub cap. A steering pivot is
  * often inboard of the tyre centre. Do not infer tread width from radius. */
-export function measureTyres(spec:Wheels&{track:number;parts:Record<string,Part&{pivot:number[]}>},asset:string):[Section,Section,Section,Section]{
+export function measureTyres(spec:Wheels&{track:number;rearTrack?:number;parts:Record<string,Part&{pivot:number[]}>},asset:string):[Section,Section,Section,Section]{
   const one=(key:string,side:number,hub:number[])=>{
-    const {width,offsetX}=measure(spec,asset,key,hub,{side,track:spec.track})
-    return {width,outset:side*offsetX}
+    const track=hub===spec.rearHub?spec.rearTrack??spec.track:spec.track
+    const {width,offsetX}=measure(spec,asset,key,hub,{side,track})
+    return {width,outset:side*offsetX||0}
   }
   return [one('wheelFL',-1,spec.frontHub),one('wheelFR',1,spec.frontHub),
     one('wheelRL',-1,spec.rearHub),one('wheelRR',1,spec.rearHub)]

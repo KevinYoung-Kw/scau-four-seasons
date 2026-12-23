@@ -4,7 +4,8 @@ import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import * as T from 'three'
-import {clearance} from '../scripts/blender/clearance'
+import {clearance,measureClearance} from '../scripts/blender/clearance'
+import {collectionBike} from '../src/view/vehicle/collection'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {designs} from '../scripts/qa/vehicle-designs'
 import {compile} from '../src/content/compiler'
@@ -120,7 +121,9 @@ test('articulated centre stand clears the ground while moving and preserves sour
 })
 
 
-for(const model of models)test(model.id+' / lower tail envelope is reproducible from the mounted GLB',async()=>{
+for(const model of models)test(model.id+' / lower tail envelope is reproducible from the mounted model',async()=>{
   const ride=model.ride!
-  assert.deepEqual(await clearance(raw(model.view!.asset+'.glb.gz'),ride),ride.clearance)
+  const profile=model.view?.kind==='collectionBike'?measureClearance(collectionBike(),ride):
+    await clearance(raw(model.view!.asset+'.glb.gz'),ride)
+  assert.deepEqual(profile,ride.clearance)
 })

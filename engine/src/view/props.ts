@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {collectionBike,wheelieBin} from './vehicle/collection'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {material} from '../content/materials'
 import {latheMesh} from '../content/lathe'
@@ -41,6 +42,8 @@ function basketball(color:string){
   return new T.MeshStandardMaterial({map,roughness:.73,bumpMap:map,bumpScale:.0006})
 }
 export function prop(e:Entity){
+  if(e.view?.kind==='collectionBike')return collectionBike()
+  if(e.view?.kind==='wheelieBin')return wheelieBin(e.view.color==='#14835e')
   const b=e.body!,group=new T.Group(),kind=e.view!.kind,color=e.view!.color
   const finish=b.surface?material[b.surface]:null
   if(b.shape==='ball'){

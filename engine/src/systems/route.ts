@@ -691,7 +691,11 @@ export class Navigation{
       if(e.body?.shape!=='box')continue
       if(Math.abs(q[1]-this.outdoor!.surfaceAt(q[0],q[2]))>2.2)continue
       const r=Math.hypot(e.body.size[0],e.body.size[2])*.5+.45
-      const cells=loose&&e.body.mode==='dynamic'?loose:mask
+      // The moving patrol and towable bins are transient just like cargo.
+      // Keep them in the live collision mask but out of the long-range
+      // route search, so passing a bin does not change a distant approach.
+      const transient=e.body.mode==='dynamic'||e.view?.kind==='wheelieBin'||e.view?.kind==='collectionBike'
+      const cells=loose&&transient?loose:mask
       for(let i=-Math.ceil(r);i<=r;i++)for(let j=-Math.ceil(r);j<=r;j++){
         const k=g.cell(q[0]+i,q[2]+j)
         if(Math.hypot(q[0]-g.x(k),q[2]-g.z(k))<r)cells.add(k)

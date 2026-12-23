@@ -28,7 +28,7 @@ export type ActorContext={
   active?:Activity|null
   canLoad?:boolean
   holdingFootball?:boolean
-  focus?:'ride'|'grab'|'sit'|'panel'|'talk'|'rhythm'|null
+  focus?:'right'|'ride'|'grab'|'sit'|'panel'|'talk'|'rhythm'|null
   /** Observational only: these can never grant or deny a world command. */
   velocity?:Vec
   phone?:boolean
@@ -69,6 +69,7 @@ export function actorDecision(s:TravelState,intent:Intent|Cmd,ctx:ActorContext={
     return s.tick-bell<25?wait('cooldown',bell+25):allow()
   }
   if(type==='cycle'||type==='time'||type==='weather'||type==='season')return allow()
+  if(s.collection?.lifting&&type!=='move'&&type!=='look')return deny('in-transition','wait')
   if(a.righting){
     if(type==='cancel')return allow()
     if(type==='move')return {ok:true,effect:'buffer'}
@@ -126,6 +127,9 @@ export function actorDecision(s:TravelState,intent:Intent|Cmd,ctx:ActorContext={
       return a.held?allow():deny('empty-hands',v?'dismount':'grab')
     case 'talk':case 'panel':return v?busy():allow('reach')
     case 'summon':return v?busy():allow('parking')
+    case 'recoverRide':
+      return v&&(typeof intent==='string'||intent.type==='recoverRide'&&intent.id===a.riding)
+        ?allow('parking'):deny('not-riding','ride')
     case 'grab':if(a.device)return allow('reach')
       return a.held||a.riding?busy():allow('reach')
     case 'load':
@@ -145,6 +149,8 @@ export function actorDecision(s:TravelState,intent:Intent|Cmd,ctx:ActorContext={
     case 'stand':return a.seated?allow('landing'):deny('not-seated','sit')
     case 'dismount':return v?allow('landing'):deny('not-riding','ride')
     case 'stow':return v?deny('dismount-first','dismount'):a.helmet?allow():{ok:true,effect:'ignore',reason:'nothing-equipped'}
+    case 'toggleTow':return v&&s.collection?allow():deny('not-riding','ride')
+    case 'unhook':return v&&s.collection?.train.length?allow():deny('no-trailer','ride')
     case 'bell':
       if(!v)return deny('not-riding','ride')
       return s.tick-v.lastBell<25?wait('cooldown',v.lastBell+25):allow()

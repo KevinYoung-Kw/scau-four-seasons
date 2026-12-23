@@ -52,6 +52,7 @@
       "eastpool": "6d193f6f9592d3a948aa25d0e122cf349cefda70420d7013a1c884b3fd2695a2",
       "eastwall": "240de1fe1bff14e26d65ce99461435505617de9a3ee39b148aadf9e6cd3ac376",
       "gardenland": "45a87990b62a4938c3b4a7208a8a2fb148d2296b757cb2fd357f78b41191bdf0",
+      "hn001": "1cd673468fcef3cabb37014ad6c16a5ba388655d9172d5dc5d8f0f381e11909d",
       "hospital": "06ae2399e6f07f2b54b6a0f45e4a2f50ae0ad43957b3e23e62c2a0172ea8f237",
       "house14": "39b5726f42c991cbfb2630ea294706a4d8ae7b1f19642d3b193088119dcbbb0a",
       "hs17": "d6780b1b1fb80223bd9b30718cef369e1c8c2583b333db331a400a6a0493b018",
@@ -117,10 +118,10 @@
       "fronts": "e0e5750c441c1a6c4aa389aa29d943df5db9bfc84de3ab4040e55399121cfe12",
       "gate": "cf9b16e00fa51b2cb5b70433f7b16a151c04a75e077b81ff2335d1d846e9fa16",
       "paving": "1c94bee6c6ec3b3a1bd69432ca5873858aad98bcfc9de5c19605186def2912f6",
-      "placements": "326918d47faaa482518d880f02c644048bbd1ea5a9de8fb9a3595918623c03e3",
+      "placements": "967ee310bcb668835f3b35ce0a9cbe98c92cf0588bac30c6889e02bafec63326",
       "plantings": "c9569a83eb2c7c0f53432b6289f222e47a76e1f25513916985563d5f1b0bd727",
       "roads": "c6d793307687fc8a753a09884962bae443595afe31019f65f38dd5d354936bc7",
-      "stations": "7cc4f0c09cac03196aba3ddc10ffa8754b3f1deadab656a46beb9d7495fade74"
+      "stations": "16132789a8cdd76a5b02c31f3c337d3b7efeec683e05a148023b83c4c360fcbd"
     },
     "scale": 8,
     "schema": 1,
@@ -129,13 +130,13 @@
   "tiles": [
     {
       "box": [
-        -8,
+        -12,
         324,
         316,
         652
       ],
-      "bytes": 726761,
-      "file": "sector--8-324.bin.gz",
+      "bytes": 735316,
+      "file": "sector--12-324.bin.gz",
       "places": [
         "arena.garage.entry",
         "arena.point.court",
@@ -145,12 +146,14 @@
         "arena.point.plaza",
         "arena.point.west",
         "arena.point.westWalk",
+        "clean.start",
         "errand.steps",
         "garden.east",
         "garden.gate",
         "garden.guide",
         "garden.hall",
         "garden.stairs",
+        "hn001.start",
         "meet.court",
         "park.north",
         "park.plaza",
@@ -158,7 +161,7 @@
         "park.walk",
         "sport.bird.4"
       ],
-      "sha256": "ac637484d840246e66131ea8bfafb11ca50b723f4b5e7d9968e04d869a342f6a"
+      "sha256": "32c70f8f83fdf8ac9bbb6d6fab9a1135d2c6a631a0647e8b5efda5bc49e7fbf9"
     },
     {
       "box": [
@@ -851,12 +854,12 @@
         96,
         604
       ],
-      "bytes": 251351,
+      "bytes": 252098,
       "file": "sector--112-396.bin.gz",
       "places": [
         "campus.pool"
       ],
-      "sha256": "501e8f0888924b471acff457dd273a22861632c9a2caaed512e81d26bdbd4c58"
+      "sha256": "a581b1daf70e9764befe8d587ac0de69dfb1fec6ae9d4483abf1a1f66bb6d3b4"
     },
     {
       "box": [

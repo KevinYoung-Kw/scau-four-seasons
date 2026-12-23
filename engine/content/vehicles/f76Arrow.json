@@ -19,29 +19,29 @@
   ],
   "steeringPivot": [
     0,
-    0.688,
-    -0.45
+    0.603,
+    -0.494
   ],
   "parts": {
     "wheelFL": {
       "pivot": [
-        -0.662,
+        -0.805,
         0.3525,
         -1.7
       ],
       "box": {
         "min": [
-          -0.949598,
-          -0.000039,
+          -0.95002,
+          -3.9e-05,
           -2.052539
         ],
         "max": [
-          -0.660047,
+          -0.65998,
           0.705039,
           -1.347461
         ],
         "size": [
-          0.289551,
+          0.290039,
           0.705078,
           0.705078
         ]
@@ -49,23 +49,23 @@
     },
     "wheelFR": {
       "pivot": [
-        0.662,
+        0.805,
         0.3525,
         -1.7
       ],
       "box": {
         "min": [
-          0.660047,
-          -0.000039,
+          0.65998,
+          -3.9e-05,
           -2.052539
         ],
         "max": [
-          0.949109,
+          0.95002,
           0.705039,
           -1.347461
         ],
         "size": [
-          0.289063,
+          0.290039,
           0.705078,
           0.705078
         ]
@@ -73,18 +73,18 @@
     },
     "wheelRL": {
       "pivot": [
-        -0.662,
+        -0.755,
         0.355,
         1.7
       ],
       "box": {
         "min": [
-          -0.949598,
-          0.00002,
+          -0.949824,
+          2e-05,
           1.34502
         ],
         "max": [
-          -0.559949,
+          -0.560176,
           0.70998,
           2.05498
         ],
@@ -97,18 +97,18 @@
     },
     "wheelRR": {
       "pivot": [
-        0.662,
+        0.755,
         0.355,
         1.7
       ],
       "box": {
         "min": [
-          0.559949,
-          0.00002,
+          0.560176,
+          2e-05,
           1.34502
         ],
         "max": [
-          0.949598,
+          0.949824,
           0.70998,
           2.05498
         ],
@@ -122,24 +122,24 @@
     "steering": {
       "pivot": [
         0,
-        0.688,
-        -0.45
+        0.603,
+        -0.494
       ],
       "box": {
         "min": [
-          -0.153809,
-          0.600598,
-          -0.676562
+          -0.153931,
+          0.513278,
+          -0.721417
         ],
         "max": [
-          0.153809,
-          0.768566,
-          -0.40459
+          0.153931,
+          0.683688,
+          -0.448468
         ],
         "size": [
-          0.307617,
-          0.167969,
-          0.271973
+          0.307861,
+          0.17041,
+          0.272949
         ]
       }
     }
@@ -150,10 +150,15 @@
     "source": "https://github.com/KevinYoung-Kw/scau-four-seasons/pull/31",
     "revision": "3a70d7d46b01bb1e0be152913b00b12a4523b9a6",
     "author": "Qiongkura",
-    "sha256": "56375120f6743ff29953fa3558dbdb957e227c87526f5f0dce4dfb9f5a7af43e",
+    "sha256": "249e4057552af4f78f8a99c73d734a7a3a780bfba90715f5ca802e72c8ed5018",
     "hubs": {
       "wheelFR": [
         0.805,
+        0.3525,
+        -1.7
+      ],
+      "wheelFL": [
+        -0.805,
         0.3525,
         -1.7
       ],
@@ -162,17 +167,13 @@
         0.355,
         1.7
       ],
-      "wheelFL": [
-        -0.805,
-        0.3525,
-        -1.7
-      ],
       "wheelRL": [
         -0.755,
         0.355,
         1.7
       ]
     },
+    "adaptation": "scau-rides / WS-26 / gamekit",
     "groups": [
       {
         "role": "frame",
@@ -181,94 +182,85 @@
           0,
           0
         ],
-        "sourceTriangles": 208227,
-        "parts": 864
-      },
-      {
-        "role": "caliperFR",
-        "pivot": [
-          0.662,
-          0.3525,
-          -1.7
-        ],
-        "sourceTriangles": 1496,
-        "parts": 49
-      },
-      {
-        "role": "wheelFR",
-        "pivot": [
-          0.662,
-          0.3525,
-          -1.7
-        ],
-        "sourceTriangles": 31416,
-        "parts": 180
-      },
-      {
-        "role": "wheelRR",
-        "pivot": [
-          0.662,
-          0.355,
-          1.7
-        ],
-        "sourceTriangles": 31284,
-        "parts": 180
-      },
-      {
-        "role": "caliperFL",
-        "pivot": [
-          -0.662,
-          0.3525,
-          -1.7
-        ],
-        "sourceTriangles": 1496,
-        "parts": 49
-      },
-      {
-        "role": "wheelFL",
-        "pivot": [
-          -0.662,
-          0.3525,
-          -1.7
-        ],
-        "sourceTriangles": 31356,
-        "parts": 180
-      },
-      {
-        "role": "wheelRL",
-        "pivot": [
-          -0.662,
-          0.355,
-          1.7
-        ],
-        "sourceTriangles": 31224,
-        "parts": 180
+        "sourceTriangles": 196972,
+        "parts": 1
       },
       {
         "role": "steering",
         "pivot": [
           0,
-          0.688,
-          -0.45
+          0.603,
+          -0.494
         ],
-        "sourceTriangles": 13668,
-        "parts": 254
+        "sourceTriangles": 10529,
+        "parts": 1
+      },
+      {
+        "role": "wheelFR",
+        "pivot": [
+          0.805,
+          0.3525,
+          -1.7
+        ],
+        "sourceTriangles": 23650,
+        "parts": 1
+      },
+      {
+        "role": "wheelFL",
+        "pivot": [
+          -0.805,
+          0.3525,
+          -1.7
+        ],
+        "sourceTriangles": 23621,
+        "parts": 1
+      },
+      {
+        "role": "wheelRR",
+        "pivot": [
+          0.755,
+          0.355,
+          1.7
+        ],
+        "sourceTriangles": 23101,
+        "parts": 1
+      },
+      {
+        "role": "wheelRL",
+        "pivot": [
+          -0.755,
+          0.355,
+          1.7
+        ],
+        "sourceTriangles": 23134,
+        "parts": 1
+      },
+      {
+        "role": "halo",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "sourceTriangles": 17743,
+        "parts": 1
       }
     ],
     "base": {
-      "file": "f76Arrow.glb.gz",
-      "triangles": 17008,
-      "draws": 8,
-      "sha256": "c9b94754fa66bb2d2ecc3f73a2663f11781ce8506f3122ebd77dd12808663bf9",
-      "bytes": 216149
+      "file": "f76Arrow26.glb.gz",
+      "triangles": 17509,
+      "draws": 7,
+      "sha256": "55c762dafcdedf2ac58f619c973172cd18560e94271c6d40a835a7de5999ed9b",
+      "bytes": 232243
     },
     "near": {
-      "file": "f76ArrowNear.glb.gz",
-      "triangles": 190455,
-      "draws": 8,
-      "sha256": "908bf3bfbc342096ea38c1d38a414c18ecb5ab019e6c5a150990a69f512f15e2",
-      "bytes": 1878511
+      "file": "f76Arrow26Near.glb.gz",
+      "triangles": 177250,
+      "draws": 7,
+      "sha256": "92011ee389889823c7d7ccc70bf763a426474cbd07e0e418d74e392559555702",
+      "bytes": 1775254
     }
   },
-  "track": 1.324
+  "track": 1.61,
+  "rearTrack": 1.51
 }

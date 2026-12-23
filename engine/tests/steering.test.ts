@@ -108,7 +108,7 @@ for(const source of cars){
     ]}
     const w=new World(compile([{file:'lane.json',data}],'test'))
     try{
-      w.advance(12);w.run({type:'use'});w.advance(303)
+      w.advance(12);w.run({type:'use'});w.advance(w.actor.transition!.duration+3)
       assert.equal(w.actor.riding,car.id)
       const input=omega*.401*L/speed/Math.tan(steeringDemand(s,1,speed))
       const get=()=>w.state.vehicles[car.id]

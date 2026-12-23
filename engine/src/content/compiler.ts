@@ -520,13 +520,18 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
           door.tip[2]-door.hinge[2]<.56||Math.abs(door.tip[1]-door.hinge[1])>.19||
           (door.tip[2]-door.hinge[2])*Math.sin(door.yaw)+(door.tip[0]-door.hinge[0])*(Math.cos(door.yaw)-1)<.66))
           issue('door-sweep','The front door must pivot at the side of the chassis and leave a body-width opening',id)
-        if(ride.pedals||!ride.steeringPivot||!ride.frontHub||!ride.rearHub||track<.62||track>w||track>1.4*ride.wheelbase||
-          ride.cabin.tyres?.some(({width,outset})=>width>=track||Math.abs(outset)>=track*.5)||
+        // A low, open racing cockpit is entered over the side sill.
+        // Its final step can be above the bucket but below the eye.
+        const stepLimit=ride.cabin.yoke&&!door&&ride.seat[1]<.25?eye[1]:ride.seat[1]
+        const rear=ride.cabin.rearTrack??track
+        if(ride.pedals||!ride.steeringPivot||!ride.frontHub||!ride.rearHub||
+          trike&&ride.cabin.rearTrack!==undefined||[track,rear].some(t=>t<.62||t>w||t>1.4*ride.wheelbase)||
+          ride.cabin.tyres?.some(({width,outset},i)=>Math.max(width,2*Math.abs(outset))>=(i<2?track:rear))||
           steeringRatio<1||ride.wheelbase>l||Math.abs(ride.rearHub[2]-ride.frontHub[2]-ride.wheelbase)>.02||
           ![ride.seat,ride.foot,ride.grip,ride.steeringPivot].every(fits)||eye[1]<=ride.seat[1]||
           !(fits(eye)||trike&&eye[1]<=ride.seat[1]+.85&&fits([eye[0],ride.seat[1],eye[2]]))||
           entry.some(([x,y,z])=>Math.abs(x)<w*.5+.26||Math.abs(x)>w*.5+1.4||Math.abs(y)>.4||Math.abs(z)>l*.5)||
-          steps.some(([x,y,z],i)=>x<0||x>w*.5+.44||y<=0||y>ride.seat[1]||Math.abs(z)>l*.5||i>0&&y<=steps[i-1][1])||
+          steps.some(([x,y,z],i)=>x<0||x>w*.5+.44||y<=0||y>stepLimit||Math.abs(z)>l*.5||i>0&&y<=steps[i-1][1])||
           dashboard&&(!fits(dashboard.center)||Math.hypot(...dashboard.normal)<.1))
           issue('cabin-fit','Check axle spacing, cab anchors, steps and door access against the chassis envelope',id)
       }

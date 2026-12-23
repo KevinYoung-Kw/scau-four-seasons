@@ -7,6 +7,7 @@ import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {collectionBike} from '../src/view/vehicle/collection'
 import {compile} from '../src/content/compiler'
 import {loadSources} from '../src/content/load'
 import {ready} from '../src/kernel/physics'
@@ -31,11 +32,15 @@ test('a conventional vertical stem or an unarticulated author rig keeps the simp
   }
 })
 
-for(const e of rigs)test(e.id+' / forward, reverse and stationary lock match the GLB wheel plane and odometer',async t=>{
-  const s=e.ride!,name=e.view!.asset!
-  const loader=new GLTFLoader().register(()=>({name:'WS_bike',loadMaterial:async()=>new T.MeshBasicMaterial({side:T.DoubleSide})}))
-  const raw=Uint8Array.from(gunzipSync(readFileSync('public/models/'+name+'.glb.gz'))).buffer
-  const {scene}=await loader.parseAsync(raw,'')
+for(const e of rigs)test(e.id+' / forward, reverse and stationary lock match the rendered wheel plane and odometer',async t=>{
+  const s=e.ride!,name=e.view!.asset??e.id
+  async function model(){
+    if(e.view?.kind==='collectionBike')return collectionBike()
+    const loader=new GLTFLoader().register(()=>({name:'WS_bike',loadMaterial:async()=>new T.MeshBasicMaterial({side:T.DoubleSide})}))
+    const raw=Uint8Array.from(gunzipSync(readFileSync('public/models/'+name+'.glb.gz'))).buffer
+    return (await loader.parseAsync(raw,'')).scene
+  }
+  const scene=await model()
   const wheel=scene.getObjectByName('FrontWheel')!,fork=scene.getObjectByName('Steering')!
   const axis=new T.Vector3(...s.steeringAxis).normalize(),offset=new T.Vector3(...e.view!.offset!)
   let degrees=0,error=0,sideways=0

@@ -35,6 +35,10 @@ export function steeringDemand(s:Spec,left:number,speed:number,wet=0,depth=0){
   return Math.atan(capacity*clamp(left,-1,1))
 }
 
+// A removable yoke has a short rack. Use the full available wrist
+// stroke for its visual feedback without changing the road wheels.
+const displayRatio=(s:Spec)=>s.cabin!.yoke?Math.max(12.5,s.cabin!.steeringRatio):s.cabin!.steeringRatio
+
 /** The rack can move through nearly 300 degrees of shaft rotation in
  * a single steering input. Show it on a short-throw wheel. Hands and
  * rim read this same value, including on an interpolated or paused tick.
@@ -43,7 +47,7 @@ export function steeringDemand(s:Spec,left:number,speed:number,wet=0,depth=0){
 export const handwheelLimit=Math.PI/4
 export function handwheel(s:Spec,steer:number){
   if(s.cabin?.trike)return steer
-  const shaft=s.cabin!.steeringRatio*steer*(.54+.46/(1+5*Math.abs(steer)))
+  const shaft=displayRatio(s)*steer*(.54+.46/(1+5*Math.abs(steer)))
   const u=clamp(shaft/(5*Math.PI/3),-1,1)
   const t=Math.abs(u)
   // Peak slope = (45/300) * 1.15. Even at 34 rad/s on the rack the
@@ -60,7 +64,7 @@ function travelRate(s:Spec,steer:number,assist:number){
   // Bound travel using the largest derivative reachable this tick.
   // This also bounds the shaft on the one step which crosses zero.
   const near=Math.max(0,Math.abs(steer)-rackSpeed*DT)
-  const ratio=s.cabin!.steeringRatio*(.54+.46/(1+5*near)**2)
+  const ratio=displayRatio(s)*(.54+.46/(1+5*near)**2)
   return Math.min(rackSpeed,(32+2*assist)/ratio)
 }
 

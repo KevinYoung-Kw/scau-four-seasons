@@ -1,0 +1,443 @@
+// SPDX-License-Identifier: MIT
+import test from 'node:test'
+import {readFileSync} from 'node:fs'
+import {gunzipSync} from 'node:zlib'
+import * as T from 'three'
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
+import {clampSeats,towBracket} from '../src/view/vehicle/collection'
+import assert from 'node:assert/strict'
+import {compile} from '../src/content/compiler'
+import {loadSources} from '../src/content/load'
+import {ready} from '../src/kernel/physics'
+import {World} from '../src/kernel/world'
+import {plane} from '../src/kernel/math'
+import {bike,patrol,startCollection,fallenInReach} from '../src/systems/collection'
+import {driveLane,driver} from '../scripts/qa/cabin-lane'
+
+await ready()
+const campus=compile(loadSources('campus'),'campus')
+function mount(enabled=true){
+  const w=new World(campus,true)
+  const entry=w.defs.get('clean.start')!
+  w.run({type:'debug.pose',p:entry.p,yaw:Math.PI},'debug')
+  w.run({type:'use'})
+  w.advance(240)
+  assert.equal(w.actor.riding,bike)
+  if(enabled)w.request({type:'toggleTow'})
+  w.run({type:'move',forward:1,right:0})
+  return w
+}
+function clear(w:World){
+  const p=w.physics,c=w.state.collection!
+  const ids=[...Object.keys(c.bins),bike,patrol]
+  for(const [i,id] of ids.entries()){
+    const a=p.object(id)
+    for(const other of ids.slice(i+1)){
+      if(plane(p.p(id),p.p(other))>2.2)continue
+      const b=p.object(other)
+      for(let j=0;j<b.numColliders();j++){
+        const hit=a.collider(0).contactCollider(b.collider(j),.001)
+        assert(!hit||hit.distance>=-.0001,`tick ${w.state.tick}: ${id} / ${other}: ${hit?.distance}`)
+      }
+    }
+  }
+}
+test('plaza: compact, collision-free train, saved links, one moving release and sharp turn',()=>{
+  const w=mount()
+  try{
+    const log:string[]=[]
+    w.events.subscribe(batch=>{for(const e of batch)if(e.type.startsWith('tow.'))log.push(e.type)})
+    for(let i=0;i<332;i++){w.step();clear(w)}
+    const train=w.state.collection!.train.slice()
+    assert.equal(train.length,5)
+    const first=plane(w.position(bike),w.position(train[0]))-.824
+    assert(first>.68&&first<.71,'rear hitch to first bin: '+first)
+    for(let i=1;i<4;i++){
+      const gap=plane(w.position(train[i]),w.position(train[i-1]))
+      const pitch=w.state.collection!.bins[train[i]].pitch
+      assert(pitch<-.7&&pitch>-.78)
+      assert(Math.abs(gap*Math.cos(pitch)-.646)<.012,String(gap))
+    }
+    const saved=w.save()
+    w.load(saved)
+    const c=w.state.collection!
+    assert.deepEqual(c.train,train)
+    const bad=structuredClone(saved)
+    bad.state.collection!.train.push(train[0])
+    assert.throws(()=>w.load(bad),/invalid-tow/)
+    w.run({type:'unhook'})
+    assert(w.state.vehicles[bike].speed>6)
+    assert.deepEqual(c.train,train.slice(0,-1))
+    for(let i=0;i<43;i++){w.step();clear(w)}
+    w.run({type:'move',forward:1,right:1})
+    for(let i=0;i<79;i++){w.step();clear(w)}
+    assert(w.state.vehicles[bike].speed>1)
+    assert.deepEqual(c.train,train.slice(0,-1))
+    assert(c.train.every(id=>Math.abs(c.bins[id].roll)>1.5))
+    assert.deepEqual(log.slice(-5),['tow.released',...Array(4).fill('tow.tipped')])
+    const fallen=w.save()
+    w.load(fallen)
+    assert.deepEqual(w.state.collection!.spill,c.spill)
+    assert.equal(c.duty.length,4)
+    assert(c.distance>14)
+    w.run({type:'move',forward:0,right:0,brake:true})
+    for(let i=0;i<155;i++){w.step();clear(w)}
+    assert.equal(w.state.collection!.train.length,4)
+    assert(w.state.collection!.train.every(id=>Math.abs(w.state.collection!.bins[id].roll)>1.5))
+    assert.equal(fallenInReach(w.state,w.physics),undefined)
+    w.run({type:'dismount'});w.advance(250)
+    assert.equal(w.actor.riding,null)
+    assert.deepEqual(w.state.collection!.train,train.slice(0,-1))
+    assert(w.state.collection!.spill)
+    w.load(w.save())
+    const parked=w.state.collection!
+    const exit=w.actor.p.slice() as typeof w.actor.p
+    assert.equal(fallenInReach(w.state,w.physics),undefined)
+    w.run({type:'look',yaw:1.266,pitch:-.3})
+    w.run({type:'move',forward:1,right:0})
+    const approach=w.defs.get('clean.start')!.p[0]+33.05
+    for(let i=0;i<93&&w.actor.p[0]>approach;i++)w.step()
+    w.run({type:'move',forward:0,right:0})
+    w.advance(22)
+    assert(fallenInReach(w.state,w.physics))
+    w.run({type:'use'})
+    for(let i=0;i<80;i++){
+      w.step();clear(w)
+      assert(w.actor.p[1]<.14,'lifting displaced player')
+    }
+    assert(!parked.spill,'lift failed at '+w.actor.p)
+    assert.deepEqual(parked.train,train.slice(0,-1))
+    assert(parked.train.every(id=>Math.abs(parked.bins[id].roll)<.02))
+    assert.equal(log.filter(x=>x==='tow.righted').length,4)
+    w.load(w.save())
+    w.run({type:'debug.pose',p:exit,yaw:-1.89},'debug')
+    w.advance(5)
+    w.run({type:'use'});w.advance(250)
+    assert.equal(w.actor.riding,bike)
+    assert.deepEqual(w.state.collection!.train,train.slice(0,-1))
+    w.run({type:'move',forward:1,right:0})
+    for(let i=0;i<45;i++){w.step();clear(w)}
+    assert.deepEqual(w.state.collection!.train,train.slice(0,-1))
+  }finally{w.dispose()}
+})
+test('every distinct campus rig pulls and releases a physical bin at speed',()=>{
+  const bin=campus.entities.find(e=>e.id==='clean.bin0')!
+  const models=new Map(campus.entities.filter(e=>e.ride).map(e=>[e.view?.asset??e.id,e]))
+  for(const [key,e] of models){
+    assert(e.body?.shape==='box')
+    const [width,,length]=e.body.size
+    const fixture=structuredClone(bin)
+    fixture.yaw=0;fixture.p=[width/2+.83,.535,-5]
+    const w=driveLane(e,{degrees:0,dir:1,fixture})
+    try{
+      const tow=w.state.collection=startCollection([fixture])
+      w.request({type:'toggleTow'})
+      const v=w.state.vehicles[driver]
+      const chassis=w.physics.object(driver),body=w.physics.object(bin.id)
+      for(let i=0;i<900&&v.odometer<length/2+10;i++){
+        w.step()
+        for(let j=0;j<chassis.numColliders();j++){
+          const hit=body.collider(0).contactCollider(chassis.collider(j),.001)
+          assert(!hit||hit.distance>=-.0001,key+' overlap at '+i+': '+hit?.distance)
+        }
+      }
+      assert.deepEqual(tow.train,[bin.id],key)
+      assert(w.position(bin.id)[2]<-8&&v.speed>0,key)
+      w.run({type:'move',forward:0,right:0,brake:true})
+      w.advance(220)
+      const head=w.position(driver)[2],tail=w.position(bin.id)[2]
+      w.run({type:'move',forward:-1,right:0})
+      w.advance(120)
+      assert(w.position(driver)[2]>head+.75,key+' cannot reverse')
+      assert(w.position(bin.id)[2]>tail+.75,key+' lost trailer')
+      assert.deepEqual(tow.train,[bin.id])
+      assert(v.speed<0,key)
+      w.run({type:'unhook'})
+      assert.equal(tow.train.length,0,key)
+    }finally{w.dispose()}
+  }
+})
+
+test('every rig backs into a loose bin, pushes without overlap and pulls away unhitched',()=>{
+  const bin=campus.entities.find(e=>e.id==='clean.bin0')!
+  const models=new Map(campus.entities.filter(e=>e.ride).map(e=>[e.view?.asset??e.id,e]))
+  for(const [key,e] of models){
+    assert(e.body?.shape==='box')
+    const fixture=structuredClone(bin)
+    fixture.yaw=0;fixture.p=[0,.535,e.body.size[2]*.5+1.6]
+    const w=driveLane(e,{degrees:0,dir:1,fixture})
+    try{
+      const tow=w.state.collection=startCollection([fixture])
+      w.run({type:'move',forward:-1,right:0})
+      const chassis=w.physics.object(driver),body=w.physics.object(bin.id)
+      let gap=Infinity
+      for(let i=0;i<180;i++){
+        w.step()
+        for(let j=0;j<chassis.numColliders();j++){
+          const hit=body.collider(0).contactCollider(chassis.collider(j),.05)
+          if(hit)gap=Math.min(gap,hit.distance)
+        }
+      }
+      assert(gap>=-.0001,key+' overlap '+gap)
+      // The shopper walks between the handle and the bin.
+      if(!e.ride!.cart)assert(gap<.04,key+' pushed too early '+gap)
+      assert(w.position(bin.id)[2]>fixture.p[2]+.5,key+' failed to push')
+      assert.equal(tow.train.length,0,key)
+      w.run({type:'move',forward:1,right:0})
+      w.advance(180)
+      assert(w.state.vehicles[driver].speed>.5,key+' cannot leave bin')
+      assert.equal(tow.train.length,0,key)
+    }finally{w.dispose()}
+  }
+})
+
+test('a preview convoy already on the move survives the plaza layout update',()=>{
+  const w=mount()
+  try{
+    w.advance(332)
+    const saved=w.save(),chain=w.state.collection!.train.slice()
+    assert.equal(chain.length,5)
+    const points=chain.map(id=>w.position(id))
+    saved.compatibility=saved.version='616fba33a49f904f8148b19b8fdb616d869738daad3bf391e7ea490087a36433'
+    w.advance(24)
+    assert.equal(w.resume(saved),'upgrade')
+    assert.equal(w.actor.riding,bike)
+    assert.deepEqual(w.state.collection!.train,chain)
+    for(const [i,id] of chain.entries())assert(plane(points[i],w.position(id))<.0001)
+    w.advance(6)
+    clear(w)
+  }finally{w.dispose()}
+})
+
+test('reset: keep the entire hitch on failure, leave the bins behind on success',t=>{
+  const w=mount()
+  t.after(()=>w.dispose())
+  w.advance(332)
+  assert.equal(w.state.collection!.train.length,5)
+  w.run({type:'move',forward:0,right:0,brake:true})
+  w.advance(150)
+  const train=w.state.collection!.train.slice()
+  assert(train.length>=5)
+  const parked=train.map(id=>w.position(id)),before=w.position(bike)
+  const blocked=t.mock.method(w.physics,'dryEdge',()=> 'edge.water')
+  const denied=w.run({type:'recoverRide',id:bike})
+  assert(denied.some(e=>e.type==='command.rejected'))
+  assert(!denied.some(e=>e.type==='tow.released'))
+  assert.deepEqual(w.state.collection!.train,train)
+  blocked.mock.restore()
+  const moved=w.run({type:'recoverRide',id:bike})
+  assert(moved.some(e=>e.type==='vehicle.recovered'))
+  assert.equal(moved.filter(e=>e.type==='tow.released').length,1)
+  assert(plane(before,w.position(bike))>.4)
+  assert.equal(w.actor.riding,bike)
+  assert.deepEqual(w.state.collection!.train,[])
+  w.advance(45)
+  for(const [i,id] of train.entries())assert(plane(parked[i],w.position(id))<.05,id)
+  w.load(w.save())
+  clear(w)
+})
+
+test('backing up moves the whole train and preserves the hitch gap',()=>{
+  const w=mount()
+  try{
+    for(let i=0;i<260;i++){w.step();clear(w)}
+    assert(w.state.collection!.train.length>=3)
+    w.run({type:'move',forward:0,right:0,brake:true})
+    for(let i=0;i<150;i++){w.step();clear(w)}
+    const c=w.state.collection!,linked=c.train.slice(),ids=[bike,...linked]
+    const before=ids.map(id=>w.position(id)[0])
+    w.run({type:'move',forward:-1,right:0})
+    for(let i=0;i<120;i++){w.step();clear(w)}
+    assert.deepEqual(c.train,linked)
+    for(const [i,id] of ids.entries()){
+      const distance=before[i]-w.position(id)[0]
+      assert(distance>1,id+' reversed only '+distance+' m')
+      assert(Math.abs(distance-before[0]+w.position(bike)[0])<.015)
+    }
+    w.run({type:'move',forward:-1,right:.6})
+    const yaw=w.state.vehicles[bike].yaw
+    for(let i=0;i<66;i++){w.step();clear(w)}
+    assert(Math.abs(w.state.vehicles[bike].yaw-yaw)>.02)
+    w.run({type:'move',forward:1,right:0})
+    for(let i=0;i<90;i++){w.step();clear(w)}
+    assert(w.state.vehicles[bike].speed>1,'cannot pull forward again')
+    assert.deepEqual(c.train,linked)
+    assert(!Object.values(w.state.collection!.bins).some(b=>b.down))
+  }finally{w.dispose()}
+})
+
+test('the four-bin patrol completes a circuit without overlapping',()=>{
+  const w=new World(campus,true)
+  try{
+    w.run({type:'debug.pose',p:w.defs.get('clean.start')!.p,yaw:Math.PI},'debug')
+    for(let i=0;i<2350;i++){w.step();clear(w)}
+    const c=w.state.collection!
+    assert(c.distance>61)
+    assert(c.phase<1)
+    assert.equal(c.duty.length,4)
+    assert(c.duty.every(id=>c.bins[id].pitch<-.7))
+  }finally{w.dispose()}
+})
+
+test('plaza upgrade keeps the patrol together and clears the old moped exit',()=>{
+  const w=new World(campus)
+  try{
+    const save=w.save(),c=save.state.collection!
+    save.compatibility=save.version='6a1c2ecbc485b56d01b3ce24a048957d252ed3f092166500bd14b30d0074abb3'
+    for(const id of [patrol,...c.duty])save.objects[id].p[0]-=8
+    save.objects['clean.bin2'].p=[107.7,.635,473.3]
+    assert.equal(w.resume(save),'upgrade')
+    for(const id of [patrol,...c.duty,'clean.bin2'])
+      assert(plane(w.position(id),w.defs.get(id)!.p)<.001,id)
+  }finally{w.dispose()}
+})
+
+test('pre-collection checkpoints gain an empty train and all plaza bodies',()=>{
+  const w=new World(campus)
+  try{
+    const preview=w.save()
+    preview.version=preview.compatibility='2239a6310f1f8aad3117022bfe20e68333e8c33da1675b4c9c3a5a39ae56c16c'
+    // The original sanitation preview predates the underground car park.
+    for(const e of campus.entities.filter(e=>e.tags?.includes('garage.parked'))){
+      delete preview.objects[e.id]
+      delete preview.state.vehicles[e.id]
+    }
+    assert.equal(w.resume(preview),'upgrade')
+    assert.equal(Object.keys(w.state.vehicles).length,campus.entities.filter(e=>e.ride).length)
+    const data=w.save()
+    data.version=data.compatibility='2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7'
+    for(const id of [bike,patrol,...Object.keys(data.state.collection!.bins)])delete data.objects[id]
+    delete data.state.collection
+    delete data.state.vehicles[bike]
+    assert.equal(w.resume(data),'upgrade')
+    assert.equal(w.state.collection!.train.length,0)
+    assert.equal(w.state.collection!.duty.length,4)
+    assert.equal(w.state.vehicles[bike].speed,0)
+  }finally{w.dispose()}
+})
+
+test('both hitch feet meet rigid chassis geometry at every available detail level',async()=>{
+  const rigs=new Map(campus.entities.filter(e=>e.ride).map(e=>[e.view?.asset??e.id,e]))
+  const gltf=new GLTFLoader()
+  for(const [key,e] of rigs){
+    if(!e.view?.asset)continue
+    const mount=towBracket(e)
+    const clamp=clampSeats[key]
+    for(const model of [key,e.view.detailAsset]){
+      if(!model)continue
+      const raw=gunzipSync(readFileSync('public/'+campus.models[model].path))
+      const {scene}=await gltf.parseAsync(Uint8Array.from(raw).buffer,'')
+      scene.updateMatrixWorld(true)
+      const frames:T.Mesh[]=[]
+      scene.traverseVisible(node=>{
+        if(node instanceof T.Mesh&&/^(Frame|body)$/.test(node.name))frames.push(node)
+      })
+      for(const side of [-1,1]){
+        const [x,y,z]=clamp??e.ride!.rearHub!
+        const axis=clamp?new T.Vector3(0,0,1):new T.Vector3(side,0,0)
+        const seat=new T.Vector3(x*side,y,z)
+        const ray=new T.Raycaster(seat.clone().add(axis),axis.clone().negate())
+        const surface=ray.intersectObjects(frames,false)[0]
+        assert(surface,model+' missing frame on side '+side)
+        // Cast from inside the body toward the *built* bracket. Its
+        // inward cap must reach through the chassis skin into the socket.
+        for(const sign of [-1,1]){
+          const start=surface.point.clone().addScaledVector(axis,sign*.14)
+          ray.set(start,axis.clone().multiplyScalar(-sign))
+          const cap=ray.intersectObject(mount.mesh,false)[0]
+          assert(cap&&cap.distance<=.1401,model+' free bracket on side '+side)
+        }
+      }
+    }
+  }
+})
+
+test('driving past a detached fallen bin cannot lift it or attach it',()=>{
+  const w=mount()
+  try{
+    const tow=w.state.collection!
+    tow.bins['clean.bin0'].down=1
+    for(let i=0;i<270;i++)w.step()
+    assert.equal(tow.bins['clean.bin0'].down,1)
+    assert(!tow.train.includes('clean.bin0'))
+    assert(tow.train.length>0)
+  }finally{w.dispose()}
+})
+
+test('collection is opt-in, ignoring new bins never drops existing ones',()=>{
+  const w=mount(false)
+  try{
+    w.advance(192)
+    const c=w.state.collection!
+    assert(!c.enabled)
+    assert.deepEqual(c.train,[])
+    assert.deepEqual(c.pending,[])
+    w.run({type:'toggleTow'})
+    w.advance(140)
+    assert(c.enabled&&c.train.length)
+    w.run({type:'toggleTow'})
+    assert(!c.enabled)
+    const held=c.train.slice()
+    assert(held.length>0)
+    w.advance(80)
+    assert.deepEqual(c.train,held)
+    assert.deepEqual(c.pending,[])
+    w.run({type:'unhook'})
+    assert.deepEqual(c.train,held.slice(0,-1))
+  }finally{w.dispose()}
+})
+
+test('a reversing train pushes a loose bin without attaching it, then stops against a parked vehicle',()=>{
+  const w=mount()
+  try{
+    w.advance(330)
+    w.run({type:'move',forward:0,right:0,brake:true})
+    w.advance(160)
+    const c=w.state.collection!,train=c.train.slice()
+    const tail=train.at(-1)!
+    const [x,,z]=w.position(tail),wall='clean.bin7'
+    assert(!train.includes(wall))
+    w.physics.warp(wall,[x-1.65,.635,z],[0,0,0,1])
+    const parked='fleet.blue'
+    w.physics.warp(parked,[x-3.2,.69,z],[0,0,0,1])
+    const start=w.position(bike)[0]
+    w.run({type:'move',forward:-1,right:0})
+    for(let i=0;i<160;i++){w.step();clear(w)}
+    const distance=start-w.position(bike)[0]
+    assert(distance>.85&&distance<3.2,String(distance))
+    assert(w.position(wall)[0]<x-2.10)
+    const hit=w.physics.object(wall).collider(0).contactCollider(w.physics.object(parked).collider(0),.03)
+    assert(hit&&hit.distance>=-.0001,'expected a safe stop within 3 cm of the obstacle')
+    assert.equal(w.state.vehicles[bike].speed,0)
+    assert.deepEqual(c.train,train)
+    w.run({type:'move',forward:1,right:0})
+    w.advance(54)
+    assert(w.state.vehicles[bike].speed>1)
+  }finally{w.dispose()}
+})
+
+test('with towing disabled a reversing vehicle pushes successive loose bins without coupling',()=>{
+  const w=mount(false)
+  try{
+    w.run({type:'move',forward:0,right:0,brake:true})
+    w.advance(6)
+    const [x,,z]=w.position(bike)
+    for(const [i,id] of ['clean.bin0','clean.bin1'].entries()){
+      w.physics.warp(id,[x-1.7-i*.9,.635,z],[0,0,0,1])
+      w.state.collection!.bins[id].yaw=0
+    }
+    w.run({type:'move',forward:-1,right:0})
+    for(let i=0;i<118;i++){w.step();clear(w)}
+    const c=w.state.collection!
+    assert(!c.enabled)
+    assert.deepEqual(c.train,[])
+    assert.deepEqual(c.pending,[])
+    assert(w.position(bike)[0]<x-2.1)
+    assert(w.position('clean.bin1')[0]<x-3.7)
+    const end=w.position('clean.bin1')[0]
+    w.run({type:'move',forward:1,right:0})
+    w.advance(140)
+    assert(w.state.vehicles[bike].speed>1)
+    assert(w.position('clean.bin1')[0]<=end)
+  }finally{w.dispose()}
+})

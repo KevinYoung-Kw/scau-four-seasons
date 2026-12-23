@@ -58,6 +58,11 @@ kbd{display:inline-flex;align-items:center;justify-content:center;white-space:no
 #interaction button[data-action=""]{pointer-events:none}
 #status{right:var(--right);bottom:var(--bottom);text-shadow:var(--shadow)}
 .speed,.points{display:flex;align-items:center;gap:10px;line-height:1}
+.tow{margin-top:8px;padding:8px 12px;border-radius:12px;background:#123d37df;color:#fff;font:500 13px/1.35 system-ui;text-shadow:none}
+.immersive:not(.unobstructed) #status:has(.tow){display:block;pointer-events:none}
+.tow b{color:#b2f5cb}
+.tow.caution{background:#72320de8}
+.tow.caution b{color:#ffdd8f}
 .speed b{font:720 italic 57px/.95 system-ui;letter-spacing:-.05em}
 .speed span,.speed small{display:block;font-size:14px;margin-top:5px}
 .speed .dent{display:inline-block;padding:3px 6px;border-radius:4px;color:#ffda94;background:#321d0bdd;font-size:12px;font-weight:700}

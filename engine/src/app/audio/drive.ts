@@ -76,7 +76,9 @@ export class Drive{
     const electric=k?.shaft?.electric?k.shaft:undefined,combustion=electric?undefined:k?.shaft
     const cycle=!!k?.pedals,active=cycle||k?.cart||combustion?0:f*moving*(k?.coast?.14:1)
     const traction=b.field?.rolling??1
-    const tyres=f*b.tyre,wind=paused?0:dry*Math.max(k?.wind??0,b.flight??0),wet=k?.wet??0
+    // Keep the sustained hub and road bed below the short bell and
+    // movement cues. Attenuate the source before the room send.
+    const tyres=f*b.tyre*(k?.shaft?.7:.34),wind=paused?0:dry*Math.max(k?.wind??0,b.flight??0),wet=k?.wet??0
     if(cycle&&!this.transmission)this.transmission=new PedalTrain(this.c,this.bike,this.layer,set,t)
     if(!cycle&&!k?.cart&&!this.motor&&!combustion&&(k||speed))this.electric(t)
     if(combustion&&!this.engine)this.engine=new Combustion(this.c,this.bike,this.layer,set,t)
@@ -91,9 +93,9 @@ export class Drive{
       const shaftHz=electric?electric.rpm/60:0
       set(low.frequency,electric?2*shaftHz:43+18.4*velocity,t,.043)
       set(top.frequency,electric?shaftHz/9:velocity,t,.037)
-      set(tone.gain,active*(electric?.004+.014*electric.load+.005*b.rpm:
+      set(tone.gain,active*(electric?.68:.22)*(electric?.004+.014*electric.load+.005*b.rpm:
         .0015+.004*b.rpm+.008*throttle+.002*drag),t,.05)
-      set(drive.gain,active*(electric?(.0017+.007*electric.load)*(electric.inside?.73:1):
+      set(drive.gain,active*(electric?.68:.24)*(electric?(.0017+.007*electric.load)*(electric.inside?.73:1):
         .0001+.009*throttle+.005*drag+.0003*b.rpm),t,.048)
     }
     set(this.bike.pan,b.pan,t)
@@ -119,9 +121,9 @@ export class Drive{
     set(this.wheels.filter.frequency,(k?.cart?668+18*k.turns:cycle?451+519*b.tyre:352+338*b.tyre)*traction,t,.082)
     set(this.wheels.level.gain,tyres*((this.surface?.24:1)*(cycle?.064:k?.shaft?.inside?.076:.097)+.021*wet),t,.052)
     set(this.tread.level.gain,tyres*traction*((this.surface?.36:1)*(cycle?.014:.022)+.05*wet),t,.084)
-    set(this.brakes.level.gain,f*b.skid*(cycle?.096:.129),t,.055)
+    set(this.brakes.level.gain,f*b.skid*(cycle?.038:.047),t,.055)
     set(this.brakes.filter.frequency,845+1190*b.tyre,t,.064)
-    const air=flow&&this.stream?wind*.42:wind*(k&&!cycle&&!k.shaft?.79:1)
+    const air=flow&&this.stream?wind*.42:wind*(k&&!k.shaft?.21:1)
     set(this.left.level.gain,air*.196,t,.139)
     set(this.right.level.gain,air*.187,t,.139)
   }

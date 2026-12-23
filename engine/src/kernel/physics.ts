@@ -11,6 +11,7 @@ import {bikeHull} from '../systems/balance'
 import {response} from '../content/materials'
 import {WaterField} from '../content/water'
 import {surfaceFor} from '../content/surface'
+import {humpMesh,speedHumpsFor,type SpeedHump} from '../content/speedHumps'
 import {latheBounds,latheMesh,envelope} from '../content/lathe'
 import {ContactStream} from './stream'
 import {stairs} from './stairs'
@@ -144,13 +145,14 @@ export class Physics{
       for(const key of this.loose.keys())if(!this.stored.has(key))this.dynamic.push(key)
     }
   }
+  readonly wheelieBins=new Set<string>()
   readonly mutable:string[]=[]
   private queue=new R.EventQueue(true)
   private walk=this.world.createCharacterController(.012)
   private drive=this.world.createCharacterController(.012)
   private person=new R.Capsule(HEIGHT/2-RADIUS,RADIUS)
   readonly offset:Vec=[0,HEIGHT/2,0]
-  constructor(def:WorldDef,spawn:Vec){
+  constructor(def:WorldDef,spawn:Vec,readonly speedHumps:readonly SpeedHump[]=speedHumpsFor(def)){
     this.world.timestep=DT
     this.world.maxCcdSubsteps=4
     this.world.numSolverIterations=6
@@ -183,6 +185,14 @@ export class Physics{
     this.register('player',this.world.createCollider(new R.ColliderDesc(this.person).setCollisionGroups(groups(PERSON,65535^HELD)),p))
     const surface=surfaceFor(def)
     this.water=WaterField.for(def,surface)
+    // The wheel sweeps, suspension and pedestrians share one walkable skin.
+    // Weld the colour seams so a tyre never catches a painted triangle edge.
+    for(const hump of speedHumps){
+      const {vertices,indices}=humpMesh(hump)
+      const shape=R.ColliderDesc.trimesh(vertices,indices,R.TriMeshFlags.FIX_INTERNAL_EDGES)
+        .setFriction(.74).setRestitution(.036)
+      this.register(hump.id,this.world.createCollider(shape))
+    }
     if(surface){
       this.stream=new ContactStream(surface,(id,shape)=>{
         const c=this.world.createCollider(shape)
@@ -385,6 +395,7 @@ export class Physics{
       this.register(e.id,collider);return
     }
     this.mutable.push(e.id)
+    if(e.view?.kind==='wheelieBin')this.wheelieBins.add(e.id)
     const dyn=b.mode==='dynamic'
     const desc=dyn?R.RigidBodyDesc.dynamic():R.RigidBodyDesc.kinematicPositionBased()
     desc.setTranslation(...e.p).setRotation(rot(q))

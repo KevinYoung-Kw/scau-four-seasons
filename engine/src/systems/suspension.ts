@@ -6,7 +6,7 @@ import {approach,clamp,delta,dot,forward,right,vadd} from '../kernel/math'
 import {toVehicle} from './riding'
 import {tyre} from './axles'
 import {tyreSection} from './tyreSection'
-import {cornerSteer,frontTrack} from './cabin'
+import {cornerSteer,frontTrack,rearTrack as rearSpacing} from './cabin'
 
 type Spec=NonNullable<Entity['ride']>
 export type RoadFit={p:Vec;pitch:number;roll:number;springs:Corners;axles?:Axles}
@@ -18,7 +18,7 @@ export const strutLimit=(s:Spec)=>s.cart?.022:s.cabin?.springTravel??springTrave
  * can extend only to its droop limit, never pull the body into the floor. */
 export function roadFit(p:Physics,s:Spec,foot:Vec,base:Vec,yaw:number,
  v:Pick<Vehicle,'yaw'|'pitch'|'roll'|'springs'|'axles'>,steer:number,speed:number,dt:number,loadRoll:number,park=false):RoadFit|string{
-  const track=frontTrack(s),rearTrack=s.cart?.rearTrack??s.cabin!.track,r=s.wheelRadius,b=s.wheelbase
+  const track=frontTrack(s),rearTrack=rearSpacing(s),r=s.wheelRadius,b=s.wheelbase
   const rf=s.frontRadius??r
   const stroke=strutLimit(s)
   const parkedPitch=s.cart?.415:.18
@@ -61,7 +61,20 @@ export function roadFit(p:Physics,s:Spec,foot:Vec,base:Vec,yaw:number,
       const old=v.axles
       const vertical=old?.falling?.[i]||(old&&(old.air&(i<2?1:2))?(i<2?old.front:old.rear):descent)
       const section=tyreSection(s,i,yaw,v.pitch,v.roll,steer)
-      const hit=tyre(p,to,r,yaw+(section||s.cart?cornerSteer(s,steer,i):i<2?steer:0),from[1]-r,speed,vertical,dt,.024,section)
+      const heading=yaw+(section||s.cart?cornerSteer(s,steer,i):i<2?steer:0)
+      let hit=tyre(p,to,r,heading,from[1]-r,speed,vertical,dt,.024,section)
+      // A stationary hub ray can sit below a kerb already under the
+      // tread's shoulder. Resolve that existing compression separately
+      // from the tiny first rolling step in either direction. Never give
+      // a new obstacle the extra travel, or lift an airborne axle.
+      if(typeof hit==='string'&&hit!=='road.edge'&&speed&&Math.abs(speed)<.6&&!old?.air){
+        const rest=tyre(p,from,r,heading,from[1]-r,0,0,dt,stroke,section)
+        if(typeof rest!=='string'&&!rest.loose){
+          const compression=rest.y+r-from[1]
+          if(compression>.024&&compression<=stroke)
+            hit=tyre(p,to,r,heading,from[1]-r,speed,vertical,dt,compression,section)
+        }
+      }
       if(typeof hit==='string')return hit
       y[i]=hit.y+r
       vy[i]=hit.vy

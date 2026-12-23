@@ -9,7 +9,7 @@ import type {Vehicle} from '../kernel/protocol'
 import {swimDraft} from './fluid'
 import {rotateBy} from './handPose'
 import type {Pose} from '../kernel/protocol'
-import {HEIGHT,RADIUS,type Position,type Transition,type Actor} from '../kernel/protocol'
+import {columnTicks,cabinTicks,HEIGHT,RADIUS,type Position,type Transition,type Actor} from '../kernel/protocol'
 import {clamp,delta,dist,dot,euler,forward,look,mul,norm,plane,right,vadd,wave,xyz} from '../kernel/math'
 
 export type TransferSpace=Pick<Physics,'cast'|'support'|'canStand'|'traceWalk'|'object'|'blocked'>&{
@@ -195,12 +195,12 @@ function approachPoint(t:Transition,alpha:number){
     vadd(t.corner,delta(t.via,t.corner),(at-first)/Math.max(1e-8,span-first))
 }
 const graspTicks=22,cartSeatTicks=90,passengerTicks=127
-export type GearState=Pick<Transition,'cart'|'inCart'|'cabin'|'rolling'|'equipped'|'personal'|'passenger'>
+export type GearState=Pick<Transition,'column'|'cart'|'inCart'|'cabin'|'rolling'|'equipped'|'personal'|'passenger'>
 export function transferDuration(kind:Transition['kind'],span:number,turn:number,bodyTurn=turn,gear:GearState={},aisle=false){
   if(gear.passenger)return passengerTicks+(kind==='stand'?Math.ceil(span*58):Math.max(18,Math.ceil(span*43),Math.ceil(Math.abs(wave(bodyTurn))*24)))
   if(gear.inCart&&kind==='dismount')return gear.rolling===undefined?cartSeatTicks:Math.round(68-16*clamp(Math.abs(gear.rolling)/5))
   if(gear.cart)return (gear.inCart?cartSeatTicks:graspTicks)+Math.max(8,Math.ceil(span*47),Math.ceil(Math.max(Math.abs(wave(turn)),Math.abs(wave(bodyTurn)))*19))
-  if(gear.cabin)return kind==='mount'?164+Math.ceil(span*43):gear.rolling!==undefined?Math.round(104-35*clamp(Math.abs(gear.rolling)/9)):148
+  if(gear.cabin)return kind==='mount'?cabinTicks+(gear.column?columnTicks:0)+Math.ceil(span*43):gear.rolling!==undefined?Math.round(104-35*clamp(Math.abs(gear.rolling)/9)):148
   if(kind==='dismount'&&gear.rolling!==undefined)return Math.round(62-18*clamp(Math.abs(gear.rolling)/6))
   if(kind==='dismount')return (gear.equipped?0:gearTicks)+83
   if(kind==='stand')return aisle?sideTicks:70
@@ -282,9 +282,10 @@ export function transferSample(t:Transition,progress=phase(t)){
     return {p,yaw,pitch:t.initialPitch+(-.105-t.initialPitch)*turn,body,dock,align,stage,gear:1}
   }
   if(t.cabin){
-    const travel=t.kind==='mount'?(t.duration-164)/t.duration:0
+    const travel=t.kind==='mount'?(t.duration-cabinTicks)/t.duration:0
+    const walk=travel-(t.column?columnTicks/t.duration:0)
     const f=clamp((q-travel)/(1-travel))
-    const align=travel>0?smooth(q/travel):1
+    const align=walk>1e-8?smooth(q/walk):1
     const via=approachPoint(t,align)
     const stage=clamp((f-.19)/.65),dock=smooth(stage)
     const p=vadd(via,delta(t.dock,via),dock)
@@ -734,7 +735,7 @@ export function cartSeatTransfer(p:TransferSpace,actor:Position&Pick<Actor,'faci
 export function cabinTransfer(p:TransferSpace,actor:Position&Pick<Actor,'facing'>,e:Entity,v:Vehicle,
   foot:Vec,exiting:boolean,side:number,cause?:number,open?:(t:Transition)=>boolean){
   const s=e.ride!,dock=pilot(foot,s,v)
-  const gear:GearState={cabin:true,...exiting&&!!(v.speed||v.axles?.air)&&{rolling:v.speed}}
+  const gear:GearState={cabin:true,...!exiting&&s.cabin?.yoke&&{column:true},...exiting&&!!(v.speed||v.axles?.air)&&{rolling:v.speed}}
   const entries=cabinEntries(foot,s,v)
   const start=exiting?actor.p:mountStart(p,actor.p,e.id)
   if(!start)return

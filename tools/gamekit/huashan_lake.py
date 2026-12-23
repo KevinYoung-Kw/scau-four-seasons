@@ -92,9 +92,6 @@ def elevation(x, y):
     w = min(1, (x + 1123) / 3, (433 - y) / 2, (7.4 - abs(d)) / 4.15)
     if d > 3.25:
         w = min(w, (7.4 - d) / 2.4)
-    # Retain the northern sill of the 12/13 basement. The old height
-    # field ends 35 cm beyond the last 2 m grid row at this corner.
-    w = min(w, max((y - 402.45) / 1.75, (-1106 - x) / 1.7))
     return h, max(0, w)
 
 
@@ -106,6 +103,59 @@ def grade(change):
                 h, w = elevation(x, y)
                 change(x, y, h, w)
 
+
+def verge(x, y):
+    return -1114 < x < -1074 and 394 < y < 420 and profile(x, y)[0] <= 0
+
+
+def lower_verge(g, writes):
+    """Blend the No. 13 corridor into the lane outside the Xiyuan steps.
+
+    Previously the narrow road and the new low courtyard both faded to
+    the uphill survey in this strip. This left a ridge between them.
+    """
+    for ix in range(-2228, -2147):
+        x = ix * 0.5
+        for iy in range(788, 841):
+            y = iy * 0.5
+            d, lane = profile(x, y)
+            if d > 0:
+                continue
+            influence = min(
+                1, (x + 1114) / 4, (-1074 - x) / 10, (420 - y) / 5, (y - 394) / 5
+            )
+            if influence <= 0:
+                continue
+            # The road itself stays level across its section. The grade
+            # on the south side meets the dorm plinth below its tile lip.
+            start = -1.73 - 0.96 * max(0, min(1, (-1099 - x) / 8))
+            t = max(0, y - 402.4)
+            w = t / (t + max(0.01, -d - 3.4))
+            level = start + (lane - start) * w if d < -3.4 else lane
+            if d >= -3.4:
+                influence = 1
+            i = (2304 - iy) * 6401 + ix + 3200
+            before = g.height(x, -y)
+            current = before + writes.get(i, (0, 0))[1] * 0.01
+            h = current + (level - current) * influence
+            if ix % 4 or iy % 4:
+                if d < -4 and influence > 0.99:
+                    g.fine.pop(i, None)
+                    writes.pop(i, None)
+                    continue
+                if d < -5 and i not in writes and i not in g.fine:
+                    continue
+            writes[i] = (1, round((h - before) * 100))
+
+    # At the toe of the Xiyuan steps, the old fine strip began at north
+    # 401.5 m. Its 36 cm ridge trapped the rear axle even on the new slab.
+    # Use just the continuous two-metre roadbed across the turning apron.
+    for ix in range(-2240, -2217):
+        for iy in range(799, 808):
+            if ix % 4 or iy % 4:
+                i = (2304 - iy) * 6401 + ix + 3200
+                g.fine.pop(i, None)
+                writes.pop(i, None)
 
 def land_contacts(site, fit):
     # Clipped cells next to the lower terrace use contact triangles
@@ -175,7 +225,7 @@ def patch(mesh, rows, colour, scene=None):
         previous = ids
 
 
-def road(mesh, scene):
+def road(mesh, scene, lawn):
     # The pavement and the line stop at each entrance. Keep the kerb
     # opening and the paved walk exactly coincident at the bottom tread.
     def strip(lo, hi, d, e, lift, colour):
@@ -184,49 +234,75 @@ def road(mesh, scene):
 
     # Use the graded roadbed for vehicles, route probes and walking.
     # A second elevated tread at the tee would block visits on the lane.
-    strip(0, 15, -2.125, 2.125, 0.061, (32, 36, 38, 255))
+    def inner(row, d, lift):
+        x, y, h = section(row, d, lift)
+        # At the fork the lake road is already rising along the inside
+        # corner. Share this edge with the pavement instead of cutting it.
+        return x, y, max(h, scene.ground(x, y) + lift) if x < -1118 else h
+
+    patch(mesh, [
+        [inner(row, -3.27, 0.117), section(row, 3.18, 0.117)]
+        for row in LANE[:6]
+    ], (104, 98, 86, 255))
+    # Taper the inside shoulder over a whole bay. A width jump at station
+    # five used to leave a triangular notch through to the old turf.
+    shoulder = section(LANE[5], -3.27, 0.117), section(LANE[6], -2.125, 0.061)
+    patch(mesh, [
+        [shoulder[0], section(LANE[5], 2.125, 0.117)],
+        [shoulder[1], section(LANE[6], 2.125, 0.061)],
+    ], (104, 98, 86, 255))
+    strip(6, 15, -2.125, 2.125, 0.061, (104, 98, 86, 255))
     for sign in (-1, 1):
-        for first, last in [(0, 8), (10, 14)] if sign > 0 else [(0, 13)]:
+        for first, last in [(5, 8), (10, 14)] if sign > 0 else [(6, 13)]:
             strip(first, last, sign * 1.946, sign * 2.125, 0.102, (106, 98, 82, 255))
-            strip(first, last, sign * 1.739, sign * 1.829, 0.081, (172, 165, 142, 255))
+
     for j in range(-2, 3):
         strip(13, 14, 0.69 * j - 0.183, 0.69 * j + 0.183, 0.087, (187, 186, 162, 255))
-    # Fade down to the undisturbed verge beyond the opposite pavement.
+    # Follow the low wing all the way to its sill. Start the verge at
+    # the real pavement edge, including the wider approach to the steps.
     rim = []
-    for a, b in pairwise(LANE[:-1]):
-        count = max(1, math.ceil(math.dist(a[:2], b[:2]) / 0.73))
+    for index, (a, b) in enumerate(pairwise(LANE[:-1])):
+        count = max(1, math.ceil(math.dist(a[:2], b[:2]) / 0.52))
         for k in range(count + 1):
-            if k == 0 and rim:
+            if not k and rim:
                 continue
             row = along(a, b, k / count)
-            q = [section(row, -2.125, 0.1), section(row, -2.94, 0.1)]
-            for j in range(1, 11):
-                x, y, h = section(row, -2.94 - 0.53 * j, 0.09)
-                level = scene.ground(x, y)
-                if -1109.5 < x < -1092 and y < 406:
-                    # Under the gallery keep the turf below its sill.
-                    level = min(level, 2.842)
-                q.append((x, y, level + 0.024 + max(0, h - level) * (1 - j / 10)))
+            blend = max(0, min(1, index + k / count - 5))
+            width = 3.27 - 1.145 * blend
+            lift = 0.117 - 0.056 * blend
+            near = along(*shoulder, blend) if index == 5 else section(row, -width, lift)
+            if index < 2:
+                near = along(inner(a, -width, lift), inner(b, -width, lift), k / count)
+            x, y, h = inner(row, -width - 0.52, lift)
+            q = [near, (x, y, h)]
+            end = 8.24
+            if index < 10:
+                end = max(width + 0.68, min(15, (row[1] - 402.31) / max(row[4], 0.25)))
+                if index < 4:
+                    end = (
+                        width
+                        + 0.68
+                        + (end - width - 0.68) * max(0, index + k / count - 3)
+                    )
+                elif index >= 7:
+                    end = 8.24 + (end - 8.24) * max(0, (9 - index - k / count) / 2)
+            for j in range(1, 17):
+                u, v, _ = section(
+                    row, -width - 0.52 - (end - width - 0.52) * j / 16, 0.09
+                )
+                z = scene.ground(u, v) + 0.065
+                q.append((u, v, z + (h - z) * max(0, 1 - j / 3)))
             rim.append(q)
     patch(mesh, [r[:2] for r in rim], (145, 127, 105, 255))
-    patch(mesh, [r[1:] for r in rim], grass)
-    # The basement apron has a 12 cm slab. Carry its edge into the
-    # hillside, including the short west return above the low road.
-    wall = [(-1106.072, 400.47), (-1106.078, 402.334), (-1096.1, 402.363)]
-    # Support the short triangular paving return west of the columns.
-    west = [(-1106.07, 399.76), (-1108.1, 401.2), (-1106.078, 402.34)]
-    for a, b in pairwise(west):
-        scene.mesh(
-            [(*a, 2.879), (*b, 2.879), (*b, -0.84), (*a, -0.84)],
-            [(0, 1, 2, 3), (3, 2, 1, 0)],
-            "898982",
-        )
-    for a, b in pairwise(wall):
-        scene.mesh(
-            [(*a, 2.945), (*b, 2.945), (*b, -0.85), (*a, -0.85)],
-            [(0, 1, 2, 3), (3, 2, 1, 0)],
-            "898982",
-        )
+    # These triangles use the repeatable lawn material in the arcade mesh.
+    # Keep the same diagonal across the shared road edge and the grass.
+    for prev, row in pairwise(rim):
+        for j in range(1, len(row) - 1):
+            lawn.mesh(
+                [prev[j], prev[j + 1], row[j], row[j + 1]],
+                [(0, 1, 2), (2, 1, 3)],
+                "729346",
+            )
 
 
 def grass(p):
@@ -399,10 +475,10 @@ def bank(scene, mesh, tip):
     quad(join(0.86), edge(14), edge(15), tip, "c8bfae")
 
 
-def build(site, fit, platform, scene, mesh):
+def build(site, fit, platform, scene, mesh, lawn):
     retire_link(site, fit)
     land_contacts(site, fit)
-    road(mesh, scene)
+    road(mesh, scene, lawn)
     bank(scene, mesh, platform.vertex(platform.tip, 1))
 
 

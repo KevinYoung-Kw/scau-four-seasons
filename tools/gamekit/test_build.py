@@ -121,7 +121,7 @@ class Preview(unittest.TestCase):
             kit.mkdir(parents=True)
             for script in ("new.py", "build.py", "runtime.py", "packs.py"):
                 shutil.copyfile(ROOT / "tools/gamekit" / script, kit / script)
-        run = subprocess.run([sys.executable, "-I", "-B", kit / "new.py", *args],
+        run = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", kit / "new.py", *args],
                              cwd=self.root, capture_output=True, encoding="utf-8")
         self.assertEqual(run.returncode, 0 if valid else 1, run.stderr or run.stdout)
         return run.stdout if valid else run.stderr

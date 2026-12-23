@@ -36,9 +36,9 @@ export type Cmd =
  | {type:'move';forward:number;right:number;orient?:'travel'|'view';vertical?:number;sprint?:boolean;brake?:boolean}
  | {type:'look';yaw:number;pitch:number}
  | {type:'stand';at?:number|'cancel'}
- | {type:'jump'|'use'|'back'|'dismount'|'stow'|'cancel'|'unmark'|'untrack'|'recover'|'serve'}
+ | {type:'toggleTow'|'unhook'|'jump'|'use'|'back'|'dismount'|'stow'|'cancel'|'unmark'|'untrack'|'recover'|'serve'}
  | {type:'summon';id:string;pickup?:number|'cancel'|'hail';keepRoute?:boolean}
- | {type:'right'|'sit'|'grab'|'load'|'ride'|'travel'|'action'|'mark'|'track'|'invoke';id:string}
+ | {type:'right'|'sit'|'grab'|'load'|'ride'|'recoverRide'|'travel'|'action'|'mark'|'track'|'invoke';id:string}
  | {type:'panel';id:string;open:boolean}
  | {type:'charge';value:number}
  | {type:'throw';charge:number;assist?:boolean}
@@ -57,10 +57,11 @@ export type Motion={forward:number;right:number;orient?:'travel'|'view';vertical
 export type GateMode='auto'|'open'|'closed'
 export type Door={fraction:number;until:number;mode:GateMode;dir:number;blocked:string|null;cause?:number}
 export type Position={p:Vec;yaw:number;pitch:number}
+export const columnTicks=234,cabinTicks=164
 export type Transition={
   host:string; id:string; kind:'mount'|'dismount'|'sit'|'stand'; walk:Vec; corner?:Vec; via:Vec; dock:Vec
   /** Fraction of the authored opening arc admitted by the parked surroundings. */
-  cabin?:true; passenger?:true; swing?:number; cart?:true; inCart?:true; flank?:Vec
+  cabin?:true; column?:true; passenger?:true; swing?:number; cart?:true; inCart?:true; flank?:Vec
   /** Signed launch speed when leaving a moving support. A rider returning
    * with a helmet can skip the saddle pickup. */
   rolling?:number; equipped?:boolean; personal?:true
@@ -91,7 +92,7 @@ export type Causes={items:Record<string,number>;navigation?:number;jump?:number;
   rule?:{event:number;reason:'depth'|'timers'}}
 export type Delayed={at:number;rule:string;effect:Effect;cause:number;depth:number;sample?:number}
 export type Pose={p:Vec;q:Quat;v:Vec;spin:Vec;sleep:boolean}
-export type TravelState={tick:number;actor:Actor;hour:number;weather:Weather;pin:Vec|null;gates:Record<string,Door>;vehicles:Record<string,Vehicle>;
+export type TravelState={collection?:import('../systems/collection').Collection;tick:number;actor:Actor;hour:number;weather:Weather;pin:Vec|null;gates:Record<string,Door>;vehicles:Record<string,Vehicle>;
   flags:Record<string,number|boolean>;timers:Delayed[];cooldowns:Record<string,number>;inside:string[];settled:string[];settling?:Record<string,number>;
   mission?:string
   football?:import('../systems/football/state').Match
@@ -121,7 +122,7 @@ export const specs={
   dribble:{mode:'dribble',side:'hand?'},
   move:{forward:'-1..1',right:'-1..1',orient:'orientation?',vertical:'-1..1?',sprint:'boolean?',brake:'boolean?'},look:{yaw:'radians',pitch:'radians'},
   jump:{},sit:{id:'id'},stand:{at:'stop?'},use:{},panel:{id:'id',open:'boolean'},grab:{id:'id'},drop:{hand:'side?'}, charge:{value:'0..1'},turn:{radians:'radians'},throw:{charge:'0..1',assist:'boolean?'},
-  right:{id:'id'},load:{id:'id'},ride:{id:'id'},dismount:{},stow:{},bell:{id:'id?'},summon:{id:'id',pickup:'station?',keepRoute:'boolean?'},travel:{id:'id'},visit:{p:'vec3',yaw:'radians',pitch:'radians?'},back:{},mark:{id:'id'},unmark:{},track:{id:'id'},untrack:{},
+  right:{id:'id'},load:{id:'id'},ride:{id:'id'},recoverRide:{id:'id'},dismount:{},toggleTow:{},unhook:{},stow:{},bell:{id:'id?'},summon:{id:'id',pickup:'station?',keepRoute:'boolean?'},travel:{id:'id'},visit:{p:'vec3',yaw:'radians',pitch:'radians?'},back:{},mark:{id:'id'},unmark:{},track:{id:'id'},untrack:{},
   action:{id:'id'},invoke:{id:'id'},cancel:{},recover:{},serve:{},cycle:{pace:'pace'},time:{hour:'0..24'},season:{value:'season'},weather:{mode:'weather',seconds:'0..60?'},pin:{p:'vec3'},
   'debug.pose':{p:'vec3',yaw:'radians',pitch:'radians?'},'debug.place':{id:'id',p:'vec3',yaw:'radians?',velocity:'vec3?'},
   'debug.gate':{id:'id',mode:'gate'}

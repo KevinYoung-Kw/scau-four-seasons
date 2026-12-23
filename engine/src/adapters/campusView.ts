@@ -2,6 +2,7 @@
 // Presentation policy for this export only. No scene-specific coordinates,
 // hidden surfaces or Blender names enter the generic player or simulator.
 import * as T from 'three'
+import {humpMesh} from '../content/speedHumps'
 import {registerLayer} from '../view/layers'
 import {arenaGarage} from '../view/arena/garage'
 import {garageClearance} from '../view/arena/garageCamera'
@@ -45,6 +46,26 @@ registerLayer('campus',({world:w,scene,renderer,sky,weather,compact,software,par
   const grounds=createGrounds(scene,compact||software,fixtures,weather)
   const skyline=!software&&!compact&&w.def.atlas&&w.physics.stream?new Skyline():undefined
   const street=new StreetLights(scene,compact,software,skyline)
+  // Keep these outside the arena-only grounds group. Draw the contact mesh
+  // itself, with a paint offset at the tapered ends where it meets the road.
+  const humps=w.physics.speedHumps.filter(h=>!h.existingArt)
+  if(humps.length){
+    const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.91,
+      polygonOffset:true,polygonOffsetFactor:-.45,polygonOffsetUnits:-1})
+    for(const hump of humps){
+      const {vertices,indices,colors}=humpMesh(hump)
+      const geometry=new T.BufferGeometry()
+      geometry.setAttribute('position',new T.BufferAttribute(vertices,3))
+      geometry.setAttribute('color',new T.BufferAttribute(colors,3))
+      geometry.setIndex(new T.BufferAttribute(indices,1))
+      geometry.computeVertexNormals()
+      const mesh=new T.Mesh(geometry,paint)
+      mesh.name=hump.id
+      mesh.receiveShadow=true
+      street.bind(mesh)
+      scene.add(mesh)
+    }
+  }
   street.model(grounds.root)
   street.bind(grounds.root)
   if(!compact&&!software)indirectGeometry(grounds.root)

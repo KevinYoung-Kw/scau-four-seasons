@@ -7,15 +7,27 @@ import math
 import struct
 from itertools import pairwise
 
+import huashan_bank as bank
+import huashan_basement as basement
+import huashan_bend as bend
 import huashan_court as court15
 import huashan_entries as entries
 import huashan_lake as lake
+import huashan_lakeside as lakeside
 import huashan_landmarks as landmarks
+import huashan_lowerdoors as lowerdoors
+import huashan_nine as nine
+import huashan_parcel as parcel
+import huashan_spur as spur
+import huashan_streets as streets
+import huashan_upper as upper
 import huashan_xiyuan as xiyuan
+import truck_ride
 from huashan import Ground, corridor, portals
 from huashan_pages import _axis, _page, _step_pages
 from huashan_scene import Scene
-from road_mesh import Surface, joins
+from huashan_streets import INNER, OUTER
+from road_mesh import Surface
 from road_preview import _filename, _json, _read, finish
 from runtime import Release, regular, sha
 
@@ -28,7 +40,7 @@ CUT = {
     "hsporch": ("dcc28f1cb02bcc581aa9b22f2baa43d0181e9da378e201f4671dda1ef46ccc18", []),
     "hscourts": (
         "6aa50be5e7849d9cad7de3eb68b7456eceb89d48d4991116fe5686b9baa676ff",
-        [(4501, 6180), (11572, 13429), (22347, 22417)],
+        [(4501, 9268), (11572, 13429), (22347, 22417), (22644, 22720), (22790, 24396)],
     ),
     "hsyard": (
         "1b91786b9ba8809571adc30a75096ba247962f00b77b2ca546e24a517f7a1521",
@@ -50,42 +62,11 @@ CUT = {
 }
 HS = "68bfcfd7d15c710c8aaf758107d911cef3de0ac6213ca6aa7b4817ca44a29591"
 NAV = "82b5baae068484fa0379046fbc31004671e9a8af12ff1f4c9085e2100bf34a1b"
-# Survey in game XZ, from dorm 11 towards the T junction at dorm 15.
-# Paired stations let the two lanes use exactly the same crown at the turn.
-OUTER = [
-    (-993.13, -356.94),
-    (-998.06, -378.6),
-    (-999.84, -386.57),
-    (-1000.01, -393),
-    (-1000.33, -399.7),
-    (-1001.1, -403.7),
-    (-1002.94, -407.38),
-    (-1005.91, -410.3),
-    (-1010.2, -412.2),
-    (-1016, -413.14),
-    (-1022, -414.66),
-    (-1032.12, -419.41),
-    (-1081.73, -437.76),
-]
-INNER = [
-    (-999.12, -353.38),
-    (-1003.06, -377.48),
-    (-1004.53, -385.37),
-    (-1004.44, -393),
-    (-1004.82, -399.18),
-    (-1005.42, -402.18),
-    (-1006.54, -404.73),
-    (-1008.55, -406.67),
-    (-1011.54, -407.87),
-    (-1017, -408.76),
-    (-1023.52, -410.41),
-    (-1034, -414.4),
-    (-1084.9, -433.25),
-]
 OUT, IN, LINK = "613986269.0", "1062376768.0", "1062376772.0"
 
 
 def check():
+    truck_ride.check()
     if len(OUTER) != len(INNER) or any(
         not 4.1 <= math.dist(a, b) < 7.1 for a, b in zip(OUTER, INNER)
     ):
@@ -126,6 +107,22 @@ def routing(head, data):
         if cost[i] == 64 and -1111 <= x <= -1097 and -414 <= z <= -404:
             cost[i] = 64 | 128 | 17
             changed.add(((x + 1600) // 8, (z + 1152) // 8))
+    streets.navigation(rows, [lerp(a, b, 0.5) for a, b in zip(OUTER, INNER)], write)
+    bank.routing(rows, write)
+    # Replace the former diagonal footway without changing graph endpoints.
+    path = rows["hs.link.d10-11.2"]
+    for x, z, _ in corridor(path[4], 1.1):
+        i = (z + 1152) * 3201 + x + 1600
+        if cost[i] == 143:
+            cost[i] = 36
+            changed.add(((x + 1600) // 8, (z + 1152) // 8))
+    path[4] = lakeside.stair_route(path[4])
+    path[2] = lakeside.CLEAR
+    for x, z, _ in corridor(path[4], lakeside.CLEAR / 2):
+        i = (z + 1152) * 3201 + x + 1600
+        if cost[i] & 63 not in range(1, 15):
+            cost[i] = (cost[i] & 64) | 143
+            changed.add(((x + 1600) // 8, (z + 1152) // 8))
     portals(cost, changed)
     return bytes(cost)
 
@@ -146,7 +143,7 @@ def grade(ground, bed):
     bed["grid"] = sorted(ground.bed.values())
 
 
-def splice(raw, name, scene, mesh, shell=None):
+def splice(raw, name, scene, mesh, shell=None, walk=None):
     """Replace only the road primitive. Keep other meshes and node bindings."""
     length = struct.unpack_from("<I", raw, 12)[0]
     doc = json.loads(raw[20 : 20 + length])
@@ -161,12 +158,16 @@ def splice(raw, name, scene, mesh, shell=None):
     ):
         raise ValueError("原生华山道路顶点格式不符")
     chunks = [buf[v["byteOffset"] : v["byteOffset"] + v["byteLength"]] for v in views]
+    if name == "hscourts":
+        parcel.refit(chunks, walk)
     keep = bytearray()
     cursor = 0
     for start, end in CUT[name][1]:
         keep.extend(chunks[3][cursor : start * 6])
         cursor = end * 6
     keep.extend(chunks[3][cursor:])
+    keep = streets.retire(name, chunks, keep)
+    keep = lakeside.retire(name, chunks, keep)
     # Drop the orphaned vertices of the removed lanes. Other primitives
     # have separate accessors and keep their original indices and bindings.
     if name == "hsyard":
@@ -201,12 +202,23 @@ def splice(raw, name, scene, mesh, shell=None):
     delta = len(chunks[3]) // 6 - desc[1]
     desc[1] += delta
     if name == "hscourts":
+        delta += spur.mesh(doc, chunks)
+        delta += lowerdoors.mesh(doc, chunks)
+        delta += parcel.open_front(doc, chunks)
+        delta += nine.install(doc, chunks, walk)
+        delta += upper.install(doc, chunks, walk)
         delta += entries.replace_balustrade(doc, chunks)
     if shell is not None:
         lake.lamps(doc, chunks)
         delta += court15.pack_shell(doc, chunks, shell)
     index["count"] = desc[1] * 3
-    return pack(doc, chunks), delta
+    if walk is not None:
+        streets.lamps(name, doc, chunks, walk)
+        delta += landmarks.install(doc, chunks, name, walk)
+    if name == "hscourts":
+        import huashan_finish
+        huashan_finish.apply(doc,chunks)
+    return pack(doc, chunks), delta, len(doc["nodes"])
 
 
 def pack(doc, chunks):
@@ -234,139 +246,6 @@ def lerp(a, b, t):
 
 def offset(a, n, d):
     return a[0] + n[0] * d, a[1] + n[1] * d
-
-
-def roadway(meshes):
-    asphalt = (32, 36, 38, 255)
-    stone, curb, paint = (114, 110, 101, 255), (103, 97, 87, 255), (187, 186, 162, 255)
-    centre = [lerp(a, b, 0.5) for a, b in zip(OUTER, INNER)]
-    normals = joins(centre, 8.2)
-    normals[0] = (0.963105, -0.2748)
-
-    # Sides are ordered courtyard to hill. The start edges and the turn
-    # at no. 15 meet the unmodified GLB at its original mitres.
-    def section(i):
-        n = normals[i]
-        left = offset(INNER[i], n, -2.05)
-        right = offset(OUTER[i], n, 2.05)
-        if i == len(centre) - 1:
-            left = (-1085.6142, -431.32843)
-            right = (-1081.0188, -439.68268)
-        return left, right
-
-    total = 0
-    for i, (a, b) in enumerate(pairwise(centre)):
-        m = meshes["hscourts" if i < 3 else "hsyard"]
-        u, v = section(i)
-        w, q = section(i + 1)
-        length = math.dist(a, b)
-
-        def strip(
-            d1,
-            d2,
-            color,
-            h,
-            lo=0,
-            hi=length,
-            step=0.64,
-            skirt=0,
-            *,
-            u=u,
-            v=v,
-            w=w,
-            q=q,
-            m=m,
-            length=length,
-        ):
-            if hi <= lo:
-                return
-            # Parameterise both sides separately to share each vertex even
-            # as the carriageway narrows and the radius changes.
-            a1, b1 = lerp(u, v, 0.5), lerp(w, q, 0.5)
-            m.band(
-                a1,
-                b1,
-                d1,
-                d2,
-                color,
-                start=lo,
-                end=0 if hi == length else math.dist(a1, b1) - hi,
-                lift=h,
-                step=step,
-                skirt=skirt,
-                ends=[
-                    ((v[0] - u[0]) / 8.2, (v[1] - u[1]) / 8.2),
-                    ((q[0] - w[0]) / 8.2, (q[1] - w[1]) / 8.2),
-                ],
-            )
-
-        strip(-4.1, 4.1, asphalt, 0.066)
-        last = i == len(centre) - 2
-        for side in (-1, 1):
-
-            def edge(d1, d2, color, height, start=0, end=length, skirt=0, *, side=side):
-                strip(
-                    *sorted([side * d1, side * d2]),
-                    color,
-                    height,
-                    start,
-                    end,
-                    skirt=skirt,
-                )
-
-            # Drop the kerb at the court opening and stop it before the
-            # junction. No transverse pavement or skirt inside a traffic lane.
-            low = 1.75 if i == 2 else 0
-            high = length - (1.75 if i == 1 else 4 if last else 0)
-            edge(3.92, 4.1, curb, 0.105, low, high, side)
-            edge(3.75, 3.84, paint, 0.09, low, high)
-            if i:
-                edge(4.1, 5.36, stone, 0.073, 0, length - 4 if last else length, side)
-                edge(5.31, 5.36, curb, 0.084, low, high)
-        for j in range(math.floor(total / 5), math.ceil((total + length) / 5)):
-            lo = max(0, j * 5 - total)
-            hi = min(length, j * 5 - total + 2.25)
-            if i == 1:
-                hi = min(hi, length - 2)
-            if i == 2:
-                lo = max(lo, 2)
-            if last:
-                hi = min(hi, length - 10)
-            strip(-0.055, 0.055, paint, 0.093, lo, hi, 0.35)
-        # A continuous crossing on the approach to no. 15; the branch
-        # already has its own crossing in the native yard mesh.
-        if last:
-            for j in range(-5, 6):
-                strip(
-                    j * 0.68 - 0.185,
-                    j * 0.68 + 0.185,
-                    paint,
-                    0.097,
-                    length - 8.7,
-                    length - 6.1,
-                    0.36,
-                )
-            strip(
-                -3.66,
-                -0.18,
-                (213, 152, 62, 255),
-                0.094,
-                length - 10.2,
-                length - 10,
-                0.35,
-            )
-        if i in (1, 2):
-            for j in range(-5, 6):
-                strip(
-                    j * 0.68 - 0.18,
-                    j * 0.68 + 0.18,
-                    paint,
-                    0.097,
-                    0 if i == 2 else length - 1.34,
-                    1.34 if i == 2 else length,
-                    0.35,
-                )
-        total += length
 
 
 def canteen(mesh):
@@ -445,14 +324,22 @@ def parking(site, placement, scene):
             {"id": "surface." + name, "faces": n, "drop": [[start, length]]}
         )
 
+    parking_deck(scene)
+
+
+def parking_deck(scene):
     # Preserve the landing at the kiosk and the original lobby ramp.
     # The shallow apron returns to a single low lip beside the bike rows.
     def h(x):
         return 6.86 - 0.41 * min(1, max(0, (x + 1026) / 5))
 
+    def corner(x, y, up=0):
+        return x, y + 0.003*(x+1033) - max(0.,x+1014)*.076*(y-395.55), h(x)+up
+
     def panel(x0, x1, y0, y1, colour, up=0, base=False):
         pts = [
-            (x, y + 0.003 * (x + 1033), h(x) + up)
+            # Chamfer the north-east corner along the inner footway.
+            corner(x, y, up)
             for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))
         ]
         scene.mesh(pts, [(0, 1, 2, 3)], colour)
@@ -466,7 +353,13 @@ def parking(site, placement, scene):
                 "b5a699",
             )
 
-    stops = [-1032.96, -1026, -1021, -1008.84]
+    stops = [-1032.96, -1026, -1021, -1014, -1008.84]
+    # The curved footway bows away from the straight chamfer beside the
+    # last bicycle. Continue the slab just under the pavers, short of the kerb.
+    fillet = (corner(stops[-2], 404.43), corner(stops[-1], 404.43),
+              (-1010.32, 403.90, h(stops[-1])))
+    scene.mesh(list(fillet), [(0, 1, 2)], "b2a99a")
+    scene.steps.append(fillet)
     for a, b in pairwise(stops):
         panel(a, b, 395.55, 404.43, "d0c0b0", base=True)
         for j in range(3):
@@ -525,7 +418,9 @@ def frontage(s):
     # sidewalks, without projecting the courtyard onto the carriageway.
     def apron(points):
         vertices = [(x, y, s.ground(x, y) + 0.044) for x, y in points]
-        s.mesh(vertices, [list(range(len(vertices)))], "b2a99a")
+        s.mesh(vertices, [(0, 1, 2), (0, 2, 3)], "b2a99a")
+        a, b, c, d = vertices
+        s.steps.extend(((a, b, c), (a, c, d)))
 
     for i in range(377, 405):
         end = -1006.9 if i < 399 else -1007.6
@@ -603,7 +498,8 @@ def furnish(court, yard):
     # courtyard opening and the maintenance door of the green kiosk clear.
     colours = ("364043", "6b8797", "303439", "b8c4c5", "87534a", "375775", "96968c")
     for j, y in enumerate((396.78, 402.84)):
-        for i in range(12):
+        count = 10 if j else 12
+        for i in range(count):
             x = -1020.52 + i * 0.9
             bicycle(
                 yard,
@@ -613,7 +509,7 @@ def furnish(court, yard):
                 colours[(i + 3 * j) % 7],
                 1.34 + (i % 3) * 0.12 + j * math.pi,
             )
-        yard.barriers.append(((-1015.57, y, 6.91), (10.44, 1.55, 0.91), 0))
+        yard.barriers.append(((-1020.52+.45*(count-1), y, 6.91), (.9*count-.36, 1.55, .91), 0))
     x, y = -1013.4, 395.94
     yard.cylinder((x, y, 7.97), 0.042, 3.05, "e0ddcc", 8)
     for side, z in ((1, 9.36), (-1, 8.58)):
@@ -765,7 +661,7 @@ def hillside(s):
 def railing(s):
     # No. 13 looks down on the lower side of the road. Follow the grade
     # and leave both pedestrian crossings and the T junction clear.
-    a, b = (-1034.4, 411.05), (-1079, 427.63)
+    a, b = (-1034.84, 409.92), (-1079.44, 426.5)
     last = None
     for j in range(29):
         x, y = lerp(a, b, j / 28)
@@ -844,10 +740,10 @@ def streetscape(placements, ground):
         (544, -99740, 666, -39890, -993.8, -398.9, 7.79),
         (8633, -98850, 688, -39590, -989.7, -395.7, 7.79),
         (545, -99090, 638, -38170, -993.8, -382, None),
-        (4607, -102660, 680, -43450, -1034.8, -411.86, None),
-        (481, -106160, 428, -41220, -1059.39, -421.24, None),
-        (8583, -107700, 294, -42120, -1078.86, -428.40, None),
-        (8584, -105600, 456, -40610, -1052.6, -418.62, None),
+        (4607, -102660, 680, -43450, -1035.9, -408.9, None),
+        (481, -106160, 428, -41220, -1059.39, -418.25, None),
+        (8583, -107700, 294, -42120, -1078.86, -427.25, None),
+        (8584, -105600, 456, -40610, -1052.6, -415.65, None),
     ]
     rows = placements["hsyard"]["trees"]
     rows[:] = [r for r in rows if r[0] != 8584]
@@ -913,14 +809,17 @@ def apply(staged):
     landmarks.approaches(ground, bed)
     fit, payload = _read(site, refs["sitefit"])
     lake.datum(ground, fit["fit"])
-    paths = entries.walks()
-    entries.fine_grade(ground, bed, paths, site)
+    streets.landing(ground, fit["fit"])
+    paths = entries.walks(parcel=True)
+    upper_cells = entries.fine_grade(ground, bed, paths, site)
     head, costs = _read(site, nav)
     encode(nav, head, entries.route_walks(head, routing(head, costs), paths))
     bed["navigation"] = nav["sha256"]
     placements = {p["asset"]: p for p in hs["placements"]}
     trim_hill(site, hs, ground)
     entries.settle_grass(site, placements, ground, paths, fit["fit"], bed)
+    parcel.strip_old_paths(site, fit["fit"])
+    bend.install(site, fit["fit"])
     court15.mask(site, placements, bed)
     old = refs["roadbed"]["sha256"]
     encode(refs["roadbed"], header, body)
@@ -938,7 +837,10 @@ def apply(staged):
     retained = []
     for idx, old_height, new_height in fit["fit"]["grid"]:
         x, z = 2 * (idx % 1601) - 1600, 2 * (idx // 1601) - 1152
-        if lake.inside(x, -z):
+        # Do not reapply the old diagonal ramp after fitting the bend.
+        if idx in upper_cells:
+            continue
+        if lake.inside(x, -z) or lake.verge(x, -z) or basement.inside(x, -z) and basement.grade_at(x, -z)[1] > 0:
             continue
         if ground.grid[idx] != old_height:
             if not (-1110 <= x <= -1096 and z == -386):
@@ -954,7 +856,6 @@ def apply(staged):
     ]
     scenes = {k: Scene(site, ground) for k in CUT}
     meshes = {k: Surface(ground) for k in CUT}
-    roadway(meshes)
     canteen(meshes["hsyard"])
     court, yard = scenes["hscourts"], scenes["hsyard"]
     parking(site, placements["hsyard"], yard)
@@ -968,8 +869,15 @@ def apply(staged):
     entries.squares(meshes)
     platform = xiyuan.extend(site, fit["fit"], ground, scenes["hsnorth"].steps)
     xiyuan.furniture(platform, scenes["hsnorth"])
-    lake.build(site, fit["fit"], platform, yard, meshes["hsyard"])
+    loop = {k: Scene(site, ground) for k in ("hscourts", "hslane", "hsyard")}
+    lake.build(site, fit["fit"], platform, yard, meshes["hsyard"], loop["hscourts"])
     entries.halls(court, world)
+    basement.foundations(loop["hsyard"])
+    parcel.build(loop, world, planter)
+    streets.sidewalk(loop["hsyard"], bicycle)
+    streets.apron(loop["hslane"])
+    streets.surface(loop["hslane"], True)
+    streets.surface(loop["hscourts"], False)
     # Travel anchor is at the threshold, not the roof or shared plot centroid.
     court15.address(world)
     # The shorter forecourt only has space for the planters. Keep both
@@ -978,8 +886,6 @@ def apply(staged):
         (-927.35, 258.1),
         (-927.35, 260.0),
         (-929.9, 266.65),
-        (-988.1, 315.4),
-        (-989.7, 324.0),
     ]:
         planter(court, x, y, court.ground(x, y) + 0.083, math.pi / 2)
     for i, colour in enumerate(("4c7779", "a05f3b", "607188", "414952", "75869b")):
@@ -990,11 +896,15 @@ def apply(staged):
     )
 
     entries.open_arc(placements["hscourts"])
+    parcel.contacts(placements["hscourts"], loop["hscourts"])
+    spur.install(site, placements["hscourts"], loop["hscourts"])
+    lowerdoors.install(site, placements["hscourts"], loop["hscourts"])
     entries.tree_positions(site, placements, ground, bed)
-    landmarks.hide_bridge(site, placements["hslake"])
     landmarks.hide_entry(site, placements["hsactivity"])
     landmarks.park(world, ground)
     landmarks.stadium(placements["hstrack"])
+    basement.display(site, fit["fit"], ground, placements, bed)
+    terrain = basement.contacts(site, fit["fit"], ground, world)
     encode(refs["sitefit"], fit, payload)
     streetscape(placements, ground)
     garden_path(site, court.arch, placements["hsagro"])
@@ -1006,6 +916,9 @@ def apply(staged):
                 e["ride"]["access"][key] = [-1012.52, 6.32, -381.71]
 
     targets = {name: spec[0] for name, spec in CUT.items()} | landmarks.TARGETS
+    # This survey predates the higher star-lake arch. Keep the original
+    # bridge and its matching contacts together in the local preview.
+    del targets["hslake"]
     for name, digest in targets.items():
         ref = world["models"][name]
         data = regular(site.root, _filename(ref)).read_bytes()
@@ -1025,20 +938,25 @@ def apply(staged):
             ref["nodes"] = ref["instances"] = len(doc["nodes"])
             raw = pack(doc, chunks)
         else:
-            raw, delta = splice(
+            raw, delta, nodes = splice(
                 gzip.decompress(data),
                 name,
                 scenes[name],
                 meshes[name],
                 shell if name == "hsyard" else None,
+                loop.get(name),
             )
+            if name in loop:
+                ref["nodes"] = ref["instances"] = nodes
         campus["paths"][name] = replace(ref, gzip.compress(raw, mtime=0))
         region = next(r for r in campus["regions"] if r["asset"] == name)
         region["sha256"] = ref["sha256"]
         ref["rawBytes"] = len(raw)
         ref["triangles"] += delta
         hs["models"][name] = placements[name]["sha256"] = ref["sha256"]
-    obstacles(world, scenes.values())
+    obstacles(world, [*scenes.values(), *loop.values()])
+    yard.steps.extend(loop["hsyard"].steps)
+    court.steps.extend(loop["hscourts"].steps)
     landmarks.locations(world)
     pages, steps = _step_pages(
         yard.steps + court.steps + scenes["hsnorth"].steps + scenes["hsactivity"].steps
@@ -1046,10 +964,13 @@ def apply(staged):
     hs["pages"].extend(pages)
     # The engine uses floor pages to mask procedural blades, independent
     # of the turf mesh. Keep the real treads separate from these aprons.
-    paving, floor = _step_pages(scenes["hsactivity"].paving)
+    paving, floor = _step_pages(scenes["hsactivity"].paving + loop["hscourts"].paving)
     for row in paving:
         row[2] = "hsreal-activity-floor"
     hs["supports"].append("hsreal-activity-floor")
     hs["pages"].extend(paving)
     encode(refs["hsreal"], hs, contacts + steps + floor)
+    truck_ride.install(world, campus, pending)
+    site.html = parcel.indoor_view(site.html)
+    basement.publish(site, *terrain, pending, replace, _json)
     return finish(site, world, pending, "huashan-east")

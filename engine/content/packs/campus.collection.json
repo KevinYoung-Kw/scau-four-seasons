@@ -1,0 +1,322 @@
+{
+  "schema": 1,
+  "id": "campus.collection",
+  "map": "campus",
+  "title": "五山清运队",
+  "requires": [
+    "campus.paths"
+  ],
+  "entities": [
+    {
+      "id": "clean.start",
+      "name": "西北广场清运点",
+      "p": [104.5, 0.114, 473.55],
+      "anchor": {
+        "target": [104.5, 0.73, 474.55],
+        "travel": true,
+        "aliases": [
+          "清运车",
+          "垃圾桶"
+        ]
+      }
+    },
+    {
+      "id": "clean.mint",
+      "name": "青柠清运车",
+      "tags": [
+        "commuter"
+      ],
+      "p": [104.5, 0.65, 474.55],
+      "yaw": -1.5707963267948966,
+      "body": {
+        "mode": "kinematic",
+        "shape": "box",
+        "size": [0.67, 1.1, 1.66],
+        "mass": 54,
+        "surface": "metal"
+      },
+      "view": {
+        "kind": "collectionBike",
+        "offset": [0, -0.55, 0],
+        "badge": {
+          "name": "青柠清运车",
+          "short": "青柠",
+          "category": "清运电动车"
+        }
+      },
+      "ride": {
+        "seat": [0, 0.777, 0.217],
+        "grip": [0.26, 1.04, -0.309],
+        "foot": [0.089, 0.253, -0.065],
+        "frontHub": [0, 0.21, -0.578],
+        "rearHub": [0, 0.21, 0.578],
+        "wheelRadius": 0.21,
+        "wheelbase": 1.156,
+        "steeringPivot": [0, 0.55, -0.455],
+        "steeringAxis": [0, 0.976, 0.217],
+        "maxSpeed": 8,
+        "summon": true,
+        "offset": [0, 0.55, 0],
+        "parking": [
+          "park.plaza",
+          "park.north",
+          "park.walk",
+          "park.porch"
+        ],
+        "noRide": [],
+        "tyres": [
+          {
+            "width": 0.122,
+            "offsetX": 0
+          },
+          {
+            "width": 0.122,
+            "offsetX": 0
+          }
+        ],
+        "clearance": {
+          "below": 0.661,
+          "bands": [
+            [0, 0.178],
+            [0.41, 0.179],
+            [0.646, 0.179]
+          ],
+          "frontHalfWidth": 0.184
+        }
+      }
+    },
+    {
+      "id": "clean.patrol",
+      "name": "清运巡班",
+      "p": [111, 0.65, 483],
+      "yaw": 0,
+      "body": {
+        "mode": "kinematic",
+        "shape": "box",
+        "size": [0.67, 1.1, 1.66],
+        "mass": 54,
+        "surface": "metal"
+      },
+      "view": {
+        "kind": "collectionBike",
+        "offset": [0, -0.55, 0]
+      }
+    },
+    {
+      "id": "clean.bin0",
+      "name": "其他垃圾桶",
+      "p": [106.5, 0.635, 473.3],
+      "yaw": -1.5707963267948966,
+      "body": {
+        "mode": "kinematic",
+        "shape": "box",
+        "size": [0.64, 1.07, 0.64],
+        "mass": 14,
+        "surface": "solid"
+      },
+      "view": {
+        "kind": "wheelieBin",
+        "color": "#45484e",
+        "offset": [0, -0.015, 0]
+      }
+    },
+    {
+      "id": "clean.bin1",
+      "name": "厨余垃圾桶",
+      "p": [110.6, 0.635, 473.3],
+      "yaw": -1.5707963267948966,
+      "body": {
+        "mode": "kinematic",
+        "shape": "box",
+        "size": [0.64, 1.07, 0.64],
+        "mass": 14,
+        "surface": "solid"
+      },
+      "view": {
+        "kind": "wheelieBin",
+        "color": "#14835e",
+        "offset": [0, -0.015, 0]
+      }
+    },
+    {
+      "id": "clean.bin2",
+      "name": "其他垃圾桶",
+      "p": [112.85, 0.635, 473.3],
+      "yaw": -1.5707963267948966,
+      "body": {
+        "mode": "kinematic",
+        "shape": "box",
+        "size": [0.64, 1.07, 0.64],
+        "mass": 14,
+        "surface": "solid"
+      },
+      "view": {
+        "kind": "wheelieBin",
+        "color": "#45484e",
+        "offset": [0, -0.015, 0]
+      }
+    },
+    {
+      "id": "clean.bin3",
+      "name": "厨余垃圾桶",
+      "p": [116.8, 0.635, 473.3],
+      "yaw": -1.5707963267948966,
+      "body": {
+        "mode": "kinematic",
+        "shape": "box",
+        "size": [0.64, 1.07, 0.64],
+        "mass": 14,
+        "surface": "solid"
+      },
+      "view": {
+        "kind": "wheelieBin",
+        "color": "#14835e",
+        "offset": [0, -0.015, 0]
+      }
+    },
+    {
+      "id": "clean.bin4",
+      "name": "其他垃圾桶",
+      "p": [119.9, 0.635, 473.3],
+      "yaw": -1.5707963267948966,
+      "body": {
+        "mode": "kinematic",
+        "shape": "box",
+        "size": [0.64, 1.07, 0.64],
+        "mass": 14,
+        "surface": "solid"
+      },
+      "view": {
+        "kind": "wheelieBin",
+        "color": "#45484e",
+        "offset": [0, -0.015, 0]
+      }
+    },
+    {
+      "id": "clean.bin5",
+      "name": "厨余垃圾桶",
+      "p": [123.0, 0.635, 473.3],
+      "yaw": -1.5707963267948966,
+      "body": {
+        "mode": "kinematic",
+        "shape": "box",
+        "size": [0.64, 1.07, 0.64],
+        "mass": 14,
+        "surface": "solid"
+      },
+      "view": {
+        "kind": "wheelieBin",
+        "color": "#14835e",
+        "offset": [0, -0.015, 0]
+      }
+    },
+    {
+      "id": "clean.bin6",
+      "name": "其他垃圾桶",
+      "p": [126.1, 0.635, 473.3],
+      "yaw": -1.5707963267948966,
+      "body": {
+        "mode": "kinematic",
+        "shape": "box",
+        "size": [0.64, 1.07, 0.64],
+        "mass": 14,
+        "surface": "solid"
+      },
+      "view": {
+        "kind": "wheelieBin",
+        "color": "#45484e",
+        "offset": [0, -0.015, 0]
+      }
+    },
+    {
+      "id": "clean.bin7",
+      "name": "厨余垃圾桶",
+      "p": [129.2, 0.635, 473.3],
+      "yaw": -1.5707963267948966,
+      "body": {
+        "mode": "kinematic",
+        "shape": "box",
+        "size": [0.64, 1.07, 0.64],
+        "mass": 14,
+        "surface": "solid"
+      },
+      "view": {
+        "kind": "wheelieBin",
+        "color": "#14835e",
+        "offset": [0, -0.015, 0]
+      }
+    },
+    {
+      "id": "clean.duty0",
+      "name": "其他垃圾桶",
+      "p": [111, 0.635, 484.84],
+      "yaw": 0,
+      "body": {
+        "mode": "kinematic",
+        "shape": "box",
+        "size": [0.64, 1.07, 0.64],
+        "mass": 14,
+        "surface": "solid"
+      },
+      "view": {
+        "kind": "wheelieBin",
+        "color": "#45484e",
+        "offset": [0, -0.015, 0]
+      }
+    },
+    {
+      "id": "clean.duty1",
+      "name": "厨余垃圾桶",
+      "p": [111, 0.635, 485.63],
+      "yaw": 0,
+      "body": {
+        "mode": "kinematic",
+        "shape": "box",
+        "size": [0.64, 1.07, 0.64],
+        "mass": 14,
+        "surface": "solid"
+      },
+      "view": {
+        "kind": "wheelieBin",
+        "color": "#14835e",
+        "offset": [0, -0.015, 0]
+      }
+    },
+    {
+      "id": "clean.duty2",
+      "name": "其他垃圾桶",
+      "p": [111, 0.635, 486.42],
+      "yaw": 0,
+      "body": {
+        "mode": "kinematic",
+        "shape": "box",
+        "size": [0.64, 1.07, 0.64],
+        "mass": 14,
+        "surface": "solid"
+      },
+      "view": {
+        "kind": "wheelieBin",
+        "color": "#45484e",
+        "offset": [0, -0.015, 0]
+      }
+    },
+    {
+      "id": "clean.duty3",
+      "name": "厨余垃圾桶",
+      "p": [111, 0.635, 487.21],
+      "yaw": 0,
+      "body": {
+        "mode": "kinematic",
+        "shape": "box",
+        "size": [0.64, 1.07, 0.64],
+        "mass": 14,
+        "surface": "solid"
+      },
+      "view": {
+        "kind": "wheelieBin",
+        "color": "#14835e",
+        "offset": [0, -0.015, 0]
+      }
+    }
+  ]
+}

@@ -2,6 +2,39 @@
 
 从地图选择「华山 12、13 栋东门」，或打开 `play.html#huashan`。在东门外车道的游戏坐标 X −1001、Z −392 朝门厅回望，可以检查原先被白色平台盖住的车道。由门厅向外看，可以检查过街线和对面山坡。当前底图和构建记录见[运行版锁文件](../runtime.lock.json)，与投稿相比的调整见[华山东片接入说明](../../docs/model-deviations/huashan-east.md)。
 
+## 湖边下院和快递站独立试玩
+
+以下命令生成独立试玩站，目录必须尚不存在。首次运行会按[调查底包记录](huashan-preview.lock.json)下载并校验文件，也可传入 `--base <已缓存的底包目录>`。该命令保留底包引擎脚本，与主线 `build.py` 和正式存档分开使用。
+
+```sh
+python -B -I tools/gamekit/preview_huashan.py --out _lake-preview
+python -B -I tools/gamekit/serve_site.py _lake-preview --port 4187
+```
+
+从 [11、12 栋上平台](http://127.0.0.1:4187/play.html#huashan.shedtop)下楼，看梯脚、树池和湖边的三列车棚。换用 `#huashan.shedstairs` 从下院仰看楼梯，`#huashan.shedlake` 从湖边走回，`#huashan.upperwalk` 检查上路盲道，`#huashan.lowsteps` 检查 12、13 栋宽梯。[同机位对比及估算范围](../../docs/model-deviations/huashan-east.md#1112-栋下院与湖岸局部预览)。
+
+在 `#huashan.jd` 由室外进入 9 栋京东、顺丰凹廊。左侧玻璃门与两台机器对齐，玻璃另一侧补货架和出库机。货架、快件和自助机只作陈设。到 `#huashan.driver` 靠近蓝色厢式轻卡 `fleet.parcel42`，按 E 上车，W、S 前进和倒车，A、D 转向，空格制动，C 切换视角，停稳后按 E 下车。
+
+浏览器复测先运行 `npm --prefix engine ci`，用 `CHROME_PATH` 指定 Chromium 路径或设置 `WUSHAN_BROWSER=msedge`。给 `WUSHAN_QA_DIR` 设置绝对路径可指定轻卡截图目录。另开终端运行以下命令。两项浏览器测试均禁用真实指针锁定。
+
+```sh
+python -B -I tools/gamekit/test_huashan.py
+node tools/gamekit/walk_huashan_lakeside.cjs 4187
+node tools/gamekit/walk_truck.cjs 4187
+```
+
+### 低速脱困与手动重置
+
+用 `build.py --source` 体验当前引擎。上述固定底包试玩保留原驾驶操作。前轮、车头或车尾受阻时仍能打方向，朝有空间的一侧起步。车把贴墙时可用的转角会受限，退出后逐渐恢复。手推车坐乘时，行进中按 S 会刹车，停下松开后再按 S 可以往后蹬。
+
+驾驶中按 P，打开「紫荆出行」或「偏好设置」，点「重置车辆」。选「保持原位」继续驾驶，选「确认重置」才会将人、原车和车载物一起移到附近空位。附近无空位时尝试原车位。如果两处都无法安全停放，人车留在原地。撞墙或进入低处不会触发自动下车或召车。
+
+在 `engine` 目录复测前后顶墙、窄位倒出、手动重置和存档重放。
+
+```sh
+node --import tsx --test tests/cabin-release.test.ts tests/ride-release.test.ts tests/ride-recovery.test.ts
+```
+
 ## 从独立模型接入的场景
 
 可直接访问 `play.html#huashan.bridge`、`play.html#huashan.activity`、`play.html#huashan.stands`。原版开球入口为 `play.html#liuyi.kickoff`。

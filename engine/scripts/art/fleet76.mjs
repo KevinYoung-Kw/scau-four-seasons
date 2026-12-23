@@ -58,9 +58,42 @@ export function decompose(stem,raw){
   function array(index,kind){
     const a=doc.accessors[index],v=doc.bufferViews[a.bufferView],C={5121:Uint8Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array}[a.componentType]
     if(!C||a.type!==kind||a.sparse||v.byteStride||v.buffer!==0)throw Error('Unsupported source accessor')
-    const n=a.count*(kind==='VEC3'?3:1)
+    const n=a.count*({VEC4:4,VEC3:3,VEC2:2,SCALAR:1}[kind])
     if(n*C.BYTES_PER_ELEMENT+(a.byteOffset||0)>v.byteLength)throw Error('Truncated source')
     return new C(raw.buffer,raw.byteOffset+28+len+(v.byteOffset||0)+(a.byteOffset||0),n)
+  }
+  // The updated WS-26 is already in game coordinates and has its own
+  // fitted cockpit. Applying the older Blender transform would move the
+  // wheel and seat twice. Preserve the separate halo and four hub pivots.
+  if(stem==='formula'&&doc.asset.generator==='SCAU fleet / gamekit'){
+    const expected=new Set(['body','steering','halo','wheelFR','wheelFL','wheelRR','wheelRL'])
+    for(const node of doc.nodes){
+      if(!expected.delete(node.name)||node.rotation||node.scale||node.matrix||node.children?.length)
+        throw Error('Unexpected WS-26 rigid assembly')
+      const role=node.name==='body'?'frame':node.name
+      const part=group(role,node.translation)
+      const mesh=doc.meshes[node.mesh]
+      if(mesh.primitives.length!==1)throw Error('Expected a single rigid primitive')
+      const {indices,attributes:a}=mesh.primitives[0]
+      part.p=Float32Array.from(array(a.POSITION,'VEC3'))
+      part.indices=Uint32Array.from(array(indices,'SCALAR'))
+      const normals=array(a.NORMAL,'VEC3'),colors=array(a.COLOR_0,'VEC4'),finish=array(a._WS_PBR,'VEC2')
+      part.attr=new Float32Array(part.p.length/3*8)
+      for(let i=0;i<part.p.length/3;i++){
+        const base=i*8
+        for(let j=0;j<3;j++){
+          part.attr[base+j]=normals[3*i+j]
+          part.attr[base+3+j]=colors[4*i+j]/65535
+        }
+        part.attr[base+6]=finish[2*i]/65535
+        part.attr[base+7]=finish[2*i+1]/65535
+      }
+      part.rows.push(node.name)
+      part.lodFraction=.032
+      if(role.startsWith('wheel'))measured[role]=node.translation
+    }
+    if(expected.size)throw Error('Incomplete WS-26')
+    return {components,measured,hash:sha(raw),adaptation:'scau-rides / WS-26 / gamekit'}
   }
   function visit(i,world,joint){
     const n=doc.nodes[i],name=strip(n.name),kind=n.extras?.kind
@@ -161,7 +194,7 @@ function compact(part,near){
     }
   }
   if(indices.length>(near?12000:900)){
-    const fraction=near?(main?.54:.84):(main?.047:.24)
+    const fraction=near?(main?.54:.84):(part.lodFraction??(main?.047:.24))
     const limit=near?.0013:.009
     const [result]=opt.simplifyWithAttributes(indices,p,3,attr,8,[.003,.003,.003,.04,.04,.04,.005,.005],locked,
       Math.floor(indices.length*fraction/3)*3,limit,['Permissive','Prune','ErrorAbsolute'])
@@ -187,7 +220,7 @@ function compact(part,near){
 
 export function exportFleet(input,stem,near){
   const {components,measured,hash}=input
-  const meta={author:'Qiongkura',source,revision,input:hash,license:'MIT',unit:'m',hubs:measured}
+  const meta={author:'Qiongkura',source,revision,input:hash,license:'MIT',unit:'m',hubs:measured,adaptation:input.adaptation}
   const doc={asset:{version:'2.0',generator:'Wushan campus vehicles',extras:meta},extensionsUsed:['KHR_mesh_quantization'],
     extensionsRequired:['KHR_mesh_quantization'],scenes:[{nodes:[]}],scene:0,nodes:[],meshes:[],materials:[],buffers:[],bufferViews:[],accessors:[]}
   const chunks=[]
@@ -246,10 +279,10 @@ async function main(){
   for(const stem of names.length?names:Object.keys(uid)){
     const input=decompose(stem,readFileSync(join(directory,stem+'.glb')))
     const key='f76'+uid[stem]
-    const report={stem,key,source,revision,author:'Qiongkura',sha256:input.hash,hubs:input.measured,
+    const report={stem,key,source,revision,author:'Qiongkura',sha256:input.hash,hubs:input.measured,adaptation:input.adaptation,
       groups:[...input.components.values()].map(({role,pivot,indices,rows})=>({role,pivot,sourceTriangles:indices.length/3,parts:rows.length}))}
     for(const near of [false,true]){
-      const file=key+(near?'Near':'')+'.glb.gz'
+      const file=key+(input.adaptation?'26':'')+(near?'Near':'')+'.glb.gz'
       const {data,...computed}=exportFleet(input,stem,near)
       writeFileSync(join(out,file),data,{flag:'wx'})
       report[near?'near':'base']={file,...computed,bytes:data.length}

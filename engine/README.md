@@ -33,6 +33,12 @@ npm run dev
 
 包清单中的 `private: true` 防止误发 npm。这个目录的 TypeScript 源码、工具和测试可以直接从公开仓库克隆。各类文件的使用条件见[代码与素材许可](LICENSING.md)。
 
+## 西北广场载具
+
+[华农 HN-001 无人车](docs/hn001.md)停在西北广场边，可通过 `#hn001.start` 近看。
+
+[西北广场清运队](docs/collection.md)支持骑车收桶、行驶中按 **Y** 松开队尾和急转翻桶。可从[本地清运点](http://127.0.0.1:4187/#clean.start)开始。
+
 ## 手柄操作
 
 进入游戏后按一下按键并松开，让浏览器识别手柄。支持浏览器映射为 `standard` 的手柄。下表按 Xbox 键位标注，PlayStation 的 ×、○、□、△ 分别对应 A、B、X、Y。首次进入照相馆可按菜单键或 B 直接进校。手柄无需锁定鼠标。
@@ -108,7 +114,7 @@ npm start
 
 浏览器打开 http://127.0.0.1:4187/ 。添加 #north 或 #court 可指定出生地点，?map=workshop 打开独立的工坊世界。直接打开 dist/五山引擎.html 也可离线玩，网络版将 dist/ 中的 index.html 和对应脚本、地图与资源放在同一目录。注意 .glb.gz 和 .bin.gz 交给前端解压，静态服务器不要再给它们附 Content-Encoding。npm run dev 监听修改，手动刷新浏览器。已有 Chromium 时设置 CHROME_PATH 运行 npm run smoke，否则先运行 npx playwright-core install chromium。
 
-点击游戏画面后，直接移动鼠标环顾。按 L 释放鼠标，再点画面或再按 L 恢复。WASD 移动或驾驶，方向键也能环顾。T 切换慢走与小跑，Shift 冲刺，空格跳跃或刹车，E 交互，Q 和 R 转动物件，C 切换视角，P 打开手机，M 看地图，F3 检查碰撞。入馆后手机选择打篮球，按住鼠标左键到绿区松开，B 回球。工坊可试着转动长凳穿过窄门。手机触屏用左侧摇杆、右侧滑动和情境按钮。
+点击游戏画面后，直接移动鼠标环顾。按 L 释放鼠标，再点画面或再按 L 恢复。WASD 移动或驾驶，方向键也能环顾。步行时 T 切换慢走与小跑，驾驶时 T 开关自动接桶，Y 松开最后一只桶，按住 S 倒车可推桶，Shift 冲刺，空格跳跃或刹车，E 交互，Q 和 R 转动物件，C 切换视角，P 打开手机，M 看地图，F3 检查碰撞。入馆后手机选择打篮球，按住鼠标左键到绿区松开，B 回球。工坊可试着转动长凳穿过窄门。手机触屏用左侧摇杆、右侧滑动和情境按钮。
 
 [车辆与创作接口](docs/mobility.md) · [动捕与动作校验](docs/motion-capture.md) · [腕索](docs/tether.md) · [华农牌坊与通行](docs/gate-fit.md) · [地面标线核验](docs/mark-inventory.md)
 

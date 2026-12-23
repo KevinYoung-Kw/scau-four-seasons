@@ -33,6 +33,7 @@ import {validLine,validFlight} from '../systems/tether'
 import {validReach} from '../systems/reach'
 import {openingFits} from '../systems/doorSweep'
 import {maxSteerRate,vehicleFoot,vehicleQ} from '../systems/riding'
+import {columnTicks} from './protocol'
 import {entering,seated,transferSample,transferDuration,approachSpan,passengerFrame} from '../systems/transfer'
 import {sideLanding,validSideLanding} from '../systems/chairStep'
 
@@ -57,6 +58,28 @@ export function validateSave(w:World,input:Save){
   const cause=(v:number|undefined)=>v===undefined||tick(v)&&v>0&&v<=data.seq
   const s=data.state,a=s?.actor
   requireValid(s&&a&&tick(s.tick)&&tick(data.seq)&&num(s.hour,24)&&s.hour>=0&&tick(s.returnAt))
+  const tow=s.collection,initial=w.state.collection
+  requireValid(!!tow===!!initial,'invalid-tow')
+  if(tow&&initial){
+    const keys=Object.keys(initial.bins)
+    requireValid(exact(tow.bins,keys)&&Array.isArray(tow.train)&&Array.isArray(tow.pending)&&
+      Array.isArray(tow.duty)&&tow.duty.join('|')===initial.duty.join('|')&&
+      (tow.enabled===undefined||typeof tow.enabled==='boolean')&&
+      (!tow.owner||!!w.defs.get(tow.owner)?.ride)&&(tow.parked===undefined?
+        !tow.train.length||tow.owner===a.riding:
+        tow.parked===true&&!!tow.owner&&!a.riding&&tow.train.length>0&&!tow.pending.length)&&
+      num(tow.phase,Math.PI*2)&&num(tow.distance,1e9)&&num(tow.lastYaw)&&num(tow.load,17)&&tick(tow.cooldown)&&
+      (!tow.notice||typeof tow.notice.text==='string'&&tow.notice.text.length<80&&tick(tow.notice.until)),'invalid-tow')
+    if(tow.lifting)requireValid(!a.riding&&!a.seated&&!a.transition&&keys.includes(tow.lifting.id)&&
+      !tow.duty.includes(tow.lifting.id)&&tick(tow.lifting.start)&&tow.lifting.start<=s.tick,'invalid-tow')
+    if(tow.spill)requireValid(tow.train.length>0&&tick(tow.spill.start)&&tow.spill.start<=s.tick&&
+      tick(tow.spill.count)&&tow.spill.count>=tow.train.length&&tow.spill.count<=keys.length&&
+      Math.abs(tow.spill.side)===1,'invalid-tow')
+    const links=[...tow.train,...tow.pending,...tow.duty]
+    requireValid(links.every(id=>keys.includes(id))&&new Set(links).size===links.length&&
+      Object.values(tow.bins).every(b=>b&&num(b.yaw)&&num(b.roll,1.58)&&num(b.pitch,.8)&&
+        [-1,0,1].includes(b.down)&&num(b.floor)),'invalid-tow')
+  }
   if(s.weather===undefined)s.weather=fairWeather()
   if(s.pin===undefined)s.pin=null
   requireValid(validWeather(s.weather,data.seq,HZ),'invalid-weather')
@@ -214,7 +237,8 @@ export function validateSave(w:World,input:Save){
       dist(t?.dock??a.p,b.p)<.03,'invalid-seat')
   }
   if(t!==null){
-    requireValid(t&&['mount','dismount','sit','stand'].includes(t.kind)&&tick(t.index)&&tick(t.duration)&&t.duration>=1&&t.duration<=330&&
+    requireValid(t&&['mount','dismount','sit','stand'].includes(t.kind)&&tick(t.index)&&tick(t.duration)&&t.duration>=1&&t.duration<=330+(t.column?columnTicks:0)&&
+      (t.column===undefined||t.column===true&&t.kind==='mount'&&t.cabin&&w.defs.get(t.host)?.ride?.cabin?.yoke)&&
       t.index<t.duration&&cause(t.cause)&&bool(t.reversing)&&vec(t.walk)&&vec(t.via)&&vec(t.dock)&&num(t.yaw)&&num(t.initialYaw)&&(t.initialBody===undefined||num(t.initialBody,Math.PI))&&num(t.initialPitch,1.6)&&
       (t.flank===undefined||t.inCart===true&&t.kind==='mount'&&vec(t.flank))&&
       (t.inCart===undefined||t.inCart===true&&t.cart===true&&

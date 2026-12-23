@@ -2,26 +2,28 @@
 """Offline regression tests. A cached public runtime enables the full grid checks."""
 import csv
 import gzip
-from itertools import pairwise
 import json
 import math
-from struct import iter_unpack
-from pathlib import Path
 import sys
 import unittest
+from itertools import pairwise
+from pathlib import Path
+from struct import iter_unpack
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build
 import huashan as hs
 import huashan_court as court
-import huashan_east as east
+import huashan_east as survey
 import huashan_entries as entries
 import huashan_lake as lake
 import huashan_landmarks as landmarks
+import huashan_parcel as parcel
+import huashan_streets as streets
 import huashan_xiyuan as xiyuan
 from huashan_scene import Scene
-from runtime import ROOT, Release, cached, regular, sha
 from road_preview import _filename, _read, read_navigation
+from runtime import ROOT, Release, cached, regular, sha
 
 PLAN = build.read(ROOT, "game/roads/huashan.json")
 LOCK = build.read(ROOT, "game/runtime.lock.json")
@@ -99,15 +101,15 @@ def courtyard_faces(site):
 
 class Roads(unittest.TestCase):
     def test_survey_requires_both_base_layers(self):
-        layer = {"path": "campus/hsreal.bin.gz", "sha256": east.HS}
-        atlas = {"navigation": {"sha256": east.NAV}, "layers": [layer]}
-        self.assertTrue(east.supports(atlas))
-        self.assertFalse(east.supports({**atlas, "layers": []}))
-        self.assertFalse(east.supports({**atlas, "navigation": {"sha256": "other"}}))
-        self.assertFalse(east.supports({**atlas, "layers": [{**layer, "sha256": "other"}]}))
+        layer = {"path": "campus/hsreal.bin.gz", "sha256": survey.HS}
+        atlas = {"navigation": {"sha256": survey.NAV}, "layers": [layer]}
+        self.assertTrue(survey.supports(atlas))
+        self.assertFalse(survey.supports({**atlas, "layers": []}))
+        self.assertFalse(survey.supports({**atlas, "navigation": {"sha256": "other"}}))
+        self.assertFalse(survey.supports({**atlas, "layers": [{**layer, "sha256": "other"}]}))
 
     def test_landmark_survey(self):
-        from huashan_bridge import top, level, NORTH, SOUTH
+        from huashan_bridge import NORTH, SOUTH, level, top
         for j in range(67):
             t = (j/66-.5) * math.hypot(7.966, 29.991)
             x, y = -1227.407 + j*7.966/66, 368.786 - j*29.991/66
@@ -336,8 +338,794 @@ class Roads(unittest.TestCase):
                     self.assertTrue(west < x < east)
                     self.assertTrue(3.5 < sign*(north-y) < radius)
 
+    def test_shore_and_dorm_road(self):
+        self.assertEqual(len(streets.SHORE), len(streets.LEVEL))
+        cells = set()
+        rows = {"852603772.0": ["852603772.0", "", 4.45, "living_street", []]}
+        streets.navigation(
+            rows,
+            [(-996.125, -355.16), (-1000.56, -378.04)],
+            lambda x, z, c: cells.add((x, -z, c)),
+        )
+        self.assertAlmostEqual(rows["852603772.0"][2], 7.4)
+        for line, half in [(streets.SHORE, 3.55), (streets.MAIN, 5.05)]:
+            for a, b in pairwise(line):
+                self.assertTrue(
+                    all((x, y, 10) in cells for x, y, _ in hs.corridor([a, b], half))
+                )
+        for (a, b), (h, k) in zip(pairwise(streets.SHORE), pairwise(streets.LEVEL)):
+            self.assertLess(abs(h - k) / math.dist(a, b), 0.09)
+        for shore in [True, False]:
+            scene = object.__new__(Scene)
+            scene.ground = lambda x, y: 0
+            scene.paving = []
+            scene.barriers = []
+            colours = set()
+            scene.mesh = lambda q, faces, c, seen=colours: seen.add(c)
+            streets.surface(scene, shore)
+            self.assertEqual(streets.YELLOW in colours, not shore)
+
+    def test_upper_walk_and_markings(self):
+        import huashan_lakeside as court
+
+        rows, knots = streets.sections()
+        self.assertEqual(court.CLEAR, 1.50)
+        self.assertEqual(court.RIGHT - court.LEFT - 2 * court.CHEEK, court.CLEAR)
+        self.assertGreater(court.CENTRE, (342 + court.walk_edge()[-1][1]) / 2)
+        for row in rows:
+            if row.distance <= knots[1]:
+                x, y = row.xy(row.half + streets.WALK)
+                self.assertAlmostEqual(court.walk_x(y), x, places=6)
+        # A legacy join left the tactile strip incomplete, with a tree at
+        # the free end. Verify continuity on both sides of that join.
+        scene = object.__new__(Scene)
+        scene.ground = lambda x, y: 0.0
+        scene.paving, scene.barriers, tactile, yellow = [], [], [], []
+
+        def collect(q, faces, c):
+            if c == "c6b18b":
+                tactile.append(q)
+            if c == streets.YELLOW:
+                yellow.append(q)
+
+        scene.mesh = collect
+        streets.upper_road(scene)
+        self.assertGreater(len(tactile), len(rows) * 0.9)
+        for a, b in pairwise(tactile):
+            self.assertLess(math.dist(a[1], b[0]), 1e-5)
+            self.assertLess(math.dist(a[2], b[3]), 1e-5)
+        for row in rows:
+            if row.distance > knots[2]:
+                break
+            x, y = row.xy(row.half + 1.01)
+            self.assertGreater(math.dist((x, y), entries.TREES[12193]), 1.5)
+            self.assertTrue(
+                any(math.dist(q[0][:2], row.xy(row.half - 0.29)) < 1e-5 for q in yellow)
+            )
+        for side in (-1, 1):
+            pts = [r.xy(side * (r.half - 0.22)) for r in rows]
+            headings = [math.atan2(y - v, x - u) for (u, v), (x, y) in pairwise(pts)]
+            self.assertLess(
+                max(math.acos(math.cos(a - b)) for a, b in pairwise(headings)),
+                math.radians(4),
+            )
+
+    def test_bicycle_row_kerb_contact(self):
+        scene = object.__new__(Scene)
+        scene.ground = lambda x, y: 6.30
+        scene.mesh = lambda *args: None
+        scene.steps, scene.paving, scene.barriers = [], [], []
+        survey.parking_deck(scene)
+        survey.frontage(scene)
+        streets.upper_road(scene)
+        # Probe both sides of the bend, including the wedge at the last bike.
+        # Round like the runtime contact archive before testing coverage.
+        faces = [[(round(x, 2), round(y, 2)) for x, y, _ in tri]
+                 for tri in scene.steps + scene.paving
+                 if any(-1015 < x < -1005 and 399 < y < 408 for x, y, _ in tri)]
+        for x, y in [(-1012, 403.25), (-1011, 402.75), (-1010, 402),
+                     (-1009, 404.25), (-1008, 405), (-1007, 403)]:
+            self.assertTrue(any(all((b-u)*(y-v) >= (c-v)*(x-u) - 1e-8
+                                    for (u, v), (b, c) in pairwise(q + q[:1]))
+                                for q in faces), (x, y))
+
+    def test_lake_court_levels(self):
+        import huashan_lakeside as shore
+        import huashan_shelters as sheds
+
+        # Sample the old high bank as the incoming elevation. It must not
+        # raise either the asphalt or the lower entrance back to storey 1.
+        for y, left, right, level in [
+            (293, -1028, -1016, 0.15),
+            (321, -1038, -1026, -0.85),
+            (344, -1055, -1034, sheds.FLOOR - 0.1),
+            (352, -1055, -1034, sheds.FLOOR - 0.1),
+        ]:
+            for x in range(left, right + 1):
+                self.assertAlmostEqual(shore.target(x, y, 5.4), level, delta=0.01)
+        for x, y, h in shore.EDGE[4:]:
+            left, grade = shore.edge(y)
+            self.assertAlmostEqual(left, x)
+            self.assertAlmostEqual(grade, h)
+        for y in (293, 321, 344, 352):
+            left, _ = shore.edge(y)
+            samples = [shore.target(left + i * 0.25, y, 5.4) for i in range(36)]
+            self.assertLess(max(abs(a - b) for a, b in pairwise(samples)), 0.08)
+
+    def test_west_garden_turning_apron(self):
+        from types import SimpleNamespace
+
+        import huashan_basement as basement
+        import huashan_lake as lake
+
+        # Both half-metre corrections and the later verge fit used to
+        # create a ridge beneath the rear axle when backing off the steps.
+        cells = {
+            (2304 - iy) * 6401 + ix + 3200
+            for ix in range(-2236, -2219)
+            for iy in range(800, 808)
+            if ix % 4 or iy % 4
+        }
+        ground = SimpleNamespace(
+            height=lambda x, z: -2.92, fine=dict.fromkeys(cells, 36)
+        )
+        writes = dict.fromkeys(cells, (1, 36))
+        lake.lower_verge(ground, writes)
+        self.assertTrue(cells.isdisjoint(ground.fine))
+        self.assertTrue(cells.isdisjoint(writes))
+        self.assertAlmostEqual(basement.COURT - basement.LOW, 12 * 0.15)
+        self.assertAlmostEqual(basement.SILL - basement.COURT, 0.28)
+
+    def test_lower_walk_and_charging_bays(self):
+        import huashan_lakeside as shore
+        import huashan_shelters as sheds
+
+        s = object.__new__(Scene)
+        s.paving, s.barriers, s.steps = [], [], []
+        s.ground = lambda x, y: shore.target(x, y, 5.4)
+        s.mesh = lambda *args: None
+        shore.build(s)
+        # Keep continuous support over the former central ridge and both aisles.
+        tiles = [
+            t
+            for t in s.paving
+            if all(-1055 <= x <= -1034 and 341 <= y <= 356 for x, y, _ in t)
+        ]
+        area = sum(
+            ((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])) / 2
+            for p, q, r in tiles
+        )
+        self.assertAlmostEqual(area, 21 * 15)
+        levels = [shore.LOW + shore.LIFT] + [
+            p[2] for p, _, _ in s.steps[::2] if p[1] == 318
+        ]
+        self.assertAlmostEqual(levels[-1], shore.HIGH + shore.LIFT)
+        self.assertTrue(all(0 <= b - a < 0.19 for a, b in pairwise(levels)))
+        s.barriers.clear()
+        sheds.build(s)
+        self.assertEqual(len(s.barriers), len(set(s.barriers)))
+        open_bikes = [p for p, _, _ in s.barriers if 348 < p[1] < 351]
+        self.assertEqual(len(open_bikes), 6)
+        self.assertEqual(len({p[:2] for p in open_bikes}), 6)
+        for (x, y, h), _, _ in s.barriers:
+            self.assertTrue(-1073 < x < -1034 and 340 < y < 367)
+            self.assertAlmostEqual(
+                s.ground(x, y) + shore.LIFT, sheds.FLOOR, delta=0.005
+            )
+
+    def test_charging_stair_in_marked_view(self):
+        import huashan_lakeside as shore
+
+        # Project the clear opening back to the annotated 1160 x 922 view.
+        # Eye (-1017, 3.57, -349) looks at (-1029, -.24, -349), FOV 58°.
+        depth = ((-1017 - shore.FOOT) * 12 + (3.57 - shore.BASE) * 3.81) / math.hypot(
+            12, 3.81
+        )
+        pixels = 461 / (depth * math.tan(math.radians(29)))
+        centre = 580 + (shore.CENTRE - 349) * pixels
+        # Shift a further metre toward No. 12 from the previously marked opening.
+        self.assertAlmostEqual(shore.CENTRE - 354.5, 1.0)
+        self.assertAlmostEqual(centre - shore.CLEAR * pixels / 2, 1070 + pixels, delta=20)
+        self.assertAlmostEqual(centre + shore.CLEAR * pixels / 2, 1200 + pixels, delta=20)
+        self.assertAlmostEqual(shore.LEFT, 354.5)
+        self.assertGreater(shore.walk_edge()[-1][1] - shore.RIGHT, 1.5)
+
+        # The grass grid has metre-wide cells. Its two half-cell cuts
+        # must close the old opening and meet the outside of both cheeks.
+        s = object.__new__(Scene)
+        s.paving = []
+        s.ground = lambda x, y: shore.target(x, y, 5.4)
+        spans = []
+
+        def mesh(points, faces, colour):
+            if points[0][0] == shore.FOOT:
+                spans.append((points[0][1], points[2][1]))
+
+        s.mesh = mesh
+        shore.surface(s, 340, 365, shore.END, shore.north)
+        self.assertEqual(
+            [(b, c) for (_, b), (c, _) in pairwise(spans) if b != c],
+            [(shore.LEFT, shore.RIGHT)],
+        )
+        self.assertTrue(any(a <= 349 < b for a, b in spans))
+
+    def test_charging_court_layout(self):
+        import huashan_lakeside as shore
+        import huashan_shelters as sheds
+        import huashan_south_gallery as south
+
+        self.assertLess(shore.RIGHT, shore.walk_edge()[-1][1])
+        self.assertLess(sheds.TWELVE[0], sheds.RIDGE_X)
+        self.assertLess(sheds.RIDGE_X, sheds.ELEVEN[0])
+        self.assertGreater(sheds.TWELVE[1] - sheds.RIDGE_Y - 2 * sheds.EAVE, 2)
+        self.assertAlmostEqual(south.MID - south.SILL, south.UPPER - south.MID)
+        self.assertAlmostEqual(south.MID - south.SILL, 3.5, delta=0.15)
+        for x in range(-1072, -1025):
+            for y in (364, 365, 366):
+                self.assertAlmostEqual(
+                    shore.target(x, y, 5.4) + shore.LIFT, shore.BASE, delta=0.005
+                )
+        for x in range(shore.FOOT, shore.END + 1):
+            # No ridges at the transition to the wall beside the steps.
+            row = [shore.target(x, y, 5.4) for y in range(358, 368)]
+            self.assertLess(max(abs(a - b) for a, b in pairwise(row)), 0.5)
+        s = object.__new__(Scene)
+        s.paving, s.steps, s.barriers = [], [], []
+        s.ground = lambda x, y: shore.target(x, y, 5.4)
+        s.mesh = lambda *args: None
+        shore.build(s)
+        sheds.build(s)
+        for (x, y, _), (w, d, _), yaw in s.barriers:
+            if -1073 < x < shore.FOOT:
+                half = (abs(math.sin(yaw)) * w + abs(math.cos(yaw)) * d) / 2
+                self.assertGreater(abs(y - shore.CENTRE) - half, 1.25)
+                if -1073 < x < -1054:
+                    self.assertGreater(abs(y - 362.98) - half, 0.89)
+
+    def test_upper_apron_corners_and_guard(self):
+        import huashan_lakeside as shore
+
+        # Shoot through both banks and the triangular gap behind the scooters.
+        # No base terrain is present, so even a narrow missing face is visible.
+        grass = [(-1007.9, 340.68), (-1005.4, 341.9), (-1011.2, 365.12),
+                 (-1010.3, 369.2), (-1012.1, 376.98)]
+        tiles = [(-1002.1, 341.9), (-1007.9, 358.6), (-1007.1, 359.6),
+                 (-1007.98, 364.2)]
+        s = Section(grass + tiles)
+        s.paving = []
+        s.ground = lambda x, y: 5.7 + .01 * (x + 1006) ** 2
+        rails = []
+        s.cylinder = lambda *args: None
+        s.beam = lambda a, b, *args: rails.append((a, b))
+        shore.upper_apron(s)
+        for point, heights in s.hits.items():
+            self.assertEqual(len(heights), 1, (point, heights))
+        self.assertEqual(len(rails), 3 * len(s.barriers))
+        # Each rail run continues to the next without a dangling end. The
+        # only break on the west side must line up with the stair cheeks.
+        for level in range(3):
+            line = rails[level::3]
+            breaks = [(b, c) for (_, b), (c, _) in pairwise(line) if b != c]
+            self.assertEqual(len(breaks), 1)
+            self.assertAlmostEqual(line[0][0][1], shore.LEFT + shore.CHEEK / 2)
+            self.assertAlmostEqual(breaks[0][0][1], shore.SOUTH_EDGE + .08)
+            self.assertAlmostEqual(breaks[0][1][1], shore.RIGHT - shore.CHEEK / 2)
+            self.assertAlmostEqual(line[-1][1][1], streets.MOSAIC_JOIN)
+        for (_, y, _), (width, depth, _), yaw in s.barriers:
+            half = (abs(math.sin(yaw)) * width + abs(math.cos(yaw)) * depth) / 2
+            self.assertGreaterEqual(abs(y - shore.CENTRE) - half, shore.CLEAR / 2)
+        # Both meshes must share all five joint vertices in 3D, including
+        # the intermediate ones where the parking strip changes grade.
+        apron = {p for tri in s.paving for p in tri}
+        s.paving = []
+        streets.upper_road(s)
+        road = {p for tri in s.paving for p in tri}
+        first = next(r for r in streets.sections()[0] if r.distance >= streets.PARK_START)
+        for k in range(5):
+            x, y = first.xy(first.half + streets.WALK + streets.PARK_WIDTH * k / 4)
+            joint = x, y, s.ground(x, y) + .206
+            for vertices in (apron, road):
+                self.assertLess(min(math.dist(p, joint) for p in vertices), 1e-7)
+
+    def test_charging_court_to_upper_road(self):
+        import huashan_lakeside as shore
+        import huashan_shelters as sheds
+
+        s = object.__new__(Scene)
+        s.paving, s.barriers, s.steps = [], [], []
+        s.mesh = lambda *args: None
+        s.ground = lambda x, y: shore.target(x, y, 5.7)
+        shore.charging_stair(s)
+        z = sheds.FLOOR
+        x = shore.FOOT
+        rises = landings = 0
+        for a, b, c in s.steps[::2]:
+            self.assertAlmostEqual(a[0], x)
+            self.assertAlmostEqual(c[1] - a[1], 1.50)
+            self.assertAlmostEqual((a[1] + c[1]) / 2, shore.CENTRE)
+            self.assertEqual(a[2], b[2])
+            if b[0] - a[0] > 1:
+                self.assertAlmostEqual(a[2], z)
+                landings += 1
+            else:
+                self.assertAlmostEqual(a[2] - z, 0.15)
+                rises += 1
+            x, z = b[0], a[2]
+            self.assertLess(s.ground(x, shore.CENTRE), z)
+        self.assertEqual((rises, landings), (49, 3))
+        self.assertAlmostEqual(x, shore.END)
+        self.assertAlmostEqual(z, shore.landing_height(s, x, shore.CENTRE))
+        self.assertTrue(
+            all(
+                abs(y - shore.CENTRE) - w / 2 >= 0.75 - 1e-6
+                for (_, y, _), (_, w, _), _ in s.barriers
+            )
+        )
+        for x, y in shore.PIT_TREES.values():
+            self.assertTrue(y < shore.LEFT or y > shore.RIGHT)
+        tx, ty = shore.WALK_TREE
+        well = next(p for p, _, _ in s.barriers if p[:2] == (tx, ty))
+        self.assertAlmostEqual(well[2] - 0.075, shore.landing_height(s, tx, ty))
+        for x, y in shore.walk_edge()[1:]:
+            self.assertAlmostEqual(
+                shore.landing_height(s, x, y), s.ground(x, y) + 0.206
+            )
+        self.assertFalse(
+            any(not math.isfinite(v) for tri in s.paving for p in tri for v in p)
+        )
+
+    def test_parcel_frontage(self):
+        # Three locker banks share a datum clear of the public aisle.
+        s = object.__new__(Scene)
+        s.barriers, s.steps = [], []
+        s.mesh = lambda *args: None
+        parcel.arcade(s)
+        interior = list(s.barriers)
+        parcel.platform(s)
+        self.assertEqual({round(q[0][2], 3) for q in s.steps}, {0.895, 1.120, 1.345})
+        from huashan_bank import PAVING, bed
+
+        road = bed(-994.26, 284.5) + PAVING
+        self.assertAlmostEqual(parcel.EXIT_TOP - road, 1.113, places=3)
+        self.assertAlmostEqual(parcel.delivery.PARK[2], road)
+        self.assertAlmostEqual(parcel.LOCKER_TOP - road, 0.663)
+        for x in (-1018.46, -1016, -1012.6, -1012, -1011, -1010, -1007, -1002, -999.48):
+            reveal = parcel.LOCKER_TOP - (bed(x, 284) + PAVING)
+            self.assertGreaterEqual(reveal, 0.15)
+            self.assertLessEqual(reveal, 0.664)
+        for (x, y, z), (w, d, h), _ in interior:
+            if x in (-1015.51, -1010.32, -1002.182, -1005.405):
+                self.assertAlmostEqual(z - h / 2, parcel.LOCKER_TOP)
+        # The front edge remains level and unbroken across the doorway.
+        lip = [(x, h) for face in s.steps for x, y, h in face if y > 283]
+        self.assertEqual(
+            {x for x, h in lip if h == parcel.EXIT_TOP and x <= -982.74},
+            {-999.12, -982.74},
+        )
+        self.assertTrue(all(h == parcel.EXIT_TOP for x, h in lip if x > -999.12))
+        self.assertEqual(min(x for x, h in lip), -1018.46)
+        self.assertGreater(len(s.glazing), 0)
+        self.assertTrue(all(0 < c[3] < 255 for _, c in s.glazing))
+        # Include the two banks formerly drawn as 82 mm poster planes.
+        cases = sorted(
+            (x, y, d)
+            for (x, y, _), (w, d, h), _ in s.barriers
+            if w > 5 and 2.1 < h < 2.4 and y > 281.8
+        )
+        self.assertEqual(
+            [x for x, y, d in cases],
+            [-1015.51, -1010.32, -1002.182, parcel.yto.X + parcel.yto.WIDTH / 2],
+        )
+        for x, y, d in cases:
+            self.assertGreaterEqual(d, 0.58)
+            self.assertAlmostEqual(y - d / 2, parcel.yto.Y - parcel.yto.DEPTH)
+            self.assertLess(abs(y + d / 2 - parcel.yto.Y), 0.05)
+        self.assertFalse(
+            any(w > 5 and d < 0.1 for _, (w, d, h), _ in s.barriers if h > 2.1)
+        )
+        # Check all four corners of the fixtures and every floor vertex
+        # against the original 614119148 north wing, independent of the mesh.
+        wing = next(
+            b["xy"] for b in hs.footprints()["buildings"] if b["id"] == 614119148
+        )
+        west, north = wing[19]
+        east, south = wing[17]
+        self.assertAlmostEqual(north, parcel.FRONT)
+        for (x, y, h), (w, d, height), angle in interior:
+            self.assertEqual(angle, 0)
+            self.assertGreaterEqual(x - w / 2, west)
+            self.assertLessEqual(x + w / 2, east)
+            self.assertGreater(y - d / 2, south)
+            self.assertLessEqual(y + d / 2, north)
+        for triangle in s.steps:
+            for x, y, h in triangle:
+                # The tiled platform ends under the original gallery lip.
+                self.assertTrue(west <= x <= east and south < y <= 284.25)
+                if y > north:
+                    self.assertGreaterEqual(x, -1018.46)
+        route = entries.walks(parcel=True)["parcel.arcade"]
+        # The filmed turn stays on the front side of both dispatch
+        # kiosks. The second zig-zag behind them was a false shortcut.
+        self.assertTrue(277 < min(y for x, y in route) < 278)
+        self.assertTrue(any(x > -989 and y < 278 for x, y in route))
+        self.assertFalse(any(-994 < x < -992 and y < 279.4 for x, y in route))
+        self.assertEqual(
+            sum((a[1] > north) != (b[1] > north) for a, b in pairwise(route)), 2
+        )
+
+    def test_loading_truck(self):
+        import struct
+
+        import huashan_delivery as truck
+        import truck_ride as rig
+
+        batches = rig.build()
+        for key in (
+            "wheelFL",
+            "wheelFR",
+            "wheelRL",
+            "wheelRR",
+            "body",
+            "doorL",
+            "doorR",
+            "brake",
+            "headlamp",
+            "steering",
+            "glassFront",
+            "glassDoorL",
+            "glassDoorR",
+            "cockpit",
+        ):
+            self.assertGreater(len(batches[key][4]), 0, key)
+        # Actual rendered envelope excludes the wing mirrors.
+        points = [p for pts, *_ in batches.values() for p in pts]
+        _, height, length = (max(col) - min(col) for col in zip(*points))
+        for got, expected in [(height, 3.4), (length, 5.995)]:
+            self.assertAlmostEqual(got, expected, places=3)
+        self.assertAlmostEqual(truck.BOX, 4.2)
+        self.assertAlmostEqual(truck.FRONT - truck.REAR, 3.365)
+        blob, stats = rig.compile_model()
+        count = struct.unpack_from("<I", blob, 12)[0]
+        doc = json.loads(blob[20 : 20 + count])
+        self.assertEqual(stats["nodes"], len(doc["nodes"]))
+        self.assertEqual(
+            stats["triangles"], sum(len(v[-1]) // 3 for v in batches.values())
+        )
+        for n in doc["nodes"]:
+            if n["name"].startswith("wheel"):
+                self.assertEqual(n["translation"], rig.pivot(n["name"]))
+                self.assertAlmostEqual(
+                    min(p[1] for p in batches[n["name"]][0]), 0, places=4
+                )
+        spec = rig.entity([])
+        self.assertEqual(spec["body"]["size"], [2.11, 3.4, 5.995])
+        self.assertEqual(spec["ride"]["steeringPivot"], rig.pivot("steering"))
+        s = object.__new__(Scene)
+        s.barriers = []
+        s.mesh = lambda *_: None
+        truck.build(s)
+        # No invisible truck-sized barrier after driving off.
+        self.assertEqual(len(s.barriers), 1)
+        self.assertLess(s.barriers[0][1][1], 1.5)
+
+    def test_loading_dock(self):
+        import truck_chassis
+        import truck_ride as rig
+        from huashan_bank import PAVING, bed
+
+        truck = parcel.delivery
+        # Measure the full-length floor panel in the exported coordinate frame.
+        v = rig.Truck()
+        truck.cargo(v)
+        panel = [
+            p
+            for p in v.scene.groups["body"][0]
+            if abs(abs(p[0]) - 1.049) < 1e-5 and abs(p[2] - rig.CENTRE) < 1e-5
+        ]
+        bottom, deck = min(p[1] for p in panel), max(p[1] for p in panel)
+        self.assertAlmostEqual(bottom, 1.006)
+        self.assertAlmostEqual(deck, 1.10)
+        chassis = rig.Truck()
+        truck_chassis.build(chassis)
+        self.assertAlmostEqual(
+            max(p[1] for p in chassis.scene.groups["body"][0]), bottom
+        )
+        self.assertAlmostEqual(truck.YAW, 0)
+        for x in (-0.857, 0.857):
+            for axle in (truck.REAR, truck.FRONT):
+                road = bed(*rig.parked(x, axle)) + PAVING
+                self.assertAlmostEqual(parcel.EXIT_TOP - (road + deck), 0.013)
+        s = object.__new__(Scene)
+        s.barriers, s.steps = [], []
+        s.mesh = lambda *_: None
+        parcel.platform(s)
+        (x, y, z), (w, d, h), _ = s.barriers[0]
+        self.assertLess(abs(x - truck.PARK[0]) + truck.WIDTH / 2, w / 2)
+        self.assertAlmostEqual(y + d / 2, 284.028)
+        self.assertLess(z + h / 2, parcel.EXIT_TOP)
+        rear = -rig.PARKING[2] - max(p[2] for p in chassis.scene.groups["body"][0])
+        self.assertAlmostEqual(rear - 284.058, 0.062)
+        self.assertLess(rear - (y + d / 2), 0.10)
+
+    def test_parcel_camera(self):
+        # Installing the indoor view must preserve the engine tag and integrity.
+        engine = '<script src="./engine.base.js" integrity="test"></script>'
+        html = parcel.indoor_view("<body>" + engine + "</body>")
+        self.assertIn(engine, html)
+        self.assertEqual(html, parcel.indoor_view(html))
+        self.assertEqual(html.count(parcel.INDOOR_VIEW), 1)
+        self.assertNotIn("requestPointerLock", html)
+
+    def test_jd_open_front_and_side_door(self):
+        # Both the red terminal and its pickup aisle face the outside.
+        # Check the shell as well as the fittings: the previous masonry
+        # and locker wall were generated by different builders.
+        s = object.__new__(Scene)
+        s.barriers = []
+        s.mesh = lambda *args: None
+        parcel.shell(s)
+        parcel.arcade(s)
+
+        def clear(x0, x1, y0, y1, bottom=1.36, top=3.14):
+            for (x, y, z), (w, d, h), angle in s.barriers:
+                self.assertEqual(angle, 0)
+                if z + h / 2 <= bottom or z - h / 2 >= top:
+                    continue
+                self.assertFalse(
+                    x - w / 2 < x1
+                    and x + w / 2 > x0
+                    and y - d / 2 < y1
+                    and y + d / 2 > y0,
+                    (x0, x1, y0, y1, x, y),
+                )
+
+        clear(-993.04, -992.41, 279.25, 284.02)
+        clear(-991.94, -991.30, 275.86, 284.02)
+        clear(-991.62, -988.47, 277.28, 277.94)
+        # Clear passages between AA, the four numbered rows and TT.
+        for center in (275.265, 276.75, 278.13, 279.51, 280.89):
+            clear(-988.15, -984, center - 0.31, center + 0.31)
+        # The two sidelights still exist on either side of the passage.
+        glass = [p for tri, _ in s.glazing for p in tri]
+        self.assertTrue(all(x > -991.30 for x, y, z in glass))
+        self.assertTrue(any(y < 276.97 for x, y, z in glass))
+        self.assertTrue(any(y > 278.26 for x, y, z in glass))
+
+    def test_parcel_bay_alignment(self):
+        # Read the actual screen polygons and clear opening, not just their anchors.
+        s = object.__new__(Scene)
+        s.barriers = []
+        screens = {}
+
+        def capture(vertices, faces, color):
+            if color in ("5388cd", "40619b"):
+                screens[color] = {round(y, 5) for x, y, z in vertices}
+
+        s.mesh = capture
+        parcel.shell(s)
+        parcel.arcade(s)
+        panes = [p for tri, _ in s.glazing for p in tri]
+        self.assertEqual({round(x, 3) for x, _, _ in panes}, {-989.806})
+        back = max(y for x, y, z in panes if y < 277.6)
+        front = min(y for x, y, z in panes if y > 277.6)
+        self.assertAlmostEqual(front - back, 1.31)
+        middle = round((front + back) / 2, 5)
+        self.assertEqual(screens, {"5388cd": {middle}, "40619b": {middle}})
+        # Neither storage nor the stock between the kiosks may be compressed.
+        walls = [y for (x, y, _), (w, _, _), _ in s.barriers if w > 30 and y < 275]
+        self.assertEqual(len(walls), 1)
+        self.assertAlmostEqual(middle - walls[0], 4.401)
+        rear = [
+            y
+            for (x, y, _), (w, d, _), _ in s.barriers
+            if -999 < x < -990 and y < 275 and d == 0.62 and w > 1.8
+        ]
+        self.assertEqual(len(rear), 5)
+        for y in rear:
+            self.assertAlmostEqual(middle - y, 3.813)
+
+    def test_parcel_shelves_and_checkout(self):
+        s = object.__new__(Scene)
+        s.barriers = []
+        s.mesh = lambda *args: None
+        parcel.shell(s)
+        parcel.arcade(s)
+
+        def covers(x, y, z):
+            return any(
+                abs(x - u) < w / 2 and abs(y - v) < d / 2 and abs(z - h) < k / 2
+                for (u, v, h), (w, d, k), _ in s.barriers
+            )
+
+        # Above the cabinet height only the continuous backing can close this view.
+        for i in range(24):
+            self.assertTrue(covers(-999.59 + i * 0.1, 281.99, 3.56))
+        # Enter the RR alcove between the returns; only its back is closed.
+        for i in range(25):
+            self.assertTrue(covers(-998.90 + i * 0.1, 279.55, 3.56))
+            for h in (1.6, 2.51, 3.45):
+                self.assertFalse(covers(-997.93 + i * 0.1, 281.10, h))
+        self.assertTrue(covers(-990.20, 276.53, 1.70))
+        self.assertTrue(covers(-990.22, 275.83, 2.42))
+        for x in (-998.9, -998.1, -997.28):
+            self.assertTrue(covers(x, 282.58, 2.35))
+            self.assertFalse(covers(x, 283.36, 2.35))
+        # Inside, from the door toward TT, first the scanner and then the shelf.
+        for y in (278.79, 279.38, 280.75):
+            self.assertTrue(covers(-989.40, y, 2.37))
+            self.assertFalse(covers(-988.47, y, 2.37))
+            self.assertFalse(covers(-990.18, y, 1.72))
+
+    def test_parcel_door(self):
+        # The tiled return is on the left going in and on the right coming
+        # out. The two journeys cross the same narrow threshold at y=281.5.
+        route = entries.walks(parcel=True)["parcel.arcade"]
+        crossings = [
+            a[0] + (281.5 - a[1]) * (b[0] - a[0]) / (b[1] - a[1])
+            for a, b in pairwise(route)
+            if min(a[0], b[0]) > -996 and (a[1] > 281.5) != (b[1] > 281.5)
+        ]
+        self.assertEqual(len(crossings), 2)
+        self.assertTrue(all(-995.2 < x < -993.1 for x in crossings))
+        s = object.__new__(Scene)
+        s.barriers = []
+        s.mesh = lambda *args: None
+        parcel.arcade(s)
+        # Chest-height clearance, including the turn round the service desk.
+        for a, b in pairwise(route):
+            for t in range(51):
+                x, y = (u + (v - u) * t / 50 for u, v in zip(a, b))
+                for (u, v, _), (w, d, _), angle in s.barriers:
+                    clearance = math.hypot(
+                        max(0, abs(x - u) - w / 2), max(0, abs(y - v) - d / 2)
+                    )
+                    self.assertGreater(clearance, 0.31, (x, y, u, v))
+
+    def test_loading_lane_level(self):
+        import huashan_bank as bank
+
+        # The original standing point between the yellow marks. Check the
+        # full bay and both wheel paths, including the tiled west joint.
+        ground = bank.bed(-997.78, 287.15)
+        self.assertAlmostEqual(ground, 0.15)
+        for i in range(-2040, -1979):
+            x = i / 2
+            for j in range(568 if x >= -1010 else 576, 587):
+                self.assertAlmostEqual(bank.bed(x, j / 2), ground, msg=(x, j / 2))
+        for x, y, nx, ny, _ in bank.AXIS:
+            if -1016 <= x <= -990.5:
+                for d in (-2.74, 0, 2.74):
+                    self.assertAlmostEqual(bank.bed(x + d * nx, y + d * ny), ground)
+
+    def test_lane_and_bank(self):
+        import huashan_bank as bank
+
+        self.assertEqual(bank.STAIR_X, parcel.X)
+        # The tricycle parking and the full stair mouth share one datum.
+        self.assertAlmostEqual(parcel.BASE, 0.232)
+        for x in (-995, -992, -990, -988, -987, parcel.X, -985.5):
+            for y in (297.5, 298.5, 299.5, 300):
+                self.assertAlmostEqual(bank.bed(x, y) + bank.PAVING, parcel.BASE)
+        for x in (-985, -984, -982.5):
+            flank = [bank.stair_side(x, 300 + i / 2) for i in range(21)]
+            self.assertTrue(all(0 <= b - a <= 0.326 for a, b in pairwise(flank)))
+        self.assertAlmostEqual(bank.bed(*bank.curve(1)), 4.67)
+        lane = [bank.bed(x, y) for x, y, *_ in bank.AXIS[59:]]
+        self.assertGreater(lane[-1] - lane[0], 3.15)
+        self.assertTrue(all(0 <= b - a < 0.1 for a, b in pairwise(lane)))
+        # From the speed bump to the full width of the bottom tread.
+        for a, b in (
+            ((-989.1, 290.42), (-989.1, 297.5)),
+            ((-989.1, 297.5), (parcel.X, 300)),
+        ):
+            for t in range(21):
+                x, y = hs.interpolate(a, b, t / 20)
+                self.assertAlmostEqual(bank.bed(x, y) + bank.PAVING, parcel.BASE)
+        self.assertAlmostEqual(bank.ISLAND, bank.BUMP_X - bank.BUMP_WIDTH / 2)
+        # West of the speed bump the old raised island is open paving.
+        for x in (-994, -992, -990, -988, parcel.X):
+            heights = [bank.bed(x, 293.6 + i * 0.25) for i in range(16)]
+            self.assertTrue(all(b >= a - 0.002 for a, b in pairwise(heights)))
+        self.assertAlmostEqual(bank.landing(-962.1), 3.28)
+
+    def test_parcel_paving_joins(self):
+        import huashan_bank as bank
+
+        s = object.__new__(Scene)
+        s.paving, s.barriers = [], []
+        s.ground = bank.bed
+        s.mesh = lambda *args: None
+        bank.paving(s)
+        # Every half-metre apron cell needs both triangles. The former
+        # distance cutoff missed the right edge of the first riser.
+        for a, b, c, d in ((-988, -985.5, 297.5, 300), (-981, -974, 300, 307)):
+            floor = [
+                t for t in s.paving if all(a <= x <= b and c <= y <= d for x, y, _ in t)
+            ]
+            area = sum(
+                ((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])) / 2
+                for p, q, r in floor
+            )
+            self.assertAlmostEqual(area, (b - a) * (d - c))
+        # Check both triangles per lawn cell, independently of the
+        # curved asphalt strip that overlaps the north-west corner.
+        from collections import Counter
+
+        cells = Counter(
+            (min(x for x, y, h in tri), min(y for x, y, h in tri))
+            for tri in s.paving
+            if all(
+                -972 <= x <= -958
+                and 288 <= y <= 295
+                and x * 2 == round(x * 2)
+                and y * 2 == round(y * 2)
+                for x, y, h in tri
+            )
+        )
+        self.assertEqual(
+            cells,
+            {(i / 2, j / 2): 2 for i in range(-1944, -1916) for j in range(576, 590)},
+        )
+        # The station-side planter and its kerbs must not return when
+        # smoothing the transition from the concrete to the asphalt.
+        self.assertFalse(
+            any(-990 < x < -978 and 284 < y < 288 for (x, y, _), _, _ in s.barriers)
+        )
+        for i in range(-1980, -1955):
+            x = i / 2
+            heights = [bank.bed(x, 284 + k / 4) for k in range(15)]
+            self.assertLess(max(abs(h - k) for h, k in pairwise(heights)), 0.1)
+
+    def test_covered_walk_to_parking(self):
+        import huashan_bank as bank
+
+        s = object.__new__(Scene)
+        s.barriers, s.steps, s.paving = [], [], []
+        s.mesh = lambda *args: None
+        s.ground = bank.bed
+        parcel.recessed_arcade(s)
+        parcel.parking_stairs(s)
+        self.assertLess(parcel.PARK_INNER - parcel.FRONT, 0.4)
+        self.assertAlmostEqual(s.steps[0][0][2], parcel.EXIT_TOP)
+        levels = [t[0][2] for t in s.steps[::2]]
+        self.assertAlmostEqual(levels[-1], 4.41)
+        self.assertEqual(sum(h > k for k, h in pairwise(levels)), 18)
+        for k, h in pairwise(levels):
+            self.assertLessEqual(abs(h - k), 0.18)
+        for x in (-977.7, -976, -974.12, -972.2, -970.22, -968.1, -966.6):
+            for (u, v, z), (w, d, h), _ in s.barriers:
+                if z - h / 2 < 3.20 and abs(x - u) < w / 2 + 0.31:
+                    self.assertGreater(abs(283.61 - v), d / 2 + 0.31)
+        self.assertGreaterEqual(
+            sum(
+                1
+                for (x, y, z), (w, d, h), _ in s.barriers
+                if y < 281 and w > 1 and h > 2
+            ),
+            6,
+        )
+
+    def test_parcel_walk(self):
+        import huashan_bank as bank
+
+        paths = entries.walks(parcel=True)
+        covered, uphill = paths["parcel.arcade"], paths["parcel.stairs"]
+        self.assertEqual(covered[-1], uphill[0])
+        self.assertEqual(uphill[-1][1], paths["d10-11.front"][0][1])
+        flights = list(parcel.stairs())
+        self.assertEqual(len(flights), 27)
+        self.assertEqual(sum(b - a > 1 for a, b, h in flights), 2)
+        self.assertLess(uphill[-3][1], flights[0][0])
+        self.assertGreater(uphill[-2][1], flights[-1][1])
+        for (_, b, h), (c, _, k) in pairwise(flights):
+            self.assertAlmostEqual(b, c)
+            self.assertAlmostEqual(k - h, bank.STEP_RISE)
+        self.assertAlmostEqual(flights[0][-1] - parcel.BASE, bank.STEP_RISE)
+        self.assertAlmostEqual(flights[-1][-1], 5.132)
+        self.assertAlmostEqual(flights[-1][1], bank.STAIR_END)
+
     def test_entrance_walks(self):
-        paths = entries.walks()
+        paths = entries.walks(parcel=True)
         self.assertEqual(sum(key.split(".")[-1].isdigit() for key in paths), 26)
         head = {"roads": [["hs.link.hs.west", "", 1, "footway", []]]}
         raw = bytearray(3201*1985 + 400*248*2)
@@ -415,7 +1203,7 @@ class Roads(unittest.TestCase):
                 # The road survey keeps trunk IDs and original coordinates.
                 # Check the new endpoints against the final surface below.
                 self.assertLessEqual({tuple(t[:4]) for t in assigned}, {tuple(t[:4]) for t in moves})
-                self.assertLessEqual(set(entries.TREES), {t[0] for t in moves})
+                self.assertLessEqual(set(entries.NATIVE_TREES), {t[0] for t in moves})
                 assigned = moves
             else:
                 self.assertLessEqual(set(map(tuple, assigned)), set(map(tuple, moves)))

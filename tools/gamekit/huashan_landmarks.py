@@ -10,7 +10,7 @@ from copy import deepcopy
 from functools import lru_cache
 
 from huashan_pages import _page
-from huashan_scene import cross, difference, local, unit
+from huashan_scene import cross, difference, local, tint, unit
 from huashan_sport import LEVEL, TRACK, Frame
 from runtime import ROOT, regular
 
@@ -433,7 +433,7 @@ def triangles(name, scene):
         yield from activity(scene)
     elif name == "hstrack":
         yield from track(scene)
-    else:
+    elif name == "hslake":
         yield from model("bridge", bridge)
     # Adaptive aprons and foundations generated on the current game terrain.
     pts = [(x, -z, y) for x, y, z in struct.iter_unpack("<3f", scene.positions)]
@@ -468,12 +468,138 @@ def batches(stream):
         yield parts
 
 
+def layers(doc, name, scene):
+    """Keep clear panels out of the opaque campus batches and their depth writes."""
+    stream = triangles(name, scene)
+    if name == "hscourts" and getattr(scene, "glazing", None):
+        import huashan_finish as finish
+
+        brick, turf, paving, mosaic = [], [], [], []
+        tile = tint('c9afa4')
+        asphalt = []
+        bitumen = tint('4a4b51')
+        paver = tint(finish.PAVERS)
+        groups = [
+            (
+                "Lower stair windows",
+                ("c6e4ed", "cce7eb", "cce2e3", "bddde6"),
+                [0.31, 0.44, 0.48],
+            ),
+            ("Counter lighting", ("fffceb", "ffffff"), [0.44, 0.43, 0.38]),
+        ]
+        colours = {
+            tint(c): i for i, (_, palette, _) in enumerate(groups) for c in palette
+        }
+        fittings = [[] for _ in groups]
+
+        def solids():
+            for points, col in stream:
+                if col==bitumen and 284<points[0][1]<311 and points[0][0]<-960:
+                    asphalt.append((points, finish.WHITE))
+                    continue
+                if col == tint("a7a8a4"):
+                    paving.append((points,tint("b9bfbe")))
+                    continue
+                if col == tile:
+                    mosaic.append((points,finish.WHITE))
+                    continue
+                if col in finish.PAINT:
+                    brick.append((points, finish.WHITE))
+                    continue
+                if col in finish.TURF and points[0][1] > 285:
+                    turf.append((points, finish.WHITE))
+                    continue
+                if (
+                    col == paver
+                    and (points[0][0] <= -1016 or 334 <= points[0][1] <= 437 or
+                         -978.01 <= points[0][0] <= -945.75 and 284 <= points[0][1] <= 288)
+                ):
+                    paving.append((points, finish.WHITE))
+                    continue
+                key = colours.get(col)
+                if key is not None:
+                    _, y, z = points[0]
+                    if (
+                        key == 0
+                        and 300.59 < y < 300.65
+                        or key == 1
+                        and 279 < y < 284.1
+                        and 3.35 < z < 3.67
+                    ):
+                        fittings[key].append((points, col))
+                        continue
+                yield points, col
+
+        for parts in batches(solids()):
+            yield parts, 0
+        for layer, surfaces in (
+            (finish.BRICK, brick),
+            (finish.LAWN, turf),
+            (finish.PAVING, paving),
+            (finish.MOSAIC, mosaic),
+            (finish.ASPHALT,asphalt),
+        ):
+            slot = len(doc["materials"])
+            doc["materials"].append(
+                {
+                    "name": layer,
+                    "doubleSided": True,
+                    "pbrMetallicRoughness": {
+                        "metallicFactor": 0,
+                        "roughnessFactor": 0.86,
+                    },
+                }
+            )
+            for parts in batches(surfaces):
+                yield parts, slot
+        for (label, _, emission), items in zip(groups, fittings):
+            if not items:
+                continue
+            slot = len(doc["materials"])
+            doc["materials"].append(
+                {
+                    "name": label,
+                    "doubleSided": True,
+                    "emissiveFactor": emission,
+                    "pbrMetallicRoughness": {
+                        "metallicFactor": 0,
+                        "roughnessFactor": 0.45,
+                    },
+                }
+            )
+            for parts in batches(items):
+                yield parts, slot
+    else:
+        for parts in batches(stream):
+            yield parts, 0
+    if not getattr(scene, "glazing", None):
+        return
+    material = len(doc["materials"])
+    doc["materials"].append(
+        {
+            "name": "Parcel glass",
+            "doubleSided": True,
+            "alphaMode": "BLEND",
+            "pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": 0.16},
+        }
+    )
+    for parts in batches(scene.glazing):
+        yield parts, material
+
+
 def install(doc, chunks, name, scene):
     """Replace the old hall in place. Reuse the original track, lake and lamps."""
-    tag = {"hslake": "613986242", "hstrack": "west", "hsactivity": "614119144"}[name]
-    source = {"hslake": "lake", "hstrack": "track", "hsactivity": "activity"}[name]
+    tag = {
+        "hslake": "613986242",
+        "hstrack": "west",
+        "hsactivity": "614119144",
+        "hscourts": "parcel",
+        "hslane": "waterside",
+        "hsyard": "xiyuan",
+    }[name]
+    source = name.removeprefix("hs")
     delta = 0
-    for i, parts in enumerate(batches(triangles(name, scene))):
+    for i, (parts, material) in enumerate(layers(doc, name, scene)):
         n = len(parts[3]) // 6
         if name == "hsactivity" and not i:
             slot = 1
@@ -495,7 +621,7 @@ def install(doc, chunks, name, scene):
                                 "COLOR_0": index + 2,
                             },
                             "indices": index + 3,
-                            "material": 0,
+                            "material": material,
                         }
                     ]
                 }

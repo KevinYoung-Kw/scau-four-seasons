@@ -1,5 +1,8 @@
 import {ArcadeView} from './rhythm/arcade'
 import {serviceRange} from '../systems/shuttleCall'
+import {liftReachTicks,liftTicks} from '../systems/collection'
+import {RideDriver} from './vehicle/rideDriver'
+import {TowView} from './vehicle/tow'
 import {ShuttleCrew} from './vehicle/shuttleCrew'
 import {phoneFrame,type PhoneLens} from './phoneLens'
 import {DeliveryView} from './parcel'
@@ -111,6 +114,8 @@ export class View{
   private layer?:Layer
   private singlesLens=new BadmintonCamera()
   private neighbours:Neighbours
+  private tow?:TowView
+  private towZoom=new Spring()
   private shuttle:ShuttleCrew
   private pitch:PitchView
   footballWind=0
@@ -128,7 +133,7 @@ export class View{
   /** One high-resolution display model per asset. Never inherit a streamed
    * distance level, helmet swap or a steering angle from the live vehicle. */
   previewVehicle(id:string,refresh?:()=>void){
-    const e=this.w.defs.get(id),asset=e?.view?.asset??(e?.ride?.cart?id:undefined)
+    const e=this.w.defs.get(id),asset=e?.view?.asset??(e?.ride?id:undefined)
     if(!e?.ride||!asset)return
     const source=this.fleetTemplates.get(asset)
     if(!source)return
@@ -141,6 +146,7 @@ export class View{
     if(e.view?.detailAsset)this.vehicleDetails?.preview(copy,e.view.detailAsset,refresh)
     return copy
   }
+  private rideDriver:RideDriver
   bindings=new Map<string,Binding>()
   aim:ReturnType<typeof baskets>
   phone=false
@@ -331,7 +337,7 @@ export class View{
       if(!view||view.kind==='node'||e.rhythm||scheduled.has(e.id))continue
       const source=view.asset?data.models[view.asset]:prop(e)
       if(!source)throw Error('未能装配 '+e.id)
-      if(e.ride&&(view.asset||e.ride.cart))this.fleetTemplates.set(view.asset??e.id,source)
+      if(e.ride)this.fleetTemplates.set(view.asset??e.id,source)
       if(stock.has(e.id))continue
       const mesh=e.ride?chassis(source):source
       mesh.position.fromArray(e.p);mesh.rotation.y=e.yaw??0
@@ -358,6 +364,8 @@ export class View{
     this.badminton=new BadmintonView(this.scene,data.body,compact,
       this.w.singlesHost?.court?.center,this.w.singlesSeat,objects=>this.warmEquipment(objects))
     this.player=createAvatar(data.body)
+    this.rideDriver=new RideDriver(this.scene,this.player.root)
+    if(w.state.collection)this.tow=new TowView(this.scene,data.body,data.atelier,Object.keys(w.state.collection.bins).length)
     this.shuttle=new ShuttleCrew(this.scene,data.body,data.atelier)
     const cast=(typeof __HAS_CAST__==='undefined'||__HAS_CAST__)&&data.art?new Cast(data.art.list,data.art.read,(compact?9:16)*1024**2):undefined
     this.wardrobe=new Wardrobe(this.player,data.body,cast,data.readBody)
@@ -473,6 +481,14 @@ export class View{
       if(!mesh.visible){if(b.shadow)b.shadow.visible=false;continue}
       mesh.position.fromArray(pos);mesh.quaternion.fromArray(this.presentation.rotation(id,p.q(id)))
       if(e.view?.offset)mesh.position.add(vector(e.view.offset).applyQuaternion(mesh.quaternion))
+      const bin=s.collection?.bins[id]
+      if(bin){
+        // The collision proxy includes the lid and handle. Lower the
+        // wheel contact by the surplus depth of that box when tipped.
+        const roll=Math.abs(bin.roll),pitch=Math.abs(bin.pitch)
+        const wheel=.117*Math.cos(pitch)+.126*Math.sin(pitch)-.101
+        mesh.position.y-=(wheel-.015*Math.cos(pitch))*Math.cos(roll)+.006*Math.sin(roll)
+      }
       const vehicle=s.vehicles[id]
       const hail=vehicle?.service?.hail
       if(hail&&!this.first&&!this.phone&&!a.held&&!a.seated&&!a.transition&&!a.riding)hailAge=(s.tick-hail.tick)/HZ
@@ -481,7 +497,7 @@ export class View{
         b.damage?.(vehicle)
         b.cart?.(vehicle,vehicleId===id?sample.stage:0)
         b.stand?.(a,id,!!(vehicle.coast||vehicle.fall))
-        if(b.helmet)b.helmet.visible=a.helmet!==id&&(vehicleId!==id||!engage)
+        if(b.helmet)b.helmet.visible=!e.ride.deck&&a.helmet!==id&&(vehicleId!==id||!engage)
         const spin=-vehicle.wheelTravel/e.ride.wheelRadius
         if(b.front)b.front.rotation.x=-vehicle.frontTravel/(e.ride.frontRadius??e.ride.wheelRadius)
         if(b.rear)b.rear.rotation.x=spin
@@ -505,6 +521,7 @@ export class View{
         this.contactShadow(b.shadow,pos,id,(x+(y-x)*turn)*1.76,z*1.63,(y+(x*.56-y)*turn)/2,vehicle?.yaw??new T.Euler().setFromQuaternion(mesh.quaternion,'YXZ').y)
       }
     }
+    this.rideDriver.update(s,sample,vehicleId?this.bindings.get(vehicleId):undefined,stroke)
     const vehicle=vehicleId?s.vehicles[vehicleId]:null
     const trolley=vehicleId&&this.bindings.get(vehicleId)
     const cartBody=trolley&&trolley.cart?trolley:undefined
@@ -574,6 +591,17 @@ export class View{
         righting=rightingPose(handle(r.side),map(spec.seat),axis,r.side,contact,progress,handle(-r.side))
       }
     }
+    const lifting=s.collection?.lifting
+    if(lifting){
+      const bin=this.bindings.get(lifting.id)!.mesh,age=s.tick-lifting.start
+      const contact=clamp(Math.min(age/liftReachTicks,(liftTicks-age)/16))
+      const progress=1-Math.abs(s.collection!.bins[lifting.id].roll)/(Math.PI/2)
+      // Reach toward the near lip, following its rise in the player's frame.
+      const [x,y,z]=local(bin.position.toArray())
+      const reach=Math.min(-.31,z+.51-.19*progress)
+      righting=rightingPose([x+.17,y+.24+.18*progress,reach],[x-.17,y+.21+.18*progress,reach],
+        [0,0,-1],1,contact,progress)
+    }
     let flight
     if(a.flight&&!a.grounded){
       const x=a.motion.right,yaw=wave(a.yaw-angle)
@@ -628,6 +656,7 @@ export class View{
     this.badminton.update(s.badminton,a,s.tick,dt,root,s.benchReturn)
     this.neighbours.update(s,dt,offer,this.sharedRoom)
     this.shuttle.update(s,dt,this.bindings)
+    this.tow?.update(s,dt,this.bindings)
     this.pitch.update(s)
     const rig=this.player.rig
     this.draw.follow(acquisition,s,this.bindings,root,rig)
@@ -838,11 +867,17 @@ export class View{
       pivot[1]-=matchFrame*.18
     }
     const framing=this.playView.x*clamp((this.zoom-3)/2)*(portrait?.185:.096)
-    const boom=(this.zoom+singlesFrame*(portrait?.92:.67)+this.pitchWidth.x*matchFrame+matchFrame*(portrait?2.82:2.44)+(cabin?ride*mount!.wheelbase*1.22:0))*(portrait?1.13:1)*(1+.24*ride-.28*sit-.584*flank-.059*basket)*(1-.44*dive)*(1-framing)*(1+this.lineView.x*.14+this.chaseView.x*.072)
+    this.towZoom.move(a.riding&&!this.first?(s.collection?.train.length??0):0,6,dt,this.reducedMotion)
+    if(this.towZoom.x>.01){
+      const back=forward(yaw)
+      pivot[0]-=back[0]*this.towZoom.x*.52
+      pivot[2]-=back[2]*this.towZoom.x*.52
+    }
+    const boom=(this.zoom+this.towZoom.x*.85+singlesFrame*(portrait?.92:.67)+this.pitchWidth.x*matchFrame+matchFrame*(portrait?2.82:2.44)+(cabin?ride*mount!.wheelbase*1.22:0))*(portrait?1.13:1)*(1+.24*ride-.28*sit-.584*flank-.059*basket)*(1-.44*dive)*(1-framing)*(1+this.lineView.x*.14+this.chaseView.x*.072)
     const baseBoom=boom+frame*(Math.min(boom,2.82+.66*Number(portrait))-boom)+place*(Math.min(boom,2.46+.44*Number(portrait))-boom)+door*(Math.min(boom,4.45)-boom)
     const shoulderD=baseBoom-tight*Math.max(0,baseBoom-(1.65+.082*narrow)*clamp(this.zoom/5.25,.76,1.49))
     const horizontal=shoulderD+focus*(Math.min(shoulderD,2.13+.76*narrow)-shoulderD)
-    const armPitch=pitch-.205-.037*singlesFrame-.24*matchFrame-.11*wideBall+.188*profileSeat-.128*flank+.084*focus+.177*dive+.124*this.lineView.x-.286*this.fallView.x+(cabin?.094*ride:0)
+    const armPitch=pitch-.205-Math.min(.23,this.towZoom.x*.065)-.037*singlesFrame-.24*matchFrame-.11*wideBall+.188*profileSeat-.128*flank+.084*focus+.177*dive+.124*this.lineView.x-.286*this.fallView.x+(cabin?.094*ride:0)
     const goal=vadd(vadd(pivot,side,shift),forward(yaw,armPitch),-horizontal)
     goal[1]+=.425*tight*(1-.55*focus)
     let orbitPitch=armPitch
@@ -1369,6 +1404,6 @@ export class View{
   }
   get metrics(){
     const {render,memory}=this.renderer.info
-    return {practicals:this.practicals.metrics,journey:this.journey.metrics,transit:this.transit?.metrics,fleet:this.shared?.metrics,beam:this.beam.metrics,campus:this.landscape?.metrics,physics:this.w.physics.stream?.stats,software:this.software,contactShading:this.contactShading,frame:this.drawFrame,weather:this.weather.metrics,water:this.water?.metrics,draws:render.calls,triangles:render.triangles,geometries:memory.geometries,textures:memory.textures,scale:this.scale}
+    return {driver:this.rideDriver.metrics,practicals:this.practicals.metrics,journey:this.journey.metrics,transit:this.transit?.metrics,fleet:this.shared?.metrics,beam:this.beam.metrics,campus:this.landscape?.metrics,physics:this.w.physics.stream?.stats,software:this.software,contactShading:this.contactShading,frame:this.drawFrame,weather:this.weather.metrics,water:this.water?.metrics,draws:render.calls,triangles:render.triangles,geometries:memory.geometries,textures:memory.textures,scale:this.scale}
   }
 }

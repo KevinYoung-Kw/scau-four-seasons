@@ -162,7 +162,8 @@ const beforeBankJoin='e9236f4c94c9724d96ea9b4d878032b73b3f7c99a82d14f336df898669
 // of their save upgrades may change a player's vehicle ownership or bays.
 const firstCabinet='dbccd5da10ca4da22d64b92ac0dc0350a477d3ca9d76c2aa096d7d48e25c7d3f'
 const secondCabinet='f2ed94af5006c78531d2a10053159e41f9832c7d962716c5bbcbbbc72d50c43a'
-const alreadyParked=[beforePoolJoin,beforeBankJoin,firstCabinet,secondCabinet,
+const beforeCollection='ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1'
+const alreadyParked=[beforePoolJoin,beforeBankJoin,firstCabinet,secondCabinet,beforeCollection,
   'd37a4f990f2dde9ae5c8d2ddcdae2910003609b5300c11158757f1272e948832',
   '08ae0e7bb4d69c74aa02e182ee4b05d0282e3169d08401b693166aa78b1dd780',
   '9ecb00f413ae424dcd1811a730c88291a233bb5ff346982ffdffa0f4c21c4307',

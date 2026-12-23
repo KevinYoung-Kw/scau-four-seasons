@@ -9,12 +9,13 @@ import {measureTyres} from '../src/adapters/tyres'
 import {compile} from '../src/content/compiler'
 import {loadSources} from '../src/content/load'
 import {right} from '../src/kernel/math'
-import {cornerSteer} from '../src/systems/cabin'
+import {cornerSteer,hubX} from '../src/systems/cabin'
 import {toVehicle} from '../src/systems/riding'
 import {tyreSection} from '../src/systems/tyreSection'
 import {designs} from '../scripts/qa/vehicle-designs'
 
-const rigs=designs(compile(loadSources('campus'),'campus').entities).filter(e=>e.ride?.cabin&&!e.ride.cabin.trike)
+const campus=compile(loadSources('campus'),'campus')
+const rigs=designs(campus.entities).filter(e=>e.ride?.cabin&&!e.ride.cabin.trike)
 const keys=['wheelFL','wheelFR','wheelRL','wheelRR']
 type Spec=Parameters<typeof measureTyres>[0]
 const read=(asset:string):Spec=>JSON.parse(readFileSync('content/vehicles/'+asset+'.json','utf8'))
@@ -38,7 +39,7 @@ test('each of the four sections is measured independently, bad dimensions name t
 
 for(const e of rigs)test(e.id+' / all tyre widths, offsets and steering axes match the actual GLB',async()=>{
   const asset=e.view!.asset!,s=e.ride!,spec=read(asset)
-  const bytes=Uint8Array.from(gunzipSync(readFileSync('public/models/'+asset+'.glb.gz')))
+  const bytes=Uint8Array.from(gunzipSync(readFileSync('public/'+campus.models[asset].path)))
   const {scene}=await new GLTFLoader().parseAsync(bytes.buffer,'')
   scene.updateMatrixWorld(true)
   const tyres=s.cabin!.tyres!
@@ -52,6 +53,7 @@ for(const e of rigs)test(e.id+' / all tyre widths, offsets and steering axes mat
     for(const k of ['min','max'] as const)
       assert(box[k].distanceTo(new T.Vector3(...spec.parts[key].box[k]))<.00005,key+' '+k)
     assert(pivot.distanceTo(new T.Vector3(...spec.parts[key].pivot))<.00005,key+' pivot')
+    assert(Math.abs(pivot.x-hubX(s,i))<.001,key+' track')
     const {width,outset}=tyres[i]
     assert(Math.abs(box.max.x-box.min.x-width)<.00005)
     assert(Math.abs((box.max.x+box.min.x)*.5-pivot.x-outset*(i%2?1:-1))<.00005)

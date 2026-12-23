@@ -3,6 +3,7 @@ import {refreshPrints} from './stampArt'
 import {StampMoments} from './stampMoments'
 import {Milestones} from '../systems/milestones'
 import {bindMilestones} from '../adapters/campusMilestones'
+import {bike as towBike,fallenInReach,tooClose} from '../systems/collection'
 import {Viewfinder,viewfinder} from './viewfinder'
 import {SportHud} from './sportHud'
 import {singlesFrame} from './singles'
@@ -685,6 +686,15 @@ export class HUD{
         if(stored)this.restoreSave(stored.save)
         break
       }
+      case 'ride-reset':
+        if(a.riding&&!a.transition)p.show('rideReset')
+        break
+      case 'ride-reset-confirm':
+        if(p.page==='rideReset'&&a.riding===id&&!a.transition){
+          c.driver.cancel()
+          send({type:'recoverRide',id})
+        }
+        break
       case 'recover-vehicle':
         if(p.page==='saves'&&p.recovery&&!p.recovery.failed)this.restoreSave(p.recovery.input,true)
         break
@@ -746,7 +756,7 @@ export class HUD{
       case 'transfer':c.transfer();break
       case 'crouch':if(!a.seated&&!a.riding&&!a.transition)send({type:'crouch',low:!a.stance?.low});break
       case 'lift':{const e=w.basketFocus()??w.focus();if(e?.grip)send({type:'grab',id:e.id});break}
-      case 'stow':case 'stand':case 'jump':case 'use':case 'bell':case 'serve':case 'back':case 'recover':case 'drop':case 'cancel':case 'unmark':
+      case 'toggleTow':case 'unhook':case 'stow':case 'stand':case 'jump':case 'use':case 'bell':case 'serve':case 'back':case 'recover':case 'drop':case 'cancel':case 'unmark':
         send({type:name});break
       case 'weather':
         if(isClimate(id))send({type:'weather',mode:id})
@@ -840,6 +850,10 @@ export class HUD{
         this.cache.score.classList.remove('show')
         this.atlas.update(true)
         break
+      case 'vehicle.recovered':
+        this.atlas.update(true)
+        this.notice(d?.close?'车辆已移到附近':'车辆已回到原车位','garage')
+        break
       case 'vehicle.summoned':{
         const near=d?.close??(dist(w.actor.p,w.position(e.subject))<3)
         const title=w.defs.get(e.subject)!.name
@@ -926,6 +940,7 @@ export class HUD{
     const panel=controlsNeeded?w.panelFocus():undefined,storage=controlsNeeded?w.storageFocus():undefined
     const loading=item&&controlsNeeded?w.loadingFocus():undefined
     const panelLabel=panel?(panel.open?'打开':'关上')+panel.name:''
+    const fallen=fallenInReach(w.state,w.physics)
     const nearbySeat=controlsNeeded?w.seatChoice()?.seat:undefined
     const canSit=!cabinet&&nearbySeat&&w.chooseSeat(focus,nearbySeat)
     const portable=canSit&&focus?.grip
@@ -951,6 +966,9 @@ export class HUD{
       label=service?journey(a.seated.host,service).action:w.defs.get(a.seated.host)?.ride?'下车':'起身';commands=[['鼠标','环顾'],['E',label],['C','视角']]
     }else if(greeting){
       label=greeting.text;commands=[['E','交谈']]
+    }else if(fallen){
+      label=tooClose(w.state,w.physics,fallen)?'退半步再扶正':w.state.collection!.train.includes(fallen)?'扶正整队':'扶正垃圾桶'
+      commands=[['E',label]]
     }else if(cabinet){
       label=cabinet.side?'右机 · 演奏':'左机 · 演奏';symbol='game';commands=[['E',label]]
     }else if(canSit){
@@ -960,6 +978,8 @@ export class HUD{
       label=cart&&!vehicle.cartSeat?'松手':'下车';symbol=cart?'cart':'garage'
       commands=vehicle.cartSeat?[['W','蹬地'],['A D','拖脚转向'],['S','脚刹 / 倒蹬'],['空格','刹停'],['E','下车']]:
         cart?[['W S','推拉'],['A D','转向'],['Shift','推跑'],['空格','刹车'],['E','松手']]:[['W S','加减速'],['A D','转向'],['空格','刹车'],['B',bike.ride?.cabin?'鸣笛':'响铃'],['E','下车']]
+      if(w.state.collection)commands.push(['T',w.state.collection.enabled?'停止接桶':'开启接桶'])
+      if(w.state.collection?.train.length)commands.push(['Y','松尾桶'])
     }else if(loading){
       label=loading.board?'装好上车':'放进车斗';symbol='garage'
       commands=[['E',label],['G','原地放下'],['左键','投出']]
@@ -1005,7 +1025,7 @@ export class HUD{
     }
     if(guided&&a.tether)commands=[['左键 / 右键','各手持索'],['W / S','收放'],['A / D','转向'],['空格',a.tether.other?'松开双索':'接索']]
     if(guided&&!commands.length)commands=[['WASD','移动'],['鼠标','环顾'],['Shift','跑'],['空格','跳跃'],['Ctrl',a.stance?.low?'起身':'蹲下'],['C','视角']]
-    const seatCart=focus?.ride?.cart&&!a.tether&&!a.held&&!a.riding&&!a.transition&&!a.seated&&!a.righting&&!panel&&!w.society.dialogue?.other
+    const seatCart=!fallen&&focus?.ride?.cart&&!a.tether&&!a.held&&!a.riding&&!a.transition&&!a.seated&&!a.righting&&!panel&&!w.society.dialogue?.other
     const passenger=nearbySeat?.entry&&!a.tether&&!panel&&!seatCart&&!a.righting&&!w.society.dialogue?.other?nearbySeat:undefined
     if(guided&&passenger)commands=canSit?[['E','乘坐'],['P','手机选座']]:[['E',focus?.ride?'驾驶':label],['F','乘坐'],['P','手机选座']]
     const showCart=cartHint&&seatCart&&!retrieve
@@ -1058,7 +1078,8 @@ export class HUD{
       const lineReady=w.state.appearance?.reel&&!seatCart&&!passenger&&!a.righting&&!a.transition&&!a.seated&&!swim&&!vehicle&&!item&&!a.device
       const wrists=lineReady?touch('tether-left','go','左索','rise',true)+touch('tether','go','右索','alt',true):''
       const alt=a.loading||a.righting||a.transition||a.seated?'':seatCart?touch('cart-seat:'+focus.id,'bench','坐进车','alt'):passenger&&!canSit?touch('passenger:'+passenger.slot,'bench','乘坐','alt'):swim?touch('dive','down','下潜','alt',true):panel&&cmd!=='panel'?touch('panel','hand',panelLabel,'alt'):vehicle?touch('bell','horn',bike?.ride?.cabin?'鸣笛':'响铃','alt'):item&&!shooting?touch('rotate','right','转向','alt'):item&&shooting?touch('jump','jump','跳跃','alt'):''
-      const lift=swim&&item?touch('surface','up','上浮','rise',true):''
+      const take=vehicle&&w.state.collection&&!a.transition?touch('toggleTow','cart',w.state.collection.enabled?'停接':'接桶',w.state.collection.train.length?'ball-action':'rise'):''
+      const lift=vehicle&&w.state.collection?.train.length?touch('unhook','down','松尾桶','rise'):swim&&item?touch('surface','up','上浮','rise',true):''
       const squat=a.righting||a.seated||a.transition||swim||vehicle||lineReady&&(minor||!a.grounded)?'':touch('crouch',a.stance?.low?'up':'down',a.stance?.low?'起身':'蹲下',lineReady?'minor':'rise')
       const dribble=a.dribble&&!swim?touch('dribble',a.dribble.mode==='hold'?'ball':'grab',a.dribble.mode==='hold'?'运球':'抱稳','ball-action')+
         touch('swap',a.dribble.side===1?'left':'right','换手','ball-action swap'):''
@@ -1091,7 +1112,7 @@ export class HUD{
         (foot.training&&foot.zone?touch('football:penalty','up','点球','rise'):playing||foot.kick?touch('foot:find','focus','看球','rise'):'')+
         (playing?touch('football:leave','close','离场','ball-action')+touch('foot:loft','up','高传','ball-action swap'):foot.kick?touch('lift','grab','抱球','ball-action')+touch('football:reset','ball','回球','ball-action swap'):''):''
       setHTML(c['touch-buttons'],parcel?touch('parcel-collect','unbox','打开包裹','primary')+rise:sport||walkIn||(court&&!greeting?touch('badminton:'+court.id,'game','约球','primary')+rise:b?.phase==='finished'||b?.phase==='invite'||b?.entry?'':b?touch('clear','up',b.phase==='serve'&&b.server==='player'?'长发球':'高远','primary'+(b.ready?' ready':''))+
-        touch('net-drop','send',b.phase==='serve'&&b.server==='player'?'短发球':'吊球','minor')+touch('smash','down','扣杀','alt')+touch('jump','jump','跳跃','rise'):device||practice||main+minor+(wrists||alt)+lift+squat+dribble))
+        touch('net-drop','send',b.phase==='serve'&&b.server==='player'?'短发球':'吊球','minor')+touch('smash','down','扣杀','alt')+touch('jump','jump','跳跃','rise'):device||practice||main+minor+(wrists||alt)+take+lift+squat+dribble))
       // Use the existing controls as contact feedback. This is still
       // legible when the arms are outside a portrait first-person view.
       const group=c['touch-buttons'],reel=a.tether,other=reel?.other??reel?.next
@@ -1117,10 +1138,25 @@ export class HUD{
       green.hidden=!shot.target;green.style.left=(sweet-.079)*100+'%'
     }
     let output=''
-    if(guided&&vehicle&&bike){
-      const wear=vehicle.damage&&Math.max(...vehicle.damage)
-      const dent=wear?'<small class="dent">'+(wear>=168?'重损':wear>=72?'受损':'轻损')+'</small>':''
-      output='<div class="speed"><b>'+Math.round(Math.abs(vehicle.speed)*3.6)+'</b><span>km/h<small>'+esc(vehicleTitle(bike).name)+'</small>'+dent+'</span></div>'
+    if(vehicle&&bike){
+      if(guided){
+        const wear=vehicle.damage&&Math.max(...vehicle.damage)
+        const dent=wear?'<small class="dent">'+(wear>=168?'重损':wear>=72?'受损':'轻损')+'</small>':''
+        output='<div class="speed"><b>'+Math.round(Math.abs(vehicle.speed)*3.6)+'</b><span>km/h<small>'+esc(vehicleTitle(bike).name)+'</small>'+dent+'</span></div>'
+      }
+      const tow=w.state.collection
+      if(tow&&(bike.id===towBike||tow.enabled||tow.train.length||tow.pending.length||tow.notice&&tow.notice.until>w.state.tick)){
+        const count=tow.train.length,warning=count>=3&&Math.abs(vehicle.speed)>4.6
+        const hint=tow.spill?'停车下车，靠近倒桶扶正':tow.notice&&tow.notice.until>w.state.tick?tow.notice.text:
+          !count?(tow.enabled?'从桶旁骑过，自动挂绳':v.compact?'点接桶开启':'按 T 开启接桶'):vehicle.speed<-.04?'低速倒车 · 注意队尾':warning?'转弯减速 · 注意侧翻':
+          v.compact?'点松尾桶逐个解开':'Y 松尾桶 · 每次一个'
+        output+='<div class="tow'+(warning?' caution':'')+'"><b>'+(tow.enabled?'自动接桶':'接桶已关')+(count?' · '+count+' 桶':'')+'</b>　'+esc(hint)+'</div>'
+      }
+    }else if(w.state.collection?.lifting){
+      output='<div class="tow"><b>正在扶正</b></div>'
+    }else if(fallen||w.state.collection?.spill){
+      const msg=fallen&&tooClose(w.state,w.physics,fallen)?'退半步，给桶留出扶正空间':fallen?(v.compact?'点按'+label:'按 E '+label):'走到倒下的垃圾桶旁'
+      output='<div class="tow caution"><b>连环翻桶</b>　'+esc(msg)+'</div>'
     }else if(guided&&(game?.item&&w.defs.get(game.item)?.tags?.includes('basketball')||w.rings.some(e=>dist(e.p,a.p)<14))){
       output='<div class="points">'+ico('ball')+'<b>'+Object.values(w.state.points).reduce((k,n)=>k+n,0)+'</b><span>进球</span></div>'
     }

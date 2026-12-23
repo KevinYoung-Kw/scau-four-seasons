@@ -1,15 +1,19 @@
 # SPDX-License-Identifier: MIT
 """Entrance aprons on the native campus. Survey coordinates are east, north, up.
-Only the two new connector halls cross a dorm footprint. Existing short entry
-stairs, the accessible 12/13 building, roadbed edges and vehicle costs stay put.
+Only the two new connector halls cross a dorm footprint. The 12/13 basement and its
+west landing share a separate finished level with the new lake approach.
 """
 
 import math
 from collections import defaultdict
 from itertools import pairwise
 
+import huashan_basement as basement
 import huashan_court as court15
 import huashan_lake as lake
+import huashan_lakeside as lakeside
+import huashan_parcel as parcel
+import huashan_streets as streets
 from huashan import corridor, portals
 from huashan_landmarks import PLANTS
 from huashan_pages import _axis, _page
@@ -29,9 +33,8 @@ WEST = (
     (-1096.59, 384.59),
 )
 
-# Tree indices in the pinned atlas. Shift the existing plants into the
-# margins of the new walks rather than placing a second tree on top.
-TREES = {
+# Keep the installed #40 tree survey available for checking the current game.
+NATIVE_TREES = {
     **PLANTS,
     8532: (-1099.46, 406.64),
     4491: (-1091.2, 412.66),
@@ -55,11 +58,36 @@ TREES = {
     12076: (-1106.9, 295.02),
 }
 
+# The survey preview also moves the trees at the changed landings.
+# The atlas has no removal flag. Keep two obsolete trunks below the
+# closed wing, away from both paths, and out of later root corrections.
+RETIRED_TREES = {542: (-1009.0, 307.0), 604: (-1013.0, 307.0)}
+TREES = {
+    **NATIVE_TREES,
+    **parcel.TREES,
+    **RETIRED_TREES,
+    **lakeside.PIT_TREES,
+    12079: (-1082.0, 408.8),
+    15980: (-1071.9, 407.9),
+    480: (-1037.2, 363.55),
+    15983: (-1017.1, 358.5),
+    12193: lakeside.WALK_TREE,
+    8582: (-1052.18, 341.65),
+    12077: (-1075.2, 364.72),
+    12141: (-1046.5, 284.0),
+    15976: (-1102.05, 381.21),
+    8581: (-1037.65, 314.8),
+    8533: (-1120.5, 398.5),
+}
 
-def walks():
+
+def walks(*, parcel=False):
     from build import ROOT, read
 
-    return read(ROOT, "game/roads/huashan-entries.json")["walksEN"]
+    paths = read(ROOT, "game/roads/huashan-entries.json")["walksEN"]
+    if parcel:
+        paths.update(read(ROOT, "game/roads/huashan-parcel.json")["walksEN"])
+    return paths
 
 
 def ramp_width(name):
@@ -115,6 +143,7 @@ def fine_grade(g, bed, paths, site):
     # The native fine field is a half-metre correction to the two-metre
     # height map. Blend within the footprint of each walk. Do not flatten
     # entire lawns or translate the map's existing road and stair ends.
+    prior_detail = set(g.fine)
     writes = {}
 
     def change(x, y, h, amount):
@@ -125,7 +154,10 @@ def fine_grade(g, bed, paths, site):
         if abs(dh) and (i not in writes or writes[i][0] < amount):
             writes[i] = (amount, dh)
 
+    streets.grade(g, change)
+    parcel.grade(g, change)
     court15.grade(change)
+    basement.grade(g, change)
     lake.grade(change)
     # Preserve the uphill approach at entry 6. Even an unchanged fine cell
     # inherits the average of four newly lowered coarse neighbours.
@@ -134,7 +166,7 @@ def fine_grade(g, bed, paths, site):
             i = (2304 - iy) * 6401 + ix + 3200
             writes[i] = (1, 0)
     for key, pts in paths.items():
-        if key in ("d14-16.gate", "d14-16.3", "d15.bay"):
+        if key.startswith("parcel.") or key in ("d14-16.gate", "d14-16.3", "d15.bay"):
             continue
         if key.endswith((".front", ".court")) or ".hall" in key:
             continue
@@ -246,48 +278,11 @@ def fine_grade(g, bed, paths, site):
                     1,
                     round(before * (1 - amount) + (h - g.height(x, -y)) * 100 * amount),
                 )
-    # Use a common crossfall between the two doors rather than two
-    # independent sloping strips that would make a trench in the court.
-    for j in range(-2097, -2026):
-        x = 0.5 * j
-        for k in range(629, 654):
-            y = 0.5 * k
-            if x < -1032.5:
-                grade = 4.50 + 0.36 * (x + 1032.5)
-                edge = 2.6 + max(0, x + 1036) * 1.18
-            else:
-                grade = 4.50 + 0.072 * (x + 1032.5)
-                edge = 6.3 if x < -1025 else 4.05
-            grade = min(5.61, grade - 0.013 * (y - 320.65))
-            fade = min(
-                1, (edge - abs(y - 320.65)) / 1.46, (x + 1048.4) / 1.4, (-1013 - x) / 3
-            )
-            if fade <= 0:
-                continue
-            i = round((1152 - y) * 2) * 6401 + round((x + 1600) * 2)
-            base = g.height(x, -y)
-            before = writes.get(i, (0, 0))[1]
-            writes[i] = (1, round(before * (1 - fade) + (grade - base) * 100 * fade))
-    # The original 12/13 stair terminates at 1.18 m, with a disconnected
-    # edge on the lakeside. Join the existing foot, without inserting stairs.
-    for j in range(-2220, -2190):
-        x = 0.5 * j
-        t = min(1, max(0, (x + 1109.6) / 12.9))
-        h = -2.12 + 3.235 * t
-        for k in range(761, 776):
-            y = 0.5 * k
-            change(
-                x,
-                y,
-                h,
-                min(
-                    (3.6 - abs(y - 384.45)) / 1.8,
-                    (x + 1110.15) / 1.05,
-                    (-1095.1 - x) / 1.35,
-                ),
-            )
     from road_preview import _read
 
+    lakeside.grade(g, writes)
+    lake.lower_verge(g, writes)
+    upper_cells = streets.upper_grade(g, writes)
     reserved = set()
     for ref in site.world["atlas"]["layers"]:
         hdr, _ = _read(site, ref)
@@ -340,13 +335,20 @@ def fine_grade(g, bed, paths, site):
         value = g.fine.get(i, 0) + round((h - g.height(*xyz(i))) * 100)
         if abs(value) > 250:
             continue
-        if not value:
+        # A centimetre of interpolation error on new terrain is well
+        # below the paving lift. Keep measured detail and all stair beds.
+        if not value or (
+            abs(value) == 1
+            and i not in prior_detail
+            and not (-989 < xyz(i)[0] < -985 and -311 < xyz(i)[1] < -299)
+        ):
             g.fine.pop(i, None)
         else:
             g.fine[i] = value
     if len(g.fine) > 50000:
         raise ValueError("华山步道超过地形细分预算")
     bed["refine"] = [[i, h] for i, h in sorted(g.fine.items()) if h]
+    return {i for i in upper_cells if not blocked(i)}
 
 
 def tree_positions(site, placements, ground, bed):
@@ -366,7 +368,12 @@ def tree_positions(site, placements, ground, bed):
                 1 if col == 1 else 10
             )
 
-        h = ground.height(x, -y)
+        # Atlas placement permits up to 40 m of travel on each axis.
+        # Use the actual source height after applying the roadbed patch.
+        source_y = height_edits.get(i, source(1))
+        target_y = (
+            source_y - 3990 if i in RETIRED_TREES else round(100 * ground.height(x, -y))
+        )
         name = region(x, y)
         if i in PLANTS:
             name = "hstrack" if x < -1400 else "hsactivity"
@@ -374,10 +381,10 @@ def tree_positions(site, placements, ground, bed):
             [
                 i,
                 source(0),
-                height_edits.get(i, source(1)),
+                source_y,
                 source(2),
                 round(x * 100),
-                round(h * 100),
+                target_y,
                 round(-y * 100),
             ]
         )
@@ -440,7 +447,6 @@ def walk_meshes(meshes, paths):
         "d03.1": 1.0,
         "d03.2": 1.4,
         "d07.3": 2.03,
-        "d10-11.3": 2.16,
         "d14-16.3": 1.94,
         "d14-16.5": 2.41,
         "d14-16.8": 2.4,
@@ -448,14 +454,12 @@ def walk_meshes(meshes, paths):
         "d17-18.5": 2.37,
     }
     for name, points in {**paths, "west": WEST}.items():
-        if name in ("d14-16.gate", "d14-16.3", "d15.bay"):
+        if name.startswith("parcel.") or name in ("d14-16.gate", "d14-16.3", "d15.bay"):
             continue
         if name.endswith(".front") or ".hall" in name:
             continue
-        if name in ("d10-11.court", "d10-11.4"):
+        if name in ("d10-11.court", "d10-11.3", "d10-11.4"):
             continue
-        if name == "d10-11.3":
-            points = points[:2] + [(-1032.71, 320.6)]
         line = [(x, -y) for x, y in points]
         m = meshes[region(*points[-1])]
         half = 1.6 if name == "west" else ramp_width(name) * 0.5
@@ -474,8 +478,6 @@ def walk_meshes(meshes, paths):
                 if i == len(line) - 2
                 else 0
             )
-            if name == "d10-11.3" and i == len(line) - 2:
-                end = 0
             for l, r, color, side in [
                 (-half, -half + 0.13, "ac9683", -1),
                 (-half + 0.13, -half + 0.25, "a66854", 0),
@@ -617,49 +619,6 @@ def squares(meshes):
         for i in range(1, math.ceil((high - low) / 0.308)):
             y = low + i * 0.308
             seam((front, -y), (back - max(0, y - limit) / slope, -y))
-    # Extend the two interior courts across the threshold, with the
-    # existing staircase centres and open passages kept free of plantings.
-    paved(
-        court,
-        -1032.72,
-        -1025.74,
-        lambda x: 316.12,
-        lambda x: 325.06,
-        320.6,
-        ("d2c3b3", "cdbfaf"),
-    )
-    paved(
-        court,
-        -1025.74,
-        -1011.52,
-        lambda x: 318.35,
-        lambda x: 322.94,
-        320.6,
-        ("cfc3b4", "c8bbaa"),
-    )
-    for start, end, span in [(-1032.72, -1025.74, 4.39), (-1025.74, -1011.52, 2.18)]:
-        for side in (-1, 1):
-            edge = -320.6 + side * span
-            court.band(
-                (start, edge),
-                (end, edge),
-                -0.072,
-                0.072,
-                tint("ae6855"),
-                lift=0.108,
-                step=0.33,
-            )
-        for i in range(1, int((end - start) / 1.4) + 1):
-            u = start + 1.4 * i
-            court.band(
-                (u, -320.6 - span),
-                (u, -320.6 + span),
-                -0.026,
-                0.026,
-                tint("ab9d8a"),
-                lift=0.109,
-                step=0.33,
-            )
 
 
 def settle_grass(site, placements, g, paths, fit, bed):
@@ -685,6 +644,25 @@ def settle_grass(site, placements, g, paths, fit, bed):
     # when every corner is buried. Include the adjacent row of corners
     # where the original 3-6 m panels cross a new grade break.
     banks = [
+        # Pull the baked hillside back to the rear of the upper walk.
+        ((-1015, 416.1), (-1005, 414.6), 3.25, .46),
+        ((-1001, 341.5), (-997, 337.0), 3.3, .52),
+        # The old triangles span the joint between the upper bike strip
+        # and No. 12. Keep their high corners below the fitted turf.
+        ((-1008.1, 362.4), (-1007.5, 365.6), 1.5, .55),
+        ((-1025, 351), (-1009, 351), 10.1, 1.0),
+        ((-1074, 362), (-1030, 362), 5.25, .65),
+        ((-1051, 344), (-1030, 344), 21.5, 0.66),
+        ((-1042, 305), (-1023, 305), 15.5, 0.68),
+        *((a, b, 5.2, 0.5) for a, b in pairwise(streets.SHORE)),
+        *((a, b, 6, 0.36) for a, b in pairwise(streets.MAIN)),
+        ((-1075, 354.4), (-1068, 348.2), 3.5, 0.73),
+        ((-1038, 303), (-1038, 314), 2.7, 0.68),
+        ((-1033, 291), (-980, 291), 11.6, 1.17),
+        ((-998, 278), (-981, 278), 7.4, 1.38),
+        ((-985, 291), (-972, 295), 7.6, 1.36),
+        ((-977, 285), (-946, 285), 4.5, 1.38),
+        ((-988, 296), (-987, 309), 5.8, 0.85),
         ((-972, 191), (-951, 191), 6.0, 0.43),
         ((-974, 200), (-951, 200), 5.2, 0.34),
         ((-1000, 178), (-991, 178), 4.4, 0.44),

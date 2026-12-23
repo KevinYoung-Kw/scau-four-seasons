@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import R from '@dimforge/rapier3d-compat'
 import type {World} from './world'
-import type {Save} from './protocol'
+import type {Save,Vehicle} from './protocol'
 import {playerSensorPoint} from './zones'
 import {RADIUS,rest} from './protocol'
 import {validateSave} from './restore'
@@ -165,6 +165,26 @@ function resurfacing(w:World,data:Save,changes:Resurfacing[]){
 
 export type RestoreOptions={recover:'parking';vehicle?:string}
 
+// Both save restoration and an explicit in-game move require four wheels
+// (or both tyres), the passenger envelope and every carried item to fit.
+// Probes must never move a live body or wake an occupied parking space.
+export function recoveryBay(w:World,id:string,v:Vehicle,occupied:boolean,foot:Vec,yaw:number){
+  const p=w.physics,e=w.defs.get(id)!,r=e.ride!
+  p.ensure(foot)
+  const fit=parkingPose(p,e,foot,yaw)
+  if(!fit||fit.axles?.air||Math.abs(fit.p[1]-foot[1])>.12||p.waterAt(fit.p))return
+  const {pitch,roll}=fit,center=vehicleBody(fit.p,r,yaw,pitch,roll),q=vehicleQ(yaw,pitch,roll)
+  const load=relocateBasket(p,e,v,center,{yaw,pitch,roll,steer:0})
+  if(!load)return
+  const skip=[id,...load.map(item=>item.key)]
+  if(occupied)skip.push('player')
+  // The driving shell admits space beneath the floor. Even low loose
+  // objects must be clear of the parked body and tyres before recovery.
+  if(p.blocked(center,p.object(id).collider(0).shape,skip,q,true)||
+    vehicleClearance(p,e,fit.p,yaw,pitch,0,occupied,roll,skip,!!v.cartSeat))return
+  return {fit,center,q,load}
+}
+
 // One deliberate return to this vehicle's own authored bay. A transfer
 // is settled with the rider on board. A nearby pedestrian stays on foot.
 // This operates only on the validated clone in the isolated trial world.
@@ -174,18 +194,9 @@ function parkForRestore(w:World,data:Save,id:string){
   const yaw=e.yaw??0,home=vehicleFoot(e.p,r,yaw,r.parkPitch??0)
   const unavailable='recovery-parking-unavailable'
   if(v.fall||a.righting?.id===id||occupied&&a.water)throw Error(unavailable)
-  p.ensure(home)
-  const fit=parkingPose(p,e,home,yaw)
-  if(!fit||fit.axles?.air||Math.abs(fit.p[1]-home[1])>.12||p.waterAt(fit.p))throw Error(unavailable)
-  const {pitch,roll}=fit,center=vehicleBody(fit.p,r,yaw,pitch,roll),q=vehicleQ(yaw,pitch,roll)
-  const load=relocateBasket(p,e,v,center,{yaw,pitch,roll,steer:0})
-  if(!load)throw Error(unavailable)
-  const skip=[id,...load.map(item=>item.key)]
-  if(occupied)skip.push('player')
-  // The driving shell admits space beneath the floor. Even low loose
-  // objects must be clear of the parked body and tyres before recovery.
-  if(p.blocked(center,p.object(id).collider(0).shape,skip,q,true)||
-    vehicleClearance(p,e,fit.p,yaw,pitch,0,occupied,roll,skip,!!v.cartSeat))throw Error(unavailable)
+  const bay=recoveryBay(w,id,v,occupied,home,yaw)
+  if(!bay)throw Error(unavailable)
+  const {fit,center,q,load}=bay,{pitch,roll}=fit
   const moved=new Map<string,Vec>([[id,center]])
   for(const {key,point,q} of load){
     Object.assign(data.objects[key],{p:point,q,v:zero(),spin:zero()})
@@ -208,7 +219,7 @@ function parkForRestore(w:World,data:Save,id:string){
   }
   // Relocation is not gameplay. Do not fire a spurious zone crossing,
   // score or delivery by replaying the stale sensor memberships.
-  refreshZones(w,data,moved)
+  refreshZones(w,s,moved)
   w.load(data)
   if(occupied){
     const exit=r.cart?v.cartSeat?cartSeatTransfer(p,a,e,v,fit.p,true):{walk:a.p}:
@@ -219,8 +230,7 @@ function parkForRestore(w:World,data:Save,id:string){
   }
 }
 
-function refreshZones(w:World,data:Save,moved:Map<string,Vec>){
-  const s=data.state
+export function refreshZones(w:World,s:Save['state'],moved:Map<string,Vec>){
   const retained=(key:string)=>!moved.has(key.split('/')[0])
   s.inside=s.inside.filter(retained)
   s.settled=s.settled.filter(retained)
@@ -371,6 +381,35 @@ export function upgrade(sandbox:World,input:Save,options?:RestoreOptions):Save{
     data.objects[id]=p.pose(id)
     data.state.vehicles[id]=structuredClone(sandbox.state.vehicles[id])
   }
+  // Pre-collection saves have none of the linked kinematic props.
+  // Older commuter migrations may already have installed the new bike.
+  const collection=sandbox.state.collection
+  if(collection&&!data.state.collection){
+    const bike='clean.mint'
+    for(const id of ['clean.patrol',...Object.keys(collection.bins)]){
+      if(Object.hasOwn(data.objects,id))throw Error('invalid-mapping')
+      data.objects[id]=p.pose(id)
+    }
+    if(!rule.parked?.includes(bike)){
+      if(Object.hasOwn(data.objects,bike)||Object.hasOwn(data.state.vehicles,bike))throw Error('invalid-mapping')
+      data.objects[bike]=p.pose(bike)
+      data.state.vehicles[bike]=structuredClone(sandbox.state.vehicles[bike])
+    }
+    data.state.collection=structuredClone(collection)
+  }else if(collection&&data.state.collection){
+    // Early plaza builds used a patrol oval eight metres farther west.
+    // Shift the whole NPC convoy together, preserving its phase and spacing.
+    const c=data.state.collection,old=data.objects['clean.patrol']?.p
+    if(old&&Math.abs(old[0]-(115-12*Math.cos(c.phase)))<.001&&Math.abs(old[2]-(483-6.2*Math.sin(c.phase)))<.001){
+      for(const id of ['clean.patrol',...collection.duty]){
+        if(!data.objects[id])throw Error('invalid-mapping')
+        data.objects[id].p[0]+=8
+      }
+      const id='clean.bin2',pos=data.objects[id]?.p
+      if(pos&&!c.train.includes(id)&&!c.pending.includes(id)&&dist(pos,[107.7,.635,473.3])<.001)
+        data.objects[id]=p.pose(id)
+    }
+  }
   // A corrected, unused stall follows its new physical bay. A machine
   // already borrowed, called, in motion or touched in the user's save
   // stays exactly where the user left it. Validate before replacing any
@@ -466,7 +505,7 @@ function verifyRestore(sandbox:World,data:Save,changes?:Resurfacing[],ground?:Gr
     }
     a.p=at;a.v=zero();a.motion=rest()
     data.state.lastSafe={p:[...at],yaw:a.yaw,pitch:a.pitch}
-    refreshZones(sandbox,data,moved)
+    refreshZones(sandbox,data.state,moved)
     sandbox.load(data)
     return standing()
   }
