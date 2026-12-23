@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": "8a9e34d0635fc01ae4ab0b35861efe1fa6fa36559011d67ba981fbe739cb20e0",
+  "version": "37dd0fd44d582b6eceda125d309a32982c9ee5189f9efb030fc0718521a20c57",
   "root": "src/districts",
   "counts": {
     "districts": 10,
-    "projects": 23,
-    "files": 329,
+    "projects": 24,
+    "files": 346,
     "previews": 5,
     "byEvidence": {
       "site": 12,
@@ -14,7 +14,7 @@
       "sha256": 6
     }
   },
-  "fingerprint": "d59daa83b941152dca7b2912430f57a82f52d6516561553805450637f7b41264",
+  "fingerprint": "c5614e744bebadc88c5eecbbf45a8ffc13b2fd68bc5e1715f9e01f56ade363f1",
   "projects": [
     {
       "id": "project.root",
@@ -1943,6 +1943,118 @@
           "sourceHash": "71a57e0856f764bf4e6723498bb32d0284f1f432ee91a242c620ffa41f9dfe08"
         }
       ]
+    },
+    {
+      "id": "project.taishan.express",
+      "directory": "src/districts/taishan/express",
+      "name": "泰山 · 校园通快递服务中心",
+      "role": "module",
+      "sites": [],
+      "files": [
+        {
+          "path": "src/districts/taishan/express/README.md",
+          "id": "art.52f6d98d4bf19494ad770fb2",
+          "bytes": 6456,
+          "sha256": "c740247fad7250d86b75ce3e9d06908922d2b7add54a2a6c98124c168923ee8b"
+        },
+        {
+          "path": "src/districts/taishan/express/annex.py",
+          "id": "art.b560b62e08b9e290d2892389",
+          "bytes": 5922,
+          "sha256": "4ae042f40ac5684fcd61133c5cf406e7def97bc4244012d0fae9fb4a31b1c7bb"
+        },
+        {
+          "path": "src/districts/taishan/express/brand.py",
+          "id": "art.d9b1de3a9b76ebdc9a66e24d",
+          "bytes": 4651,
+          "sha256": "643b6d78d92132edeb6d1daec660579b9630c60edce79f554f0605e0127aa208"
+        },
+        {
+          "path": "src/districts/taishan/express/build.py",
+          "id": "art.c5c028f2b922eaa94ae30a8b",
+          "bytes": 14163,
+          "sha256": "4b27f2ce6a53158c808bf895923c7c6f7df79e25d7b2679499ccbb6de15880fc"
+        },
+        {
+          "path": "src/districts/taishan/express/canvas.py",
+          "id": "art.7c9d675e8b30eb398ad594cd",
+          "bytes": 10730,
+          "sha256": "235c34b858a966d7b982c9e29e29a022f98c8f3b78762745ade4b38a8d579045"
+        },
+        {
+          "path": "src/districts/taishan/express/carriers.py",
+          "id": "art.3aeab3b523d8a47406edf3f2",
+          "bytes": 2661,
+          "sha256": "b277cde9e1daad4be1fe020bb12783174214dc2eef5bff06940722ddd359469b"
+        },
+        {
+          "path": "src/districts/taishan/express/eaves.py",
+          "id": "art.dc0c7161a5206e8914184fe8",
+          "bytes": 1980,
+          "sha256": "f529020071209659351a45284b6bd7f343f2ce750ecbd4ccc60d9946438d549b"
+        },
+        {
+          "path": "src/districts/taishan/express/finish.py",
+          "id": "art.0ca911862cd8e3728b872581",
+          "bytes": 4372,
+          "sha256": "d0f5f4d7c803ef4c73e8b628c2d5584f87ef25ce3bd850be29b1e33ddb9ba18e"
+        },
+        {
+          "path": "src/districts/taishan/express/greenery.py",
+          "id": "art.59df5dedbab126e62ed27c57",
+          "bytes": 14695,
+          "sha256": "a5f334d9a532feaaf8e3eb87cc55c3c6dea0d0de560cab1537570b7f9b21d8ac"
+        },
+        {
+          "path": "src/districts/taishan/express/hall.py",
+          "id": "art.9fbdb3ebf52ade5e638fc022",
+          "bytes": 9653,
+          "sha256": "9338d0dfb9b720568f2b9771c85c083e9feee41d6b7fb924f36af3d9bb787979"
+        },
+        {
+          "path": "src/districts/taishan/express/kit.py",
+          "id": "art.29b10fedfd08954404768267",
+          "bytes": 3323,
+          "sha256": "b35594c6d040c919082a732acc4dbc50ffdbeab3ed9f5a9f02b4293ba5629cde"
+        },
+        {
+          "path": "src/districts/taishan/express/ladder.py",
+          "id": "art.5b23c1b5c3e73c075cbb6985",
+          "bytes": 3929,
+          "sha256": "fd9361c63430b7d81914a5c3340bd2d9c62325b94ac448f91228effe666e0341"
+        },
+        {
+          "path": "src/districts/taishan/express/lockers.py",
+          "id": "art.dcf5cf6040b3e2625f543651",
+          "bytes": 7515,
+          "sha256": "5c8edf01ceaf06729b40b3c700384c2a8cf73aa2541b599476f53e6e63f4e947"
+        },
+        {
+          "path": "src/districts/taishan/express/render.py",
+          "id": "art.f3d2f4a918796e2c198de6ab",
+          "bytes": 2216,
+          "sha256": "2bda090134cfd81bcec925fff79d0422c185433f8c2e6062a64b8b36288ec703"
+        },
+        {
+          "path": "src/districts/taishan/express/stock.py",
+          "id": "art.4ef09c25f4f05ae7e40f15e4",
+          "bytes": 4792,
+          "sha256": "56308200e6a206dda6edb8822371a425daa75a5dcb2c064bf00ce0b9e620e6f4"
+        },
+        {
+          "path": "src/districts/taishan/express/surfaces.py",
+          "id": "art.8796fbae6093745281d9979c",
+          "bytes": 9251,
+          "sha256": "92320c67df756418e907ccafd2042662ee2a38e7e591997abe000a3387b07484"
+        },
+        {
+          "path": "src/districts/taishan/express/verify.py",
+          "id": "art.a7b320e37cb5518731d667c3",
+          "bytes": 5454,
+          "sha256": "db83af3b0bdc2d8a986ab1f3dea72692fed1b64b28e739b11b744a880eced65e"
+        }
+      ],
+      "matches": []
     },
     {
       "id": "project.taishan.maker18",

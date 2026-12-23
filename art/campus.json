@@ -1,20 +1,20 @@
 {
   "schema": 1,
   "map": "campus",
-  "version": "8a9e34d0635fc01ae4ab0b35861efe1fa6fa36559011d67ba981fbe739cb20e0",
+  "version": "37dd0fd44d582b6eceda125d309a32982c9ee5189f9efb030fc0718521a20c57",
   "counts": {
-    "model": 85,
+    "model": 86,
     "tree": 5,
     "cover": 6,
     "finish": 11,
     "apron": 8,
     "road": 7,
-    "atlas": 32,
+    "atlas": 33,
     "flight": 49
   },
   "issues": [],
-  "files": 304,
-  "bytes": 317135292,
+  "files": 307,
+  "bytes": 332622934,
   "rows": [
     {
       "kind": "model",
@@ -7324,20 +7324,20 @@
         {
           "path": "public/models/huijinggate.glb.gz",
           "id": "art.d75f9c29f1535f2c80ca4073",
-          "bytes": 1600331,
-          "sha256": "6f8bf756d460ff1bf46b4055d499d8bcb2c97138b86983cf8e8346172dd2f9e0"
+          "bytes": 4276975,
+          "sha256": "c99a335ac3f283a8db1d889b48a03b9c2a1ad21584fa55365cf7e5b94cf4c628"
         },
         {
           "id": "art.72329301e0b568aff60d06f7",
           "path": "content/authoring/districts/taishan-huijinggate.json.gz",
-          "sha256": "53565acc8e79da07026cebfe2fae7870d5d1570fdbef8a9156d603d5a2ee8bb2",
-          "bytes": 30144
+          "sha256": "c4a345a855335ac1d9effb31bdfb151ac9dbc84ff04189a366f9eaf2e5484302",
+          "bytes": 35877
         },
         {
           "path": "public/campus/art/huijinggate.json.gz",
           "id": "art.39c3b79402f7ade151f01261",
-          "bytes": 5182,
-          "sha256": "a9f6db519ad6467515932015b32cd7094b210399b14140891990055c92616089"
+          "bytes": 6074,
+          "sha256": "d5fd06aa4be9ab14b243375b695f1924d85fa9a595be1bd1399c721c47780117"
         }
       ],
       "detail": {
@@ -7354,15 +7354,15 @@
               "TS-011"
             ],
             "collection": "东南校门 · 汇景北门",
-            "source": "taishan-huijinggate.blend + FeiYi-od / scau-four-seasons #27 @ ca5112f + #32 @ e7aca29",
-            "sha256": "4bde29b2074a9a22f2d17226657478007c6e5c07725e11a4f369f44a78b6d167",
+            "source": "FeiYi-od / scau-four-seasons #27 + #32 + #57 @ 4a6a8bb",
+            "sha256": "aa5df4cb9643cc767114d7cf94965ce1af8cdda8a22684d3d336449dbceaefc2",
             "status": "installed",
-            "model": "6f8bf756d460ff1bf46b4055d499d8bcb2c97138b86983cf8e8346172dd2f9e0",
+            "model": "c99a335ac3f283a8db1d889b48a03b9c2a1ad21584fa55365cf7e5b94cf4c628",
             "file": {
               "id": "art.72329301e0b568aff60d06f7",
               "path": "content/authoring/districts/taishan-huijinggate.json.gz",
-              "sha256": "53565acc8e79da07026cebfe2fae7870d5d1570fdbef8a9156d603d5a2ee8bb2",
-              "bytes": 30144
+              "sha256": "c4a345a855335ac1d9effb31bdfb151ac9dbc84ff04189a366f9eaf2e5484302",
+              "bytes": 35877
             }
           }
         ],
@@ -7377,10 +7377,16 @@
               "node": "huijinggate.paint",
               "kind": "globe",
               "copies": 1
+            },
+            {
+              "source": "taishan-huijinggate.p57.E02.BlueLights.glow_lamp",
+              "node": "huijinggate.pr57.solid",
+              "kind": "down",
+              "copies": 1
             }
           ]
         },
-        "triangles": 163233,
+        "triangles": 347044,
         "instances": 9,
         "finishes": [
           "lighting.practical"
@@ -7388,7 +7394,7 @@
         "art": true,
         "loading": "regional",
         "bounds": [
-          947,
+          900,
           645,
           996,
           722
@@ -7481,6 +7487,84 @@
         "inspect": {
           "schema": 1,
           "asset": "tianhe",
+          "layer": "sources"
+        }
+      }
+    },
+    {
+      "kind": "model",
+      "id": "model.tsexpress",
+      "name": "泰山快递服务中心 · 主厅与蓝棚",
+      "hosts": [
+        "district.tsexpress.station"
+      ],
+      "assets": [
+        "tsexpress"
+      ],
+      "uses": [
+        {
+          "id": "district.tsexpress.station",
+          "count": 19,
+          "unit": "instances"
+        }
+      ],
+      "files": [
+        {
+          "path": "public/models/tsexpress.glb.gz",
+          "id": "art.69434e0132d0ec4b1d5c8b77",
+          "bytes": 12608599,
+          "sha256": "61def9d48115ad2a2ea7509005c80de07a98931bc5c9fa38bcc367873b689d86"
+        },
+        {
+          "id": "art.3672006a85147ccae28ff959",
+          "path": "content/authoring/districts/taishan-express.json.gz",
+          "sha256": "04624cdbd8e687cfb8e0c17398b25b56ad1d537fe3c645435f955d3cc6964d85",
+          "bytes": 20147
+        }
+      ],
+      "detail": {
+        "origin": {
+          "pack": "campus.tsexpress",
+          "file": "content/packs/campus.tsexpress.json",
+          "pointer": "/models/tsexpress"
+        },
+        "sourcePages": [
+          {
+            "role": "drawing",
+            "site": "taishan-express",
+            "codes": [],
+            "collection": "泰山 · 校园通快递服务中心",
+            "source": "FeiYi-od / scau-four-seasons #56 @ 6a16f86 + frontage.py",
+            "sha256": "6f94277616ab97695d918469e3dcbd40e0dc0dcfaae109a720017c69c32547e0",
+            "status": "installed",
+            "model": "61def9d48115ad2a2ea7509005c80de07a98931bc5c9fa38bcc367873b689d86",
+            "file": {
+              "id": "art.3672006a85147ccae28ff959",
+              "path": "content/authoring/districts/taishan-express.json.gz",
+              "sha256": "04624cdbd8e687cfb8e0c17398b25b56ad1d537fe3c645435f955d3cc6964d85",
+              "bytes": 20147
+            }
+          }
+        ],
+        "triangles": 877428,
+        "instances": 19,
+        "finishes": [],
+        "art": false,
+        "loading": "regional",
+        "bounds": [
+          1069,
+          640,
+          1137,
+          650
+        ],
+        "position": [
+          1102,
+          0,
+          645
+        ],
+        "inspect": {
+          "schema": 1,
+          "asset": "tsexpress",
           "layer": "sources"
         }
       }
@@ -10296,7 +10380,7 @@
         },
         {
           "id": "huijinggate",
-          "count": 1,
+          "count": 2,
           "unit": "groups"
         }
       ],
@@ -11190,8 +11274,8 @@
         {
           "path": "public/campus/taishan.bin.gz",
           "id": "art.b4d63d575c6c33579171c909",
-          "bytes": 154919,
-          "sha256": "1b685202b3aa698e07d888607021c502c60a2e6f834fba9e0bcdf63303215d1a"
+          "bytes": 207052,
+          "sha256": "f77d801f5ab179dd4493667c17f59b3f15aabbf291f5bfda14bd5848715586b9"
         }
       ]
     },
@@ -11417,6 +11501,23 @@
       ]
     },
     {
+      "id": "atlas.tsexpress",
+      "kind": "atlas",
+      "name": "campus/tsexpress.bin.gz",
+      "detail": {},
+      "hosts": [],
+      "uses": [],
+      "assets": [],
+      "files": [
+        {
+          "path": "public/campus/tsexpress.bin.gz",
+          "id": "art.b1a3abe122dd84bb71810aae",
+          "bytes": 14284,
+          "sha256": "a1086dd3e7e7a3a973fdd4ca1c58a4923717dbafc48adfadf44f90fbf1b7ae40"
+        }
+      ]
+    },
+    {
       "kind": "flight",
       "id": "flight.base",
       "name": "传送全景",
@@ -11427,8 +11528,8 @@
         {
           "path": "public/campus/overflight.bin.gz",
           "id": "art.efa210afdcf9681aac71d2bf",
-          "bytes": 2847033,
-          "sha256": "e0ec878f59aec8dfee7404f8d6216fe4d356ec3dbe92eb9b4d7092f74da95a40"
+          "bytes": 2900012,
+          "sha256": "2bec6d416815207c52e5ba9e235aa059b9469b7096cf098ba84f0e0674960543"
         }
       ],
       "detail": {
@@ -12592,6 +12693,97 @@
     },
     {
       "kind": "flight",
+      "id": "flight.sector-948-536",
+      "name": "创客空间 · 星湖回响音游机 · 附近航拍",
+      "hosts": [
+        "campus.arcade",
+        "district.maker18.door",
+        "district.maker18.lobby",
+        "district.maker18.north",
+        "district.maker18.south",
+        "district.tsexpress.aisle",
+        "district.tsexpress.canopy",
+        "district.tsexpress.counter",
+        "district.tsexpress.hall"
+      ],
+      "assets": [],
+      "files": [
+        {
+          "path": "public/campus/flight/sector-948-536.bin.gz",
+          "id": "art.9bdd594cab01e8252a6b165f",
+          "bytes": 512189,
+          "sha256": "bb73fa60d40d66dfd1ae6d0e24c41da00cab4e8eb9cc22da8e1b41b4cbd91e30"
+        }
+      ],
+      "uses": [
+        {
+          "id": "campus.arcade",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.maker18.door",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.maker18.lobby",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.maker18.north",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.maker18.south",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.tsexpress.aisle",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.tsexpress.canopy",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.tsexpress.counter",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.tsexpress.hall",
+          "count": 1,
+          "unit": "anchor"
+        }
+      ],
+      "detail": {
+        "box": [
+          948,
+          536,
+          1236,
+          788
+        ],
+        "places": [
+          "创客空间 · 星湖回响音游机",
+          "泰山18栋 · 创新创业学院与创客空间 · 创客空间",
+          "泰山18栋 · 创新创业学院与创客空间 · 展厅",
+          "泰山18栋 · 创新创业学院与创客空间 · 北侧石阶",
+          "泰山18栋 · 创新创业学院与创客空间 · 南侧石阶",
+          "泰山快递站 · 自提长廊",
+          "泰山快递站 · 蓝棚寄件区",
+          "泰山快递站 · 大件服务台",
+          "泰山快递服务中心 · 泰山一路"
+        ]
+      }
+    },
+    {
+      "kind": "flight",
       "id": "flight.sector--700--60",
       "name": "图书馆前 · 附近航拍",
       "hosts": [
@@ -12928,76 +13120,6 @@
     },
     {
       "kind": "flight",
-      "id": "flight.sector-852-548",
-      "name": "东南校门 · 汇景北门 · 入校侧 · 附近航拍",
-      "hosts": [
-        "district.huijinggate.entry",
-        "district.huijinggate.inside",
-        "district.huijinggate.square",
-        "district.maker18.door",
-        "district.maker18.north",
-        "district.maker18.south"
-      ],
-      "assets": [],
-      "files": [
-        {
-          "path": "public/campus/flight/sector-852-548.bin.gz",
-          "id": "art.34cab8111b71f21364b30e98",
-          "bytes": 593959,
-          "sha256": "87040d02729845d73b73db2eba82bad724318edb7f851d48cb63e462bb48951a"
-        }
-      ],
-      "uses": [
-        {
-          "id": "district.huijinggate.entry",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "district.huijinggate.inside",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "district.huijinggate.square",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "district.maker18.door",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "district.maker18.north",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "district.maker18.south",
-          "count": 1,
-          "unit": "anchor"
-        }
-      ],
-      "detail": {
-        "box": [
-          852,
-          548,
-          1156,
-          820
-        ],
-        "places": [
-          "东南校门 · 汇景北门 · 入校侧",
-          "东南校门 · 汇景北门 · 校内侧",
-          "东南校门 · 汇景北门 · 东广场",
-          "泰山18栋 · 创新创业学院与创客空间 · 创客空间",
-          "泰山18栋 · 创新创业学院与创客空间 · 北侧石阶",
-          "泰山18栋 · 创新创业学院与创客空间 · 南侧石阶"
-        ]
-      }
-    },
-    {
-      "kind": "flight",
       "id": "flight.sector--404--792",
       "name": "六一运动场东看台 · 附近航拍",
       "hosts": [
@@ -13287,6 +13409,62 @@
           "十四号楼 · 西门",
           "十三号楼 · 前廊",
           "十二号楼 · 南阶"
+        ]
+      }
+    },
+    {
+      "kind": "flight",
+      "id": "flight.sector-820-576",
+      "name": "东南校门 · 汇景北门 · 入校侧 · 附近航拍",
+      "hosts": [
+        "district.huijinggate.entry",
+        "district.huijinggate.inside",
+        "district.huijinggate.parking",
+        "district.huijinggate.square"
+      ],
+      "assets": [],
+      "files": [
+        {
+          "path": "public/campus/flight/sector-820-576.bin.gz",
+          "id": "art.a0b24f900ddc14954839c66a",
+          "bytes": 467360,
+          "sha256": "72dd359b4fdc49325446e216a8574858344ed5f73a4db6317877a2315ef750cb"
+        }
+      ],
+      "uses": [
+        {
+          "id": "district.huijinggate.entry",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.huijinggate.inside",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.huijinggate.parking",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.huijinggate.square",
+          "count": 1,
+          "unit": "anchor"
+        }
+      ],
+      "detail": {
+        "box": [
+          820,
+          576,
+          1080,
+          820
+        ],
+        "places": [
+          "东南校门 · 汇景北门 · 入校侧",
+          "东南校门 · 汇景北门 · 校内侧",
+          "东南校门 · 汇景北门 · 林下停车场",
+          "东南校门 · 汇景北门 · 东广场"
         ]
       }
     },
@@ -13644,48 +13822,6 @@
           "燕山区研究生宿舍 8 栋 · 南街",
           "燕山区研究生宿舍 8 栋 · 咖啡小院",
           "燕山区研究生宿舍 8 栋 · 北侧车棚"
-        ]
-      }
-    },
-    {
-      "kind": "flight",
-      "id": "flight.sector-956-564",
-      "name": "创客空间 · 星湖回响音游机 · 附近航拍",
-      "hosts": [
-        "campus.arcade",
-        "district.maker18.lobby"
-      ],
-      "assets": [],
-      "files": [
-        {
-          "path": "public/campus/flight/sector-956-564.bin.gz",
-          "id": "art.33df093e2ee2a717cb6304d5",
-          "bytes": 329359,
-          "sha256": "269781ec290df64a9b2233470748fd803ca87f2b986bd2a0d4c6dd01f8f42900"
-        }
-      ],
-      "uses": [
-        {
-          "id": "campus.arcade",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "district.maker18.lobby",
-          "count": 1,
-          "unit": "anchor"
-        }
-      ],
-      "detail": {
-        "box": [
-          956,
-          564,
-          1168,
-          772
-        ],
-        "places": [
-          "创客空间 · 星湖回响音游机",
-          "泰山18栋 · 创新创业学院与创客空间 · 展厅"
         ]
       }
     },
