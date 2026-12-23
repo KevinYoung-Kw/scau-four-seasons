@@ -17,7 +17,7 @@ for tag in ('蓝白柜/终端','黄柜/终端','京东/JDL','京东/快递','顺
 assert not [x for x in bpy.utils.blend_paths(absolute=True) if not Path(x).exists()]
 
 # 幕布、树皮的图像嵌在工程内，UV 与网格分开做检查。
-for name in ('蓝篷/编织围布','蓝篷/遮阳布'):
+for name in ('蓝篷/编织围布','蓝篷/遮阳布','蓝篷/热合筋'):
     data=scene.objects[name].data
     assert len(data.uv_layers.active.data)==len(data.loops)
 for name in ('蓝篷/金属孔圈','蓝篷/穿孔绑绳','蓝篷/热合筋','靠梯/人字撑','靠梯/六角帽'):

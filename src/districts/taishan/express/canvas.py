@@ -43,8 +43,15 @@ def roof(x, y0, y1, h0, h1):
 
 
 def _line(name, points, radius, mat, n=7):
+    length = 0.
     for a, b in zip(points, points[1:]):
         rod(name, a, b, radius, mat, n)
+        # 热合筋与压边共用带法线纹理的材料。按实际弧长展开圆杆两圈，
+        # 避免导出到网页后整个杆件都取纹理原点的一个像素。
+        if name == '蓝篷/热合筋':
+            end = length + hypot(*(right-left for left, right in zip(a, b)))
+            UV.setdefault(name, []).extend((s, tau*radius*j/n) for s in (length, end) for j in range(n))
+            length = end
 
 
 def _axis(values, step):
