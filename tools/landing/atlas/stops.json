@@ -430,6 +430,31 @@
       "main": "district.huijinggate.square"
     },
     {
+      "area": "taishan",
+      "name": "泰山快递服务中心",
+      "alias": "泰山快递站 校园通 校圆通 创客空间 泰山一路 顺丰 京东",
+      "description": "从泰山一路走上台阶，穿过蓝白柜间的长廊。沿街越过创客空间的石阶，树旁蓝棚下就是寄件区。",
+      "points": [
+        {
+          "id": "district.tsexpress.hall",
+          "label": "沿街入口"
+        },
+        {
+          "id": "district.tsexpress.aisle",
+          "label": "自提长廊"
+        },
+        {
+          "id": "district.tsexpress.counter",
+          "label": "大件服务台"
+        },
+        {
+          "id": "district.tsexpress.canopy",
+          "label": "蓝棚寄件区"
+        }
+      ],
+      "main": "district.tsexpress.hall"
+    },
+    {
       "area": "qilin_south",
       "name": "启林南 31 栋",
       "alias": "启林南 31 栋 QN-007",
@@ -1184,6 +1209,22 @@
     "huashan.driver": [
       "./explore/c014451edf7090b14103d1fa.webp",
       "./explore/710c2d87abe4a585717d75ac.webp"
+    ],
+    "district.tsexpress.hall": [
+      "./explore/dd8f91363c85fd06488d7333.webp",
+      "./explore/5ff3e8f752bc913cc9bdae95.webp"
+    ],
+    "district.tsexpress.aisle": [
+      "./explore/7a98a8589e300322c579b678.webp",
+      "./explore/b54397ab2ec306fc1d441737.webp"
+    ],
+    "district.tsexpress.counter": [
+      "./explore/185523519947340156925e42.webp",
+      "./explore/ee2e3cd26b19518db1687e0d.webp"
+    ],
+    "district.tsexpress.canopy": [
+      "./explore/2bdef4ea961b4b7cf58dd688.webp",
+      "./explore/2e88fe993522a8e1b6f9917d.webp"
     ]
   },
   "game": "play.html",

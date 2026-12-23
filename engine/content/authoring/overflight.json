@@ -5,7 +5,7 @@
     1600,
     832
   ],
-  "bytes": 2847033,
+  "bytes": 2846916,
   "contact": "ace3d87bafe448da4038c346078cdb255c5dc60791b66d6b9aea1290c7592236",
   "geometry": "e74b7c7ef72a54c369af5f9863853078583037fc7ad347261bf22000b94cd5f2",
   "height": 2480,
@@ -34,6 +34,7 @@
     "campus/southwest.bin.gz": "1b9ab4addc5406e7df6f2ac6efb9f85102431e20e0e4aec2e7ff933a8bb19826",
     "campus/taishan.bin.gz": "1b685202b3aa698e07d888607021c502c60a2e6f834fba9e0bcdf63303215d1a",
     "campus/tianhe.bin.gz": "d4e1ef4168b03b5d95eea693b02a8bed01f85c4f3cd253ff27558bc29d17a84c",
+    "campus/tsexpress.bin.gz": "a1086dd3e7e7a3a973fdd4ca1c58a4923717dbafc48adfadf44f90fbf1b7ae40",
     "campus/zijing.bin.gz": "c926e926bbfe20cdd6bfb523845945691ea80b16ea4cfee78464eacf2d333d9d"
   },
   "models": {
@@ -115,6 +116,7 @@
     "tianjiabing": "3bf51f626ef51138bfaca2fe70a11c0dfc20e30ee930bc8db0ec978f64225df9",
     "ts13": "b30335f303c47ae3f3717d5c2697a7812a7e40128635ce59667038b3c8e3c032",
     "ts13sign": "83f259830af79d23ae8457d4af5e6e1ec2f27080fa582af0484e40466015fe7d",
+    "tsexpress": "61def9d48115ad2a2ea7509005c80de07a98931bc5c9fa38bcc367873b689d86",
     "tsnorth": "0d18968c3c3ab933b029b278772909baf887db88eee09750db2dbbcdf1f56045",
     "twelve": "77c4b5d313d56d0a2b6f0687bcf2de003c6a4220cd10ae9265e79916a431f616",
     "westgate": "a5cd8013d4aea1df780c5a7eff95692f3635ca8c8c93d2520287a447397590d0",
@@ -127,14 +129,14 @@
     "fronts": "e0e5750c441c1a6c4aa389aa29d943df5db9bfc84de3ab4040e55399121cfe12",
     "gate": "cf9b16e00fa51b2cb5b70433f7b16a151c04a75e077b81ff2335d1d846e9fa16",
     "paving": "1c94bee6c6ec3b3a1bd69432ca5873858aad98bcfc9de5c19605186def2912f6",
-    "placements": "f0b8d728dde13b55372e32cb05f9058eae3935c7c0f22f078cb5052ec52d2bd0",
+    "placements": "ba3d6817aae2fb34875becfdc146148309aa995c78179e12bc9ceb50e63e9f6a",
     "plantings": "c9569a83eb2c7c0f53432b6289f222e47a76e1f25513916985563d5f1b0bd727",
     "roads": "d286677ca98f886efd62467c7a924089309476b49a9f357d69cd366c3d718294",
-    "stations": "85ea27d6f4cc5a14b1a91b606d72e8f39e0f4c4518074a9b218465c3fd47925e"
+    "stations": "be92fdcf474b89b826af2397edfff888d2b51115a028977cbf76cdefd6f3dd22"
   },
   "scale": 1.25,
   "schema": 1,
-  "sha256": "e0ec878f59aec8dfee7404f8d6216fe4d356ec3dbe92eb9b4d7092f74da95a40",
+  "sha256": "a7b531cf464feb329e937efd0b3c8f1ed5642dc6fe3dc3aaa86492346f363ca2",
   "source": "d6991615be2ba2b407329827e34f15ae2f6de513",
   "width": 4000
 }
