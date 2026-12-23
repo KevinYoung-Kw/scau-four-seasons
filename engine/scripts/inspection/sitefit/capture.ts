@@ -9,6 +9,8 @@ import {flightInputs} from '../../../src/adapters/artSources'
 import {plantingFor} from '../../../src/adapters/sitePlantings'
 import {openGarageApron} from '../../../src/view/grounds/terrain'
 import {fitPitch} from '../../../src/view/grounds/pitchFit'
+import {trackBed} from '../../../src/view/botany/trackBed'
+import {trackCurb} from '../../../src/view/grounds/curb'
 import {groundBackdrop} from '../../../src/view/groundBackdrop'
 import {alignJoints} from '../../../src/view/joints'
 import {drape,allowance} from '../../../src/view/botany/ground'
@@ -19,6 +21,10 @@ import {join} from 'node:path'
 import assert from 'node:assert/strict'
 const [out,...args]=process.argv.slice(2)
 const [x0,z0,x1,z1,step=.5]=args.map(Number)
+// Local authoring samples also apply the client's final road and athletics
+// adjustments. Preserve the original pre-fit inputs for the campus compiler.
+const author=args.includes('--authoring')
+if(author)assert(!args.includes('--source-road')&&!args.includes('--trial'))
 const w=Math.ceil((x1-x0)/step),h=Math.ceil((z1-z0)/step)
 assert.ok(out&&x1>x0&&z1>z0&&step>=.05&&w*h<3000000)
 const d=compile(loadSources('campus'),'campus'),s=surfaceFor(d)!,atlas=d.atlas!
@@ -35,7 +41,7 @@ for(let j=0,k=0;j<h;j++)for(let i=0;i<w;i++){
   plane[k++]=+(!!info.levels.some(l=>l.id.startsWith('surface.ground.')))
   tile.add(s.cell(x,z))
 }
-mkdirSync(out,{recursive:true})
+mkdirSync(out,{recursive:!author})
 const {x,z,width,height,tile:stride,step:cell}=s.shape
 const trial=args.includes('--trial')
 assert(!trial||overlay,'A trial needs the assembled road projection')
@@ -44,7 +50,7 @@ if(aerial){
   writeFileSync(join(out,'fronts.bin'),aerial.cells)
   writeFileSync(join(out,'plantings.f32'),aerial.trees)
 }
-const meta={projection:trial?undefined:aerial?.signature,trialProjection:trial?aerial?.signature:undefined,treeCount:aerial?.count,frame:{x,z,width,height,stride,cell,cols:s.cols,rows:s.rows},navigation:atlas.navigation?.sha256,geometry:atlas.geometry.sha256,source:atlas.source,contact:atlas.contact.sha256,layers:atlas.layers,
+const meta={authoringWorld:author?d.version:undefined,projection:trial?undefined:aerial?.signature,trialProjection:trial?aerial?.signature:undefined,treeCount:aerial?.count,frame:{x,z,width,height,stride,cell,cols:s.cols,rows:s.rows},navigation:atlas.navigation?.sha256,geometry:atlas.geometry.sha256,source:atlas.source,contact:atlas.contact.sha256,layers:atlas.layers,
   rect:[x0,z0,x1,z1],step,w,h,format:1}
 writeFileSync(join(out,'capture.json'),JSON.stringify(meta,null,2))
 writeFileSync(join(out,'grid.f32'),new Uint8Array(plane.buffer))
@@ -60,6 +66,7 @@ for(const row of rows){
 }
 closeSync(records)
 writeFileSync(join(out,'active.json'),JSON.stringify(blocks))
+const colours=author?openSync(join(out,'corners.bin'),'wx'):undefined
 const target=openSync(join(out,'visible.bin'),'w')
 const catalogue:unknown[]=[],frames:unknown[]=[]
 for(const ref of pages.near((x0+x1)/2,(z0+z1)/2,Math.max(x1-x0,z1-z0)/2)){
@@ -79,21 +86,28 @@ for(const ref of pages.near((x0+x1)/2,(z0+z1)/2,Math.max(x1-x0,z1-z0)/2)){
     let parents:Uint32Array|undefined
     if(band===0){
       overlay?.stitch(key,chunk,part,position)
+      if(author)s.alignRoad?.(position,ox,oy,oz,q)
       const backdrop=groundBackdrop(key,chunk,part,position,ink)
       const covered=pavingUnder(atlas,key,chunk)
       const fit=backdrop??drape(s,position,ink,ox,oy,oz,q,budget,s.layers?.roadbed?.protect(key,chunk,covered)??covered)
       if(!backdrop)budget-=fit.added
-      position.set(fit.position.subarray(0,position.length))
-      if(fit.added){
+      if(author){
+        const final=trackBed(key,chunk,part,fit)
+        position=final.position;ink=final.ink;parents=final.parents
+      }else if(fit.added){
         position=fit.position.slice()
         ink=fit.ink.slice()
         parents=fit.parents
-      }
+      }else position.set(fit.position.subarray(0,position.length))
+    }
+    if(author){
+      const rim=trackCurb(key,chunk,part,position,ink,parents)
+      if(rim){position=rim.position;ink=rim.ink;parents=rim.parents}
     }
     const panels=overlay?.fit(key,chunk,part,position,ink,parents)
     if(panels){position=panels.position;ink=panels.ink;parents=panels.parents}
     const n=position.length/9,index=grove?.indices(key,chunk,size,n-size)
-    const data=Buffer.allocUnsafe(n*44)
+    const data=Buffer.allocUnsafe(n*44),paint=author?Buffer.allocUnsafe(n*12):undefined
     let cursor=0
     for(let j=0;j<(index?index.length/3:n);j++){
       const i=index?index[j*3]/3:j
@@ -104,15 +118,18 @@ for(const ref of pages.near((x0+x1)/2,(z0+z1)/2,Math.max(x1-x0,z1-z0)/2)){
       const source=i<size?i:parents![Math.floor((i-size)/2)]
       data.writeUInt32LE(source,cursor);data.set(ink.subarray(i*12,i*12+4),cursor+4)
       for(let a=0;a<9;a++)data.writeFloatLE(p[a]*q+part[1+a%3],cursor+8+4*a)
+      paint?.set(ink.subarray(i*12,i*12+12),cursor/44*12)
       cursor+=44
     }
     if(!cursor)continue
     catalogue.push([key,chunk,band,fragment,size,cursor/44])
     frames.push([size,ox,oy,oz,q])
-    writeSync(target,data.subarray(0,cursor))
+    if(paint&&colours!==undefined)writeFileSync(colours,paint.subarray(0,cursor/44*12))
+    writeFileSync(target,data.subarray(0,cursor))
   }
 }
 closeSync(target)
+if(colours!==undefined)closeSync(colours)
 writeFileSync(join(out,'visible.json'),JSON.stringify(catalogue))
 writeFileSync(join(out,'fragment-frames.json'),JSON.stringify({geometry:atlas.geometry.sha256,native:!overlay,frames}))
 console.log(w,h,'samples;',rows.length,'physics blocks;',catalogue.length,'scene blocks')

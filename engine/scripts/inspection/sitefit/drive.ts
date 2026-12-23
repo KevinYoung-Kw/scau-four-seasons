@@ -3,6 +3,7 @@
 // from the ordinary fixed-step controls, including turns and braking.
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
+import {roadSupport} from './roadSupport'
 import {compile} from '../../../src/content/compiler'
 import {loadSources} from '../../../src/content/load'
 import {surfaceFor} from '../../../src/content/surface'
@@ -36,9 +37,8 @@ function points(r:Route){
   if(r.end<r.start)rows.reverse()
   if(rows.length<5)throw Error('Too short '+r.name)
   return rows.map(q=>{
-    const [x,,z]=q.p,deck=s.roads?.upper(x,z),base=s.roadHeight(x,z)
-    const live=s.levels(x,z).sort((a,b)=>Math.abs(a.y-base)-Math.abs(b.y-base))[0]
-    return {...q,p:[x,(deck??live?.y??base)+.007,z] as Vec}
+    const [x,,z]=q.p
+    return {...q,p:[x,roadSupport(s,x,z).y+.007,z] as Vec}
   })
 }
 function run(route:Route,id:string){
