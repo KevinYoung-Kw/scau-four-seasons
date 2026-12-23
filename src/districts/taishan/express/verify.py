@@ -22,6 +22,13 @@ for name in ('蓝篷/编织围布','蓝篷/遮阳布'):
     assert len(data.uv_layers.active.data)==len(data.loops)
 for name in ('蓝篷/金属孔圈','蓝篷/穿孔绑绳','蓝篷/热合筋','靠梯/人字撑','靠梯/六角帽'):
     assert name in names
+# 树穴一圈的轴向射线也必须落在侧棚铺面的边界上。居中的通行射线
+# 检查不到向外飞出的长三角形，逐点检查复开的几何。
+slab = scene.objects['侧棚/水泥地'].data.vertices
+for vertex in slab:
+    x, y, z = vertex.co
+    assert 29.733 <= x <= 37.453 and -12.101 <= y <= 6.101 and -.159 <= z <= -.009, tuple(vertex.co)
+assert any(abs(v.co.x-30.5)<.001 and abs(v.co.y+12.1)<.001 for v in slab)
 feet=scene.objects['靠梯/外梁'].data.vertices
 assert abs(min(v.co.z for v in feet)+.010)<.001
 images=['TS-sheet-N.png','TS-sheet-ORM.png']

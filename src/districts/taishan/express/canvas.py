@@ -214,8 +214,13 @@ def pavement(pave):
     for a in angles:
         dx,dy = cos(a),sin(a)
         radius = rand(.286,.353)
-        end = min((x1-cx if dx>0 else x0-cx)/(dx or 1e-16),
-                  (y1-cy if dy>0 else y0-cy)/(dy or 1e-16))
+        # 与一组边平行时只取另一组边的交点。零分量不能代成正数，
+        # 否则沿 +X 的射线会把负向交点放大到 10^15 米。
+        end = min((bound-origin)/delta
+                  for origin, delta, bound in ((cx, dx, x1 if dx>0 else x0),
+                                                (cy, dy, y1 if dy>0 else y0))
+                  if abs(delta)>1e-12)
+        assert radius < end < 20, (a, end)
         for r,z in [(radius,-.158),(radius,-.01),(end,-.01),(end,-.158)]:
             v.append((cx+dx*r,cy+dy*r,z))
         bed.append((cx+dx*radius*1.06,cy+dy*radius*1.06,rand(-.029,-.018)))
