@@ -1,20 +1,20 @@
 {
   "schema": 1,
   "map": "campus",
-  "version": "04b19410bc1ebcfabdef6a781f8573986ef07a72d5bca77e11562e2e66610516",
+  "version": "8a9e34d0635fc01ae4ab0b35861efe1fa6fa36559011d67ba981fbe739cb20e0",
   "counts": {
-    "model": 72,
+    "model": 85,
     "tree": 5,
     "cover": 6,
     "finish": 11,
     "apron": 8,
     "road": 7,
-    "atlas": 31,
-    "flight": 48
+    "atlas": 32,
+    "flight": 49
   },
   "issues": [],
-  "files": 278,
-  "bytes": 303356254,
+  "files": 304,
+  "bytes": 317135292,
   "rows": [
     {
       "kind": "model",
@@ -1984,6 +1984,55 @@
     },
     {
       "kind": "model",
+      "id": "model.hn001",
+      "name": "华南农业大学 · 农业智能系统实验室 HN-001",
+      "hosts": [
+        "hn001.lab"
+      ],
+      "assets": [
+        "hn001"
+      ],
+      "uses": [
+        {
+          "id": "hn001.lab",
+          "count": 14,
+          "unit": "instances"
+        }
+      ],
+      "files": [
+        {
+          "path": "public/models/hn001.glb.gz",
+          "id": "art.11d4f7cbb334cf3a68b906b4",
+          "bytes": 488191,
+          "sha256": "1cd673468fcef3cabb37014ad6c16a5ba388655d9172d5dc5d8f0f381e11909d"
+        }
+      ],
+      "detail": {
+        "origin": {
+          "pack": "campus.hn001",
+          "file": "content/packs/campus.hn001.json",
+          "pointer": "/models/hn001"
+        },
+        "sourcePages": [],
+        "triangles": 34228,
+        "instances": 14,
+        "finishes": [],
+        "art": false,
+        "loading": "base",
+        "position": [
+          87,
+          0.1,
+          468
+        ],
+        "inspect": {
+          "schema": 1,
+          "asset": "hn001",
+          "layer": "sources"
+        }
+      }
+    },
+    {
+      "kind": "model",
       "id": "model.hs17",
       "name": "华山 12、13 栋学生宿舍",
       "hosts": [
@@ -2532,7 +2581,7 @@
       "uses": [
         {
           "id": "district.hsroads.lane",
-          "count": 9,
+          "count": 10,
           "unit": "instances"
         }
       ],
@@ -2540,14 +2589,14 @@
         {
           "path": "public/models/hslane.glb.gz",
           "id": "art.8c621732819b74ac323c6d5c",
-          "bytes": 1284698,
-          "sha256": "a141d93c87bae8114022936ef8b1aa507718b1f1e700e6c929446992fc937c6d"
+          "bytes": 1310603,
+          "sha256": "133b7e130aa8a930f1f05f48de63e3d9b6d788ee2c0af05b81986992e1953e8e"
         },
         {
           "id": "art.10cd29462a8188d73ed575bd",
           "path": "content/authoring/huashan/huashan-lane.json.gz",
-          "sha256": "adbf1a3d664daa8e8edb94ea36db1171675431c7af802027f718e5d49194cc84",
-          "bytes": 1004
+          "sha256": "3bef597d5802caa3649d144036e7956eb5b481801b74da765b236592dd3ac7bb",
+          "bytes": 1119
         }
       ],
       "detail": {
@@ -2566,26 +2615,26 @@
               "HS-007"
             ],
             "collection": "华山 3、6、7 栋",
-            "source": "Qiongkura · scau-four-seasons / ec95852 + 9825629",
-            "sha256": "eaa12ab22d92ea74579fddf43b5aff7ce6166bbd4e62bbce6c73a1dbf59ce3dc",
+            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
+            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
             "status": "installed",
-            "model": "a141d93c87bae8114022936ef8b1aa507718b1f1e700e6c929446992fc937c6d",
+            "model": "133b7e130aa8a930f1f05f48de63e3d9b6d788ee2c0af05b81986992e1953e8e",
             "file": {
               "id": "art.10cd29462a8188d73ed575bd",
               "path": "content/authoring/huashan/huashan-lane.json.gz",
-              "sha256": "adbf1a3d664daa8e8edb94ea36db1171675431c7af802027f718e5d49194cc84",
-              "bytes": 1004
+              "sha256": "3bef597d5802caa3649d144036e7956eb5b481801b74da765b236592dd3ac7bb",
+              "bytes": 1119
             }
           }
         ],
         "surfaceFaces": {
-          "沥青路面": 7885,
+          "沥青路面": 6214,
           "植被边坡": 896
         },
         "definition": "src/adapters/commonsDecks.json",
         "recipe": "scripts/inspection/sitefit/commons.py",
-        "triangles": 114497,
-        "instances": 9,
+        "triangles": 117751,
+        "instances": 10,
         "finishes": [
           "floor.authored"
         ],
@@ -2622,7 +2671,7 @@
       "uses": [
         {
           "id": "district.hsroads.courts",
-          "count": 10,
+          "count": 9,
           "unit": "instances"
         }
       ],
@@ -2630,14 +2679,14 @@
         {
           "path": "public/models/hscourts.glb.gz",
           "id": "art.5f79128c7aae21dc786cb93f",
-          "bytes": 1172856,
-          "sha256": "a241b6f370146f49fced4a81c762206c5520ebb52a580bd803c70794d2af284d"
+          "bytes": 617428,
+          "sha256": "d33db4aee9464ade8ef43582d9e8438d1b460aa35e1c5216dd387ce96e98646c"
         },
         {
           "id": "art.45a3361022a75f2c0694e0d1",
           "path": "content/authoring/huashan/huashan-courts.json.gz",
-          "sha256": "f4721de0f2581ac42577ead7da07a71e171e35704216c37c692d8b0dbd2d5017",
-          "bytes": 1135
+          "sha256": "efcb98cf60d918bb9ddf1b71f7bd55bcea5edf085665482795eacff6c897387b",
+          "bytes": 1113
         }
       ],
       "detail": {
@@ -2652,34 +2701,34 @@
             "site": "huashan-courts",
             "codes": [],
             "collection": "华山 8 至 11 栋",
-            "source": "Qiongkura · scau-four-seasons / ec95852 + 9825629",
-            "sha256": "eaa12ab22d92ea74579fddf43b5aff7ce6166bbd4e62bbce6c73a1dbf59ce3dc",
+            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
+            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
             "status": "installed",
-            "model": "a241b6f370146f49fced4a81c762206c5520ebb52a580bd803c70794d2af284d",
+            "model": "d33db4aee9464ade8ef43582d9e8438d1b460aa35e1c5216dd387ce96e98646c",
             "file": {
               "id": "art.45a3361022a75f2c0694e0d1",
               "path": "content/authoring/huashan/huashan-courts.json.gz",
-              "sha256": "f4721de0f2581ac42577ead7da07a71e171e35704216c37c692d8b0dbd2d5017",
-              "bytes": 1135
+              "sha256": "efcb98cf60d918bb9ddf1b71f7bd55bcea5edf085665482795eacff6c897387b",
+              "bytes": 1113
             }
           }
         ],
         "surfaceFaces": {
-          "沥青路面": 6880,
-          "矿物铺装": 3884,
+          "沥青路面": 1128,
+          "矿物铺装": 3879,
           "原铺面细纹": 38
         },
         "definition": "src/adapters/commonsDecks.json",
         "recipe": "scripts/inspection/sitefit/commons.py",
-        "triangles": 114208,
-        "instances": 10,
+        "triangles": 61470,
+        "instances": 9,
         "finishes": [
           "floor.authored"
         ],
         "art": false,
         "loading": "regional",
         "bounds": [
-          -1060,
+          -1057,
           -414,
           -913,
           -239
@@ -2709,7 +2758,7 @@
       "uses": [
         {
           "id": "district.hsroads.yard",
-          "count": 11,
+          "count": 16,
           "unit": "instances"
         }
       ],
@@ -2717,14 +2766,14 @@
         {
           "path": "public/models/hsyard.glb.gz",
           "id": "art.8ca906bec553e35a16e21fca",
-          "bytes": 1148682,
-          "sha256": "36cf4f284a40ba1e1961d08e4340b9e093eac44fcd27a6846d0db36b2fec690e"
+          "bytes": 1098180,
+          "sha256": "607c9aa6a12c4ef8acd3cdc87320746c063856ef48093b9264ec0cd798044efb"
         },
         {
           "id": "art.f70e08f7bb7ef4dcd4f38440",
           "path": "content/authoring/huashan/huashan-yard.json.gz",
-          "sha256": "1b9694c00364725c60887c521d25ce1022788fbdfe9dd41fed4610c0feb0022f",
-          "bytes": 1328
+          "sha256": "433709c510bb36e494a78b1b07370516bfbd78965353be9fb96fb78423d5040b",
+          "bytes": 1672
         }
       ],
       "detail": {
@@ -2739,27 +2788,27 @@
             "site": "huashan-yard",
             "codes": [],
             "collection": "华山 14 至 16 栋",
-            "source": "Qiongkura · scau-four-seasons / ec95852 + 9825629",
-            "sha256": "eaa12ab22d92ea74579fddf43b5aff7ce6166bbd4e62bbce6c73a1dbf59ce3dc",
+            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
+            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
             "status": "installed",
-            "model": "36cf4f284a40ba1e1961d08e4340b9e093eac44fcd27a6846d0db36b2fec690e",
+            "model": "607c9aa6a12c4ef8acd3cdc87320746c063856ef48093b9264ec0cd798044efb",
             "file": {
               "id": "art.f70e08f7bb7ef4dcd4f38440",
               "path": "content/authoring/huashan/huashan-yard.json.gz",
-              "sha256": "1b9694c00364725c60887c521d25ce1022788fbdfe9dd41fed4610c0feb0022f",
-              "bytes": 1328
+              "sha256": "433709c510bb36e494a78b1b07370516bfbd78965353be9fb96fb78423d5040b",
+              "bytes": 1672
             }
           }
         ],
         "surfaceFaces": {
-          "沥青路面": 9043,
-          "植被边坡": 9604,
-          "矿物铺装": 259
+          "沥青路面": 3842,
+          "植被边坡": 8092,
+          "矿物铺装": 245
         },
         "definition": "src/adapters/commonsDecks.json",
         "recipe": "scripts/inspection/sitefit/commons.py",
-        "triangles": 105615,
-        "instances": 11,
+        "triangles": 98289,
+        "instances": 16,
         "finishes": [
           "floor.authored"
         ],
@@ -4194,6 +4243,864 @@
         "inspect": {
           "schema": 1,
           "asset": "hslinks",
+          "layer": "sources"
+        }
+      }
+    },
+    {
+      "kind": "model",
+      "id": "model.hsparcel",
+      "name": "9 栋 · 快递站与站前广场",
+      "hosts": [
+        "district.hsroads.parcel"
+      ],
+      "assets": [
+        "hsparcel"
+      ],
+      "uses": [
+        {
+          "id": "district.hsroads.parcel",
+          "count": 15,
+          "unit": "instances"
+        }
+      ],
+      "files": [
+        {
+          "path": "public/models/hsparcel.glb.gz",
+          "id": "art.7318401b756a108e4db067cf",
+          "bytes": 725618,
+          "sha256": "fb0d6f8c2632eb09fdb54a11e5b69e85ae99f46a2d98d8e5aa2ecf21995453a2"
+        },
+        {
+          "id": "art.fcedd79425a463354703c848",
+          "path": "content/authoring/huashan/huashan-parcel.json.gz",
+          "sha256": "3de9637f8130a76477c3321bae8bbfe914178323313f72705c7b77ebf2acc8cf",
+          "bytes": 990
+        }
+      ],
+      "detail": {
+        "origin": {
+          "pack": "campus.hsroads",
+          "file": "content/packs/campus.hsroads.json",
+          "pointer": "/models/hsparcel"
+        },
+        "sourcePages": [
+          {
+            "role": "drawing",
+            "site": "huashan-parcel",
+            "codes": [],
+            "collection": "9 栋 · 快递站与站前广场",
+            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
+            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "status": "installed",
+            "model": "fb0d6f8c2632eb09fdb54a11e5b69e85ae99f46a2d98d8e5aa2ecf21995453a2",
+            "file": {
+              "id": "art.fcedd79425a463354703c848",
+              "path": "content/authoring/huashan/huashan-parcel.json.gz",
+              "sha256": "3de9637f8130a76477c3321bae8bbfe914178323313f72705c7b77ebf2acc8cf",
+              "bytes": 990
+            }
+          }
+        ],
+        "triangles": 56171,
+        "instances": 15,
+        "finishes": [],
+        "art": false,
+        "loading": "regional",
+        "bounds": [
+          -1077,
+          -375,
+          -938,
+          -239
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "inspect": {
+          "schema": 1,
+          "asset": "hsparcel",
+          "layer": "sources"
+        }
+      }
+    },
+    {
+      "kind": "model",
+      "id": "model.hscourtyard",
+      "name": "华山下院 · 车棚和楼梯",
+      "hosts": [
+        "district.hsroads.courtyard"
+      ],
+      "assets": [
+        "hscourtyard"
+      ],
+      "uses": [
+        {
+          "id": "district.hsroads.courtyard",
+          "count": 5,
+          "unit": "instances"
+        }
+      ],
+      "files": [
+        {
+          "path": "public/models/hscourtyard.glb.gz",
+          "id": "art.612608c5d6ec4e94e7d035d8",
+          "bytes": 347949,
+          "sha256": "2d47d18d186ccf2d535b3a45e860fbf8347bfd69887ac893cf85a023f7e28e60"
+        },
+        {
+          "id": "art.e7cbbf20ac0ef152322d77ff",
+          "path": "content/authoring/huashan/huashan-courtyard.json.gz",
+          "sha256": "a0954e6debf5a4ce326a877928d343efc755920b86013d84b5d9043812eb0937",
+          "bytes": 749
+        }
+      ],
+      "detail": {
+        "origin": {
+          "pack": "campus.hsroads",
+          "file": "content/packs/campus.hsroads.json",
+          "pointer": "/models/hscourtyard"
+        },
+        "sourcePages": [
+          {
+            "role": "drawing",
+            "site": "huashan-courtyard",
+            "codes": [],
+            "collection": "华山下院 · 车棚和楼梯",
+            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
+            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "status": "installed",
+            "model": "2d47d18d186ccf2d535b3a45e860fbf8347bfd69887ac893cf85a023f7e28e60",
+            "file": {
+              "id": "art.e7cbbf20ac0ef152322d77ff",
+              "path": "content/authoring/huashan/huashan-courtyard.json.gz",
+              "sha256": "a0954e6debf5a4ce326a877928d343efc755920b86013d84b5d9043812eb0937",
+              "bytes": 749
+            }
+          }
+        ],
+        "triangles": 29994,
+        "instances": 5,
+        "finishes": [],
+        "art": false,
+        "loading": "regional",
+        "bounds": [
+          -1085,
+          -378,
+          -999,
+          -279
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "inspect": {
+          "schema": 1,
+          "asset": "hscourtyard",
+          "layer": "sources"
+        }
+      }
+    },
+    {
+      "kind": "model",
+      "id": "model.hshall",
+      "name": "9 栋 · 快递站内装",
+      "hosts": [
+        "district.hsroads.hall"
+      ],
+      "assets": [
+        "hshall"
+      ],
+      "uses": [
+        {
+          "id": "district.hsroads.hall",
+          "count": 7,
+          "unit": "instances"
+        }
+      ],
+      "files": [
+        {
+          "path": "public/models/hshall.glb.gz",
+          "id": "art.4a03d47bc657ac529198b35e",
+          "bytes": 821360,
+          "sha256": "63f47d982d092974610d88af8c71d7cbb73c4bb5241aebccb2089b227531acff"
+        },
+        {
+          "id": "art.0875af620d613863265bc2df",
+          "path": "content/authoring/huashan/huashan-hall.json.gz",
+          "sha256": "fa204aa99c49e61cf32ba786b85c5dd34730c78f02d3000d2f7fdf8e0bb0e838",
+          "bytes": 706
+        }
+      ],
+      "detail": {
+        "origin": {
+          "pack": "campus.hsroads",
+          "file": "content/packs/campus.hsroads.json",
+          "pointer": "/models/hshall"
+        },
+        "sourcePages": [
+          {
+            "role": "drawing",
+            "site": "huashan-hall",
+            "codes": [],
+            "collection": "9 栋 · 快递站内装",
+            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
+            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "status": "installed",
+            "model": "63f47d982d092974610d88af8c71d7cbb73c4bb5241aebccb2089b227531acff",
+            "file": {
+              "id": "art.0875af620d613863265bc2df",
+              "path": "content/authoring/huashan/huashan-hall.json.gz",
+              "sha256": "fa204aa99c49e61cf32ba786b85c5dd34730c78f02d3000d2f7fdf8e0bb0e838",
+              "bytes": 706
+            }
+          }
+        ],
+        "triangles": 70264,
+        "instances": 7,
+        "finishes": [],
+        "art": false,
+        "loading": "regional",
+        "bounds": [
+          -1018,
+          -283,
+          -966,
+          -273
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "inspect": {
+          "schema": 1,
+          "asset": "hshall",
+          "layer": "sources"
+        }
+      }
+    },
+    {
+      "kind": "model",
+      "id": "model.hscanopy",
+      "name": "华山下院 · 停放区",
+      "hosts": [
+        "district.hsroads.canopy"
+      ],
+      "assets": [
+        "hscanopy"
+      ],
+      "uses": [
+        {
+          "id": "district.hsroads.canopy",
+          "count": 8,
+          "unit": "instances"
+        }
+      ],
+      "files": [
+        {
+          "path": "public/models/hscanopy.glb.gz",
+          "id": "art.89f83f1d06b6011ee7b6d4be",
+          "bytes": 1306024,
+          "sha256": "2c51103483e5fd4b64839c996f0ca869b0441224d38abce99114b830e56321df"
+        },
+        {
+          "id": "art.35ba2c3a1db0d2015251ec80",
+          "path": "content/authoring/huashan/huashan-canopy.json.gz",
+          "sha256": "67d637b530e96b17b2c032a59262d42ff3577a2de0e1416595ead491e84a9579",
+          "bytes": 642
+        }
+      ],
+      "detail": {
+        "origin": {
+          "pack": "campus.hsroads",
+          "file": "content/packs/campus.hsroads.json",
+          "pointer": "/models/hscanopy"
+        },
+        "sourcePages": [
+          {
+            "role": "drawing",
+            "site": "huashan-canopy",
+            "codes": [],
+            "collection": "华山下院 · 停放区",
+            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
+            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "status": "installed",
+            "model": "2c51103483e5fd4b64839c996f0ca869b0441224d38abce99114b830e56321df",
+            "file": {
+              "id": "art.35ba2c3a1db0d2015251ec80",
+              "path": "content/authoring/huashan/huashan-canopy.json.gz",
+              "sha256": "67d637b530e96b17b2c032a59262d42ff3577a2de0e1416595ead491e84a9579",
+              "bytes": 642
+            }
+          }
+        ],
+        "triangles": 110388,
+        "instances": 8,
+        "finishes": [],
+        "art": false,
+        "loading": "regional",
+        "bounds": [
+          -1073,
+          -369,
+          -982,
+          -284
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "inspect": {
+          "schema": 1,
+          "asset": "hscanopy",
+          "layer": "sources"
+        }
+      }
+    },
+    {
+      "kind": "model",
+      "id": "model.hscourier",
+      "name": "9 栋 · 取件廊与装卸区",
+      "hosts": [
+        "district.hsroads.courier"
+      ],
+      "assets": [
+        "hscourier"
+      ],
+      "uses": [
+        {
+          "id": "district.hsroads.courier",
+          "count": 14,
+          "unit": "instances"
+        }
+      ],
+      "files": [
+        {
+          "path": "public/models/hscourier.glb.gz",
+          "id": "art.617750b3837138d1ca09b7fd",
+          "bytes": 763151,
+          "sha256": "29d23ad2d2f0ee1250ba0e6d1c14a5ccca47d90f1e16027166a50b7487308b6f"
+        },
+        {
+          "id": "art.f3cd0d31a5981c475f6beb45",
+          "path": "content/authoring/huashan/huashan-courier.json.gz",
+          "sha256": "c554825222cdfa491108c191b0f864765663332f70da3bc597a07ed4fb7a7a6a",
+          "bytes": 868
+        }
+      ],
+      "detail": {
+        "origin": {
+          "pack": "campus.hsroads",
+          "file": "content/packs/campus.hsroads.json",
+          "pointer": "/models/hscourier"
+        },
+        "sourcePages": [
+          {
+            "role": "drawing",
+            "site": "huashan-courier",
+            "codes": [],
+            "collection": "9 栋 · 取件廊与装卸区",
+            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
+            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "status": "installed",
+            "model": "29d23ad2d2f0ee1250ba0e6d1c14a5ccca47d90f1e16027166a50b7487308b6f",
+            "file": {
+              "id": "art.f3cd0d31a5981c475f6beb45",
+              "path": "content/authoring/huashan/huashan-courier.json.gz",
+              "sha256": "c554825222cdfa491108c191b0f864765663332f70da3bc597a07ed4fb7a7a6a",
+              "bytes": 868
+            }
+          }
+        ],
+        "triangles": 65800,
+        "instances": 14,
+        "finishes": [],
+        "art": false,
+        "loading": "regional",
+        "bounds": [
+          -1072,
+          -369,
+          -934,
+          -253
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "inspect": {
+          "schema": 1,
+          "asset": "hscourier",
+          "layer": "sources"
+        }
+      }
+    },
+    {
+      "kind": "model",
+      "id": "model.hsapron",
+      "name": "华山下院 · 门廊与沿湖路",
+      "hosts": [
+        "district.hsroads.apron"
+      ],
+      "assets": [
+        "hsapron"
+      ],
+      "uses": [
+        {
+          "id": "district.hsroads.apron",
+          "count": 2,
+          "unit": "instances"
+        }
+      ],
+      "files": [
+        {
+          "path": "public/models/hsapron.glb.gz",
+          "id": "art.3091df55b03c93c2cff269db",
+          "bytes": 334962,
+          "sha256": "3ed757e7b554ca491a8b2371384002d02a27ec65ef6e33e6f73d1f455013c3f0"
+        },
+        {
+          "id": "art.bd815c7fbd5d7e209ea9a2c2",
+          "path": "content/authoring/huashan/huashan-apron.json.gz",
+          "sha256": "c096aff2bea3416f6e75d439befd4b4fde8cd46a43e701ba308d1abdab8deb99",
+          "bytes": 526
+        }
+      ],
+      "detail": {
+        "origin": {
+          "pack": "campus.hsroads",
+          "file": "content/packs/campus.hsroads.json",
+          "pointer": "/models/hsapron"
+        },
+        "sourcePages": [
+          {
+            "role": "drawing",
+            "site": "huashan-apron",
+            "codes": [],
+            "collection": "华山下院 · 门廊与沿湖路",
+            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
+            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "status": "installed",
+            "model": "3ed757e7b554ca491a8b2371384002d02a27ec65ef6e33e6f73d1f455013c3f0",
+            "file": {
+              "id": "art.bd815c7fbd5d7e209ea9a2c2",
+              "path": "content/authoring/huashan/huashan-apron.json.gz",
+              "sha256": "c096aff2bea3416f6e75d439befd4b4fde8cd46a43e701ba308d1abdab8deb99",
+              "bytes": 526
+            }
+          }
+        ],
+        "triangles": 28580,
+        "instances": 2,
+        "finishes": [],
+        "art": false,
+        "loading": "regional",
+        "bounds": [
+          -1086,
+          -441,
+          -945,
+          -287
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "inspect": {
+          "schema": 1,
+          "asset": "hsapron",
+          "layer": "sources"
+        }
+      }
+    },
+    {
+      "kind": "model",
+      "id": "model.hsgallery",
+      "name": "8、9 栋 · 楼层与门窗",
+      "hosts": [
+        "district.hsroads.gallery"
+      ],
+      "assets": [
+        "hsgallery"
+      ],
+      "uses": [
+        {
+          "id": "district.hsroads.gallery",
+          "count": 5,
+          "unit": "instances"
+        }
+      ],
+      "files": [
+        {
+          "path": "public/models/hsgallery.glb.gz",
+          "id": "art.642e5c1b811ab32a99053fd4",
+          "bytes": 922554,
+          "sha256": "641502f9ae962d032fa3a33f9ffe4326759da01b49464b6a7639f6e27ed5fc3b"
+        },
+        {
+          "id": "art.00c424c7cba460f1b3bd2b70",
+          "path": "content/authoring/huashan/huashan-gallery.json.gz",
+          "sha256": "b8dcca754c53c583f915b031b6903f1485326219f2b57e9d7f4c8f23ab3775d4",
+          "bytes": 585
+        }
+      ],
+      "detail": {
+        "origin": {
+          "pack": "campus.hsroads",
+          "file": "content/packs/campus.hsroads.json",
+          "pointer": "/models/hsgallery"
+        },
+        "sourcePages": [
+          {
+            "role": "drawing",
+            "site": "huashan-gallery",
+            "codes": [],
+            "collection": "8、9 栋 · 楼层与门窗",
+            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
+            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "status": "installed",
+            "model": "641502f9ae962d032fa3a33f9ffe4326759da01b49464b6a7639f6e27ed5fc3b",
+            "file": {
+              "id": "art.00c424c7cba460f1b3bd2b70",
+              "path": "content/authoring/huashan/huashan-gallery.json.gz",
+              "sha256": "b8dcca754c53c583f915b031b6903f1485326219f2b57e9d7f4c8f23ab3775d4",
+              "bytes": 585
+            }
+          }
+        ],
+        "triangles": 103188,
+        "instances": 5,
+        "finishes": [],
+        "art": false,
+        "loading": "regional",
+        "bounds": [
+          -1033,
+          -285,
+          -933,
+          -239
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "inspect": {
+          "schema": 1,
+          "asset": "hsgallery",
+          "layer": "sources"
+        }
+      }
+    },
+    {
+      "kind": "model",
+      "id": "model.hsterrace",
+      "name": "10、11 栋 · 楼层与门窗",
+      "hosts": [
+        "district.hsroads.terrace"
+      ],
+      "assets": [
+        "hsterrace"
+      ],
+      "uses": [
+        {
+          "id": "district.hsroads.terrace",
+          "count": 3,
+          "unit": "instances"
+        }
+      ],
+      "files": [
+        {
+          "path": "public/models/hsterrace.glb.gz",
+          "id": "art.0739cac456fe2bb5f4292db5",
+          "bytes": 622028,
+          "sha256": "c8a6824f381b51dbdde042acb1e5a04b50c067d5049c9a7f5040a94c5d19de3c"
+        },
+        {
+          "id": "art.ac6b048c50be9a502b81b511",
+          "path": "content/authoring/huashan/huashan-terrace.json.gz",
+          "sha256": "5cd30d16407af2e5d3fcbe8b363a6479d40cfd5c7528f3d827d89db3b137ed3a",
+          "bytes": 552
+        }
+      ],
+      "detail": {
+        "origin": {
+          "pack": "campus.hsroads",
+          "file": "content/packs/campus.hsroads.json",
+          "pointer": "/models/hsterrace"
+        },
+        "sourcePages": [
+          {
+            "role": "drawing",
+            "site": "huashan-terrace",
+            "codes": [],
+            "collection": "10、11 栋 · 楼层与门窗",
+            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
+            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "status": "installed",
+            "model": "c8a6824f381b51dbdde042acb1e5a04b50c067d5049c9a7f5040a94c5d19de3c",
+            "file": {
+              "id": "art.ac6b048c50be9a502b81b511",
+              "path": "content/authoring/huashan/huashan-terrace.json.gz",
+              "sha256": "5cd30d16407af2e5d3fcbe8b363a6479d40cfd5c7528f3d827d89db3b137ed3a",
+              "bytes": 552
+            }
+          }
+        ],
+        "triangles": 56958,
+        "instances": 3,
+        "finishes": [],
+        "art": false,
+        "loading": "regional",
+        "bounds": [
+          -1050,
+          -342,
+          -988,
+          -299
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "inspect": {
+          "schema": 1,
+          "asset": "hsterrace",
+          "layer": "sources"
+        }
+      }
+    },
+    {
+      "kind": "model",
+      "id": "model.hsreturns",
+      "name": "下院 · 外廊与墙面",
+      "hosts": [
+        "district.hsroads.returns"
+      ],
+      "assets": [
+        "hsreturns"
+      ],
+      "uses": [
+        {
+          "id": "district.hsroads.returns",
+          "count": 9,
+          "unit": "instances"
+        }
+      ],
+      "files": [
+        {
+          "path": "public/models/hsreturns.glb.gz",
+          "id": "art.207b2f89a0c7c828b54f79ee",
+          "bytes": 465711,
+          "sha256": "3ad5189371af18adf8d3730a2b7f92cce00a85ea95c4a387aa0d39742559b0dd"
+        },
+        {
+          "id": "art.8342f4055db7530f81b92d56",
+          "path": "content/authoring/huashan/huashan-returns.json.gz",
+          "sha256": "747d341b7a8b7730467d7c55ff0d1c6c882d8d210ef42f60d5b2435ef77b5e31",
+          "bytes": 1158
+        }
+      ],
+      "detail": {
+        "origin": {
+          "pack": "campus.hsroads",
+          "file": "content/packs/campus.hsroads.json",
+          "pointer": "/models/hsreturns"
+        },
+        "sourcePages": [
+          {
+            "role": "drawing",
+            "site": "huashan-returns",
+            "codes": [],
+            "collection": "下院 · 外廊与墙面",
+            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
+            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "status": "installed",
+            "model": "3ad5189371af18adf8d3730a2b7f92cce00a85ea95c4a387aa0d39742559b0dd",
+            "file": {
+              "id": "art.8342f4055db7530f81b92d56",
+              "path": "content/authoring/huashan/huashan-returns.json.gz",
+              "sha256": "747d341b7a8b7730467d7c55ff0d1c6c882d8d210ef42f60d5b2435ef77b5e31",
+              "bytes": 1158
+            }
+          }
+        ],
+        "triangles": 15156,
+        "instances": 9,
+        "finishes": [],
+        "art": false,
+        "loading": "regional",
+        "bounds": [
+          -1121,
+          -431,
+          -933,
+          -240
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "inspect": {
+          "schema": 1,
+          "asset": "hsreturns",
+          "layer": "sources"
+        }
+      }
+    },
+    {
+      "kind": "model",
+      "id": "model.hsmosaic",
+      "name": "下院 · 站前铺地和车棚地砖",
+      "hosts": [
+        "district.hsroads.mosaic"
+      ],
+      "assets": [
+        "hsmosaic"
+      ],
+      "uses": [
+        {
+          "id": "district.hsroads.mosaic",
+          "count": 4,
+          "unit": "instances"
+        }
+      ],
+      "files": [
+        {
+          "path": "public/models/hsmosaic.glb.gz",
+          "id": "art.22c9d2f0bbce97580bb55879",
+          "bytes": 486128,
+          "sha256": "aa889692073813ee50e11fddeb90ba303e5f9a6809ce294bb4615a791a084535"
+        },
+        {
+          "id": "art.0c994de79a7aa930f78a88a6",
+          "path": "content/authoring/huashan/huashan-mosaic.json.gz",
+          "sha256": "9c15ea639a91176e0a28a9091f8259fd9ccb2a8967afb24fcdf906c64f2336d1",
+          "bytes": 782
+        }
+      ],
+      "detail": {
+        "origin": {
+          "pack": "campus.hsroads",
+          "file": "content/packs/campus.hsroads.json",
+          "pointer": "/models/hsmosaic"
+        },
+        "sourcePages": [
+          {
+            "role": "drawing",
+            "site": "huashan-mosaic",
+            "codes": [],
+            "collection": "下院 · 站前铺地和车棚地砖",
+            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
+            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "status": "installed",
+            "model": "aa889692073813ee50e11fddeb90ba303e5f9a6809ce294bb4615a791a084535",
+            "file": {
+              "id": "art.0c994de79a7aa930f78a88a6",
+              "path": "content/authoring/huashan/huashan-mosaic.json.gz",
+              "sha256": "9c15ea639a91176e0a28a9091f8259fd9ccb2a8967afb24fcdf906c64f2336d1",
+              "bytes": 782
+            }
+          }
+        ],
+        "triangles": 9685,
+        "instances": 4,
+        "finishes": [],
+        "art": false,
+        "loading": "regional",
+        "bounds": [
+          -1088,
+          -441,
+          -945,
+          -279
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "inspect": {
+          "schema": 1,
+          "asset": "hsmosaic",
+          "layer": "sources"
+        }
+      }
+    },
+    {
+      "kind": "model",
+      "id": "model.hsquay",
+      "name": "下院 · 草地和路面",
+      "hosts": [
+        "district.hsroads.quay"
+      ],
+      "assets": [
+        "hsquay"
+      ],
+      "uses": [
+        {
+          "id": "district.hsroads.quay",
+          "count": 2,
+          "unit": "instances"
+        }
+      ],
+      "files": [
+        {
+          "path": "public/models/hsquay.glb.gz",
+          "id": "art.d84f4175377c830f83058b8e",
+          "bytes": 150873,
+          "sha256": "b506a5b3ad14c015b7ab5a9800ab28c1007c1f071e4df7db60bc9d82c5e1b861"
+        },
+        {
+          "id": "art.f401a8c766c48db8ab8e8103",
+          "path": "content/authoring/huashan/huashan-quay.json.gz",
+          "sha256": "7734f5dce643997c2079e82b860fc6874dfc2527349cfb230ebb6465588e89d5",
+          "bytes": 623
+        }
+      ],
+      "detail": {
+        "origin": {
+          "pack": "campus.hsroads",
+          "file": "content/packs/campus.hsroads.json",
+          "pointer": "/models/hsquay"
+        },
+        "sourcePages": [
+          {
+            "role": "drawing",
+            "site": "huashan-quay",
+            "codes": [],
+            "collection": "下院 · 草地和路面",
+            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
+            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "status": "installed",
+            "model": "b506a5b3ad14c015b7ab5a9800ab28c1007c1f071e4df7db60bc9d82c5e1b861",
+            "file": {
+              "id": "art.f401a8c766c48db8ab8e8103",
+              "path": "content/authoring/huashan/huashan-quay.json.gz",
+              "sha256": "7734f5dce643997c2079e82b860fc6874dfc2527349cfb230ebb6465588e89d5",
+              "bytes": 623
+            }
+          }
+        ],
+        "triangles": 7369,
+        "instances": 2,
+        "finishes": [],
+        "art": false,
+        "loading": "regional",
+        "bounds": [
+          -1043,
+          -311,
+          -964,
+          -287
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "inspect": {
+          "schema": 1,
+          "asset": "hsquay",
           "layer": "sources"
         }
       }
@@ -6580,6 +7487,61 @@
     },
     {
       "kind": "model",
+      "id": "model.zijingspan",
+      "name": "紫荆桥 · 藤廊、步道与西接路",
+      "hosts": [
+        "district.zijing.span"
+      ],
+      "assets": [
+        "zijingspan"
+      ],
+      "uses": [
+        {
+          "id": "district.zijing.span",
+          "count": 24,
+          "unit": "instances"
+        }
+      ],
+      "files": [
+        {
+          "path": "public/models/zijingspan.glb.gz",
+          "id": "art.e412faa7aa480277d938efa9",
+          "bytes": 5978836,
+          "sha256": "9d13e72d1e78883482de6ad5eb2b3ac508a12a295632de11a90342ac68d9e709"
+        }
+      ],
+      "detail": {
+        "origin": {
+          "pack": "campus.zijing",
+          "file": "content/packs/campus.zijing.json",
+          "pointer": "/models/zijingspan"
+        },
+        "sourcePages": [],
+        "triangles": 491511,
+        "instances": 24,
+        "finishes": [],
+        "art": false,
+        "loading": "regional",
+        "bounds": [
+          259,
+          472,
+          559,
+          497
+        ],
+        "position": [
+          433,
+          0,
+          482
+        ],
+        "inspect": {
+          "schema": 1,
+          "asset": "zijingspan",
+          "layer": "sources"
+        }
+      }
+    },
+    {
+      "kind": "model",
       "id": "model.eastlab",
       "name": "东区实验楼 · TS-006",
       "hosts": [
@@ -7496,7 +8458,7 @@
       "detail": {
         "way": "854103391.0",
         "layers": {
-          "campus/roadbed.bin.gz": "054769467cbf11aeacfd926957ab39527d8901c1be2e59c7a0bca5dc02ce7391",
+          "campus/roadbed.bin.gz": "eb41a8fe59e7ccdb8a58c489dbdaa6944e6693fb3668924bda0f8de7517d952d",
           "campus/garden.bin.gz": "8964e780804d65574f163134be872317c23c69725a1bd3e95523873778c96919"
         },
         "definition": "src/view/roadSurfaces.json",
@@ -7530,9 +8492,9 @@
       "detail": {
         "way": "613986273.0",
         "layers": {
-          "campus/roadbed.bin.gz": "054769467cbf11aeacfd926957ab39527d8901c1be2e59c7a0bca5dc02ce7391",
-          "campus/hsreal.bin.gz": "abdd31ccb98dd37a029be4f46e30a0185df39ba5bebaac88c83d55d7e918571e",
-          "campus/sitefit.bin.gz": "3d686d214e22c00fc49fa9bf5258d1717c67d8b0d3b4b205083542d1dba3ba0a"
+          "campus/roadbed.bin.gz": "eb41a8fe59e7ccdb8a58c489dbdaa6944e6693fb3668924bda0f8de7517d952d",
+          "campus/hsreal.bin.gz": "f6fa2da550a5f835054d9b0104c3c7d3938d53fca961681f3be3b9c51ff7ed93",
+          "campus/sitefit.bin.gz": "5dd153fa37daa1cc9afe80954ca93dcf82e959ad60bcc0955348df601e2403b6"
         },
         "definition": "src/view/roadSurfaces.json",
         "resources": [
@@ -7557,9 +8519,9 @@
       "detail": {
         "way": "693341422.0",
         "layers": {
-          "campus/roadbed.bin.gz": "054769467cbf11aeacfd926957ab39527d8901c1be2e59c7a0bca5dc02ce7391",
-          "campus/hsreal.bin.gz": "abdd31ccb98dd37a029be4f46e30a0185df39ba5bebaac88c83d55d7e918571e",
-          "campus/sitefit.bin.gz": "3d686d214e22c00fc49fa9bf5258d1717c67d8b0d3b4b205083542d1dba3ba0a"
+          "campus/roadbed.bin.gz": "eb41a8fe59e7ccdb8a58c489dbdaa6944e6693fb3668924bda0f8de7517d952d",
+          "campus/hsreal.bin.gz": "f6fa2da550a5f835054d9b0104c3c7d3938d53fca961681f3be3b9c51ff7ed93",
+          "campus/sitefit.bin.gz": "5dd153fa37daa1cc9afe80954ca93dcf82e959ad60bcc0955348df601e2403b6"
         },
         "definition": "src/view/roadSurfaces.json",
         "resources": [
@@ -7594,8 +8556,8 @@
       "detail": {
         "way": "1052608578.0",
         "layers": {
-          "campus/roadbed.bin.gz": "054769467cbf11aeacfd926957ab39527d8901c1be2e59c7a0bca5dc02ce7391",
-          "campus/sitefit.bin.gz": "3d686d214e22c00fc49fa9bf5258d1717c67d8b0d3b4b205083542d1dba3ba0a"
+          "campus/roadbed.bin.gz": "eb41a8fe59e7ccdb8a58c489dbdaa6944e6693fb3668924bda0f8de7517d952d",
+          "campus/sitefit.bin.gz": "5dd153fa37daa1cc9afe80954ca93dcf82e959ad60bcc0955348df601e2403b6"
         },
         "definition": "src/view/roadSurfaces.json",
         "resources": [
@@ -7648,9 +8610,9 @@
       "detail": {
         "way": "613986274.0",
         "layers": {
-          "campus/roadbed.bin.gz": "054769467cbf11aeacfd926957ab39527d8901c1be2e59c7a0bca5dc02ce7391",
-          "campus/hsreal.bin.gz": "abdd31ccb98dd37a029be4f46e30a0185df39ba5bebaac88c83d55d7e918571e",
-          "campus/sitefit.bin.gz": "3d686d214e22c00fc49fa9bf5258d1717c67d8b0d3b4b205083542d1dba3ba0a"
+          "campus/roadbed.bin.gz": "eb41a8fe59e7ccdb8a58c489dbdaa6944e6693fb3668924bda0f8de7517d952d",
+          "campus/hsreal.bin.gz": "f6fa2da550a5f835054d9b0104c3c7d3938d53fca961681f3be3b9c51ff7ed93",
+          "campus/sitefit.bin.gz": "5dd153fa37daa1cc9afe80954ca93dcf82e959ad60bcc0955348df601e2403b6"
         },
         "definition": "src/view/roadSurfaces.json",
         "resources": [],
@@ -7689,9 +8651,9 @@
       "detail": {
         "way": "613986272.0",
         "layers": {
-          "campus/roadbed.bin.gz": "054769467cbf11aeacfd926957ab39527d8901c1be2e59c7a0bca5dc02ce7391",
-          "campus/hsreal.bin.gz": "abdd31ccb98dd37a029be4f46e30a0185df39ba5bebaac88c83d55d7e918571e",
-          "campus/sitefit.bin.gz": "3d686d214e22c00fc49fa9bf5258d1717c67d8b0d3b4b205083542d1dba3ba0a"
+          "campus/roadbed.bin.gz": "eb41a8fe59e7ccdb8a58c489dbdaa6944e6693fb3668924bda0f8de7517d952d",
+          "campus/hsreal.bin.gz": "f6fa2da550a5f835054d9b0104c3c7d3938d53fca961681f3be3b9c51ff7ed93",
+          "campus/sitefit.bin.gz": "5dd153fa37daa1cc9afe80954ca93dcf82e959ad60bcc0955348df601e2403b6"
         },
         "definition": "src/view/roadSurfaces.json",
         "resources": [],
@@ -9009,7 +9971,7 @@
         },
         {
           "id": "road.lake",
-          "count": 12,
+          "count": 5,
           "unit": "faces"
         },
         {
@@ -9625,17 +10587,17 @@
         },
         {
           "id": "hslane",
-          "count": 8781,
+          "count": 7110,
           "unit": "faces"
         },
         {
           "id": "hscourts",
-          "count": 10802,
+          "count": 5045,
           "unit": "faces"
         },
         {
           "id": "hsyard",
-          "count": 18906,
+          "count": 12179,
           "unit": "faces"
         },
         {
@@ -9822,60 +10784,40 @@
         },
         "pages": 4209,
         "bands": {
-          "ground": [
-            2054444,
-            493672,
-            273190
-          ],
           "built": [
             51125,
             138183,
             48412
-          ],
-          "fine": [
-            7043,
-            277259,
-            457851
-          ],
-          "walls": [
-            412475,
-            469820,
-            167224
-          ],
-          "life": [
-            1296,
-            28863,
-            282100
-          ],
-          "urban": [
-            250162,
-            183389,
-            97872
-          ],
-          "urban_near": [
-            22417,
-            582077,
-            542921
-          ],
-          "streets": [
-            7709,
-            32924,
-            752790
           ],
           "districts": [
             84491,
             477602,
             478828
           ],
-          "shore": [
-            0,
-            8,
-            176292
+          "fine": [
+            7043,
+            277259,
+            457851
+          ],
+          "ground": [
+            2054444,
+            493672,
+            273190
+          ],
+          "life": [
+            1296,
+            28863,
+            282100
           ],
           "pond": [
             80,
             7305,
             109666
+          ],
+          "shore": [
+            0,
+            8,
+            176292
           ],
           "site-base": [
             89014,
@@ -9896,6 +10838,26 @@
             0,
             122692,
             1065686
+          ],
+          "streets": [
+            7709,
+            32924,
+            752790
+          ],
+          "urban": [
+            250162,
+            183389,
+            97872
+          ],
+          "urban_near": [
+            22417,
+            582077,
+            542921
+          ],
+          "walls": [
+            412475,
+            469820,
+            167224
           ]
         }
       }
@@ -9956,8 +10918,8 @@
         {
           "path": "public/campus/navigation.bin.gz",
           "id": "art.e13fa7e984f53a6e39bcf9ed",
-          "bytes": 594658,
-          "sha256": "efc8ae09bc053158d040380f76e064dec43a0e940965a4eaf197cdaeeea8ecd7"
+          "bytes": 595003,
+          "sha256": "7d68f7bccc605239c4c990b42240f300e2a6eee16757534102873a6aa8c32ef0"
         }
       ]
     },
@@ -10075,8 +11037,8 @@
         {
           "path": "public/campus/roadbed.bin.gz",
           "id": "art.008cb7d85c77c64166314b23",
-          "bytes": 220892,
-          "sha256": "054769467cbf11aeacfd926957ab39527d8901c1be2e59c7a0bca5dc02ce7391"
+          "bytes": 229909,
+          "sha256": "eb41a8fe59e7ccdb8a58c489dbdaa6944e6693fb3668924bda0f8de7517d952d"
         }
       ]
     },
@@ -10194,8 +11156,8 @@
         {
           "path": "public/campus/districts.bin.gz",
           "id": "art.845dd427461ba756f98c0b38",
-          "bytes": 88478,
-          "sha256": "0b87d52ee75d91587e80ec08bc0c8619d10ea58ac031bf231cf3d4d6324006f8"
+          "bytes": 88476,
+          "sha256": "aafcc06936799a99f823341a850fde24c88352f4810bfa0182209fb6c26c8704"
         }
       ]
     },
@@ -10211,8 +11173,8 @@
         {
           "path": "public/campus/central.bin.gz",
           "id": "art.9762f8f693aed636a5067e03",
-          "bytes": 188387,
-          "sha256": "4235989c51ab9f43351708b4121cae62be61e1ddbc3a0f948534ccfe5f1cd98a"
+          "bytes": 188385,
+          "sha256": "48e69a4180be538ca1140bf83c310c2447a61092cd2abe380fb10d410d18cc6e"
         }
       ]
     },
@@ -10228,8 +11190,8 @@
         {
           "path": "public/campus/taishan.bin.gz",
           "id": "art.b4d63d575c6c33579171c909",
-          "bytes": 154923,
-          "sha256": "452156738d1185cac9bce60f6c77ef6cc890b4ec069e0c62eb2898ab12e7128c"
+          "bytes": 154919,
+          "sha256": "1b685202b3aa698e07d888607021c502c60a2e6f834fba9e0bcdf63303215d1a"
         }
       ]
     },
@@ -10279,8 +11241,8 @@
         {
           "path": "public/campus/northbank.bin.gz",
           "id": "art.f9abc1c4ef8094308b625aad",
-          "bytes": 279138,
-          "sha256": "f9831ba018e4b59bf669285f3f938a1458fc800f9e66bf3aed9abd403256460b"
+          "bytes": 279136,
+          "sha256": "89c38b7c4cd798ff180adf6a5d629f56da628a568e23f0ec29a6cc5f97703423"
         }
       ]
     },
@@ -10296,8 +11258,8 @@
         {
           "path": "public/campus/hsreal.bin.gz",
           "id": "art.f13b03385dedcde9ba187303",
-          "bytes": 918253,
-          "sha256": "abdd31ccb98dd37a029be4f46e30a0185df39ba5bebaac88c83d55d7e918571e"
+          "bytes": 1055680,
+          "sha256": "f6fa2da550a5f835054d9b0104c3c7d3938d53fca961681f3be3b9c51ff7ed93"
         }
       ]
     },
@@ -10330,8 +11292,8 @@
         {
           "path": "public/campus/sitefit.bin.gz",
           "id": "art.c183c5b1c202500603f6e3eb",
-          "bytes": 716589,
-          "sha256": "3d686d214e22c00fc49fa9bf5258d1717c67d8b0d3b4b205083542d1dba3ba0a"
+          "bytes": 727851,
+          "sha256": "5dd153fa37daa1cc9afe80954ca93dcf82e959ad60bcc0955348df601e2403b6"
         }
       ]
     },
@@ -10438,6 +11400,23 @@
       ]
     },
     {
+      "id": "atlas.zijing",
+      "kind": "atlas",
+      "name": "campus/zijing.bin.gz",
+      "detail": {},
+      "hosts": [],
+      "uses": [],
+      "assets": [],
+      "files": [
+        {
+          "path": "public/campus/zijing.bin.gz",
+          "id": "art.5ee918e793fe4dc311428817",
+          "bytes": 132941,
+          "sha256": "c926e926bbfe20cdd6bfb523845945691ea80b16ea4cfee78464eacf2d333d9d"
+        }
+      ]
+    },
+    {
       "kind": "flight",
       "id": "flight.base",
       "name": "传送全景",
@@ -10448,8 +11427,8 @@
         {
           "path": "public/campus/overflight.bin.gz",
           "id": "art.efa210afdcf9681aac71d2bf",
-          "bytes": 2845205,
-          "sha256": "b1e09ecfcc35d2017f19d990f4dd75792a01079e5659282e3a5c9e5df92af1fa"
+          "bytes": 2847033,
+          "sha256": "e0ec878f59aec8dfee7404f8d6216fe4d356ec3dbe92eb9b4d7092f74da95a40"
         }
       ],
       "detail": {
@@ -10458,179 +11437,10 @@
     },
     {
       "kind": "flight",
-      "id": "flight.sector--8-324",
-      "name": "体育馆 · 地库入口 · 附近航拍",
+      "id": "flight.sector--1212--536",
+      "name": "华山 10、11 栋圆廊门厅 · 附近航拍",
       "hosts": [
-        "arena.garage.entry",
-        "arena.point.court",
-        "arena.point.east",
-        "arena.point.lobby",
-        "arena.point.north",
-        "arena.point.plaza",
-        "arena.point.west",
-        "arena.point.westWalk",
-        "errand.steps",
-        "garden.east",
-        "garden.gate",
-        "garden.guide",
-        "garden.hall",
-        "garden.stairs",
-        "meet.court",
-        "park.north",
-        "park.plaza",
-        "park.porch",
-        "park.walk",
-        "sport.bird.4"
-      ],
-      "assets": [],
-      "files": [
-        {
-          "path": "public/campus/flight/sector--8-324.bin.gz",
-          "id": "art.f2d90b96eea5bbe427b1a9e7",
-          "bytes": 726761,
-          "sha256": "ac637484d840246e66131ea8bfafb11ca50b723f4b5e7d9968e04d869a342f6a"
-        }
-      ],
-      "uses": [
-        {
-          "id": "arena.garage.entry",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "arena.point.court",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "arena.point.east",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "arena.point.lobby",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "arena.point.north",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "arena.point.plaza",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "arena.point.west",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "arena.point.westWalk",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "errand.steps",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "garden.east",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "garden.gate",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "garden.guide",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "garden.hall",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "garden.stairs",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "meet.court",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "park.north",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "park.plaza",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "park.porch",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "park.walk",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "sport.bird.4",
-          "count": 1,
-          "unit": "anchor"
-        }
-      ],
-      "detail": {
-        "box": [
-          -8,
-          324,
-          316,
-          652
-        ],
-        "places": [
-          "体育馆 · 地库入口",
-          "主球场",
-          "东侧罚球线",
-          "北门大厅",
-          "竞赛馆北门",
-          "西北广场",
-          "西侧罚球线",
-          "树伞步道",
-          "体育馆 · 阿禾等餐处",
-          "林风亭 · 东侧步道",
-          "树木园 · 正门",
-          "树木园 · 全景导览",
-          "林风亭 · 亭心",
-          "林风亭 · 白石阶",
-          "西侧罚球线 · 场边",
-          "北门停车点",
-          "广场停车点",
-          "骑楼外",
-          "西廊外",
-          "四楼羽毛球馆 · 4 号场"
-        ]
-      }
-    },
-    {
-      "kind": "flight",
-      "id": "flight.sector--1252--564",
-      "name": "西园 · 手推车停靠点 · 附近航拍",
-      "hosts": [
-        "campus.cart",
-        "campus.hs.d15.court",
+        "campus.hs.d10-11.lobby",
         "campus.hs.dorm12",
         "campus.hs.dorm13",
         "campus.hs.front",
@@ -10639,33 +11449,54 @@
         "campus.hs.tower",
         "campus.hs.west",
         "campus.hs.yard",
-        "campus.xy.dining",
-        "campus.xy.fan",
-        "campus.xy.stairdoor",
-        "campus.xy.street",
-        "campus.xy.terrace",
         "district.hs17.mixed",
         "district.hs17.open",
-        "errand.west",
-        "huashan.yard"
+        "huashan.apron",
+        "huashan.arcade9",
+        "huashan.bank",
+        "huashan.bay",
+        "huashan.bend",
+        "huashan.checkout",
+        "huashan.dock",
+        "huashan.driver",
+        "huashan.glass",
+        "huashan.grade",
+        "huashan.jd",
+        "huashan.lakegate",
+        "huashan.locker",
+        "huashan.lowercourt",
+        "huashan.lowsteps",
+        "huashan.outward",
+        "huashan.oversize",
+        "huashan.parcel",
+        "huashan.parking9",
+        "huashan.return",
+        "huashan.shedlake",
+        "huashan.sheds",
+        "huashan.shedstairs",
+        "huashan.shedtop",
+        "huashan.shedwalk",
+        "huashan.shelves",
+        "huashan.shore",
+        "huashan.sorting",
+        "huashan.truck",
+        "huashan.turn11",
+        "huashan.upperwalk",
+        "huashan.yard",
+        "huashan.yto"
       ],
       "assets": [],
       "files": [
         {
-          "path": "public/campus/flight/sector--1252--564.bin.gz",
-          "id": "art.f8a4611368fb6ee5b21a2aa9",
-          "bytes": 913621,
-          "sha256": "2cc0658c7a9aba68e6dc151bfceecdcd9d0d442e411777eb7565ce82286a9758"
+          "path": "public/campus/flight/sector--1212--536.bin.gz",
+          "id": "art.b1337b4bd06c5ccb98b8b581",
+          "bytes": 1153618,
+          "sha256": "6d244cc7e9315a35517f5b0e058e24d716e2c28a87c1a4e89a3329e1c77b971e"
         }
       ],
       "uses": [
         {
-          "id": "campus.cart",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "campus.hs.d15.court",
+          "id": "campus.hs.d10-11.lobby",
           "count": 1,
           "unit": "anchor"
         },
@@ -10710,31 +11541,6 @@
           "unit": "anchor"
         },
         {
-          "id": "campus.xy.dining",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "campus.xy.fan",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "campus.xy.stairdoor",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "campus.xy.street",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "campus.xy.terrace",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
           "id": "district.hs17.mixed",
           "count": 1,
           "unit": "anchor"
@@ -10745,7 +11551,157 @@
           "unit": "anchor"
         },
         {
-          "id": "errand.west",
+          "id": "huashan.apron",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.arcade9",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.bank",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.bay",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.bend",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.checkout",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.dock",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.driver",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.glass",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.grade",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.jd",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.lakegate",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.locker",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.lowercourt",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.lowsteps",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.outward",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.oversize",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.parcel",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.parking9",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.return",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.shedlake",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.sheds",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.shedstairs",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.shedtop",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.shedwalk",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.shelves",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.shore",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.sorting",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.truck",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.turn11",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.upperwalk",
           "count": 1,
           "unit": "anchor"
         },
@@ -10753,18 +11709,22 @@
           "id": "huashan.yard",
           "count": 1,
           "unit": "anchor"
+        },
+        {
+          "id": "huashan.yto",
+          "count": 1,
+          "unit": "anchor"
         }
       ],
       "detail": {
         "box": [
-          -1252,
-          -564,
-          -908,
-          -268
+          -1212,
+          -536,
+          -864,
+          -172
         ],
         "places": [
-          "西园 · 手推车停靠点",
-          "华山 15 栋架空层",
+          "华山 10、11 栋圆廊门厅",
           "华山 · 12 栋首层走廊",
           "华山 · 13 栋首层走廊",
           "华山 12、13 栋东门",
@@ -10773,15 +11733,223 @@
           "华山 · 圆塔二层连廊",
           "华山 · 西侧大台阶",
           "华山 · 红砖内院",
-          "西园 · 二楼餐厅",
-          "西园 · 湖侧广场",
-          "西园 · 三楼梯口",
-          "西园正门",
-          "西园 · 三楼餐厅",
           "华山 13 栋六人间",
           "华山 12 栋六人间",
-          "西园 · 二楼取餐口",
-          "华山 14 至 16 栋 · 院前"
+          "华山 9 栋 · 站前铺地",
+          "华山 9 栋 · 架空取件廊",
+          "华山 11 栋 · 草坡与砖路",
+          "华山 9 栋 · 快递柜前车道",
+          "华山 11 栋 · 坡顶路口",
+          "华山 9 栋 · 自助出库机",
+          "华山 9 栋 · 卸货台",
+          "华山 9 栋 · 轻卡驾驶位",
+          "华山 9 栋 · 京东玻璃门",
+          "华山 9 栋 · 门前上坡",
+          "华山 9 栋 · 京东寄件点",
+          "华山 9、10 栋 · 湖边路口",
+          "华山 9 栋 · 取件廊",
+          "华山 10、11 栋 · 下院",
+          "华山 12、13 栋 · 湖边阶前",
+          "华山 9 栋 · 快递站出门",
+          "华山 9 栋 · 台阶旁大件架",
+          "华山 9 栋 · 快递站",
+          "华山 9 栋 · 停车区楼梯",
+          "华山 11 栋 · 坡边台阶",
+          "华山 11、12 栋 · 湖边入口",
+          "华山 11、12 栋 · 车棚平台",
+          "华山 11、12 栋 · 下院大楼梯",
+          "华山 11、12 栋 · 上层路边平台",
+          "华山 11、12 栋 · 下院步道",
+          "华山 9 栋 · 自助取件区",
+          "西园至华山宿舍 · 湖边路",
+          "华山 9 栋 · 快递站内",
+          "华山 9 栋 · 蓝色厢车",
+          "下院步道 · 11 栋转角",
+          "华山 11、12 栋 · 上路人行道",
+          "华山 14 至 16 栋 · 院前",
+          "华山 9 栋 · 校圆通柜前"
+        ]
+      }
+    },
+    {
+      "kind": "flight",
+      "id": "flight.sector--12-324",
+      "name": "体育馆 · 地库入口 · 附近航拍",
+      "hosts": [
+        "arena.garage.entry",
+        "arena.point.court",
+        "arena.point.east",
+        "arena.point.lobby",
+        "arena.point.north",
+        "arena.point.plaza",
+        "arena.point.west",
+        "arena.point.westWalk",
+        "clean.start",
+        "errand.steps",
+        "garden.east",
+        "garden.gate",
+        "garden.guide",
+        "garden.hall",
+        "garden.stairs",
+        "hn001.start",
+        "meet.court",
+        "park.north",
+        "park.plaza",
+        "park.porch",
+        "park.walk",
+        "sport.bird.4"
+      ],
+      "assets": [],
+      "files": [
+        {
+          "path": "public/campus/flight/sector--12-324.bin.gz",
+          "id": "art.73bcae38d38067d5cc0020bc",
+          "bytes": 737989,
+          "sha256": "09e01dce71b890407ece041b19d4b8b50c0b1ccb72104d39cd8768e5ce0f55ae"
+        }
+      ],
+      "uses": [
+        {
+          "id": "arena.garage.entry",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "arena.point.court",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "arena.point.east",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "arena.point.lobby",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "arena.point.north",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "arena.point.plaza",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "arena.point.west",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "arena.point.westWalk",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "clean.start",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "errand.steps",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "garden.east",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "garden.gate",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "garden.guide",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "garden.hall",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "garden.stairs",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "hn001.start",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "meet.court",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "park.north",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "park.plaza",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "park.porch",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "park.walk",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "sport.bird.4",
+          "count": 1,
+          "unit": "anchor"
+        }
+      ],
+      "detail": {
+        "box": [
+          -12,
+          324,
+          316,
+          652
+        ],
+        "places": [
+          "体育馆 · 地库入口",
+          "主球场",
+          "东侧罚球线",
+          "北门大厅",
+          "竞赛馆北门",
+          "西北广场",
+          "西侧罚球线",
+          "树伞步道",
+          "西北广场清运点",
+          "体育馆 · 阿禾等餐处",
+          "林风亭 · 东侧步道",
+          "树木园 · 正门",
+          "树木园 · 全景导览",
+          "林风亭 · 亭心",
+          "林风亭 · 白石阶",
+          "西北广场 · HN-001",
+          "西侧罚球线 · 场边",
+          "北门停车点",
+          "广场停车点",
+          "骑楼外",
+          "西廊外",
+          "四楼羽毛球馆 · 4 号场"
         ]
       }
     },
@@ -11214,6 +12382,118 @@
     },
     {
       "kind": "flight",
+      "id": "flight.sector--1296--564",
+      "name": "西园 · 手推车停靠点 · 附近航拍",
+      "hosts": [
+        "campus.cart",
+        "campus.hs.d15.court",
+        "campus.xy.dining",
+        "campus.xy.fan",
+        "campus.xy.lake",
+        "campus.xy.stairdoor",
+        "campus.xy.street",
+        "campus.xy.terrace",
+        "campus.xy.tower",
+        "errand.west",
+        "huashan.watergate",
+        "huashan.westgarden"
+      ],
+      "assets": [],
+      "files": [
+        {
+          "path": "public/campus/flight/sector--1296--564.bin.gz",
+          "id": "art.2569fcf280395b732cb37543",
+          "bytes": 739676,
+          "sha256": "cd0cfac4020342aacd21f92c98a0a7135e4480a35350aadabcb899208c4c45c2"
+        }
+      ],
+      "uses": [
+        {
+          "id": "campus.cart",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "campus.hs.d15.court",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "campus.xy.dining",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "campus.xy.fan",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "campus.xy.lake",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "campus.xy.stairdoor",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "campus.xy.street",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "campus.xy.terrace",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "campus.xy.tower",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "errand.west",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.watergate",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.westgarden",
+          "count": 1,
+          "unit": "anchor"
+        }
+      ],
+      "detail": {
+        "box": [
+          -1296,
+          -564,
+          -964,
+          -300
+        ],
+        "places": [
+          "西园 · 手推车停靠点",
+          "华山 15 栋架空层",
+          "西园 · 二楼餐厅",
+          "西园 · 湖侧广场",
+          "西园 · 一楼湖侧入口",
+          "西园 · 三楼梯口",
+          "西园正门",
+          "西园 · 三楼餐厅",
+          "西园 · 湖侧弧窗楼梯",
+          "西园 · 二楼取餐口",
+          "西园 · 大台阶下沿湖出口",
+          "西园台阶 · 沿湖路口"
+        ]
+      }
+    },
+    {
+      "kind": "flight",
       "id": "flight.sector--504-280",
       "name": "鄱阳湖东岸 · 观景台 · 附近航拍",
       "hosts": [
@@ -11421,8 +12701,8 @@
         {
           "path": "public/campus/flight/sector-508-296.bin.gz",
           "id": "art.d69bc7cfd8e72b0f0f0d559a",
-          "bytes": 630969,
-          "sha256": "b749c4521f3ba65a7e67c7fd673af476bec95af17ef012eeb3a0c7c0c0fa668a"
+          "bytes": 645262,
+          "sha256": "238d3ad678a700a2b9ec2965b82bb3b4532586923602bac00fedc5789f78808e"
         }
       ],
       "uses": [
@@ -12025,8 +13305,8 @@
         {
           "path": "public/campus/flight/sector-464-200.bin.gz",
           "id": "art.cc04a6ba79b498047f8fcf52",
-          "bytes": 481377,
-          "sha256": "0c705e45a35887e0063be6d276f7c618197203e1519fdf85853e4b8d11329fc6"
+          "bytes": 495804,
+          "sha256": "241510a993748fc9f32a4818977d62047231b8d97ac5c8af7f0b31a3c6759584"
         }
       ],
       "uses": [
@@ -12081,8 +13361,8 @@
         {
           "path": "public/campus/flight/sector--1508--392.bin.gz",
           "id": "art.60b81d7ed9d4ed87a7868b13",
-          "bytes": 726783,
-          "sha256": "5bb6d90161c253255bd4e92dda807bf1222af9be7afd9115c248c17b765551c1"
+          "bytes": 726538,
+          "sha256": "2dab6e5f2e5f32f8b65bfac47fbd080fb281b596df8dba20252ac5ef091c254b"
         }
       ],
       "uses": [
@@ -12173,55 +13453,6 @@
     },
     {
       "kind": "flight",
-      "id": "flight.sector--1100--424",
-      "name": "华山 8、9 栋圆廊门厅 · 附近航拍",
-      "hosts": [
-        "campus.hs.d08-09.lobby",
-        "campus.hs.d10-11.lobby",
-        "huashan.activity"
-      ],
-      "assets": [],
-      "files": [
-        {
-          "path": "public/campus/flight/sector--1100--424.bin.gz",
-          "id": "art.f65db9e8acd94e4b9a6a2177",
-          "bytes": 810696,
-          "sha256": "6b6ffdc4f5cc739c6f490a573a752448455f5114a977dd4cecbe13bcb359ee70"
-        }
-      ],
-      "uses": [
-        {
-          "id": "campus.hs.d08-09.lobby",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "campus.hs.d10-11.lobby",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "huashan.activity",
-          "count": 1,
-          "unit": "anchor"
-        }
-      ],
-      "detail": {
-        "box": [
-          -1100,
-          -424,
-          -840,
-          -80
-        ],
-        "places": [
-          "华山 8、9 栋圆廊门厅",
-          "华山 10、11 栋圆廊门厅",
-          "华山 · 新学活南广场"
-        ]
-      }
-    },
-    {
-      "kind": "flight",
       "id": "flight.sector-900-396",
       "name": "泰山 · 校园超市 · 附近航拍",
       "hosts": [
@@ -12266,55 +13497,6 @@
           "泰山 · 校园超市",
           "超市主通道",
           "超市门厅"
-        ]
-      }
-    },
-    {
-      "kind": "flight",
-      "id": "flight.sector--1332--532",
-      "name": "西园 · 一楼湖侧入口 · 附近航拍",
-      "hosts": [
-        "campus.xy.lake",
-        "campus.xy.tower",
-        "huashan.bridge"
-      ],
-      "assets": [],
-      "files": [
-        {
-          "path": "public/campus/flight/sector--1332--532.bin.gz",
-          "id": "art.8e1a8bdec8cb2b71bf9761fe",
-          "bytes": 505945,
-          "sha256": "87d4bfada20468d92c88e39c9e9678b9477267064ee46a2e69164fa43dd1dba6"
-        }
-      ],
-      "uses": [
-        {
-          "id": "campus.xy.lake",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "campus.xy.tower",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "huashan.bridge",
-          "count": 1,
-          "unit": "anchor"
-        }
-      ],
-      "detail": {
-        "box": [
-          -1332,
-          -532,
-          -1080,
-          -272
-        ],
-        "places": [
-          "西园 · 一楼湖侧入口",
-          "西园 · 湖侧弧窗楼梯",
-          "华山 · 西湖步桥北口"
         ]
       }
     },
@@ -12381,8 +13563,8 @@
         {
           "path": "public/campus/flight/sector--1372--780.bin.gz",
           "id": "art.9cd1912890a805d314cfccc0",
-          "bytes": 298057,
-          "sha256": "efdaf71b2161b54912fde63e5edba0391a80a51d17b08a5c450d061c9f802533"
+          "bytes": 298204,
+          "sha256": "83655779323d1a0b78bc53a033d8d2b58ecc64ca2d5af019c6f8295abed4e3ae"
         }
       ],
       "uses": [
@@ -12635,6 +13817,48 @@
     },
     {
       "kind": "flight",
+      "id": "flight.sector--1064--368",
+      "name": "华山 8、9 栋圆廊门厅 · 附近航拍",
+      "hosts": [
+        "campus.hs.d08-09.lobby",
+        "huashan.activity"
+      ],
+      "assets": [],
+      "files": [
+        {
+          "path": "public/campus/flight/sector--1064--368.bin.gz",
+          "id": "art.dea86eee594ef219e63d39d0",
+          "bytes": 582770,
+          "sha256": "39fdc03956ba4d40b8a97269461e8f72555b61b23355690d9aa850ecc8f19180"
+        }
+      ],
+      "uses": [
+        {
+          "id": "campus.hs.d08-09.lobby",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "huashan.activity",
+          "count": 1,
+          "unit": "anchor"
+        }
+      ],
+      "detail": {
+        "box": [
+          -1064,
+          -368,
+          -840,
+          -80
+        ],
+        "places": [
+          "华山 8、9 栋圆廊门厅",
+          "华山 · 新学活南广场"
+        ]
+      }
+    },
+    {
+      "kind": "flight",
       "id": "flight.sector--932-104",
       "name": "惠泽亭 · 附近航拍",
       "hosts": [
@@ -12730,8 +13954,8 @@
         {
           "path": "public/campus/flight/sector-160-384.bin.gz",
           "id": "art.46471e77100ab502e102040d",
-          "bytes": 345510,
-          "sha256": "39e73c71f0cc3ef70948c0042a6b7dd2cd90bd5218544866d6b660cad7f9b585"
+          "bytes": 396663,
+          "sha256": "fe4421a83b8cfe3ac4756552f46e9febb278153342a56b47a9e4b2213dc26fe5"
         }
       ],
       "uses": [
@@ -12750,7 +13974,7 @@
         "box": [
           160,
           384,
-          392,
+          408,
           604
         ],
         "places": [
@@ -13030,8 +14254,8 @@
         {
           "path": "public/campus/flight/sector--112-396.bin.gz",
           "id": "art.83132150a1d2f238080c8857",
-          "bytes": 251351,
-          "sha256": "501e8f0888924b471acff457dd273a22861632c9a2caaed512e81d26bdbd4c58"
+          "bytes": 252098,
+          "sha256": "a581b1daf70e9764befe8d587ac0de69dfb1fec6ae9d4483abf1a1f66bb6d3b4"
         }
       ],
       "uses": [
@@ -13170,8 +14394,8 @@
         {
           "path": "public/campus/flight/sector--1272--288.bin.gz",
           "id": "art.8557524b26c1baa2c38782b9",
-          "bytes": 412497,
-          "sha256": "70fa05b0f2fcf7b3aaba2c8f8436d3d1f1205dd9bf5fd437bdbdc3f8ab5d5bba"
+          "bytes": 412597,
+          "sha256": "ad26caca041388f4fae275abf406ab01ae435c839313705447ec55fd5ec2703b"
         }
       ],
       "uses": [
@@ -13260,6 +14484,41 @@
         ],
         "places": [
           "儒园 · 鄱阳路入口"
+        ]
+      }
+    },
+    {
+      "kind": "flight",
+      "id": "flight.sector--1332--480",
+      "name": "华山 · 西湖步桥北口 · 附近航拍",
+      "hosts": [
+        "huashan.bridge"
+      ],
+      "assets": [],
+      "files": [
+        {
+          "path": "public/campus/flight/sector--1332--480.bin.gz",
+          "id": "art.011bdfc6b72a70e003a99ba2",
+          "bytes": 306598,
+          "sha256": "7294e66fb4d739ef7cbcdbe2156ccb6e20711d7ac44b85bc8832c2a089701d38"
+        }
+      ],
+      "uses": [
+        {
+          "id": "huashan.bridge",
+          "count": 1,
+          "unit": "anchor"
+        }
+      ],
+      "detail": {
+        "box": [
+          -1332,
+          -480,
+          -1124,
+          -272
+        ],
+        "places": [
+          "华山 · 西湖步桥北口"
         ]
       }
     },

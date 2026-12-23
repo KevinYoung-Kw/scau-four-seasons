@@ -2756,6 +2756,24 @@
       ]
     },
     {
+      "id": "art.bd815c7fbd5d7e209ea9a2c2",
+      "kind": "source",
+      "file": "content/authoring/huashan/huashan-apron.json.gz",
+      "sha256": "c096aff2bea3416f6e75d439befd4b4fde8cd46a43e701ba308d1abdab8deb99",
+      "bytes": 526,
+      "refs": [
+        {
+          "pack": "campus.huashan",
+          "map": "campus",
+          "source": "content/authoring/huashan/index.json",
+          "pointer": "/sites/29",
+          "site": "huashan-apron",
+          "role": "drawing",
+          "key": "hsapron"
+        }
+      ]
+    },
+    {
       "id": "art.861ef79f0c6382e116b00210",
       "kind": "source",
       "file": "content/authoring/huashan/huashan-arch.json.gz",
@@ -2810,6 +2828,24 @@
       ]
     },
     {
+      "id": "art.35ba2c3a1db0d2015251ec80",
+      "kind": "source",
+      "file": "content/authoring/huashan/huashan-canopy.json.gz",
+      "sha256": "67d637b530e96b17b2c032a59262d42ff3577a2de0e1416595ead491e84a9579",
+      "bytes": 642,
+      "refs": [
+        {
+          "pack": "campus.huashan",
+          "map": "campus",
+          "source": "content/authoring/huashan/index.json",
+          "pointer": "/sites/27",
+          "site": "huashan-canopy",
+          "role": "drawing",
+          "key": "hscanopy"
+        }
+      ]
+    },
+    {
       "id": "art.bdcb1cc0e0a2cdde9c24bfd9",
       "kind": "source",
       "file": "content/authoring/huashan/huashan-chem.json.gz",
@@ -2828,11 +2864,29 @@
       ]
     },
     {
+      "id": "art.f3cd0d31a5981c475f6beb45",
+      "kind": "source",
+      "file": "content/authoring/huashan/huashan-courier.json.gz",
+      "sha256": "c554825222cdfa491108c191b0f864765663332f70da3bc597a07ed4fb7a7a6a",
+      "bytes": 868,
+      "refs": [
+        {
+          "pack": "campus.huashan",
+          "map": "campus",
+          "source": "content/authoring/huashan/index.json",
+          "pointer": "/sites/28",
+          "site": "huashan-courier",
+          "role": "drawing",
+          "key": "hscourier"
+        }
+      ]
+    },
+    {
       "id": "art.45a3361022a75f2c0694e0d1",
       "kind": "source",
       "file": "content/authoring/huashan/huashan-courts.json.gz",
-      "sha256": "f4721de0f2581ac42577ead7da07a71e171e35704216c37c692d8b0dbd2d5017",
-      "bytes": 1135,
+      "sha256": "efcb98cf60d918bb9ddf1b71f7bd55bcea5edf085665482795eacff6c897387b",
+      "bytes": 1113,
       "refs": [
         {
           "pack": "campus.huashan",
@@ -2842,6 +2896,24 @@
           "site": "huashan-courts",
           "role": "drawing",
           "key": "hscourts"
+        }
+      ]
+    },
+    {
+      "id": "art.e7cbbf20ac0ef152322d77ff",
+      "kind": "source",
+      "file": "content/authoring/huashan/huashan-courtyard.json.gz",
+      "sha256": "a0954e6debf5a4ce326a877928d343efc755920b86013d84b5d9043812eb0937",
+      "bytes": 749,
+      "refs": [
+        {
+          "pack": "campus.huashan",
+          "map": "campus",
+          "source": "content/authoring/huashan/index.json",
+          "pointer": "/sites/25",
+          "site": "huashan-courtyard",
+          "role": "drawing",
+          "key": "hscourtyard"
         }
       ]
     },
@@ -2900,6 +2972,42 @@
       ]
     },
     {
+      "id": "art.00c424c7cba460f1b3bd2b70",
+      "kind": "source",
+      "file": "content/authoring/huashan/huashan-gallery.json.gz",
+      "sha256": "b8dcca754c53c583f915b031b6903f1485326219f2b57e9d7f4c8f23ab3775d4",
+      "bytes": 585,
+      "refs": [
+        {
+          "pack": "campus.huashan",
+          "map": "campus",
+          "source": "content/authoring/huashan/index.json",
+          "pointer": "/sites/30",
+          "site": "huashan-gallery",
+          "role": "drawing",
+          "key": "hsgallery"
+        }
+      ]
+    },
+    {
+      "id": "art.0875af620d613863265bc2df",
+      "kind": "source",
+      "file": "content/authoring/huashan/huashan-hall.json.gz",
+      "sha256": "fa204aa99c49e61cf32ba786b85c5dd34730c78f02d3000d2f7fdf8e0bb0e838",
+      "bytes": 706,
+      "refs": [
+        {
+          "pack": "campus.huashan",
+          "map": "campus",
+          "source": "content/authoring/huashan/index.json",
+          "pointer": "/sites/26",
+          "site": "huashan-hall",
+          "role": "drawing",
+          "key": "hshall"
+        }
+      ]
+    },
+    {
       "id": "art.3c1bd6b1027bf9f02b918fec",
       "kind": "source",
       "file": "content/authoring/huashan/huashan-lake.json.gz",
@@ -2921,8 +3029,8 @@
       "id": "art.10cd29462a8188d73ed575bd",
       "kind": "source",
       "file": "content/authoring/huashan/huashan-lane.json.gz",
-      "sha256": "adbf1a3d664daa8e8edb94ea36db1171675431c7af802027f718e5d49194cc84",
-      "bytes": 1004,
+      "sha256": "3bef597d5802caa3649d144036e7956eb5b481801b74da765b236592dd3ac7bb",
+      "bytes": 1119,
       "refs": [
         {
           "pack": "campus.huashan",
@@ -2950,6 +3058,24 @@
           "site": "huashan-links",
           "role": "drawing",
           "key": "hslinks"
+        }
+      ]
+    },
+    {
+      "id": "art.0c994de79a7aa930f78a88a6",
+      "kind": "source",
+      "file": "content/authoring/huashan/huashan-mosaic.json.gz",
+      "sha256": "9c15ea639a91176e0a28a9091f8259fd9ccb2a8967afb24fcdf906c64f2336d1",
+      "bytes": 782,
+      "refs": [
+        {
+          "pack": "campus.huashan",
+          "map": "campus",
+          "source": "content/authoring/huashan/index.json",
+          "pointer": "/sites/33",
+          "site": "huashan-mosaic",
+          "role": "drawing",
+          "key": "hsmosaic"
         }
       ]
     },
@@ -2990,6 +3116,24 @@
       ]
     },
     {
+      "id": "art.fcedd79425a463354703c848",
+      "kind": "source",
+      "file": "content/authoring/huashan/huashan-parcel.json.gz",
+      "sha256": "3de9637f8130a76477c3321bae8bbfe914178323313f72705c7b77ebf2acc8cf",
+      "bytes": 990,
+      "refs": [
+        {
+          "pack": "campus.huashan",
+          "map": "campus",
+          "source": "content/authoring/huashan/index.json",
+          "pointer": "/sites/24",
+          "site": "huashan-parcel",
+          "role": "drawing",
+          "key": "hsparcel"
+        }
+      ]
+    },
+    {
       "id": "art.73c07d43d4710ede1af9b404",
       "kind": "source",
       "file": "content/authoring/huashan/huashan-pool.json.gz",
@@ -3022,6 +3166,42 @@
           "site": "huashan-porch",
           "role": "drawing",
           "key": "hsporch"
+        }
+      ]
+    },
+    {
+      "id": "art.f401a8c766c48db8ab8e8103",
+      "kind": "source",
+      "file": "content/authoring/huashan/huashan-quay.json.gz",
+      "sha256": "7734f5dce643997c2079e82b860fc6874dfc2527349cfb230ebb6465588e89d5",
+      "bytes": 623,
+      "refs": [
+        {
+          "pack": "campus.huashan",
+          "map": "campus",
+          "source": "content/authoring/huashan/index.json",
+          "pointer": "/sites/34",
+          "site": "huashan-quay",
+          "role": "drawing",
+          "key": "hsquay"
+        }
+      ]
+    },
+    {
+      "id": "art.8342f4055db7530f81b92d56",
+      "kind": "source",
+      "file": "content/authoring/huashan/huashan-returns.json.gz",
+      "sha256": "747d341b7a8b7730467d7c55ff0d1c6c882d8d210ef42f60d5b2435ef77b5e31",
+      "bytes": 1158,
+      "refs": [
+        {
+          "pack": "campus.huashan",
+          "map": "campus",
+          "source": "content/authoring/huashan/index.json",
+          "pointer": "/sites/32",
+          "site": "huashan-returns",
+          "role": "drawing",
+          "key": "hsreturns"
         }
       ]
     },
@@ -3080,6 +3260,24 @@
       ]
     },
     {
+      "id": "art.ac6b048c50be9a502b81b511",
+      "kind": "source",
+      "file": "content/authoring/huashan/huashan-terrace.json.gz",
+      "sha256": "5cd30d16407af2e5d3fcbe8b363a6479d40cfd5c7528f3d827d89db3b137ed3a",
+      "bytes": 552,
+      "refs": [
+        {
+          "pack": "campus.huashan",
+          "map": "campus",
+          "source": "content/authoring/huashan/index.json",
+          "pointer": "/sites/31",
+          "site": "huashan-terrace",
+          "role": "drawing",
+          "key": "hsterrace"
+        }
+      ]
+    },
+    {
       "id": "art.eee159cea332a7e864cc7896",
       "kind": "source",
       "file": "content/authoring/huashan/huashan-track.json.gz",
@@ -3119,8 +3317,8 @@
       "id": "art.f70e08f7bb7ef4dcd4f38440",
       "kind": "source",
       "file": "content/authoring/huashan/huashan-yard.json.gz",
-      "sha256": "1b9694c00364725c60887c521d25ce1022788fbdfe9dd41fed4610c0feb0022f",
-      "bytes": 1328,
+      "sha256": "433709c510bb36e494a78b1b07370516bfbd78965353be9fb96fb78423d5040b",
+      "bytes": 1672,
       "refs": [
         {
           "pack": "campus.huashan",
@@ -3749,8 +3947,8 @@
       "id": "art.9762f8f693aed636a5067e03",
       "kind": "map",
       "file": "public/campus/central.bin.gz",
-      "sha256": "4235989c51ab9f43351708b4121cae62be61e1ddbc3a0f948534ccfe5f1cd98a",
-      "bytes": 188387,
+      "sha256": "48e69a4180be538ca1140bf83c310c2447a61092cd2abe380fb10d410d18cc6e",
+      "bytes": 188385,
       "refs": [
         {
           "source": "content/campus/atlas.json",
@@ -3794,8 +3992,8 @@
       "id": "art.845dd427461ba756f98c0b38",
       "kind": "map",
       "file": "public/campus/districts.bin.gz",
-      "sha256": "0b87d52ee75d91587e80ec08bc0c8619d10ea58ac031bf231cf3d4d6324006f8",
-      "bytes": 88478,
+      "sha256": "aafcc06936799a99f823341a850fde24c88352f4810bfa0182209fb6c26c8704",
+      "bytes": 88476,
       "refs": [
         {
           "source": "content/campus/atlas.json",
@@ -3882,18 +4080,18 @@
       ]
     },
     {
-      "id": "art.f65db9e8acd94e4b9a6a2177",
+      "id": "art.dea86eee594ef219e63d39d0",
       "kind": "map",
-      "file": "public/campus/flight/sector--1100--424.bin.gz",
-      "sha256": "6b6ffdc4f5cc739c6f490a573a752448455f5114a977dd4cecbe13bcb359ee70",
-      "bytes": 810696,
+      "file": "public/campus/flight/sector--1064--368.bin.gz",
+      "sha256": "39fdc03956ba4d40b8a97269461e8f72555b61b23355690d9aa850ecc8f19180",
+      "bytes": 582770,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
           "pack": "campus.flight",
           "map": "campus",
-          "key": "sector--1100--424",
-          "pointer": "/tiles/19"
+          "key": "sector--1064--368",
+          "pointer": "/tiles/28"
         }
       ]
     },
@@ -3901,8 +4099,8 @@
       "id": "art.83132150a1d2f238080c8857",
       "kind": "map",
       "file": "public/campus/flight/sector--112-396.bin.gz",
-      "sha256": "501e8f0888924b471acff457dd273a22861632c9a2caaed512e81d26bdbd4c58",
-      "bytes": 251351,
+      "sha256": "a581b1daf70e9764befe8d587ac0de69dfb1fec6ae9d4483abf1a1f66bb6d3b4",
+      "bytes": 252098,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
@@ -3914,18 +4112,34 @@
       ]
     },
     {
-      "id": "art.f8a4611368fb6ee5b21a2aa9",
+      "id": "art.73bcae38d38067d5cc0020bc",
       "kind": "map",
-      "file": "public/campus/flight/sector--1252--564.bin.gz",
-      "sha256": "2cc0658c7a9aba68e6dc151bfceecdcd9d0d442e411777eb7565ce82286a9758",
-      "bytes": 913621,
+      "file": "public/campus/flight/sector--12-324.bin.gz",
+      "sha256": "09e01dce71b890407ece041b19d4b8b50c0b1ccb72104d39cd8768e5ce0f55ae",
+      "bytes": 737989,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
           "pack": "campus.flight",
           "map": "campus",
-          "key": "sector--1252--564",
+          "key": "sector--12-324",
           "pointer": "/tiles/1"
+        }
+      ]
+    },
+    {
+      "id": "art.b1337b4bd06c5ccb98b8b581",
+      "kind": "map",
+      "file": "public/campus/flight/sector--1212--536.bin.gz",
+      "sha256": "6d244cc7e9315a35517f5b0e058e24d716e2c28a87c1a4e89a3329e1c77b971e",
+      "bytes": 1153618,
+      "refs": [
+        {
+          "source": "content/authoring/flight-regions.json",
+          "pack": "campus.flight",
+          "map": "campus",
+          "key": "sector--1212--536",
+          "pointer": "/tiles/0"
         }
       ]
     },
@@ -3949,8 +4163,8 @@
       "id": "art.8557524b26c1baa2c38782b9",
       "kind": "map",
       "file": "public/campus/flight/sector--1272--288.bin.gz",
-      "sha256": "70fa05b0f2fcf7b3aaba2c8f8436d3d1f1205dd9bf5fd437bdbdc3f8ab5d5bba",
-      "bytes": 412497,
+      "sha256": "ad26caca041388f4fae275abf406ab01ae435c839313705447ec55fd5ec2703b",
+      "bytes": 412597,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
@@ -3962,18 +4176,34 @@
       ]
     },
     {
-      "id": "art.8e1a8bdec8cb2b71bf9761fe",
+      "id": "art.2569fcf280395b732cb37543",
       "kind": "map",
-      "file": "public/campus/flight/sector--1332--532.bin.gz",
-      "sha256": "87d4bfada20468d92c88e39c9e9678b9477267064ee46a2e69164fa43dd1dba6",
-      "bytes": 505945,
+      "file": "public/campus/flight/sector--1296--564.bin.gz",
+      "sha256": "cd0cfac4020342aacd21f92c98a0a7135e4480a35350aadabcb899208c4c45c2",
+      "bytes": 739676,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
           "pack": "campus.flight",
           "map": "campus",
-          "key": "sector--1332--532",
-          "pointer": "/tiles/21"
+          "key": "sector--1296--564",
+          "pointer": "/tiles/5"
+        }
+      ]
+    },
+    {
+      "id": "art.011bdfc6b72a70e003a99ba2",
+      "kind": "map",
+      "file": "public/campus/flight/sector--1332--480.bin.gz",
+      "sha256": "7294e66fb4d739ef7cbcdbe2156ccb6e20711d7ac44b85bc8832c2a089701d38",
+      "bytes": 306598,
+      "refs": [
+        {
+          "source": "content/authoring/flight-regions.json",
+          "pack": "campus.flight",
+          "map": "campus",
+          "key": "sector--1332--480",
+          "pointer": "/tiles/46"
         }
       ]
     },
@@ -3981,15 +4211,15 @@
       "id": "art.9cd1912890a805d314cfccc0",
       "kind": "map",
       "file": "public/campus/flight/sector--1372--780.bin.gz",
-      "sha256": "efdaf71b2161b54912fde63e5edba0391a80a51d17b08a5c450d061c9f802533",
-      "bytes": 298057,
+      "sha256": "83655779323d1a0b78bc53a033d8d2b58ecc64ca2d5af019c6f8295abed4e3ae",
+      "bytes": 298204,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--1372--780",
-          "pointer": "/tiles/23"
+          "pointer": "/tiles/22"
         }
       ]
     },
@@ -4013,15 +4243,15 @@
       "id": "art.60b81d7ed9d4ed87a7868b13",
       "kind": "map",
       "file": "public/campus/flight/sector--1508--392.bin.gz",
-      "sha256": "5bb6d90161c253255bd4e92dda807bf1222af9be7afd9115c248c17b765551c1",
-      "bytes": 726783,
+      "sha256": "2dab6e5f2e5f32f8b65bfac47fbd080fb281b596df8dba20252ac5ef091c254b",
+      "bytes": 726538,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--1508--392",
-          "pointer": "/tiles/17"
+          "pointer": "/tiles/18"
         }
       ]
     },
@@ -4037,7 +4267,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--216-192",
-          "pointer": "/tiles/18"
+          "pointer": "/tiles/19"
         }
       ]
     },
@@ -4053,7 +4283,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--224--728",
-          "pointer": "/tiles/24"
+          "pointer": "/tiles/23"
         }
       ]
     },
@@ -4069,7 +4299,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--288-452",
-          "pointer": "/tiles/26"
+          "pointer": "/tiles/25"
         }
       ]
     },
@@ -4085,7 +4315,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--316-116",
-          "pointer": "/tiles/9"
+          "pointer": "/tiles/10"
         }
       ]
     },
@@ -4117,7 +4347,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--404--792",
-          "pointer": "/tiles/11"
+          "pointer": "/tiles/12"
         }
       ]
     },
@@ -4133,7 +4363,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--456--4",
-          "pointer": "/tiles/27"
+          "pointer": "/tiles/26"
         }
       ]
     },
@@ -4165,7 +4395,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--504-280",
-          "pointer": "/tiles/5"
+          "pointer": "/tiles/6"
         }
       ]
     },
@@ -4181,7 +4411,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--596--196",
-          "pointer": "/tiles/14"
+          "pointer": "/tiles/15"
         }
       ]
     },
@@ -4197,7 +4427,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--612-188",
-          "pointer": "/tiles/13"
+          "pointer": "/tiles/14"
         }
       ]
     },
@@ -4229,7 +4459,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--632--680",
-          "pointer": "/tiles/12"
+          "pointer": "/tiles/13"
         }
       ]
     },
@@ -4245,7 +4475,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--652--856",
-          "pointer": "/tiles/22"
+          "pointer": "/tiles/21"
         }
       ]
     },
@@ -4261,7 +4491,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--700--60",
-          "pointer": "/tiles/6"
+          "pointer": "/tiles/7"
         }
       ]
     },
@@ -4298,22 +4528,6 @@
       ]
     },
     {
-      "id": "art.f2d90b96eea5bbe427b1a9e7",
-      "kind": "map",
-      "file": "public/campus/flight/sector--8-324.bin.gz",
-      "sha256": "ac637484d840246e66131ea8bfafb11ca50b723f4b5e7d9968e04d869a342f6a",
-      "bytes": 726761,
-      "refs": [
-        {
-          "source": "content/authoring/flight-regions.json",
-          "pack": "campus.flight",
-          "map": "campus",
-          "key": "sector--8-324",
-          "pointer": "/tiles/0"
-        }
-      ]
-    },
-    {
       "id": "art.853a6ba446a7b0863fe6dcf1",
       "kind": "map",
       "file": "public/campus/flight/sector--816--12.bin.gz",
@@ -4325,7 +4539,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--816--12",
-          "pointer": "/tiles/15"
+          "pointer": "/tiles/16"
         }
       ]
     },
@@ -4341,7 +4555,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector--908--272",
-          "pointer": "/tiles/8"
+          "pointer": "/tiles/9"
         }
       ]
     },
@@ -4413,8 +4627,8 @@
       "id": "art.46471e77100ab502e102040d",
       "kind": "map",
       "file": "public/campus/flight/sector-160-384.bin.gz",
-      "sha256": "39e73c71f0cc3ef70948c0042a6b7dd2cd90bd5218544866d6b660cad7f9b585",
-      "bytes": 345510,
+      "sha256": "fe4421a83b8cfe3ac4756552f46e9febb278153342a56b47a9e4b2213dc26fe5",
+      "bytes": 396663,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
@@ -4429,15 +4643,15 @@
       "id": "art.cc04a6ba79b498047f8fcf52",
       "kind": "map",
       "file": "public/campus/flight/sector-464-200.bin.gz",
-      "sha256": "0c705e45a35887e0063be6d276f7c618197203e1519fdf85853e4b8d11329fc6",
-      "bytes": 481377,
+      "sha256": "241510a993748fc9f32a4818977d62047231b8d97ac5c8af7f0b31a3c6759584",
+      "bytes": 495804,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-464-200",
-          "pointer": "/tiles/16"
+          "pointer": "/tiles/17"
         }
       ]
     },
@@ -4445,15 +4659,15 @@
       "id": "art.d69bc7cfd8e72b0f0f0d559a",
       "kind": "map",
       "file": "public/campus/flight/sector-508-296.bin.gz",
-      "sha256": "b749c4521f3ba65a7e67c7fd673af476bec95af17ef012eeb3a0c7c0c0fa668a",
-      "bytes": 630969,
+      "sha256": "238d3ad678a700a2b9ec2965b82bb3b4532586923602bac00fedc5789f78808e",
+      "bytes": 645262,
       "refs": [
         {
           "source": "content/authoring/flight-regions.json",
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-508-296",
-          "pointer": "/tiles/7"
+          "pointer": "/tiles/8"
         }
       ]
     },
@@ -4517,7 +4731,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-816-376",
-          "pointer": "/tiles/46"
+          "pointer": "/tiles/47"
         }
       ]
     },
@@ -4533,7 +4747,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-852-548",
-          "pointer": "/tiles/10"
+          "pointer": "/tiles/11"
         }
       ]
     },
@@ -4597,7 +4811,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-924--488",
-          "pointer": "/tiles/28"
+          "pointer": "/tiles/27"
         }
       ]
     },
@@ -4613,7 +4827,7 @@
           "pack": "campus.flight",
           "map": "campus",
           "key": "sector-956-564",
-          "pointer": "/tiles/25"
+          "pointer": "/tiles/24"
         }
       ]
     },
@@ -4666,8 +4880,8 @@
       "id": "art.f13b03385dedcde9ba187303",
       "kind": "map",
       "file": "public/campus/hsreal.bin.gz",
-      "sha256": "abdd31ccb98dd37a029be4f46e30a0185df39ba5bebaac88c83d55d7e918571e",
-      "bytes": 918253,
+      "sha256": "f6fa2da550a5f835054d9b0104c3c7d3938d53fca961681f3be3b9c51ff7ed93",
+      "bytes": 1055680,
       "refs": [
         {
           "source": "content/campus/atlas.json",
@@ -4756,8 +4970,8 @@
       "id": "art.e13fa7e984f53a6e39bcf9ed",
       "kind": "map",
       "file": "public/campus/navigation.bin.gz",
-      "sha256": "efc8ae09bc053158d040380f76e064dec43a0e940965a4eaf197cdaeeea8ecd7",
-      "bytes": 594658,
+      "sha256": "7d68f7bccc605239c4c990b42240f300e2a6eee16757534102873a6aa8c32ef0",
+      "bytes": 595003,
       "refs": [
         {
           "source": "content/campus/atlas.json",
@@ -4771,8 +4985,8 @@
       "id": "art.f9abc1c4ef8094308b625aad",
       "kind": "map",
       "file": "public/campus/northbank.bin.gz",
-      "sha256": "f9831ba018e4b59bf669285f3f938a1458fc800f9e66bf3aed9abd403256460b",
-      "bytes": 279138,
+      "sha256": "89c38b7c4cd798ff180adf6a5d629f56da628a568e23f0ec29a6cc5f97703423",
+      "bytes": 279136,
       "refs": [
         {
           "source": "content/campus/atlas.json",
@@ -4786,8 +5000,8 @@
       "id": "art.efa210afdcf9681aac71d2bf",
       "kind": "map",
       "file": "public/campus/overflight.bin.gz",
-      "sha256": "b1e09ecfcc35d2017f19d990f4dd75792a01079e5659282e3a5c9e5df92af1fa",
-      "bytes": 2845205,
+      "sha256": "e0ec878f59aec8dfee7404f8d6216fe4d356ec3dbe92eb9b4d7092f74da95a40",
+      "bytes": 2847033,
       "refs": [
         {
           "source": "content/authoring/overflight.json",
@@ -4831,8 +5045,8 @@
       "id": "art.008cb7d85c77c64166314b23",
       "kind": "map",
       "file": "public/campus/roadbed.bin.gz",
-      "sha256": "054769467cbf11aeacfd926957ab39527d8901c1be2e59c7a0bca5dc02ce7391",
-      "bytes": 220892,
+      "sha256": "eb41a8fe59e7ccdb8a58c489dbdaa6944e6693fb3668924bda0f8de7517d952d",
+      "bytes": 229909,
       "refs": [
         {
           "source": "content/campus/atlas.json",
@@ -5068,8 +5282,8 @@
       "id": "art.c183c5b1c202500603f6e3eb",
       "kind": "map",
       "file": "public/campus/sitefit.bin.gz",
-      "sha256": "3d686d214e22c00fc49fa9bf5258d1717c67d8b0d3b4b205083542d1dba3ba0a",
-      "bytes": 716589,
+      "sha256": "5dd153fa37daa1cc9afe80954ca93dcf82e959ad60bcc0955348df601e2403b6",
+      "bytes": 727851,
       "refs": [
         {
           "source": "content/campus/atlas.json",
@@ -5113,8 +5327,8 @@
       "id": "art.b4d63d575c6c33579171c909",
       "kind": "map",
       "file": "public/campus/taishan.bin.gz",
-      "sha256": "452156738d1185cac9bce60f6c77ef6cc890b4ec069e0c62eb2898ab12e7128c",
-      "bytes": 154923,
+      "sha256": "1b685202b3aa698e07d888607021c502c60a2e6f834fba9e0bcdf63303215d1a",
+      "bytes": 154919,
       "refs": [
         {
           "source": "content/campus/atlas.json",
@@ -5136,6 +5350,21 @@
           "pack": "campus.world",
           "map": "campus",
           "pointer": "/layers/21"
+        }
+      ]
+    },
+    {
+      "id": "art.5ee918e793fe4dc311428817",
+      "kind": "map",
+      "file": "public/campus/zijing.bin.gz",
+      "sha256": "c926e926bbfe20cdd6bfb523845945691ea80b16ea4cfee78464eacf2d333d9d",
+      "bytes": 132941,
+      "refs": [
+        {
+          "source": "content/campus/atlas.json",
+          "pack": "campus.world",
+          "map": "campus",
+          "pointer": "/layers/24"
         }
       ]
     },
@@ -5395,11 +5624,11 @@
       ]
     },
     {
-      "id": "art.5b0e9d7a1b1d8d879cf833b1",
+      "id": "art.72504725644a3ef8791c57c8",
       "kind": "model",
-      "file": "public/models/f76Arrow.glb.gz",
-      "sha256": "c9b94754fa66bb2d2ecc3f73a2663f11781ce8506f3122ebd77dd12808663bf9",
-      "bytes": 216149,
+      "file": "public/models/f76Arrow26.glb.gz",
+      "sha256": "55c762dafcdedf2ac58f619c973172cd18560e94271c6d40a835a7de5999ed9b",
+      "bytes": 232243,
       "refs": [
         {
           "source": "content/packs/campus.fleet76.json",
@@ -5410,11 +5639,11 @@
       ]
     },
     {
-      "id": "art.03450ab0e36ee2da81261e41",
+      "id": "art.f35754f8b47e814404862825",
       "kind": "model",
-      "file": "public/models/f76ArrowNear.glb.gz",
-      "sha256": "908bf3bfbc342096ea38c1d38a414c18ecb5ab019e6c5a150990a69f512f15e2",
-      "bytes": 1878511,
+      "file": "public/models/f76Arrow26Near.glb.gz",
+      "sha256": "92011ee389889823c7d7ccc70bf763a426474cbd07e0e418d74e392559555702",
+      "bytes": 1775254,
       "refs": [
         {
           "source": "content/packs/campus.fleet76.json",
@@ -5774,6 +6003,21 @@
       ]
     },
     {
+      "id": "art.11d4f7cbb334cf3a68b906b4",
+      "kind": "model",
+      "file": "public/models/hn001.glb.gz",
+      "sha256": "1cd673468fcef3cabb37014ad6c16a5ba388655d9172d5dc5d8f0f381e11909d",
+      "bytes": 488191,
+      "refs": [
+        {
+          "source": "content/packs/campus.hn001.json",
+          "pack": "campus.hn001",
+          "map": "campus",
+          "key": "hn001"
+        }
+      ]
+    },
+    {
       "id": "art.247ed6d5ffbbc2eb77b4c2f7",
       "kind": "model",
       "file": "public/models/hospital.glb.gz",
@@ -5864,6 +6108,21 @@
       ]
     },
     {
+      "id": "art.3091df55b03c93c2cff269db",
+      "kind": "model",
+      "file": "public/models/hsapron.glb.gz",
+      "sha256": "3ed757e7b554ca491a8b2371384002d02a27ec65ef6e33e6f73d1f455013c3f0",
+      "bytes": 334962,
+      "refs": [
+        {
+          "source": "content/packs/campus.hsroads.json",
+          "pack": "campus.hsroads",
+          "map": "campus",
+          "key": "hsapron"
+        }
+      ]
+    },
+    {
       "id": "art.09eb5fb94fceeaa0e99d4bde",
       "kind": "model",
       "file": "public/models/hsarch.glb.gz",
@@ -5909,6 +6168,21 @@
       ]
     },
     {
+      "id": "art.89f83f1d06b6011ee7b6d4be",
+      "kind": "model",
+      "file": "public/models/hscanopy.glb.gz",
+      "sha256": "2c51103483e5fd4b64839c996f0ca869b0441224d38abce99114b830e56321df",
+      "bytes": 1306024,
+      "refs": [
+        {
+          "source": "content/packs/campus.hsroads.json",
+          "pack": "campus.hsroads",
+          "map": "campus",
+          "key": "hscanopy"
+        }
+      ]
+    },
+    {
       "id": "art.6b299db71400c6cf3d8022fe",
       "kind": "model",
       "file": "public/models/hschem.glb.gz",
@@ -5924,17 +6198,47 @@
       ]
     },
     {
+      "id": "art.617750b3837138d1ca09b7fd",
+      "kind": "model",
+      "file": "public/models/hscourier.glb.gz",
+      "sha256": "29d23ad2d2f0ee1250ba0e6d1c14a5ccca47d90f1e16027166a50b7487308b6f",
+      "bytes": 763151,
+      "refs": [
+        {
+          "source": "content/packs/campus.hsroads.json",
+          "pack": "campus.hsroads",
+          "map": "campus",
+          "key": "hscourier"
+        }
+      ]
+    },
+    {
       "id": "art.5f79128c7aae21dc786cb93f",
       "kind": "model",
       "file": "public/models/hscourts.glb.gz",
-      "sha256": "a241b6f370146f49fced4a81c762206c5520ebb52a580bd803c70794d2af284d",
-      "bytes": 1172856,
+      "sha256": "d33db4aee9464ade8ef43582d9e8438d1b460aa35e1c5216dd387ce96e98646c",
+      "bytes": 617428,
       "refs": [
         {
           "source": "content/packs/campus.hsroads.json",
           "pack": "campus.hsroads",
           "map": "campus",
           "key": "hscourts"
+        }
+      ]
+    },
+    {
+      "id": "art.612608c5d6ec4e94e7d035d8",
+      "kind": "model",
+      "file": "public/models/hscourtyard.glb.gz",
+      "sha256": "2d47d18d186ccf2d535b3a45e860fbf8347bfd69887ac893cf85a023f7e28e60",
+      "bytes": 347949,
+      "refs": [
+        {
+          "source": "content/packs/campus.hsroads.json",
+          "pack": "campus.hsroads",
+          "map": "campus",
+          "key": "hscourtyard"
         }
       ]
     },
@@ -5984,6 +6288,36 @@
       ]
     },
     {
+      "id": "art.642e5c1b811ab32a99053fd4",
+      "kind": "model",
+      "file": "public/models/hsgallery.glb.gz",
+      "sha256": "641502f9ae962d032fa3a33f9ffe4326759da01b49464b6a7639f6e27ed5fc3b",
+      "bytes": 922554,
+      "refs": [
+        {
+          "source": "content/packs/campus.hsroads.json",
+          "pack": "campus.hsroads",
+          "map": "campus",
+          "key": "hsgallery"
+        }
+      ]
+    },
+    {
+      "id": "art.4a03d47bc657ac529198b35e",
+      "kind": "model",
+      "file": "public/models/hshall.glb.gz",
+      "sha256": "63f47d982d092974610d88af8c71d7cbb73c4bb5241aebccb2089b227531acff",
+      "bytes": 821360,
+      "refs": [
+        {
+          "source": "content/packs/campus.hsroads.json",
+          "pack": "campus.hsroads",
+          "map": "campus",
+          "key": "hshall"
+        }
+      ]
+    },
+    {
       "id": "art.deb44f423fd76bbf91e27c27",
       "kind": "model",
       "file": "public/models/hslake.glb.gz",
@@ -6002,8 +6336,8 @@
       "id": "art.8c621732819b74ac323c6d5c",
       "kind": "model",
       "file": "public/models/hslane.glb.gz",
-      "sha256": "a141d93c87bae8114022936ef8b1aa507718b1f1e700e6c929446992fc937c6d",
-      "bytes": 1284698,
+      "sha256": "133b7e130aa8a930f1f05f48de63e3d9b6d788ee2c0af05b81986992e1953e8e",
+      "bytes": 1310603,
       "refs": [
         {
           "source": "content/packs/campus.hsroads.json",
@@ -6025,6 +6359,21 @@
           "pack": "campus.hsroads",
           "map": "campus",
           "key": "hslinks"
+        }
+      ]
+    },
+    {
+      "id": "art.22c9d2f0bbce97580bb55879",
+      "kind": "model",
+      "file": "public/models/hsmosaic.glb.gz",
+      "sha256": "aa889692073813ee50e11fddeb90ba303e5f9a6809ce294bb4615a791a084535",
+      "bytes": 486128,
+      "refs": [
+        {
+          "source": "content/packs/campus.hsroads.json",
+          "pack": "campus.hsroads",
+          "map": "campus",
+          "key": "hsmosaic"
         }
       ]
     },
@@ -6059,6 +6408,36 @@
       ]
     },
     {
+      "id": "art.7318401b756a108e4db067cf",
+      "kind": "model",
+      "file": "public/models/hsparcel.glb.gz",
+      "sha256": "fb0d6f8c2632eb09fdb54a11e5b69e85ae99f46a2d98d8e5aa2ecf21995453a2",
+      "bytes": 725618,
+      "refs": [
+        {
+          "source": "content/packs/campus.hsroads.json",
+          "pack": "campus.hsroads",
+          "map": "campus",
+          "key": "hsparcel"
+        }
+      ]
+    },
+    {
+      "id": "art.4b48a46875f5b2dff588fd7b",
+      "kind": "model",
+      "file": "public/models/hsparcel42.glb.gz",
+      "sha256": "e42362b9aeff2f50e93605e08b6b621c4c4f130d56afe5b9f69e4562ec93c402",
+      "bytes": 515009,
+      "refs": [
+        {
+          "source": "content/packs/campus.parcel42.json",
+          "pack": "campus.parcel42",
+          "map": "campus",
+          "key": "hsparcel42"
+        }
+      ]
+    },
+    {
       "id": "art.9360e24c9d725408dd997bde",
       "kind": "model",
       "file": "public/models/hspool.glb.gz",
@@ -6085,6 +6464,36 @@
           "pack": "campus.hsroads",
           "map": "campus",
           "key": "hsporch"
+        }
+      ]
+    },
+    {
+      "id": "art.d84f4175377c830f83058b8e",
+      "kind": "model",
+      "file": "public/models/hsquay.glb.gz",
+      "sha256": "b506a5b3ad14c015b7ab5a9800ab28c1007c1f071e4df7db60bc9d82c5e1b861",
+      "bytes": 150873,
+      "refs": [
+        {
+          "source": "content/packs/campus.hsroads.json",
+          "pack": "campus.hsroads",
+          "map": "campus",
+          "key": "hsquay"
+        }
+      ]
+    },
+    {
+      "id": "art.207b2f89a0c7c828b54f79ee",
+      "kind": "model",
+      "file": "public/models/hsreturns.glb.gz",
+      "sha256": "3ad5189371af18adf8d3730a2b7f92cce00a85ea95c4a387aa0d39742559b0dd",
+      "bytes": 465711,
+      "refs": [
+        {
+          "source": "content/packs/campus.hsroads.json",
+          "pack": "campus.hsroads",
+          "map": "campus",
+          "key": "hsreturns"
         }
       ]
     },
@@ -6134,6 +6543,21 @@
       ]
     },
     {
+      "id": "art.0739cac456fe2bb5f4292db5",
+      "kind": "model",
+      "file": "public/models/hsterrace.glb.gz",
+      "sha256": "c8a6824f381b51dbdde042acb1e5a04b50c067d5049c9a7f5040a94c5d19de3c",
+      "bytes": 622028,
+      "refs": [
+        {
+          "source": "content/packs/campus.hsroads.json",
+          "pack": "campus.hsroads",
+          "map": "campus",
+          "key": "hsterrace"
+        }
+      ]
+    },
+    {
       "id": "art.7f33bdcc3a6a6ab0655446d9",
       "kind": "model",
       "file": "public/models/hstrack.glb.gz",
@@ -6167,8 +6591,8 @@
       "id": "art.8ca906bec553e35a16e21fca",
       "kind": "model",
       "file": "public/models/hsyard.glb.gz",
-      "sha256": "36cf4f284a40ba1e1961d08e4340b9e093eac44fcd27a6846d0db36b2fec690e",
-      "bytes": 1148682,
+      "sha256": "607c9aa6a12c4ef8acd3cdc87320746c063856ef48093b9264ec0cd798044efb",
+      "bytes": 1098180,
       "refs": [
         {
           "source": "content/packs/campus.hsroads.json",
@@ -6955,6 +7379,21 @@
       ]
     },
     {
+      "id": "art.e412faa7aa480277d938efa9",
+      "kind": "model",
+      "file": "public/models/zijingspan.glb.gz",
+      "sha256": "9d13e72d1e78883482de6ad5eb2b3ac508a12a295632de11a90342ac68d9e709",
+      "bytes": 5978836,
+      "refs": [
+        {
+          "source": "content/packs/campus.zijing.json",
+          "pack": "campus.zijing",
+          "map": "campus",
+          "key": "zijingspan"
+        }
+      ]
+    },
+    {
       "id": "art.2989d72b44811c5103b90294",
       "kind": "arrival",
       "file": "src/app/arrival/avenue.webp",
@@ -7087,28 +7526,28 @@
   ],
   "duplicates": [],
   "totals": {
-    "count": 440,
-    "bytes": 354166538,
+    "count": 467,
+    "bytes": 368373422,
     "byKind": {
       "audio": {
         "count": 108,
         "bytes": 5777236
       },
       "source": {
-        "count": 81,
-        "bytes": 2284239
+        "count": 92,
+        "bytes": 2292857
       },
       "map": {
-        "count": 122,
-        "bytes": 137809979
+        "count": 124,
+        "bytes": 138747039
       },
       "texture": {
         "count": 2,
         "bytes": 979670
       },
       "model": {
-        "count": 98,
-        "bytes": 181601094
+        "count": 112,
+        "bytes": 194862300
       },
       "character": {
         "count": 8,

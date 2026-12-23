@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "04b19410bc1ebcfabdef6a781f8573986ef07a72d5bca77e11562e2e66610516",
+  "version": "8a9e34d0635fc01ae4ab0b35861efe1fa6fa36559011d67ba981fbe739cb20e0",
   "root": "src/districts",
   "counts": {
     "districts": 10,
@@ -9,12 +9,12 @@
     "previews": 5,
     "byEvidence": {
       "site": 12,
-      "revision": 2,
-      "export": 2,
+      "revision": 4,
+      "export": 0,
       "sha256": 6
     }
   },
-  "fingerprint": "d62455c683303956a9e6556790482d1636e15798905aad9ce3d65b77e5174b91",
+  "fingerprint": "d59daa83b941152dca7b2912430f57a82f52d6516561553805450637f7b41264",
   "projects": [
     {
       "id": "project.root",
@@ -1006,22 +1006,28 @@
           "id": "model.hsarch",
           "site": "huashan-arch",
           "path": "src/districts/huashan/precinct/stone_bridge.py",
-          "via": "export",
+          "via": "revision",
           "sourceHash": "211b63017dd242ee1f6e6f42bad3cfc65fb0ef414a058ff6d1e4cfe3e2b2c6df",
           "baseRevision": "e57f32e550eb303d68d2363304d1d08486e8f3d2",
           "parts": [
             "game/roads/landmarks/bridge.ply.gz"
+          ],
+          "changed": [
+            "tools/gamekit/huashan_landmarks.py"
           ]
         },
         {
           "id": "model.hslinks",
           "site": "huashan-links",
           "path": "src/districts/huashan/precinct/stone_bridge.py",
-          "via": "export",
+          "via": "revision",
           "sourceHash": "211b63017dd242ee1f6e6f42bad3cfc65fb0ef414a058ff6d1e4cfe3e2b2c6df",
           "baseRevision": "e57f32e550eb303d68d2363304d1d08486e8f3d2",
           "parts": [
             "game/roads/landmarks/bridge.ply.gz"
+          ],
+          "changed": [
+            "tools/gamekit/huashan_landmarks.py"
           ]
         }
       ]
