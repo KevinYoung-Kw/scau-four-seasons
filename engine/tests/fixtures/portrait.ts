@@ -120,6 +120,8 @@ export function beforeStories(){
   for(const s of sources)if(['campus.qilin.json','campus.district.paths.json'].includes(basename(s.file)))
     s.data=JSON.parse(readFileSync(join(ten,basename(s.file)),'utf8'))
   const taishan=sources.find(s=>s.file==='content/packs/campus.taishan.json')!.data as Pack
+  // The PR 57 car park was commissioned after this save format.
+  taishan.entities=taishan.entities.filter(e=>e.id!=='district.huijinggate.parking')
   const entry=taishan.entities.find(e=>e.id==='district.huijinggate.entry')!
   delete entry.anchor!.aliases
   return {sources,people}

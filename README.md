@@ -30,6 +30,10 @@
 
 **[去华山快递站开轻卡](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#huashan.driver)**　到蓝色厢式轻卡车门旁按 **E** 上车。驾驶中可以在手机「紫荆出行」里选择「重置车辆」。也可以走进[取件区](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#huashan.shelves)，或去[华山下院](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#huashan.shedwalk)沿 49 级楼梯上到校道。
 
+**[去泰山快递站取件区](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#district.tsexpress.hall)**　从 18 栋旁的主厅沿原楼梯走到[蓝棚寄件区](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#district.tsexpress.canopy)。[点位依据及实景偏差](docs/model-deviations/taishan-express.md)
+
+**[从东门入校](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#district.huijinggate.entry)**　沿闸机步行进东广场，或召车过抬杆，然后向左转进[林下停车场](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#district.huijinggate.parking)。两排车位都可以开进去。[东门装配记录](docs/model-deviations/east-gate.md)
+
 **[西北广场自由清运](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#clean.start)**　按 **E** 骑上青柠清运车，按 **T** 开启接桶，再从分类桶旁经过。按 **Y** 逐个松开尾桶。原地巡回的示范车已移到[可选示例](engine/docs/collection.md)。
 
 **[开进体育馆地库](engine/docs/grounds.md#体育馆地下车库)**　沿北广场东侧的坡道开下去，试着停进 D57，步行从楼梯上到球场。地库里也有 14 辆共享车。用[手柄](engine/README.md#手柄操作)时，**Y** 上下车，方向键 **↑** 打开手机，**A** 确认，**B** 返回。

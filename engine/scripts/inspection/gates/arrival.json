@@ -1,0 +1,44 @@
+{
+  "author": "FeiYi-od",
+  "revision": "4a6a8bbab27b1c0749dda802579e1faadd3e12f5",
+  "campus": "d9937aa0c984b3df797febce46a13918d7d2dd5d",
+  "sources": {
+    "access_booth.py": "c3e21aa8856c9840f7e7cd4cb2aac7f1c95728540660d0f792d6b919b54f17f7",
+    "access_drive.py": "71e44cf94d45fa1ae830b966482a2d4ae0cc276d9db9081a2cfb0b33bab925c5",
+    "access_lanes.py": "3cc7fc77c2e7a308e87009b8c19d739ae3135fda98ea3d9905d7e2f68a5be664",
+    "access_rack.py": "70d69e8f224b32ce2036b10534b6d9d471e50232e0d59c3f1056881e7aaffed5",
+    "access_rig.py": "b3c4054c618d2f7bd785884daa0709dd778919ff6d64a81892b169e5be8e83fd",
+    "background.py": "2b960122e8814c424fff1b7cb1c2e926f905f4e0624ab6138ad9b0abb29be93c",
+    "bicycles.py": "ea5e5bcd503656f0b3c1c2d82e0970fd517d8c6bc3cd6532558cac7cea675cfc",
+    "booth.py": "076aca37f0d51181ae05ec8137b4ec5f4dd1ceb92ea5f400307cb5e3b2670a72",
+    "build.py": "b81ccfe34902c9f970876c528e40884ee9fd75b78f563d51fa6cd5afaa0675d2",
+    "details.py": "411fb4c9b7d90059e2a78514be918888eaf6537ce3ba964c95601994bc004673",
+    "east.py": "45f8b8ba65191461382facd7e4a680385bff041e6b166f0b32319a6f0693e0cf",
+    "east_backdrop.py": "e46ebd00910904b66b0918e2cf63525c3a2c4b5d290f83d4b77feaf080779060",
+    "east_cars.py": "901d188df8b6812c43834ef1f4974a79a6a22dbda18abbc4cf4a8171e1564b9f",
+    "east_flowers.py": "f0ccb2b023a37a3116b927ff6c742ec048af94fb54ca5c9e6a2d86dea6d23966",
+    "east_inscriptions.py": "6aca46a538b03e2586c6ca64918b0cdbc1820272e25eb732294f7d5cc53d928a",
+    "east_lot_test.py": "d6b5772740401bfc82ab31d26e68c64e44ea701a53f114153450ff25f86c6da1",
+    "east_parking.py": "328f10d6c37999c88a9ae73d12a75d1bb8d65349c28867da278b9f611d804c20",
+    "east_paving.py": "19619bec3571d7046ec49c35d44a333ae7fde318e6c80e2757a7e01bfb602a85",
+    "east_verge.py": "c1c1f0d39d7c15905493a48696485b0d4e743d9d7f66b2217610b71f8f8bf386",
+    "geometry.py": "85d0f2b98a5d8b92060531a616d65d176437948b200b4e6933daf910e100cc05",
+    "grounds.py": "f9c6cbda1d19b8995ca5076663608fac508b642cc6baa8e9e27e8610e8d869be",
+    "materials.py": "3b86eb0107b1029843ae4f9ce4b8e73ffa098ee93dcabedc890bf71e98614461",
+    "planting.py": "5458ea6db04533279a6105ab4dd14ba16717b2f01f1f9d57e6fd56426574e13a",
+    "preview.py": "09bec41241a7d2b3cbf496ba5214c8fd2a09b0d3a5e011d1f3361983146e8198",
+    "trees.py": "bbf109315fcf71574e61cfbdca60971dbdf5d17d068b80159f799a263ad7555b",
+    "verify.py": "1870f57c82d3d13164cd81e2f134e4309f4dbdf3fae95d4a1de7e6c3b51d0b75",
+    "west.py": "ca988aacfd06b992ed6e2f6f7684e03801675c173f092015f3bdb84714de9909"
+  },
+  "exports": {
+    "East-Gate-Core.glb": "3cf9bfd37075dca2152a4bafb74968189cbbfbdddae7ff4327cab4087c7da0b4",
+    "East-Gate.glb": "5f82a43f28e6468e9e349c14e4d032d8e5f65ac41e05951fb9c535b11e428b2a",
+    "East-Gate.json": "6d3e1d537a495127bc4f412bab5a92101d11e4773a685ca9750f40d0abdbc509"
+  },
+  "previous": {
+    "taishan.bin.gz": "1b685202b3aa698e07d888607021c502c60a2e6f834fba9e0bcdf63303215d1a",
+    "huijinggate.glb.gz": "6f8bf756d460ff1bf46b4055d499d8bcb2c97138b86983cf8e8346172dd2f9e0",
+    "taishan-huijinggate.json.gz": "53565acc8e79da07026cebfe2fae7870d5d1570fdbef8a9156d603d5a2ee8bb2"
+  }
+}

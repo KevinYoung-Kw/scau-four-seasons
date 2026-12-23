@@ -864,6 +864,7 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
   // physics edits therefore invalidate an old approval automatically.
   const seen=new Set<string>()
   let layers:Map<string,Set<string>>|undefined
+  const obstacles=new Map<string,Set<string>>()
   for(const pack of active)for(const item of byId.get(pack.id)!.src.upgrades??[]){
     if(item.to!==out.compatibility)continue
     for(const digest of item.from){
@@ -930,9 +931,10 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
     const changes=item.resurfaced,ground=item.onGroundChange
     if((changes||ground)&&!layers){
       layers=new Map()
-      for(const pages of surfaceFor(out)?.pages.values()??[])for(const p of pages)if(p.layer&&p.support){
-        if(!layers.has(p.layer))layers.set(p.layer,new Set())
-        layers.get(p.layer)!.add(p.kind)
+      for(const pages of surfaceFor(out)?.pages.values()??[])for(const p of pages)if(p.layer){
+        const index=p.support?layers:obstacles
+        if(!index.has(p.layer))index.set(p.layer,new Set())
+        index.get(p.layer)!.add(p.kind)
       }
     }
     if(ground!==undefined){
@@ -945,7 +947,7 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
           const at=g.fallback
           const valid=typeof at==='string'?entities.get(at)?.anchor?.travel:
             Array.isArray(at)&&at.length===3&&at.every(Number.isFinite)&&g.bounds.every(v=>dist(v,at)<=2)
-          if(!valid||'layer' in g||'kind' in g||'maxShift' in g)
+          if(!valid||'layer' in g||'kind' in g||'maxShift' in g||'obstacle' in g)
             throw Error('invalid-checkpoint-ground')
           if(g.regrade!==undefined){
             // Reproject only onto an explicitly signed, single replacement
@@ -962,6 +964,9 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
               throw Error('invalid-checkpoint-ground')
           }
         }else if('regrade' in g||!layers?.get(g.layer)?.has(g.kind)||!Number.isFinite(g.maxShift)||g.maxShift<=0||g.maxShift>2)
+          throw Error('invalid-checkpoint-ground')
+        else if(g.obstacle!==undefined&&(!obstacles.get(g.layer)?.has(g.obstacle?.kind)||
+            !Number.isFinite(g.obstacle.radius)||g.obstacle.radius<=0||g.obstacle.radius>2||g.maxShift>.3))
           throw Error('invalid-checkpoint-ground')
       }
     }

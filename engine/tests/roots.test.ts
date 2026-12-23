@@ -23,6 +23,7 @@ test('survey and planter trunks meet their own ground and block at shin height',
     // Lock each signed transplant by owner. A count alone let a missing
     // row and a duplicate cancel out, and broke on every new contributor.
     const expected:Record<string,number[]>={
+      huijinggate:[3263,3264,15083],
       tsexpress:[3492,7504,7592,15335,15336,15337,15338],
       maker18:[3444,3445,7499,7551,11127],poyang:[1601,1603,9470,16075,16468],
       ruyuan:[1438,5489,5490,5491,9306,13134,13217,16442,16445,16446,16447],

@@ -410,9 +410,9 @@
     },
     {
       "area": "taishan",
-      "name": "汇景北门",
-      "alias": "东南校门 · 汇景北门 TS-011",
-      "description": "从东广场近看门房和题字石碑，穿过校门接回校园道路。",
+      "name": "东门 · 汇景北门",
+      "alias": "东校门 东南校门 汇景北门 东门停车场 林下停车场 TS-011",
+      "description": "从值班室旁穿过人行闸，到东广场看石碑和取餐架。开车入校后左转，两排车位藏在林荫道旁。",
       "points": [
         {
           "id": "district.huijinggate.entry",
@@ -425,6 +425,10 @@
         {
           "id": "district.huijinggate.inside",
           "label": "校内侧"
+        },
+        {
+          "id": "district.huijinggate.parking",
+          "label": "林下停车场"
         }
       ],
       "main": "district.huijinggate.square"
@@ -1003,16 +1007,20 @@
       "./explore/2c4eb9f1634adf1ccd976fb3.webp"
     ],
     "district.huijinggate.entry": [
-      "./explore/e53abca193f6fc68e1ac1c6f.webp",
-      "./explore/c3050adcf04ee4b6cab1f0f6.webp"
+      "./explore/1602b39fd328ffea918cd3b2.webp",
+      "./explore/77186558415bb105d073762e.webp"
     ],
     "district.huijinggate.square": [
-      "./explore/94f9322655ba14ed3408d43f.webp",
-      "./explore/2d41015006e0913484ad9205.webp"
+      "./explore/5881e63c5d39976ab39de516.webp",
+      "./explore/d7f96f478ffadb9ce6c2f709.webp"
     ],
     "district.huijinggate.inside": [
-      "./explore/f5ac5a18dfbf4adb7b696ab2.webp",
-      "./explore/86d6c55c1f00fbcf10929a2f.webp"
+      "./explore/71a6ea1dd931be5fb681bc19.webp",
+      "./explore/f3d456cd0637bc005d4c8ae3.webp"
+    ],
+    "district.huijinggate.parking": [
+      "./explore/817b171ad8bbe0544bf5f467.webp",
+      "./explore/a0f0509e721c67b5bc9dd2bf.webp"
     ],
     "district.qilin31.south": [
       "./explore/26aad0a7d798725ea3d885f0.webp",

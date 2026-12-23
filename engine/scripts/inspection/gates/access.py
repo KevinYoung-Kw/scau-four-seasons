@@ -3,8 +3,7 @@
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-# Both vehicle lanes, all four side gates open. The retractable barrier
-# ships folded in its published GLB. Do not apply its travel a second time.
+# Both vehicle lanes, four side gates and the accordion stay open.
 POSE = {'driveL':1,'driveR':1,'cycle1':1,'cycle2':1,'walk1':1,'walk2':1,
         'boothW':0,'boothE':0,'fold':1}
 
@@ -20,12 +19,28 @@ def pose(m):
             raise ValueError('Unreviewed East Gate joint')
         step = POSE[control]-e['home']
         pivot = node['translation']
-        if step:
+        if control=='fold':
+            # The rig's home value describes its driver, not necessarily
+            # its baked glTF transform. #32 was baked, the new core can
+            # still be fully extended. Verify each signed pivot in place.
+            base,dx = e['pivot_x'],e['slide']
+            axis = e['axis']
+            if axis not in ('Xslide','Scissor','Wheel') or POSE[control]!=1:
+                raise ValueError('Unreviewed retractable barrier')
+            if abs(pivot[0]-base)<1.e-5 and 'rotation' not in node:
+                node['translation'] = [base+dx,*pivot[1:]]
+                if axis!='Xslide':
+                    node['rotation'] = Rotation.from_euler('z',-e['travel'],degrees=True).as_quat().tolist()
+            elif abs(pivot[0]-base-dx)>1.e-5:
+                raise ValueError('Partially baked accordion gate')
+        elif step:
             # Blender (X,Y,Z) -> glTF (X,Z,-Y). Only pure, rigid pivots
             # may be opened this way. Never infer travel from a mesh name.
-            if e['axis'] not in ('Y','Z') or 'rotation' in node or e['slide']:
+            if e['axis'] not in ('X','Y','Z') or 'rotation' in node or e['slide']:
                 raise ValueError('Unexpected moving pivot')
-            axis = 'z' if e['axis']=='Y' else 'y'
+            if e['axis']=='X' and control not in ('cycle1','cycle2'):
+                raise ValueError('Unreviewed transverse drive')
+            axis = {'X':'x', 'Y':'z', 'Z':'y'}[e['axis']]
             deg = e['travel']*step*(-1 if axis=='z' else 1)
             node['rotation'] = Rotation.from_euler(axis,deg,degrees=True).as_quat().tolist()
         seen[node['name']] = dict(control=control,channel=e['channel'],pivot=pivot,
@@ -39,7 +54,7 @@ def pose(m):
     return dict(pose=POSE,pivots=seen,space='source glTF'),slots
 
 def category(group):
-    if group in ('Turnstile','CycleAccess','SpeedHump') or group.startswith(('Walk','Cycle')):
+    if group in ('Turnstile','CycleAccess','SpeedHump','ExitSign') or group.startswith(('Walk','Cycle')):
         return 'Pedestrian'
     if group.startswith('DriveArm'):return 'Drive'
     if group.startswith('Fold'):return 'StainlessGate'

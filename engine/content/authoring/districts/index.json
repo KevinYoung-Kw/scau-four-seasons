@@ -1141,18 +1141,19 @@
       "anchors": [
         "district.huijinggate.entry",
         "district.huijinggate.square",
-        "district.huijinggate.inside"
+        "district.huijinggate.inside",
+        "district.huijinggate.parking"
       ],
-      "source": "taishan-huijinggate.blend + FeiYi-od / scau-four-seasons #27 @ ca5112f + #32 @ e7aca29",
-      "sha256": "4bde29b2074a9a22f2d17226657478007c6e5c07725e11a4f369f44a78b6d167",
-      "glbSHA256": "6f8bf756d460ff1bf46b4055d499d8bcb2c97138b86983cf8e8346172dd2f9e0",
-      "digest": "53565acc8e79da07026cebfe2fae7870d5d1570fdbef8a9156d603d5a2ee8bb2",
-      "bytes": 30144,
-      "objects": 348,
+      "source": "FeiYi-od / scau-four-seasons #27 + #32 + #57 @ 4a6a8bb",
+      "sha256": "aa5df4cb9643cc767114d7cf94965ce1af8cdda8a22684d3d336449dbceaefc2",
+      "glbSHA256": "c99a335ac3f283a8db1d889b48a03b9c2a1ad21584fa55365cf7e5b94cf4c628",
+      "digest": "c4a345a855335ac1d9effb31bdfb151ac9dbc84ff04189a366f9eaf2e5484302",
+      "bytes": 35877,
+      "objects": 399,
       "status": "installed",
       "bounds": [
         [
-          947.510009765625,
+          900.5557444331179,
           -10.659210205078125,
           645.3200073242188
         ],
@@ -1163,7 +1164,7 @@
         ]
       ],
       "parcel": null,
-      "note": "东门。保留汇景北门原广场、石碑、围墙、树池、标牌及三个旅行点。保留闭合门房，展开人行、单车闸翼，抬起双向道闸，接入外卖架。"
+      "note": "保留 TS-011 广场、石碑和原出发点。更新人行闸与非机动车抬杆，沿校道西侧接入两排实坡停车位。"
     },
     {
       "id": "taishan-maker18",

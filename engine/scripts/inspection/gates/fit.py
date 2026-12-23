@@ -11,6 +11,7 @@ from access import pose, category, lane
 EAST = (955.423,699.962,-1.3274056219030599)
 WEST = (-1258.885,-664.865,-150.35673204252282)
 DRIVE = 1.68
+RACK_SHIFT = -1.0  # Keep all four feet on the paving west of the original tree pit.
 E = -7.715        # 13 cm plinth bottom at -7.585, instead of pitching the curved booth
 W = -1.855        # low end of the wall
 ROWS = [(7.34,8.50),(7.24,15.65),(7.05,23.8),(7.22,30)]
@@ -51,7 +52,7 @@ def gate_height(group,x,y):
     if group=='StainlessGate':
         return -7.55-.042*y
     if group=='Rack':
-        return -7.74-.029*(10.55-4)+.046*8.13
+        return -7.74-.029*(x-4)+.046*8.13
     if group in ('Canopies','Pedestrian'):
         # Match the meter-scale pitch of the plaza without tilting the booth.
         side = np.maximum(x-4,0)
@@ -78,9 +79,9 @@ class Frame:
     def world(self,local):
         return local@self.rotation+self.origin
 
-    def core(self,source):
+    def core(self,source,reader=read,east_faces=136444):
         filename = ('East' if self.origin[0]>0 else 'West')+'-Gate-Core.glb'
-        model = GLB(read(source/filename))
+        model = GLB(reader(source/filename))
         total = 0
         slots = {}
         if filename.startswith('East'):
@@ -93,7 +94,19 @@ class Frame:
                 xyz,n,ix,mat = model.mesh(transform,prim)
                 x,y,h = xyz.T
                 lane(part,x,DRIVE)
-                h += gate_height(group,x,y)
+                if self.archive.revision=='57' and part in ('CycleAccess','ExitSign'):
+                    # The blue notice has its separate lettering, folding
+                    # feet and frame. Move the full unit, not the gate.
+                    board = (x>8.84)&(x<9.31)&(y< -7.49)
+                    if np.any(np.ptp(board[ix].astype(int),axis=1)):
+                        raise ValueError('Split notice geometry')
+                    x[board] += RACK_SHIFT
+                if group=='Rack':
+                    if self.archive.revision=='57':
+                        x += RACK_SHIFT
+                    h += gate_height(group,10.55+(RACK_SHIFT if self.archive.revision=='57' else 0.),y)
+                else:
+                    h += gate_height(group,x,y)
                 if group in ('Piers','Screen','TreeBed','RiceCut','Fence'):
                     n[:,1] -= .065*n[:,2]
                 if group in ('Canopies','Pedestrian','Drive','StainlessGate'):
@@ -105,7 +118,7 @@ class Frame:
                 if name.startswith(('W01.Screen.Jambs.','W01.Screen.Mortar.','W01.Screen.Pilaster.')):
                     self.faces['shell'].append(xyz[ix])
                 total += len(ix)
-        assert total==(136444 if self.origin[0]>0 else 202936)
+        assert total==(east_faces if self.origin[0]>0 else 202936)
 
     def obstacle(self,points,lo,hi,support=None):
         sides,top,base = prism(points,lo,hi)
@@ -163,19 +176,42 @@ def east(frame):
     for x in (5.174,5.986,6.334,7.096):
         h=gate_height('Pedestrian',x,-.516)
         frame.obstacle(rect(x-.032,-.996,x+.032,-.037),h+.34,h+.996)
-    for outline in [rect(4.714,1.604,4.78,5.55),rect(-4.776,.691,-4.71,5.55),
-                    rect(9.65,-7.72,12.09,-7.65),rect(9.678,-5.88,11.88,-5.81)]:
+    rails = [rect(4.714,1.604,4.78,5.55),rect(-4.776,.691,-4.71,5.55),rect(9.65,-7.72,12.09,-7.65)]
+    if frame.archive.revision=='57':
+        rails.extend([rect(4.715,.27,4.78,1.257),rect(11.15,-5.88,12.22,-5.81),
+                      rect(10.19,-4.19,10.25,-3.72)])
+    else:
+        rails.append(rect(9.678,-5.88,11.88,-5.81))
+    for outline in rails:
         h = gate_height('Pedestrian',*np.array(outline).T)
         frame.obstacle(outline,h+.32,h+1.12)
         for a,b in (outline[0],outline[2]):
             frame.base(rect(a-.048,b-.048,a+.048,b+.048),gate_height('Pedestrian',a,b)+.132,.36)
-    for y in (-4.28,-5.84,-7.40):
+    if frame.archive.revision=='57':
+        # Two yellow machines share the centre line. Their open arms lift
+        # around local X. Do not carry over the old transverse cabinets.
+        for sign in (-1,1):
+            x = 10.22+sign*.271
+            h = gate_height('Pedestrian',x,-5.84)
+            frame.base(rect(x-.165,-5.99,x+.165,-5.69),h+.132,.35)
+            frame.obstacle(rect(x-.154,-5.978,x+.154,-5.702),h-.1,h+1.265)
+            shaft = 10.22+sign*.055
+            frame.obstacle(rect(shaft-.045,-5.94,shaft+.045,-5.74),h+.966,h+2.72)
+        for x in (9.478,10.977):
+            h=gate_height('Pedestrian',x,-5.84)
+            frame.obstacle(rect(x-.082,-5.93,x+.082,-5.75),h+.12,h+1.61)
+        # The new sign is on the rack end.
+        x=9.09+RACK_SHIFT
+        h=gate_height('Pedestrian',x,-7.97)
+        frame.obstacle(rect(x-.019,-8.36,x+.019,-7.58),h+.13,h+1.55)
+    for y in (() if frame.archive.revision=='57' else (-4.28,-5.84,-7.40)):
         outline=rect(9.585,y-.107,10.861,y+.107)
         h=gate_height('Pedestrian',*np.array(outline).T)
         frame.obstacle(outline,h-.10,h+1.14)
         frame.base(outline,h+.132,.35)
-    rack=rect(9.364,-8.36,11.726,-7.805)
-    h=gate_height('Rack',10.55,-8.13)
+    shift = RACK_SHIFT if frame.archive.revision=='57' else 0.
+    rack=rect(9.364+shift,-8.36,11.726+shift,-7.805)
+    h=gate_height('Rack',10.55+shift,-8.13)
     frame.base(rack,h+.13,.45)
     frame.obstacle(rack,h-.1,h+1.76)
     for x,y in ((-4.26,-.37),(4.26,.83)):

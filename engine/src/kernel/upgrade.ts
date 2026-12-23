@@ -523,6 +523,35 @@ function regradeVehicles(w:World,data:Save,ground:GroundChange[]){
   }
 }
 
+// A revised model can put a narrow fixed object on a previously clear
+// footprint. Only the exact registered collision page may opt in. Check
+// nearby ground before touching the save, including both carried items.
+function besideFixture(w:World,data:Save,change:Extract<GroundChange,{kind:string}>,
+  blocked:string|undefined,held:string[],ignore:string[]):Vec|undefined{
+  const p=w.physics,a=data.state.actor,atlas=p.stream?.data,object=change.obstacle
+  if(!atlas||!object||!blocked)return
+  const [x,y,z]=a.p
+  if(!atlas.pages.get(atlas.cell(x,z))?.some(r=>r.key===blocked&&!r.support&&
+      r.layer===change.layer&&r.kind===object.kind))return
+  // Fixed angular order for deterministic history replay. Never change
+  // floors, climb a ledge, board a parked vehicle or land in water.
+  const rings=Math.ceil(object.radius/.20)
+  for(let i=1;i<=rings;i++)for(let j=0;j<16;j++){
+    const bearing=j*Math.PI/8,d=i*object.radius/rings
+    const q:Vec=[x+d*Math.cos(bearing),y,z+d*Math.sin(bearing)]
+    const floor=p.support(q,change.maxShift,change.maxShift,ignore)
+    if(!floor?.id.startsWith('surface.')||Math.abs(floor.y-y)>change.maxShift)continue
+    q[1]=floor.y+.015
+    if(!groundAt([change],q)||p.waterAt(q)||p.standBlocker(q,ignore))continue
+    const move=delta(q,a.p)
+    if(held.some(id=>{
+      const o=data.objects[id]
+      return p.blocked(vadd(o.p,move),p.object(id).collider(0).shape,ignore,o.q)
+    }))continue
+    return q
+  }
+}
+
 function verifyRestore(sandbox:World,data:Save,changes?:Resurfacing[],ground?:GroundChange[]){
   if(ground?.some(c=>'regrade' in c&&c.regrade))regradeVehicles(sandbox,data,ground)
   if(changes)resurfacing(sandbox,data,changes)
@@ -552,7 +581,9 @@ function verifyRestore(sandbox:World,data:Save,changes?:Resurfacing[],ground?:Gr
         error.message!=='changed-support')throw error
     const [x,y,z]=a.p
     let at:Vec
-    if('fallback' in change){
+    const nearby='kind' in change&&besideFixture(sandbox,data,change,blocked,held,ignore)
+    if(nearby)at=nearby
+    else if('fallback' in change){
       if(typeof change.fallback==='string'){
         at=sandbox.landing(sandbox.defs.get(change.fallback)!).p
         const r=change.regrade

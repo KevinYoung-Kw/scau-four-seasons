@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "sha256": "6f8bf756d460ff1bf46b4055d499d8bcb2c97138b86983cf8e8346172dd2f9e0",
+  "sha256": "c99a335ac3f283a8db1d889b48a03b9c2a1ad21584fa55365cf7e5b94cf4c628",
   "tint": "#ffe1ab",
   "day": 0,
   "pitch": 0.14,
@@ -13,6 +13,15 @@
       "kind": "globe",
       "power": 2.1,
       "reach": 6.4
+    },
+    {
+      "node": "huijinggate.pr57.solid",
+      "first": 36142,
+      "faces": 72,
+      "source": "taishan-huijinggate.p57.E02.BlueLights.glow_lamp",
+      "kind": "down",
+      "power": 2.2,
+      "reach": 8.2
     }
   ]
 }

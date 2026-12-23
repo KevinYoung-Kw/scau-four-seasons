@@ -32715,6 +32715,27 @@
       ]
     },
     {
+      "id": "district.huijinggate.parking",
+      "name": "东南校门 · 汇景北门 · 林下停车场",
+      "p": [
+        925.682,
+        -8.5932,
+        681.968
+      ],
+      "anchor": {
+        "travel": true,
+        "aliases": ["东门停车场", "东校门停车场", "汇景北门停车场"],
+        "target": [
+          955.7,
+          -6.3,
+          693.2
+        ]
+      },
+      "tags": [
+        "district.taishan"
+      ]
+    },
+    {
       "id": "district.huijinggate",
       "name": "东南校门 · 汇景北门",
       "p": [

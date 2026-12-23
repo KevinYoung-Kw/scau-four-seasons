@@ -171,7 +171,8 @@ const alreadyParked=[beforePoolJoin,beforeBankJoin,firstCabinet,secondCabinet,be
   'fbbf35ad96ddf37937c9e3f644214da6a12276692e059ce86b8fb875121e89e2',
   'dc4f18a106e030272450cf24cb511c986d8fbf2a6f75b47511a675691a813beb',
   'c74386eaccaa2d664b3044d7801b4d2993b79459a1fc0d17a50ba7e46a68f825',
-  '5c2c17f88ce2bef1d41b79a59cf31666b8b7f7a4d2cd30538ceaed8b94dcd338']
+  '5c2c17f88ce2bef1d41b79a59cf31666b8b7f7a4d2cd30538ceaed8b94dcd338',
+  '523d0f800ec7f7345a51ea956cf746d6c7bcbdfb930ecacc5a4fdd86b193d0e7']
 const loopBays=['fleet.arrow','fleet.cove','fleet.furrow','fleet.orchard','fleet.ruby']
 test('checkpoints / the new Huashan ground preserves every current bay and borrowed vehicle',()=>{
   const w=new World(def),copy=new World(def)
