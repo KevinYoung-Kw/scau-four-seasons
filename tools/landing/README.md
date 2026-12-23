@@ -22,6 +22,12 @@ python3 -m http.server 4881 --bind 127.0.0.1 --directory .wushan-parts/landing
 
 [本地封面](http://127.0.0.1:4881/)含四季短片、影集、建模手记、仓库和玩法入口。[选点页](http://127.0.0.1:4881/explore.html)使用 [stops.json](atlas/stops.json) 中的地点 ID 和两种尺寸的预览图。构建器按内容摘要检查图片和内联脚本。此命令不生成 `play.html`，进游戏请用整站构建。
 
+## 搜索到具体入口
+
+出发点目录按 ID 读取 [校园地点](../../engine/content/campus/locations.json) 的名称和别名，以及[校园内容包](../../engine/content/packs/)中可旅行实体的 `anchor.aliases`。例如搜「东门」去入校侧，搜「东门停车场」去车位间的通道。搜「顺丰」去蓝棚，搜「蓝色厢式轻卡」到驾驶位。两种桥名「紫荆桥东」「紫金桥东」都能到东岸。
+
+新增入口时，把专属搜索词放在实体上，保持地点 ID 稳定。共用的品牌或片区词保留在 `stops.json` 的地点简介和 `alias` 中。目录只给已登记且有预览图的出发点做快捷定位。手动选择的入口和分享链接优先。构建时读取同一次提交的引擎数据，选点时无需下载游戏。
+
 ## 浏览器复测
 
 保持整站服务运行，另开终端执行 `node tools/landing/check.mjs http://127.0.0.1:4287/`。需要 Chromium。可用 `CHROME_PATH` 指向已安装的 Chrome。通过 `WUSHAN_LANDING_SHOTS` 指定本机截图目录。

@@ -116,6 +116,30 @@ try{
       }
       if(shot)await frame(shot)
     }
+    // Choosing the right building alone is insufficient: check the actual
+    // play target before any manual click on a door, vehicle or bridge bank.
+    for(const [query,id] of [
+      ['东门','district.huijinggate.entry'],['东门停车场','district.huijinggate.parking'],
+      ['东校门停车场','district.huijinggate.parking'],['汇景北门','district.huijinggate.entry'],
+      ['林下停车场','district.huijinggate.parking'],['东广场','district.huijinggate.square'],
+      ['蓝色厢式轻卡','huashan.driver'],['华山9栋快递站','huashan.shelves'],
+      ['清运车','clean.start'],['HN-001','hn001.start'],['无人车','hn001.start'],
+      ['泰山快递站','district.tsexpress.hall'],['取件柜','district.tsexpress.aisle'],
+      ['顺丰','district.tsexpress.canopy'],['紫金桥','campus.zijing'],
+      ['紫金桥东','campus.east-bank'],['紫荆桥西','campus.zijing'],['紫荆桥东','campus.east-bank']
+    ]){
+      await page.fill('#find',query)
+      assert.equal(new URL(await page.locator('#play').getAttribute('href'),home).hash,'#'+id,query)
+      assert.equal(await page.locator('#choices [aria-pressed=true]').getAttribute('data-id'),id)
+    }
+    // An explicit choice in the same search must survive history restore.
+    await press('#choices [data-id="campus.zijing"]')
+    await page.goBack()
+    await page.waitForFunction(()=>location.hash==='#campus.east-bank')
+    assert.equal(await page.locator('#choices [aria-pressed=true]').getAttribute('data-id'),'campus.east-bank')
+    await page.goForward()
+    await page.waitForFunction(()=>location.hash==='#campus.zijing')
+    assert.equal(await page.locator('#choices [aria-pressed=true]').getAttribute('data-id'),'campus.zijing')
     await page.fill('#find','游泳场')
     await page.waitForFunction(()=>document.querySelector('#title')?.textContent.includes('游泳'))
     await page.locator('#choices button').last().click()

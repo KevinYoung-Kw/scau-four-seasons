@@ -119,6 +119,16 @@
     ]
   },
   {
+    "aliases": [
+      "紫荆桥",
+      "紫金桥",
+      "紫金桥西",
+      "紫荆桥西岸",
+      "紫金桥西岸",
+      "紫荆大桥",
+      "紫金大桥",
+      "西侧减速带"
+    ],
     "area": "south",
     "id": "campus.zijing",
     "kind": "outdoor",
@@ -561,6 +571,11 @@
     ]
   },
   {
+    "aliases": [
+      "紫金桥东",
+      "紫荆桥东岸",
+      "紫金桥东岸"
+    ],
     "area": "taishan",
     "id": "campus.east-bank",
     "kind": "outdoor",

@@ -99,6 +99,14 @@ places[-1]['plan']=southwest_plan()
 sourceinfo=load('inputs')
 for name in ['signs','facade']:
     sourceinfo['sources'][source+'site-'+name+'.webp']=hashlib.sha256((SURVEY/(name+'.webp')).read_bytes()).hexdigest()
+# Use the same arrival IDs for both spellings used by campus visitors.
+bridge_aliases={
+    'campus.zijing':['紫荆桥','紫金桥','紫金桥西','紫荆桥西岸','紫金桥西岸','紫荆大桥','紫金大桥','西侧减速带'],
+    'campus.east-bank':['紫金桥东','紫荆桥东岸','紫金桥东岸'],
+}
+for place in places:
+    if place['id'] in bridge_aliases:place['aliases']=bridge_aliases[place['id']]
+
 meta=load('scene-info')
 info=dict(schema=1,source=sourceinfo['rev'],**{k:meta[k] for k in ['geometry','textures','totals']},**load('surface-info'))
 nav=SURVEY/'nav-info.json'

@@ -58,19 +58,43 @@ def cover(out):
         copyfile(SOURCE / "icons" / name, out / name)
 
 
+def travel_aliases():
+    # Match loadSources("campus") for authored packs. Do not ship world data
+    # or require a running game to search a destination in the directory.
+    content = SOURCE.parents[1] / "engine/content"
+    packs = content / "packs"
+    locations = content / "campus/locations.json"
+    names = {p["id"]: [p["name"], *p.get("aliases", [])] for p in json.loads(read(locations))}
+    for path in sorted(packs.glob("*.json")):
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("Invalid pack file " + path.name)
+        pack = json.loads(read(path))
+        if pack.get("map") != "campus":
+            continue
+        for entity in pack.get("entities", []):
+            anchor = entity.get("anchor", {})
+            if anchor.get("travel") and anchor.get("aliases"):
+                names[entity["id"]] = anchor["aliases"]
+    return names
+
+
 def atlas(out):
     data = json.loads(read(ATLAS / "stops.json"))
     if data["game"] != "play.html" or data["web"] is not True:
         raise ValueError("Atlas must enter the local game")
     ids = set()
+    names = travel_aliases()
     for site in data["menu"]:
         points = [p["id"] for p in site["points"]]
         if site["area"] not in data["zones"] or site["main"] not in points:
             raise ValueError("Unknown zone or main point: " + site["name"])
-        for p in points:
+        for point in site["points"]:
+            p = point["id"]
             if p in ids or not re.fullmatch(r"[a-z][a-z0-9_.-]{0,63}", p):
                 raise ValueError("Invalid or duplicate point " + p)
             ids.add(p)
+            if p in names:
+                point["aliases"] = names[p]
     if ids != data["photos"].keys():
         raise ValueError("Missing or orphaned point photography")
     (out / "explore").mkdir()

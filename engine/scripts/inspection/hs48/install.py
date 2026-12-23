@@ -119,7 +119,10 @@ def bake(work):
                 r["p"][1] = 1.352
             if key in surface:
                 r["p"][1] = surface[key]
+            if key == "driver":
+                r["anchor"]["aliases"].extend(["轻卡", "蓝色厢式轻卡", "厢式货车", "装卸区"])
             if key == "shelves":
+                r["anchor"]["aliases"].extend(["华山快递站", "华山9栋快递站", "华山九栋快递站"])
                 # Sight the middle shelf through the open glass aisle. A low
                 # target puts the default third-person camera above the ceiling.
                 r["anchor"]["target"] = [-987.27, 3.34, -276.16]
