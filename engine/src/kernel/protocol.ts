@@ -13,6 +13,7 @@ import {isClimate,isSeason,type Season,type Climate,type Weather} from '../syste
 export const REST_TICKS=5
 export const HZ=90,DT=1/HZ, HEIGHT=1.76, RADIUS=.29,EYE=1.61,G=9.81
 export type Cmd =
+ | {type:'rhythm';op:'play'|'previous'|'next'|'level'|'pause'|'resume'|'menu'|'exit'|'down'|'up';lane?:number}
  | {type:'tether';op:'cast'|'transfer'|'release';aim?:Vec;hand?:'left'|'right'}
  | {type:'visit';p:Vec;yaw:number;pitch?:number}
  | {type:'talk';id:string;choice?:string}
@@ -108,6 +109,7 @@ export type TravelState={tick:number;actor:Actor;hour:number;weather:Weather;pin
 export type Save={format:1;version:string;compatibility?:string;map:string;seq:number;state:TravelState;objects:Record<string,Pose>;transient?:{jam:number;blocked:string|null;impacts:Record<string,number>;ruleFault:string|null;causes?:Causes;parents?:Fact[]}}
 export const rest=():Motion=>({forward:0,right:0,sprint:false,brake:false})
 export const specs={
+  rhythm:{op:'rhythm',lane:'pad?'},
   tether:{op:'tether',aim:'vec3?',hand:'side?'},
   crouch:{low:'boolean'},
   portrait:{id:'id',appearance:'portrait',replace:'boolean?'},
@@ -139,7 +141,9 @@ export function checkCommand(cmd:unknown,debug=false):string|null{
     const ok=t==='id'?typeof v==='string'&&/^[a-z][.a-zA-Z0-9_-]{0,99}$/.test(key==='track'?v.replace(/^badminton:/,''):v)
       :t==='portrait'?v===null||isPortraitPatch(v)
       :t==='model'?models.some(m=>m===v):t==='outfit'?outfits.some(m=>m===v):t==='sha256'?digestId(v)
-       :t==='parcel-op'?v==='collect'||v==='cancel'
+       :t==='rhythm'?typeof v==='string'&&['play','previous','next','level','pause','resume','menu','exit','down','up'].includes(v)
+      :t==='pad'?typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<8
+      :t==='parcel-op'?v==='collect'||v==='cancel'
       :t==='pinSide'?pinSides.some(m=>m===v):t==='hat'?headwear.some(m=>m===v):t==='tint'?headColors.some(m=>m===v)
       :t==='bottom'?bottoms.some(m=>m===v):t==='shoes'?shoes.some(m=>m===v)
       :t==='station'||t==='stop'?v==='cancel'||t==='station'&&v==='hail'||typeof v==='number'&&Number.isSafeInteger(v)&&v>=0
@@ -155,6 +159,7 @@ export function checkCommand(cmd:unknown,debug=false):string|null{
       :t==='radians'?n(v):n(v)&&Number(v)>=Number(t.split('..')[0])&&Number(v)<=Number(t.split('..')[1])
     if(!ok)return 'invalid-'+k
   }
+  if(key==='rhythm'&&(row.op==='down'||row.op==='up')!==(row.lane!==undefined))return 'invalid-lane'
   if(key==='football'&&row.heading!==undefined&&!['shoot','pass','through','loft','challenge'].includes(String(row.op)))return 'unexpected-heading'
   if(key==='football'&&row.corner!==undefined&&row.op!=='shoot')return 'unexpected-corner'
   if(key==='badminton'&&row.level!==undefined&&row.op!=='start')return 'unexpected-level'

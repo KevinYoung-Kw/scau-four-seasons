@@ -43,6 +43,8 @@ python3 -B tools/site_patch/anchor.py --local "$JOB/standalone/manifest.json" \
 
 ## 编辑、登记与交还
 
+试烘焙后用 `git add` 只暂存本次投稿的文件，运行 `python3 -I tools/ci/review.py --staged` 查看模型和媒体的净增量。同一贴图或构件重复入库时，先查图册和现有引用，保留各自的实例 ID 和许可。已装配的改动再对照[网站编译后的增量](../../../docs/MAINTAINERS.md#官网容量与旧资源)。手工母件按版本交接，避免把备份、烘焙缓存或整套图册打进分区。
+
 ~~~sh
 site_patch_cli audit --manifest "$JOB/take/manifest.json" --edited "$JOB/edited.blend" --out "$JOB/review"
 ~~~

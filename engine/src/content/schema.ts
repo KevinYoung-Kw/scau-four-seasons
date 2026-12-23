@@ -1,5 +1,6 @@
 // The schema is also published as JSON Schema. Tooling never evaluates contributed code.
 import {z} from 'zod'
+import {songs} from '../systems/rhythm/songs'
 import {attire,dyes,isPortraitPatch,looks,modelPattern,paintPattern,portraitRanges,styles,type Portrait} from './portrait'
 import {validProfile} from './lathe'
 import {surfaces} from './materials'
@@ -42,7 +43,7 @@ const view = z.strictObject({
   detailAsset:id.optional().describe('Optional near vehicle mesh. Match the regular asset’s rigid node names and local frames.'),
   footing:positive.optional().describe('Visible infill beneath a fixed slab, in metres. Top contact and clearance stay unchanged.'),
   badge:z.strictObject({name:label.max(24),category:label.max(16),short:label.max(6).optional()}).optional().describe('Vehicle model and category. A parking location or fleet number stays in the entity name.'),
-  kind:z.enum(['model','node','box','ball','football','crate','bench','sphere','vehicle','cart','lathe','case','sideline','camera','racket','blaster','takeaway','pickupCounter']),
+  kind:z.enum(['model','node','box','ball','football','crate','bench','sphere','vehicle','cart','lathe','case','sideline','camera','racket','blaster','takeaway','pickupCounter','rhythm']),
   design:z.enum(['alto','whirl']).optional().describe('Built-in sport toy mould. Rendering only.'),
   color:z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),asset:id.optional(),node:label.optional(),offset:vec.optional(),
 })
@@ -277,6 +278,8 @@ const entity = z.strictObject({
       lanes:z.array(z.array(vec).min(1).max(6)).max(8).optional()}).optional()
       .describe('Route to an accessible entrance outside the room. Confirm travel there. Optional waypoint polylines inside the room are checked against real obstacles.')
   }).optional(),
+  rhythm:z.strictObject({reach:positive.max(2.5),songs:z.array(z.enum(songs)).min(1).max(songs.length)})
+    .optional().describe('Fixed twin-screen cabinet. The accessible face is local +Z.'),
   resident:resident.optional(),
   pitch:z.strictObject({
     entry:id,host:id.optional().describe('A member of the squad who waits by the goal and hosts in-person invitations'),ball:id,width:z.number().min(28).max(90),length:z.number().min(44).max(125),

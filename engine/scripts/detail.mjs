@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-import {gunzipSync,gzipSync} from 'node:zlib'
+import {siteGzip} from './siteGzip.mjs'
+import {gunzipSync} from 'node:zlib'
 import {MeshoptSimplifier as simplify} from 'meshoptimizer/simplifier'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {readFileSync} from 'node:fs'
@@ -37,5 +38,5 @@ export async function detail(asset,stand){
   if(new Set(nodes.map(n=>n.name)).size!==nodes.length)throw Error('Ambiguous vehicle part names')
   const header=Buffer.from(JSON.stringify({schema:1,source:asset.sha256,nodes})),size=Buffer.alloc(4)
   size.writeUInt32LE(header.byteLength)
-  return gzipSync(Buffer.concat([size,header,...tables]),{level:9})
+  return siteGzip(Buffer.concat([size,header,...tables]),{level:9})
 }

@@ -58,6 +58,8 @@ node --import tsx scripts/inspection/library/shelf.mjs "$out" local/campus-art-c
 node scripts/inspection/library/shelf-check.mjs "$out" "$out/proof" --districts
 ~~~
 
+如果手边有上次的在线图册，在 `shelf.mjs` 命令末尾加 `--reuse-web=../../scau-pages/art`。只需复制其中的 `preview/` 目录，保留 `inputs.json`。工具对渲染程序和每个样品的实际输入一起计算指纹，再核对素材编号与图片 SHA-256。命中时沿用同一张图，减少不同显卡重复出图。任一输入改变、图片缺失或不匹配时，回到本机缓存和渲染流程。需要查看本机的独立出图时省略选项，指定新的缓存目录。
+
 加上 `--web` 后，输出目录另有独立的 `web/`。整目录放到同一站点的 `art/` 即可，预览图按需读取，游戏启动不请求图册。给 Agent 核对版本和来源可直接读取[装配清单](https://kevinyoung-kw.github.io/scau-four-seasons/art/campus.json)、[工程索引](https://kevinyoung-kw.github.io/scau-four-seasons/art/projects.json)、[文件表](https://kevinyoung-kw.github.io/scau-four-seasons/art/files.json)。离线 HTML 内嵌图片，仍可单文件打开。
 
 “共建工程”从指定仓库 `src/districts/` 下受 Git 跟踪的文件读取当前工作副本。只读脚本、数据、说明和参考图的指纹与登记信息，附图只选明确的本地渲染。跳过链接、隐藏、私有及待审目录。不会执行上游脚本、下载模型或把工程加入游戏。暂未跟踪的文件不会出现在目录里。分区和子工程分别计数，文件归入一个目录。

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import {readFileSync} from 'node:fs'
-import {gzipSync} from 'node:zlib'
+import {siteGzip} from '../siteGzip.mjs'
 import {createHash} from 'node:crypto'
 import {strict as assert} from 'node:assert'
 import {audioPacks,readClips,type AudioPack} from '../../src/content/audioBank'
@@ -39,7 +39,7 @@ export function gameAudio(folder='content/audio'){
       originals.set(id,data.subarray(44))
       const options=[0,1,2].map(order=>{
         const bytes=residuals(pcm,order)
-        return {order,bytes,size:gzipSync(bytes,{level:1}).byteLength}
+        return {order,bytes,size:siteGzip(bytes,{level:1}).byteLength}
       })
       const best=options.sort((a,b)=>a.size-b.size)[0]
       rows.push([id,group,frames,best.order]);body.push(best.bytes)
@@ -55,7 +55,7 @@ export function gameAudio(folder='content/audio'){
       assert.equal(c.pcm.length*2,expected.length)
       for(let i=0;i<c.pcm.length;i++)if(c.pcm[i]!==expected.readInt16LE(i*2))throw Error('PCM mismatch: '+c.id)
     }
-    banks.set(bank,gzipSync(raw,{level:9}))
+    banks.set(bank,siteGzip(raw,{level:9}))
   }
   assert.equal(keys.size,manifest.clips.length)
   return {banks,families}

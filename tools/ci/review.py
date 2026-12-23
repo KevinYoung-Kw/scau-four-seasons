@@ -25,6 +25,42 @@ def changes(base, head):
     return base, head, [(kind.decode(), os.fsdecode(path)) for kind, path in zip(fields, fields)]
 
 
+ART_SUFFIXES = (".blend", ".glb", ".gltf", ".obj", ".fbx", ".wsp", ".bin", ".gz", ".ktx2",
+                ".png", ".jpg", ".jpeg", ".webp", ".exr", ".hdr", ".wav", ".ogg", ".mp3", ".mp4", ".zip")
+
+
+def art_blobs(rev):
+    """Only inspect object IDs from Git. Renaming a mesh does not add a second copy."""
+    listing = git("ls-tree", "-rz", rev) if rev else git("ls-files", "-s", "-z")
+    count = Counter()
+    for row in listing.split(b"\0"):
+        if not row:
+            continue
+        meta, name = row.split(b"\t", 1)
+        # ls-tree returns <mode> blob <oid>, ls-files returns <mode> <oid> <stage>.
+        fields = meta.split()
+        mode, oid = fields[0], fields[2 if rev else 1]
+        if mode in (b"100644", b"100755") and os.fsdecode(name).lower().endswith(ART_SUFFIXES):
+            count[oid] += 1
+    return count
+
+
+def art_impact(base, head):
+    before, after = art_blobs(base), art_blobs(head)
+    changed = sorted(k for k in before.keys() | after.keys() if before[k] != after[k])
+    if not changed:
+        return "建模与媒体文件总量未变，未引入新的重复副本。"
+    raw = subprocess.check_output(["git", "cat-file", "--batch-check=%(objectsize)"],
+                                  input=b"".join(oid + b"\n" for oid in changed))
+    sizes = dict(zip(changed, map(int, raw.splitlines())))
+    net = sum(sizes[k] * (after[k] - before[k]) for k in changed)
+    copies = sum(sizes[k] * max(0, after[k] - max(1, before[k])) for k in changed)
+    note = f"建模与媒体文件按工作树路径净变化 {net/2**20:+,.2f} MiB。网页增量另按编译结果核算。"
+    if copies:
+        note += f" 新增的同内容副本占 {copies/2**20:,.2f} MiB，建议先查公共构件与现有引用。"
+    return note
+
+
 # Labels and instructions are ours. Never write PR text or raw filenames to Actions.
 TIPS = {
     "维护规则": "确认检查没有绕过失败，查看权限、触发范围和测试反例。",
@@ -126,6 +162,7 @@ def plan(entries, full=False):
             "engine/scripts/inspection/hs40/", "tools/gamekit/export_huashan.", "tools/gamekit/huashan",
             "tools/gamekit/road_mesh.", "game/roads/",
             "engine/scripts/art/inventory.", "engine/scripts/inspection/library/shelf",
+            "engine/scripts/inspection/library/preview-cache.",
             "engine/src/adapters/mapArt", "engine/src/adapters/artSources", "engine/src/adapters/surfaceDecks",
             "engine/src/content/landscape", "engine/src/view/botany/", "engine/src/view/aprons",
             "engine/src/view/roadSurfaces.", "engine/src/view/sitePaint.", "engine/src/view/flightPlate.",
@@ -167,7 +204,8 @@ def plan(entries, full=False):
         groups.update(tags or {"其他"})
         # Match the delivery inputs, including non-code assets and removals.
         web |= (not doc and not path.startswith("engine/.agents/") and path.startswith(("engine/", "game/", "tools/gamekit/", "tools/landing/",
-                                               "tools/html-pack/", "tools/wushan-render/", "src/districts/"))
+                                               "tools/html-pack/", "tools/wushan-render/", "src/districts/",
+                                               "tools/release/model_budget.", "tools/release/test_model_budget."))
                 or path in ("wushan.py", "tools/ci/test_launcher.py", "tools/ci/review.py",
                             ".github/workflows/engine-qa.yml", ".github/workflows/game-preview.yml",
                             ".github/workflows/contributions.yml"))
@@ -186,6 +224,8 @@ def plan(entries, full=False):
 def brief(data, base, head):
     target = head[:12] if head else "暂存区"
     lines = [f'对比 `{base[:12]}` → `{target}` · {data["files"]} 个变动路径']
+    if data.get("footprint"):
+        lines.append(data["footprint"])
     if data["removed"]:
         lines.append(f'**其中 {data["removed"]} 条旧路径移除**。重命名计入移除和新增两侧，请确认引用仍有效。')
     if data["source_change"]:
@@ -220,6 +260,8 @@ def main():
     args = ap.parse_args()
     base, head, entries = changes(args.base, args.head)
     data = plan(entries, args.all)
+    if any(path.lower().endswith(ART_SUFFIXES) for _, path in entries):
+        data["footprint"] = art_impact(base, head)
     note = brief(data, base, head)
     checks = ["源码"] + [name for key, name in (
         ("rules", "检查器自测"), ("districts", "分区"), ("web", "引擎构建与入口"),

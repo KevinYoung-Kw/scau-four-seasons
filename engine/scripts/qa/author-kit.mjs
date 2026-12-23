@@ -9,6 +9,7 @@ import {join} from 'node:path'
 const files=[
   'package.json','package-lock.json','tsconfig.json','src',
   'scripts/agent.ts','scripts/arrival.mjs','scripts/build.mjs','scripts/detail.mjs',
+  'scripts/siteGzip.mjs','scripts/siteGzip.d.mts',
   'scripts/contactDelivery.mjs','scripts/serve.mjs','scripts/stage.mjs','scripts/chrome.mjs',
   'scripts/audio/pack.ts','scripts/avatar','scripts/workshop','scripts/blender','scripts/lighting',
   'scripts/art/inventory.mjs','scripts/art/inventory.d.mts','scripts/campus/model-regions.ts',

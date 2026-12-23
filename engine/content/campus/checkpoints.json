@@ -1,6 +1,7 @@
 [
   {
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "from": [
       "f88ef607542f12e606aa5955347445a53fc4f19b24a57c7e738de6d5f887cbe8",
       "a5b215f4e5c4142feb9ee08b00103705f77e0881f235a5014d362ae9acbfb1ff",
@@ -86,7 +87,8 @@
   },
   {
     "baySets": ["hs-activity-139"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "from": [
       "bbd2b5c0738d8052842e07616d167928ac509443b05a1cb57eac5cda50790372"
     ],
@@ -217,7 +219,8 @@
   },
   {
     "baySets": ["hs-activity-139"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "from": [
       "3cdd0344a4bc2280d4a751e839f110cdea49b6cde5686e7c428ce1d4738772f8"
     ],
@@ -363,7 +366,8 @@
   },
   {
     "baySets": ["hs67-old-dorm", "hs-activity-139"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "from": [
       "d31a5187a134c8b7aec7061041c5e1b9511e6690a6d1ef8c440fcf1e5fa801e4"
     ],
@@ -471,7 +475,8 @@
       "10a97bf4f9356bf6042174a13e578c6971a07586510726c5b950d21cf289ece3"
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "parkedTag": [
       "garage.parked",
       "street",
@@ -580,7 +585,8 @@
       "d96e2e5fb4375c7bb9aadc6d2f26d6e0803067a5675a99da817f08c7a7ea7c1b"
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "introduced": [
       "sport.racket",
       "kit.case",
@@ -703,7 +709,8 @@
       "1c96d3b38c3452838d07bb6fb119117f766660345af28758a9ed4b933db8ebdb"
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "introduced": [
       "sport.racket",
       "kit.case",
@@ -826,7 +833,8 @@
       "7e2d7cfa22533c736da2dfe516f9ecba61744f7de57210e5b0f7a76ad55cbe9c"
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "introduced": [
       "sport.racket",
       "kit.case",
@@ -949,7 +957,8 @@
       "6a1687fd0c7320711b0f5d3f5c1eecc7952152388cca3ec18d0e292b62439800"
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "introduced": [
       "sport.racket",
       "kit.case",
@@ -1072,7 +1081,8 @@
       "690cc6e7f5dc4cf1fc2390a58341ff80860ac55db2d9a4366161bd85eb094177"
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "introduced": [
       "sport.racket",
       "kit.case",
@@ -1195,7 +1205,8 @@
       "dd49a6eb867c36936908dca8b77900e312dd8f68209f7b3f80478052799d4bd2"
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "introduced": [
       "sport.racket",
       "kit.case",
@@ -1318,7 +1329,8 @@
       "158f9f2e5aa9e875c2fc783f91ebd6424790707ce81b4f67aed481ad50e2d0b5"
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "introduced": [
       "sport.racket",
       "kit.case",
@@ -1441,7 +1453,8 @@
       "438fc3c33b00ac40c9ba8974d0b14ea87aae0509fcd6c03662720063b797cada"
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "introduced": [
       "kit.case",
       "kit.camera",
@@ -1563,7 +1576,8 @@
       "3996f7a1371b52fe1a36caa0ca20913cda5004ea9783594f1942adc122943a6a"
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "introduced": [
       "kit.case",
       "kit.camera",
@@ -1685,7 +1699,8 @@
       "d3d25d969c781f9d5bc0bb504bf9a2032f0d262aed290e12a2e611297f9071fa"
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "repark": {
       "fleet.coach.yuehan": [
         -687.4223022460938,
@@ -1798,7 +1813,8 @@
       "1ada07aa2fd881c5df0da8562c37d23052546da4fce0174f3c60ae5d3b6221bf"
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "introduced": [
       "kit.rack",
       "kit.wave",
@@ -1890,7 +1906,8 @@
       "9e5115ef416dbf4fbe3248dc549ee0425546b37e2eb347aa8a6378ffdfd6f6d9"
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139", "plaza-north"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "introduced": [
       "town.rain.soft.1",
       "town.rain.soft.2",
@@ -1929,7 +1946,8 @@
       "091ddbb98692aaad78be40ab73eac674174040ff0fbe66b47660afc12128418b"
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139", "plaza-north"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "introduced": [
       "town.rain.soft.1",
       "town.rain.soft.2",
@@ -1968,7 +1986,8 @@
       "3fd9ab976b6f6fd9ac88d6783c3fab4cc95418f8b4c72d151e722b9b2aac1d80"
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139", "plaza-north"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "introduced": [
       "town.rain.soft.1",
       "town.rain.soft.2",
@@ -2007,7 +2026,8 @@
       "fcde6b07db292c5eadf397dc28e03f02e95998ebcd665f70c40821773c1dbc0b"
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139", "plaza-north"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "introduced": [
       "town.rain.soft.1",
       "town.rain.soft.2",
@@ -2043,7 +2063,8 @@
   },
   {
     "baySets": ["hs67-old-dorm", "hs-activity-139", "plaza-north"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "from": [
       "7387e6189ed8b88cbd2d93f61a77c705f26407b864650e144a4803ef65fb02fe"
     ],
@@ -2082,7 +2103,8 @@
   },
   {
     "baySets": ["hs67-old-dorm", "hs-activity-139", "plaza-north"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "from": [
       "c2b16713762e2c7457beec34ffc8da47f3fc220eb8ee209e1d20e00e9074b8bf"
     ],
@@ -2110,7 +2132,8 @@
   },
   {
     "baySets": ["hs67-old-dorm", "hs-activity-139", "plaza-north"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "from": [
       "c573f203d9e138831a2cc069dccc93ca723682c1f38b2bb875a3e1c66b771ef1",
       "8658353fefe614a857822dfa521298461cb862f930773ba02837e21143a1043e"
@@ -2133,7 +2156,8 @@
       "e22f4e616d0e31963f67fb8ad735688fa7aece98313ca66a50df8234c6bd4613"
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139", "plaza-north"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "newPlayers": ["town.bo", "town.shi"],
     "repost": {"town.yang":[[890.2208,-6.8087,536.9371],[891.1002,-6.7656,534.6984],[891.1628,-6.7631,532.4169],[890.0848,-6.8406,532.7699],[889.6323,-6.8582,535.154]]},
     "parkedTag": [
@@ -2150,7 +2174,8 @@
       "abf52e3abbd34a7cf1b6b2c5917832864265b263f87aa185e0bd8c84d31f4e66"
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139", "plaza-north"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "parkedTag": [
       "garage.parked",
       "pushcart",
@@ -2164,7 +2189,8 @@
       "c19cde7e5a31a6205ac60ddae636617232142520809fbfb843ecebc708b9eb25"
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139", "plaza-north"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "parkedTag": [
       "garage.parked",
       "shuttle76",
@@ -2177,7 +2203,8 @@
       "de81b310d6b3eb49d8c5275fdbcdbd551a6c377289c908762d8f80cfae436ecc"
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139", "plaza-north"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "parkedTag": [
       "garage.parked",
       "shuttle76",
@@ -2191,13 +2218,15 @@
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139", "hs-east-post", "campus-loop", "plaza-north"],
     "parkedTag": "garage.parked",
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "introduced": ["liuyi.ball"],
     "refit": {"fleet.zijing": {"s01": {"slot": "s01", "at": [0, -0.20877, -1.635]}, "s02": {"slot": "s01", "at": [0.42, -0.20877, -1.635]}, "s03": {"slot": "s02"}, "s04": {"slot": "s03"}, "s05": {"slot": "s04"}, "s06": {"slot": "s05"}, "s07": {"slot": "s06"}, "s08": {"slot": "s07"}, "s09": {"slot": "s08"}, "s10": {"slot": "s09"}, "s11": {"slot": "s10"}, "s12": {"slot": "s11"}, "s13": {"slot": "s12"}, "s14": {"slot": "s13"}, "s15": {"slot": "s14"}, "s16": {"slot": "s15"}, "s17": {"slot": "s16"}}}
   },
   {
     "baySets": ["hs67-old-dorm", "hs-activity-139", "plaza-north"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "parkedTag": [
       "garage.parked",
       "shuttle76",
@@ -2216,7 +2245,8 @@
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139", "hs-east-post", "campus-loop", "plaza-north"],
     "parkedTag": "garage.parked",
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "introduced": ["liuyi.ball"],
     "refit": {"fleet.zijing": {"s01": {"slot": "s01", "at": [0, -0.20877, -1.635]}, "s02": {"slot": "s01", "at": [0.42, -0.20877, -1.635]}, "s03": {"slot": "s02"}, "s04": {"slot": "s03"}, "s05": {"slot": "s04"}, "s06": {"slot": "s05"}, "s07": {"slot": "s06"}, "s08": {"slot": "s07"}, "s09": {"slot": "s08"}, "s10": {"slot": "s09"}, "s11": {"slot": "s10"}, "s12": {"slot": "s11"}, "s13": {"slot": "s12"}, "s14": {"slot": "s13"}, "s15": {"slot": "s14"}, "s16": {"slot": "s15"}, "s17": {"slot": "s16"}}}
   },
@@ -2226,7 +2256,8 @@
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139", "hs-east-post", "campus-loop", "plaza-north"],
     "parkedTag": "garage.parked",
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "introduced": ["liuyi.ball"],
     "refit": {"fleet.zijing": {"s01": {"slot": "s01", "at": [0, -0.20877, -1.635]}, "s02": {"slot": "s01", "at": [0.42, -0.20877, -1.635]}, "s03": {"slot": "s02"}, "s04": {"slot": "s03"}, "s05": {"slot": "s04"}, "s06": {"slot": "s05"}, "s07": {"slot": "s06"}, "s08": {"slot": "s07"}, "s09": {"slot": "s08"}, "s10": {"slot": "s09"}, "s11": {"slot": "s10"}, "s12": {"slot": "s11"}, "s13": {"slot": "s12"}, "s14": {"slot": "s13"}, "s15": {"slot": "s14"}, "s16": {"slot": "s15"}, "s17": {"slot": "s16"}}}
   },
@@ -2236,7 +2267,8 @@
     ],
     "baySets": ["hs67-old-dorm", "hs-activity-139", "hs-east-post", "campus-loop", "plaza-north"],
     "parkedTag": "garage.parked",
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "introduced": ["liuyi.ball"],
     "refit": {"fleet.zijing": {"s01": {"slot": "s01", "at": [0, -0.20877, -1.635]}, "s02": {"slot": "s01", "at": [0.42, -0.20877, -1.635]}, "s03": {"slot": "s02"}, "s04": {"slot": "s03"}, "s05": {"slot": "s04"}, "s06": {"slot": "s05"}, "s07": {"slot": "s06"}, "s08": {"slot": "s07"}, "s09": {"slot": "s08"}, "s10": {"slot": "s09"}, "s11": {"slot": "s10"}, "s12": {"slot": "s11"}, "s13": {"slot": "s12"}, "s14": {"slot": "s13"}, "s15": {"slot": "s14"}, "s16": {"slot": "s15"}, "s17": {"slot": "s16"}}}
   },
@@ -2244,7 +2276,8 @@
     "from": ["d76658b9f54df6a69cdbe8a4f6a4607d6b15b862c181f32c00d9dcfdb6e87630"],
     "baySets": ["hs67-old-dorm", "hs-activity-139", "hs-east-post", "campus-loop", "plaza-north"],
     "parkedTag": "garage.parked",
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "introduced": ["liuyi.ball"],
     "refit": {"fleet.zijing": {"s01": {"slot": "s01", "at": [0, -0.20877, -1.635]}, "s02": {"slot": "s01", "at": [0.42, -0.20877, -1.635]}, "s03": {"slot": "s02"}, "s04": {"slot": "s03"}, "s05": {"slot": "s04"}, "s06": {"slot": "s05"}, "s07": {"slot": "s06"}, "s08": {"slot": "s07"}, "s09": {"slot": "s08"}, "s10": {"slot": "s09"}, "s11": {"slot": "s10"}, "s12": {"slot": "s11"}, "s13": {"slot": "s12"}, "s14": {"slot": "s13"}, "s15": {"slot": "s14"}, "s16": {"slot": "s15"}, "s17": {"slot": "s16"}}}
   },
@@ -2252,19 +2285,22 @@
     "from": ["1f0bfd1fd73e0a82133f6e17244e6a5df3eb4bc82198c0020f5c8c782555ec5e"],
     "baySets": ["hs67-old-dorm", "hs-activity-139", "hs-east-post", "campus-loop", "plaza-north"],
     "parkedTag": "garage.parked",
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7"
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1"
   },
   {
     "from": ["d04625270b470e630c6cc44248b39192027bd6f923c87f2ea5d746e1c98b1deb"],
     "baySets": ["hs-activity-139", "hs-east-post", "campus-loop", "plaza-north"],
     "parkedTag": "garage.parked",
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7"
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1"
   },
   {
     "from": ["3091900fd59393c910663279596872c434b3001eb135379a1c077ac337f8e261", "a52fd5dd480b8f92ae2f2eae44313e165bef66edd7065da75eaf3ff29cac09ba"],
     "baySets": ["campus-loop", "plaza-north"],
     "parkedTag": "garage.parked",
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7"
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1"
   },
   {
     "from": [
@@ -2276,7 +2312,8 @@
       "20ad584dfed9cf36e7457571372eefe0fea6b00cc14fd4ea7084808b0a459c5a"
     ],
     "parkedTag": "garage.parked",
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7"
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1"
   },
   {
     "from": [
@@ -2284,7 +2321,8 @@
       "a20884dd83302a5c3515a6689f02104c4a26a285e82ee55a764b45a50670be6e"
     ],
     "parkedTag": "garage.parked",
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7",
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1",
     "retiredRoom": {
       "anchor": "district.tianhe.hall",
       "zone": "district.tianhe.hall.zone",
@@ -2304,12 +2342,14 @@
   {
     "from": ["9ecb00f413ae424dcd1811a730c88291a233bb5ff346982ffdffa0f4c21c4307"],
     "parkedTag": "garage.parked",
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7"
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1"
   },
   {
     "from": ["76d7c186d3f31867a2f734370a8e3a6a5e47ab23f243c7c2269a23ece11f2f74"],
     "parkedTag": "garage.parked",
     "onGroundChange": [
+      {"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]},
       {"bounds": [[-652.5, -2.6, 82.6], [-595.7, 13.2, 101.2]], "fallback": "district.house14.arrival"},
       {"bounds": [[-124, 3.6, -622.9], [-48.5, 30, -595.5]], "fallback": "district.ys8.arrival"},
       {"bounds": [[-64, 3.404, -638.2], [-62.6, 4.004, -636.8]], "fallback": [-62.2, 3.671, -637.5]},
@@ -2322,12 +2362,13 @@
       {"bounds": [[-883.32, 5.35, -369.46], [-882.08, 5.62, -368.14]], "fallback": [-881.75, 5.49, -368.8]},
       {"bounds": [[-1230, -5.5, -375], [-1216, -2.7, -331]], "layer": "hsreal", "kind": "hsreal-bridge-deck", "maxShift": 1.4}
     ],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7"
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1"
   },
   {
     "from": ["fbbf35ad96ddf37937c9e3f644214da6a12276692e059ce86b8fb875121e89e2"],
     "parkedTag": "garage.parked",
     "onGroundChange": [
+      {"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]},
       {"bounds": [[-652.5, -2.6, 82.6], [-595.7, 13.2, 101.2]], "fallback": "district.house14.arrival"},
       {"bounds": [[-124, 3.6, -622.9], [-48.5, 30, -595.5]], "fallback": "district.ys8.arrival"},
       {"bounds": [[-64, 3.404, -638.2], [-62.6, 4.004, -636.8]], "fallback": [-62.2, 3.671, -637.5]},
@@ -2338,11 +2379,12 @@
       {"bounds": [[157.6, 0.025, 498.7], [161.6, 0.2, 510.4]], "fallback": "arena.garage.entry"},
       {"bounds": [[171.79, 0.025, 496.37], [174.41, 0.2, 498.83]], "fallback": "arena.garage.entry"}
     ],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7"
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1"
   },
   {
     "from": ["dc4f18a106e030272450cf24cb511c986d8fbf2a6f75b47511a675691a813beb", "c74386eaccaa2d664b3044d7801b4d2993b79459a1fc0d17a50ba7e46a68f825"],
     "onGroundChange": [
+      {"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]},
       {"bounds": [[-652.5, -2.6, 82.6], [-595.7, 13.2, 101.2]], "fallback": "district.house14.arrival"},
       {"bounds": [[-124, 3.6, -622.9], [-48.5, 30, -595.5]], "fallback": "district.ys8.arrival"},
       {"bounds": [[-64, 3.404, -638.2], [-62.6, 4.004, -636.8]], "fallback": [-62.2, 3.671, -637.5]},
@@ -2352,10 +2394,21 @@
       {"bounds": [[-883.32, 5.35, -369.46], [-882.08, 5.62, -368.14]], "fallback": [-881.75, 5.49, -368.8]},
       {"bounds": [[-1230, -5.5, -375], [-1216, -2.7, -331]], "layer": "hsreal", "kind": "hsreal-bridge-deck", "maxShift": 1.4}
     ],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7"
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1"
   },
   {
-    "from": ["9db5c6b0f87165cdc12834b05b1d8c9f51c31e0c3e4ce25176049da4523a10dc", "e9236f4c94c9724d96ea9b4d878032b73b3f7c99a82d14f336df898669d1fa8f"],
-    "to": "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7"
+    "from": ["9db5c6b0f87165cdc12834b05b1d8c9f51c31e0c3e4ce25176049da4523a10dc", "e9236f4c94c9724d96ea9b4d878032b73b3f7c99a82d14f336df898669d1fa8f", "2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7"],
+    "onGroundChange": [{"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.36]}],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1"
+  },
+  {
+    "from": ["dbccd5da10ca4da22d64b92ac0dc0350a477d3ca9d76c2aa096d7d48e25c7d3f", "f2ed94af5006c78531d2a10053159e41f9832c7d962716c5bbcbbbc72d50c43a"],
+    "onGroundChange": [
+      {"bounds": [[1063.78, -1.29, 665.90], [1064.81, -0.98, 666.22]], "fallback": [1064.20, -1.138, 665.91]},
+      {"bounds": [[1063.78, -1.29, 668.50], [1064.81, -0.98, 668.82]], "fallback": [1064.24, -1.138, 668.81]},
+      {"bounds": [[1063.5, -1.29, 665.90], [1064.81, -0.98, 667.36]], "fallback": [1063.48, -1.138, 666.80]},
+      {"bounds": [[1063.5, -1.29, 667.36], [1064.81, -0.98, 668.82]], "fallback": [1063.48, -1.138, 667.92]}
+    ],
+    "to": "ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf944b12a1"
   }
 ]

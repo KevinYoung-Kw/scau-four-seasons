@@ -43,7 +43,7 @@ export class Pacing{
         innerWidth,innerHeight,street?.loaded,street?.waiting].join(',')
       const changed=this.key!==key
       if(changed){this.key=key;this.settle=time+280}
-      const moving=!paused&&(w.state.weather.remaining||w.state.weather.rain>.001||v.weather.pending||v.water?.near&&time-this.last>84||
+      const moving=!paused&&(!!w.rhythm.active||v.arcade.framing||w.state.weather.remaining||w.state.weather.rain>.001||v.weather.pending||v.water?.near&&time-this.last>84||
         a.facing?.pivot||a.held||w.rides.some(e=>{
           const bus=w.state.vehicles[e.id]
           return bus.coast||bus.service&&v.bindings.get(e.id)?.mesh.visible

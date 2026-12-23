@@ -1,0 +1,78 @@
+/* SPDX-License-Identifier: MIT */
+body[data-rhythm] #hud {display:none}
+#rhythm:not([hidden]) {
+  position:absolute;inset:0;z-index:12;touch-action:none;isolation:isolate;
+  --rg-x:max(16px,env(safe-area-inset-left));--rg-y:max(15px,env(safe-area-inset-top));
+  --rg-fill:rgba(8,20,40,.82);--rg-line:1px solid #c2ecff40
+}
+#rhythm>button,#rhythm>aside {
+  position:absolute;top:var(--rg-y);display:flex;align-items:center;gap:9px
+}
+#rhythm>button {left:var(--rg-x)}
+#rhythm>aside {right:max(16px,env(safe-area-inset-right))}
+#rhythm button,#rhythm small {
+  color:#fff;background:var(--rg-fill);border:var(--rg-line);
+  border-radius:23px;box-shadow:0 2px 8px #0b16372a;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  font:600 14px/1.15 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+  min-width:44px;height:44px;margin:0;padding:0 13px;letter-spacing:.02em
+}
+#rhythm button {cursor:pointer;touch-action:manipulation}
+#rhythm button svg {height:19px;width:19px;fill:none;stroke:currentColor;display:block}
+#rhythm button:focus-visible {outline:3px solid #65efed}
+#rhythm button:active {background:#134257}
+#rhythm button[aria-pressed=false] {color:#ffcc94}
+#rhythm kbd {box-shadow:none;border:1px solid #c3e5ff47;background:#d3faff12;color:#def5fc;
+  padding:3px 6px;font:600 12px/1.12 system-ui,sans-serif;letter-spacing:0;border-radius:5px}
+#rhythm small {position:absolute;left:var(--rg-x);bottom:max(16px,env(safe-area-inset-bottom));
+  font-size:13px;height:39px;pointer-events:none}
+#rhythm small kbd+kbd {margin-left:6px}
+#rhythm output {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (pointer:coarse),(max-aspect-ratio:6/5),(max-height:520px){
+  #rhythm kbd,#rhythm small,#rhythm button span {display:none}
+  #rhythm button {padding:0}
+  #rhythm>aside {gap:6px}
+}
+@media (max-aspect-ratio:6/5) and (min-aspect-ratio:4/5){
+  #rhythm>aside {flex-direction:column}
+  #rhythm>aside button+button {position:fixed;bottom:max(14px,env(safe-area-inset-bottom))}
+}
+@media (hover:hover){
+  #rhythm button:hover {background:#0d3951;border-color:#4ce3dc9a}
+}
+/* Keep the partner cabinet visible in peripheral vision. */
+#rhythm::before {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,transparent 0 41vmin,#08142a85 61vmin,#031027db 105vmin);
+  animation:ripple-focus .62s ease-out both
+}
+@keyframes ripple-focus {from{opacity:0}to{opacity:1}}
+#rhythm[data-phase="menu"]>button,#rhythm[data-phase="menu"]>aside,#rhythm small {
+  animation:ripple-focus .26s .32s ease-out both
+}
+@media (prefers-reduced-motion:reduce){
+  #rhythm::before,#rhythm[data-phase="menu"]>button,#rhythm[data-phase="menu"]>aside,#rhythm small{animation:none}
+}
+
+#rhythm .rg-scrim {
+  position:absolute;inset:0;display:grid;place-items:center;
+  background:rgba(6,12,35,.72);backdrop-filter:blur(7px);touch-action:none
+}
+#rhythm .rg-settings {
+  box-sizing:border-box;width:min(390px,92vw);max-height:92%;overflow:auto;touch-action:pan-y;
+  color:#f6fbff;background:#10152c;border-radius:27px;padding:18px 22px 22px;
+  border:1px solid #7982aa66;box-shadow:0 18px 60px #0007;font:550 15px/1.55 system-ui,sans-serif
+}
+#rhythm .rg-settings h3,#rhythm .rg-settings footer,#rhythm .rg-settings div {
+  margin:0;display:flex;align-items:center;justify-content:space-between;gap:6px
+}
+#rhythm .rg-settings div {margin-top:14px}
+#rhythm .rg-settings strong {margin-right:auto}
+#rhythm .rg-settings b {color:#6ffdfc;text-align:center;min-width:79px;font-variant-numeric:tabular-nums}
+#rhythm .rg-settings h3 {font-size:21px;padding-bottom:12px;border-bottom:1px solid #abc1fe30}
+#rhythm .rg-settings button {font-size:16px;border-color:#bbcaff49;background:#2c314c}
+#rhythm .rg-settings div button {font-size:22px}
+#rhythm .rg-settings p,#rhythm .rg-settings ul {font-size:13px;color:#a8b5d0;margin:17px 0}
+#rhythm .rg-settings ul {padding:14px 0 10px 15px;color:#ebf0ff;border-top:1px solid #abc1fe30}
+#rhythm .rg-settings footer button {padding:0 18px;font-size:14px}
+#rhythm .rg-settings footer button+button {background:#ffd737;color:#181934;flex:1}

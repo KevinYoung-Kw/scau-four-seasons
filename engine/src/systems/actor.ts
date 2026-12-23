@@ -28,7 +28,7 @@ export type ActorContext={
   active?:Activity|null
   canLoad?:boolean
   holdingFootball?:boolean
-  focus?:'ride'|'grab'|'sit'|'panel'|'talk'|null
+  focus?:'ride'|'grab'|'sit'|'panel'|'talk'|'rhythm'|null
   /** Observational only: these can never grant or deny a world command. */
   velocity?:Vec
   phone?:boolean
@@ -135,6 +135,7 @@ export function actorDecision(s:TravelState,intent:Intent|Cmd,ctx:ActorContext={
       if((type==='ride'||type==='right')&&!a.grounded)return deny('not-grounded','land')
       if(type==='sit'&&!a.grounded)return deny('seat-blocked','land')
       return allow('reach')
+    case 'rhythm':return a.held||a.riding||a.water?.swimming?busy():allow('reach')
     case 'use':
       if(a.seated)return actorDecision(s,'stand')
       if(a.riding)return actorDecision(s,'dismount')

@@ -96,7 +96,7 @@ export function compileTen(sources:ReturnType<typeof loadSources>){
 }
 
 export function beforeStories(){
-  const added=['story','visits','cart','northbank','shuttle76','fleet76','hsroads','gates','community','football','liuyi','liuyiprops','hs17','tianhe','shuttles','exteriors','footprints'].map(k=>'content/packs/campus.'+k+'.json')
+  const added=['story','visits','cart','northbank','shuttle76','fleet76','hsroads','gates','community','football','liuyi','liuyiprops','hs17','tianhe','shuttles','exteriors','footprints','ripple'].map(k=>'content/packs/campus.'+k+'.json')
   const sources=loadSources('campus').filter(s=>!added.includes(s.file))
   // The pre-story vehicle package predates the walkable roof profiles.
   for(const source of sources)for(const entity of (source.data as Pack).entities??[])

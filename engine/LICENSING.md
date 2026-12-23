@@ -16,6 +16,7 @@
 | 车辆 | [购物车](art/vehicles/campus-cart.json)和[小巴](art/vehicles/zijing-shuttle.json)保留作者与 GPL-3.0-only。其他车辆按各自记录，详见[车坊来源](art/NOTICE.md)。 |
 | 人物、动作与衣装 | [基础拓扑和 CC0 记录](art/atelier/NOTICE.md) · [角色和动捕](art/NOTICE.md) · [动作来源](docs/clip-import.md)。原始网格、动捕数据和生成式服务输出遵循各自声明。 |
 | 声音、过场与生成美术 | [音效切片](content/audio/index.json)、加载动画图层和角色原画为游戏内容。与角色、衣装及其他服务输出一样，程序的 MIT 许可不授予独立素材包、训练数据或标志的再许可。 |
+| 星湖回响音游机 | [机台图集与录音署名](art/ripple/NOTICE.md)。三段 BarkTunes 录音按 CC BY 4.0 授权，保留作者、曲名、来源、许可和剪辑说明。 |
 | 字体 | 见 [字体声明](content/authoring/districts/licenses/)。 |
 
 编译和运行无需第三方生成服务凭据。可选的美术重制工具需要作者自己的素材及相应服务权限。生成服务的账户信息、未发表的素材原件和项目外个人资料不随仓库提供。

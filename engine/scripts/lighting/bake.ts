@@ -3,7 +3,8 @@
 // Only its rendering archive is used for lighting. Never extend a walk surface
 // or seal a structural gap to create an occluder.
 import {readFileSync} from 'node:fs'
-import {gunzipSync,gzipSync} from 'node:zlib'
+import {siteGzip} from '../siteGzip.mjs'
+import {gunzipSync} from 'node:zlib'
 import {createHash} from 'node:crypto'
 import type {Vec} from '../../src/content/schema'
 import {unpack,type Atlas} from '../../src/content/surface'
@@ -114,13 +115,13 @@ export function bakeFields(atlas:Atlas,raw:Uint8Array,emit:(path:string,bytes:Bu
     const field=new Transport(grid)
     const occlusion=new Imprint(grid,cover)
     const lamps=voxelize(field,atlas,raw,occlusion)
-    const compressed=gzipSync(field.resolve(),{level:8})
+    const compressed=siteGzip(field.resolve(),{level:8})
     const digest=createHash('sha256').update(compressed).digest('hex').slice(0,16)
     const url=emit('campus/light.'+digest+'.gz',compressed)
     const page:LightPage={...grid,url}
     const mask=occlusion.resolve()
     if(mask){
-      const bytes=gzipSync(mask.out,{level:7})
+      const bytes=siteGzip(mask.out,{level:7})
       const name=createHash('sha256').update(bytes).digest('hex').slice(0,16)
       page.contact={...mask.layout,url:emit('campus/shadow.'+name+'.gz',bytes)}
       console.log('Static relief',mask.layout.width,mask.layout.height,bytes.length,'bytes')

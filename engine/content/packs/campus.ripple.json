@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "campus.ripple",
+  "map": "campus",
+  "title": "泰山 18 栋 · 星湖回响",
+  "requires": ["campus.taishan"],
+  "entities": [
+    {
+      "id": "ripple.cabinet",
+      "name": "星湖回响 · 双屏音游机",
+      "p": [1064.34, 0.06, 667.36],
+      "yaw": -1.55865,
+      "tags": ["district.taishan", "arcade"],
+      "body": {"shape": "box", "mode": "fixed", "size": [2.233, 2.420, 0.924], "surface": "metal"},
+      "view": {"kind": "rhythm"},
+      "rhythm": {"reach": 1.57, "songs": ["lagoon", "soda", "orbit"]}
+    },
+    {
+      "id": "campus.arcade",
+      "name": "创客空间 · 星湖回响音游机",
+      "p": [1062.28, -1.13, 669.48],
+      "anchor": {
+        "travel": true,
+        "target": [1064, 0.1, 667.36],
+        "aliases": ["街机", "音游", "街机厅", "节奏游戏", "舞萌", "圆屏", "游戏机", "泰山18栋"]
+      },
+      "tags": ["district.taishan", "arcade"]
+    }
+  ],
+  "paths": [
+    {
+      "id": "walk.ripple.arcade",
+      "site": "district.maker18",
+      "destination": "campus.arcade",
+      "walkOnly": true,
+      "points": [
+        [1051.36, -6.7983, 652.02], [1051.311, -6.774, 654.173],
+        [1051.3, -6.548, 655.19], [1051.328, -6.548, 656.465],
+        [1051.49, -1.588, 665.21], [1051.28, -1.554, 667.9],
+        [1052.958, -1.588, 667.834], [1053.979, -1.132, 667.843],
+        [1057.64, -1.13, 668.12], [1058.81, -1.13, 669.78],
+        [1061.62, -1.13, 669.86], [1062.28, -1.13, 669.48]
+      ]
+    }
+  ]
+}

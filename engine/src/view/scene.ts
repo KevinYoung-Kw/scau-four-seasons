@@ -1,3 +1,4 @@
+import {ArcadeView} from './rhythm/arcade'
 import {serviceRange} from '../systems/shuttleCall'
 import {ShuttleCrew} from './vehicle/shuttleCrew'
 import {phoneFrame,type PhoneLens} from './phoneLens'
@@ -101,6 +102,7 @@ export class View{
   private readonly practicals=new Practicals()
   private near?:NearbyParts
   renderer:T.WebGLRenderer
+  readonly arcade:ArcadeView
   camera=new T.PerspectiveCamera(54,1,.055,330)
   scene=new T.Scene()
   sky:Sky
@@ -322,10 +324,11 @@ export class View{
       partition:group=>{this.lowPower?.add(group);this.partitions.add(group)}})
     const scheduled=new Set(data.regional?.entries.map(r=>r.entity))
     if(scheduled.size&&!this.landscape)throw Error('Missing regional presentation adapter')
+    this.arcade=new ArcadeView(this.scene,w,compact)
     const stock=new Set(w.def.atlas?.stock?.units.map(row=>row[0]))
     for(const e of w.def.entities){
       const view=e.view
-      if(!view||view.kind==='node'||scheduled.has(e.id))continue
+      if(!view||view.kind==='node'||e.rhythm||scheduled.has(e.id))continue
       const source=view.asset?data.models[view.asset]:prop(e)
       if(!source)throw Error('未能装配 '+e.id)
       if(e.ride&&(view.asset||e.ride.cart))this.fleetTemplates.set(view.asset??e.id,source)
@@ -1168,6 +1171,8 @@ export class View{
   }
   sharedRoom?:Pick<import('../online/stage').RoomStage,'draw'|'mask'|'carry'|'resident'|'onPitch'|'exchangeYaw'>
   private renderScene(){
+    const visible=this.player.root.visible
+    if(this.arcade.hidePlayer)this.player.root.visible=false
     const restore=this.sharedRoom?.mask([this.player.root,this.shade,...this.shoeShades])
     const auto=this.scene.matrixWorldAutoUpdate
     try{
@@ -1183,7 +1188,7 @@ export class View{
       if(this.water?.throughWater)this.water.render(this.renderer,this.camera)
       else if(this.finish)this.finish.render(this.renderer,this.scene,this.camera,this.contactShading,this.sky)
       else this.renderer.render(this.scene,this.camera)
-    }finally{this.scene.matrixWorldAutoUpdate=auto;this.shuttle.restore();restore?.()}
+    }finally{this.scene.matrixWorldAutoUpdate=auto;this.shuttle.restore();restore?.();this.player.root.visible=visible}
   }
   /** Project the physical launch axis after gravity, at a maximum of
    * 350 ms. An intervening wall shortens this reference, never the shot. */
@@ -1247,6 +1252,7 @@ export class View{
       c.fov=lens.fov;c.updateProjectionMatrix();c.updateMatrixWorld()
     }
     const aiming=!this.phone&&(this.holding||s.actor.device?.raised)
+    this.arcade.frame(this.camera,dt,this.reducedMotion,!!(this.witness||this.orbit||flight?.active||lens))
     flight?.steer(this.camera)
     this.sharedRoom?.draw(dt)
     const compose=!flight?.active&&this.handset&&!aiming&&!this.witness&&!this.orbit&&!lens&&!this.suspended
@@ -1318,7 +1324,7 @@ export class View{
         if(off)off.visible=!!other
       }
     }else if(!flight?.prime(this.renderer,this.scene,this.camera,!!this.finish)){
-      if(this.witness||this.orbit||flight?.active)this.renderScene()
+      if(this.witness||this.orbit||flight?.active||this.arcade.framing)this.renderScene()
       else try{
         this.neighbours.protect(s,eye,dt,this.first)
         this.renderScene()

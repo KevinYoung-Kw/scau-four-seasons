@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {RhythmBand} from './rhythm'
 import {SoleBank} from './soles'
 import {WaterBank} from './water'
 import {Drive} from './drive'
@@ -24,6 +25,7 @@ const noiseFor=(ctx:BaseAudioContext)=>{
 /** The mixer takes explicit times so a silent deterministic take can be
  * mixed at simulation time independently of frame capture wall time. */
 export class Mixer{
+  readonly band:RhythmBand
   private master:GainNode
   private soles:SoleBank
   private water:WaterBank
@@ -52,6 +54,7 @@ export class Mixer{
       const g=c.createGain();g.gain.value=level;return g
     }
     this.master=gain(.73)
+    this.band=new RhythmBand(c,this.master,library.records)
     const safety=c.createDynamicsCompressor()
     safety.threshold.value=-11;safety.knee.value=9;safety.ratio.value=5.2
     safety.attack.value=.003;safety.release.value=.118
@@ -88,6 +91,7 @@ export class Mixer{
     else param.setTargetAtTime(value,t,rate)
   }
   mute(silent:boolean,t=this.c.currentTime){
+    if(silent)this.band.stop()
     this.master.gain.setTargetAtTime(silent?0:.73,t,.012)
   }
   bed(b:Bed,paused:boolean,t=this.c.currentTime){

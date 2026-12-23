@@ -1,6 +1,6 @@
 # 五山引擎 · Wushan Engine
 
-[共建首页](../README.md) · [成就系统](../game/FOOTPRINTS.md) · [光影与建模验收](docs/visual-fieldwork.md) · [源代码](src/) · [事件目录](src/kernel/catalog.ts) · [物理与状态](src/kernel/world.ts) · [创作接口](src/authoring/) · [测试](tests/) · [许可与资产](LICENSING.md) · [校园美术库](docs/campus-art.md) · [地表装配](docs/map-assembly.md)
+[共建首页](../README.md) · [成就系统](../game/FOOTPRINTS.md) · [星湖回响音游机](docs/ripple.md) · [光影与建模验收](docs/visual-fieldwork.md) · [源代码](src/) · [事件目录](src/kernel/catalog.ts) · [物理与状态](src/kernel/world.ts) · [创作接口](src/authoring/) · [测试](tests/) · [许可与资产](LICENSING.md) · [校园美术库](docs/campus-art.md) · [地表装配](docs/map-assembly.md)
 
 这里是《游历五山》的可编译源代码。日常开发请从[共建仓的 `main` 分支](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/main/engine)开始。要复现高清传送与人物工坊 06 这一版，可[查看 2026-12-20 修订版源码](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/wushan-engine-20261220.1/engine)或[下载整仓 ZIP](https://github.com/KevinYoung-Kw/scau-four-seasons/archive/refs/tags/wushan-engine-20261220.1.zip)。
 

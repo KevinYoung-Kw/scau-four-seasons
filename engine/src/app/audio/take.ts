@@ -4,9 +4,10 @@
 import {HZ} from '../../kernel/protocol'
 import type {Bed,Cue} from '../../systems/acoustics'
 import {Mixer} from './mixer'
+import type {MusicFrame} from './rhythm'
 import type {SoundLibrary} from './library'
 
-export type Take={start:number;epoch:number;events:Cue[];beds:Bed[];overrun?:boolean}
+export type Take={start:number;epoch:number;events:Cue[];beds:(Bed&{music?:MusicFrame})[];overrun?:boolean}
 export const maxSeconds=90
 export async function mixTake(take:Take,until:number,epoch:number,library?:SoundLibrary){
   if(take.overrun||until-take.start>maxSeconds*HZ)throw Error('sound-take-limit')
@@ -15,7 +16,15 @@ export async function mixTake(take:Take,until:number,epoch:number,library?:Sound
   const frames=Math.ceil((until-take.start)*rate/HZ)
   const offline=new OfflineAudioContext(2,frames,rate)
   const mixer=new Mixer(offline,library)
-  for(const sound of take.beds)mixer.bed(sound,false,(sound.tick-take.start)/HZ)
+  // A take can visit more than one song, even if RAM was reclaimed
+  // between them. Retain only the recordings that the take references.
+  const used=new Set(take.beds.flatMap(b=>b.music?[b.music.song]:[]))
+  await Promise.all([...used].map(song=>library?.records.load(song)))
+  for(const sound of take.beds){
+    const time=(sound.tick-take.start)/HZ
+    mixer.bed(sound,!!sound.music,time)
+    mixer.band.update(sound.music,sound.tick,time)
+  }
   for(const event of take.events)mixer.play(event,(event.tick-take.start)/HZ)
   const rendered=await offline.startRendering()
   const channel=[rendered.getChannelData(0),rendered.getChannelData(1)]

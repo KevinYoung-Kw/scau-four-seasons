@@ -119,6 +119,39 @@ python3 -I tools/ci/terrain.py world
 
 网页复核使用 `python3 -I tools/gamekit/serve_site.py "$SITE" --port 4187` 预览已生成的整站目录，再运行 `node tools/landing/check.mjs http://127.0.0.1:4187/`。它沿用项目预览服务的连接队列和资源类型。除主动取消的请求外，连接重置和 HTTP 错误都要检查。
 
+## 官网容量与旧资源
+
+**投稿时先区分两种增长。** `python3 -I tools/ci/review.py --staged` 或共建摘要按 Git 中的模型和媒体文件统计净变化，同一内容改名不算新增副本。复制件先查[美术库](../engine/docs/campus-art.md)，核实来源、许可、依赖和实例变换后再共用。手工母件与新增离线包优先放在[固定版本的 Release](../tools/release/USAGE.md)，留下校验值和导入说明。官网保留仍在使用的下载地址。
+
+**试装后看整站。** 引擎检查只取官网文件表，把候选目录和本次生成的美术库按网址覆盖，未覆盖的旧文件继续占空间。改了内容指纹，新旧地址会同时计入。只更新了源模型、未装入引擎时，网站增量可能为零。文件表取不到或被截断时只显示候选大小。站点发布体积、Git 历史、玩家首屏流量分别核算。
+
+**复用上次的预览。** 编译时对新生成的 gzip 统一系统标记，保留已签名源件原文。图册任务从公共分支仅取 `art/preview/`，核对输入与图片的指纹后复用。发布图册时加上[沿用旧预览的选项](../engine/docs/campus-art.md#共建工程与装配版本)。含共用构件的版本仍要保留构件入口及文件。普通引擎检查只试算本次给出的候选，不代表已更新官网。
+
+按 [GitHub Pages 上限](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)将整站预算设为 10 亿字节，余量低于 10% 时提示复核。以下从仓库根目录执行，`_site` 是本次构建结果，`../scau-pages` 是独立的官网副本。第一条预估合入成本，附带图册时追加 `--art 路径/web`。第二条在实际装配后运行，超预算会失败。`stage.py` 准备玩法更新时也在写入前核算。报告另存到发布目录外的新路径。
+
+~~~sh
+python3 -I tools/gamekit/capacity.py --site _site --pages ../scau-pages --report ../estimate.json
+python3 -I tools/gamekit/capacity.py --site ../scau-pages --check
+~~~
+
+要给作者一份可离线试算的模型清单，在干净的官网副本上运行 `python3 -I tools/release/model_budget.py --pages ../scau-pages --out ../模型入库试算.html`。把生成的单文件发给共建者即可，包含本次容量和静态件指纹。选入本地 `.glb` 或 `.glb.gz` 后，页面按原始 GLB 核对重复，分别显示全部另存和共用相同文件的开销。模型不会上传。统计只覆盖美术库的静态模型，完全相同才能按整件复用。真实接入还要考虑材质、权限、衍生数据和场景身份。网页快照随发布刷新，生成物不放进仓库或官网。
+
+**旧资源单独复核。** 从最新、干净且历史完整的 `gh-pages` 副本开始。工具按游戏、出发点和两种图册入口分别保留当前与上一组不同资源、被替换未满 24 小时的版本及 `game/runtime.lock.json` 固定版。如需保留更早的回退点，两次命令都加 `--keep 完整提交号`。仅列出曾被清单声明、指纹仍匹配且未发现其他在用引用的受管文件。固定下载、历史存档、来源不明的文件另行人工复核。
+
+~~~sh
+python3 -I tools/gamekit/retire.py --pages ../scau-pages --plan ../expiry.json
+~~~
+
+核对 `remove` 内的路径、大小、最近来源和 SHA-256，检查站外引用及长时间打开的客户端。需要再等或有疑问就保留。确认后才执行下面的本地暂存。若基线或计划变化则重新核对。工具不提交、不推送。
+
+~~~sh
+python3 -I tools/gamekit/retire.py --pages ../scau-pages --stage ../expiry.json
+git -C ../scau-pages diff --cached --stat
+python3 -I tools/gamekit/capacity.py --site ../scau-pages --check
+~~~
+
+核对当前及保留入口、至少一个跨区场景、图册与历史下载，记录清理前提交。单独提交清理，正常发布并核验后再同步运行锁。回补时按记录从清理前提交恢复所需路径并复测，保留 Git 历史。共建预览只取锁定版本所需文件。仅官网存档变化且运行清单完全相同，可以沿用已有缓存。
+
 ## 更新游历五山的共建内容
 
 [玩法指南](../game/README.md)中有投稿者和 Fork 的操作。普通 PR 只读检查，Game Preview 只提供下载和个人 Fork 部署。官网仍由维护者核对后从 `gh-pages` 发布，无需给投稿者仓库写权限或部署令牌。

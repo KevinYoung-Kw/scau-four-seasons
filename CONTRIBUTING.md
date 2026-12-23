@@ -94,6 +94,7 @@ blender --factory-startup -P tools/preview_landmark.py -- exhibit
 
 - **让别人看得出变化。** 写上参考来源和估算部分，附同机位前后图，新建模型可用参考链接和预览图。再换个角度看门窗、接缝和遮挡。改到路面时，从两个方向走或骑一次。
 - **让别人跑得出来。** 写上版本、命令、机位和测试结果。还没测的地方直接列出来。三角面数用来说明性能开销，画面和通行效果要单独看。
+- **少传一份重复模型。** 先查[校园美术库](engine/docs/campus-art.md)。重复使用的树、灯和桌椅尽量共用网格和贴图，实例各自保留位置和身份。直接在浏览器打开仓库里的 `tools/release/model_budget.html` 就能给本地 GLB 试压。用维护者提供的[带快照版本](docs/MAINTAINERS.md#官网容量与旧资源)可与已发布模型查重。共建检查会提示相同文件副本和素材净增量。只交了源件就注明待装配。
 - **合并与发布分开。** [共建检查](.github/workflows/contributions.yml)检查提交里的 Python、JSON、分区、来源及常见误传文件。[引擎检查](.github/workflows/engine-qa.yml)从源码构建，验证类型、交互、事件、网页和触屏入口。维护者再核对[素材许可](README.md#使用与商用)和实际效果。普通 PR 不部署官网。
 - **分区与单楼。** 在 [分区检查脚本](tools/ci/check_districts.py) 登记新入口。纯 Python 测试写入 `EXTRA_TESTS`，需要 Blender 的模型写入 `NESTED_MANUAL`，现有入口已经覆盖的子目录写入 `NESTED_COVERED`。见[分区结果说明](docs/MAINTAINERS.md#分区结果怎么看)。
 - **体育馆与地面。** 改到场馆时，[引擎检查](.github/workflows/engine-qa.yml)会加跑座椅、计分与场景测试。还要在游戏里步行进出，核对球场、座椅和门前坡道。改变地面、通路或碰撞后，试走和试骑同一路段，观察接缝与台阶。

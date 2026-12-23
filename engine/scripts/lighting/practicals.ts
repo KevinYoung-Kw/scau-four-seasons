@@ -2,7 +2,8 @@
 // Optional, model-relative light descriptions. glTF remains the sole source
 // of poses, copies, normals and occlusion. No campus keys or map coordinates.
 import {existsSync,readFileSync} from 'node:fs'
-import {gunzipSync,gzipSync} from 'node:zlib'
+import {siteGzip} from '../siteGzip.mjs'
+import {gunzipSync} from 'node:zlib'
 import {createHash} from 'node:crypto'
 import type {z} from 'zod'
 import {lightingPlan} from './schedule'
@@ -192,7 +193,7 @@ export function fixtureFile(name:string,model:{sha256:string;path:string},emit:(
   const {header,field}=compilePractical(gunzipSync(file),plan)
   const desc=Buffer.from(JSON.stringify(header)),n=Buffer.alloc(4)
   n.writeUInt32LE(desc.length)
-  const b=gzipSync(Buffer.concat([n,desc,field]),{level:6})
+  const b=siteGzip(Buffer.concat([n,desc,field]),{level:6})
   console.log('Fixtures',name,header.lamps,'samples',header.size.join('×'),b.length,'bytes')
   return emit('models/lights.'+sha(b).slice(0,16)+'.bin.gz',b)
 }

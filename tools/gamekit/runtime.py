@@ -24,19 +24,29 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def regular(root, name):
-    path = root / name
-    if (not re.fullmatch(r"[A-Za-z0-9._/-]+", name)
-            or path.resolve() != path or not path.is_file()
-            or path.is_symlink() or not path.is_relative_to(root)
+def asset_path(name):
+    # These names also become exact, rooted Git sparse patterns.
+    if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9._/-]+", name)
             or any(i in ("", ".", "..") or (i.startswith(".") and name != ".nojekyll")
                    for i in name.split("/"))):
+        raise ValueError(f"无效的资源路径 {name}")
+    return name
+
+
+def regular(root, name):
+    path = root / asset_path(name)
+    if path.resolve() != path or not path.is_file() or not path.is_relative_to(root):
         raise ValueError(f"资源路径无效或文件缺失 {name}")
     return path
 
 
-def acquire(lock, cache):
-    """Fetch the pinned public commit, without history, archives, tokens or submodules."""
+def checkout_list(folder, files):
+    patterns = "".join("/" + asset_path(name) + "\n" for name in sorted(files))
+    (folder / ".git/info/sparse-checkout").write_text(patterns, encoding="ascii")
+
+
+def cached(lock, cache):
+    """A Pages-only change can leave the entire playable inventory identical."""
     commit = lock["commit"]
     if not re.fullmatch("[a-f0-9]{40}", commit):
         raise ValueError("缺少固定的公开版本")
@@ -44,6 +54,31 @@ def acquire(lock, cache):
     ready = cache / commit
     if ready.is_dir() and not ready.is_symlink():
         return ready
+    if not cache.is_dir():
+        return None
+    for entry in cache.iterdir():
+        if not re.fullmatch("[a-f0-9]{40}", entry.name) or entry.is_symlink() or not entry.is_dir():
+            continue
+        try:
+            if sha(regular(entry, "play.html").read_bytes()) == lock["game"]:
+                Release(entry).verify(lock)
+                return entry
+        except (ValueError, KeyError, OSError, TypeError, IndexError):
+            # An unrelated, old or incomplete cache must not prevent a fresh checkout.
+            continue
+    return None
+
+
+def acquire(lock, cache):
+    """Fetch the pinned public commit, without history, archives, tokens or submodules."""
+    cache = cache.resolve()
+    hit = cached(lock, cache)
+    if hit is not None:
+        return hit
+    commit = lock["commit"]
+    ready = cache / commit
+    if ready.is_symlink() or ready.exists():
+        raise ValueError("固定版本的缓存路径已被占用")
     cache.mkdir(parents=True, exist_ok=True)
     print("首次使用，读取公开的游戏资源", commit[:10], flush=True)
     env = {k: v for k, v in os.environ.items() if k not in {
@@ -55,8 +90,8 @@ def acquire(lock, cache):
         folder.mkdir()
 
         def git(*args):
-            subprocess.run(["git", "-c", "credential.helper=", "-c", "protocol.version=2", *args],
-                           cwd=folder, env=env, check=True, timeout=900)
+            cmd = ["git", "-c", "credential.helper=", "-c", "protocol.version=2", *args]
+            return subprocess.check_output(cmd, cwd=folder, env=env, timeout=900)
 
         git("init", "--quiet", "--template=")
         git("config", "core.autocrlf", "false")
@@ -67,12 +102,22 @@ def acquire(lock, cache):
         git("config", "core.sparseCheckoutCone", "false")
         info = folder / ".git/info"
         info.mkdir(exist_ok=True)
-        wanted = SHELL | {"campus/", "maps/", "models/", "arrival/", "home/", "explore/", "engine.*.js"}
-        (info / "sparse-checkout").write_text("".join("/"+s+"\n" for s in sorted(wanted)), encoding="ascii")
+        checkout_list(folder, SHELL)
         git("fetch", "--no-tags", "--depth=1", "--no-recurse-submodules", "--filter=blob:none", "origin", commit)
         git("checkout", "--quiet", "--detach", commit)
         if sha(regular(folder, "play.html").read_bytes()) != lock["game"]:
             raise ValueError("入口与锁定版本不符，未写入缓存")
+        # Read the pinned shell, map and home/ tree before asking Git
+        # for models. Old hashes retained online should not inflate every clone.
+        html = regular(folder, "play.html").read_text(encoding="utf-8")
+        index = GameIndex(html, lambda key: git("cat-file", "blob", "HEAD:" + key))
+        home = git("ls-tree", "-z", "--name-only", "HEAD:home").decode().split("\0")
+        wanted = index.paths(home, atlas_files(folder))
+        if len(wanted) != lock["files"] or index.script != lock["script"] or index.world["version"] != lock["world"]:
+            raise ValueError("资源目录与锁定版本不同")
+        checkout_list(folder, wanted)
+        git("read-tree", "-mu", "HEAD")
+        Release(folder).verify(lock)
         # The fetched tree is a cache of public data, never another working repository.
         (folder / ".git").rename(Path(temp) / "transport")
         folder.rename(ready)
@@ -102,12 +147,11 @@ def atlas_files(root):
     return paths
 
 
-class Release:
-    """Parse the public integrity directory without evaluating its JavaScript."""
+class GameIndex:
+    """Parse a release without executing its scripts or materialising the asset tree."""
 
-    def __init__(self, source):
-        self.root = source.resolve()
-        self.html = regular(self.root, "play.html").read_text(encoding="utf-8")
+    def __init__(self, html, read_map):
+        self.html = html
         self.game = sha(self.html.encode())
         found = DIRECTORY.findall(self.html)
         if len(found) != 1:
@@ -116,8 +160,10 @@ class Release:
         if self.manifest["schema"] != 1 or list(self.manifest["maps"]) != ["campus"]:
             raise ValueError("当前运行版不兼容这份工具")
         m = self.manifest["maps"]["campus"]
-        self.path = m["path"]
-        content = regular(self.root, self.path).read_bytes()
+        self.path = asset_path(m["path"])
+        if not self.path.startswith("maps/") or not self.path.endswith(".json"):
+            raise ValueError("无效的站点地图路径")
+        content = read_map(self.path)
         if self.manifest["files"][self.path] != {"bytes": len(content), "sha256": sha(content)}:
             raise ValueError("地图文件完整性校验失败")
         self.world = json.loads(content)
@@ -127,24 +173,39 @@ class Release:
         if len(engines) != 1:
             raise ValueError("没有唯一的引擎脚本")
         self.script, expected = engines[0]
-        script = regular(self.root, self.script).read_bytes()
-        if base64.b64encode(hashlib.sha256(script).digest()).decode() != expected:
-            raise ValueError("引擎脚本校验失败")
-        files = set(self.manifest["files"]) | SHELL | {self.script}
-        files.update(re.findall(r"arrival/[\w.-]+\.[0-9a-f]{12}\.webp", self.html))
-        files.update("home/"+p.name for p in (self.root/"home").iterdir()
-                     if re.fullmatch(r"[\w-]+\.(?:webp|mp4)", p.name))
-        files.update(atlas_files(self.root))
+        self.hashes = {asset_path(k): v["sha256"] for k, v in self.manifest["files"].items()}
+        self.hashes[self.script] = base64.b64decode(expected, validate=True).hex()
+        if any(not re.fullmatch("[0-9a-f]{64}", digest) for digest in self.hashes.values()):
+            raise ValueError("资源目录中的 SHA-256 不完整")
+        for name, digest in re.findall(r"(arrival/[a-zA-Z0-9_-]+\.([0-9a-f]{12})\.webp)", html):
+            self.hashes[name] = digest
         self.pages = {}
         for row in self.world["atlas"]["pages"]:
             digest = row[11]
             if not re.fullmatch("[0-9a-f]{16}", digest):
                 raise ValueError("地图分区签名无效")
-            self.pages["campus/pages/"+digest+".gz"] = (row[10], digest)
-        files.update(self.pages)
+            key = "campus/pages/"+digest+".gz"
+            self.pages[key] = (row[10], digest)
+            self.hashes[key] = digest
+
+    def paths(self, home, atlas):
+        files = set(self.hashes) | SHELL | atlas
+        files.update("home/"+name for name in home if re.fullmatch(r"[a-zA-Z0-9_-]+\.(?:webp|mp4)", name))
         if len({name.lower() for name in files}) != len(files):
             raise ValueError("运行文件存在大小写冲突")
-        self.files = sorted(files)
+        return sorted(files)
+
+
+class Release(GameIndex):
+    """Verify the selected public files with the same index used by the downloader."""
+
+    def __init__(self, source):
+        self.root = source.resolve()
+        html = regular(self.root, "play.html").read_text(encoding="utf-8")
+        super().__init__(html, lambda name: regular(self.root, name).read_bytes())
+        if sha(regular(self.root, self.script).read_bytes()) != self.hashes[self.script]:
+            raise ValueError("引擎脚本校验失败")
+        self.files = self.paths((p.name for p in (self.root/"home").iterdir()), atlas_files(self.root))
 
     def verify(self, lock=None, target=None):
         # Include the relative path in the inventory digest. A repacked filename

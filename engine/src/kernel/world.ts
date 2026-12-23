@@ -42,6 +42,7 @@ import {displacement,floatBody,immersion,splash,swimDraft,wade,type Splash} from
 import {solar} from '../systems/solar'
 import {startCycle,tickSky,selectPace,forecast} from '../systems/clock'
 import {advanceWeather,fairWeather,tractionLoss,type Climate,type Season} from '../systems/weather'
+import {Rhythm} from '../systems/rhythm/session'
 import {actorDecision,actorState,type ActorContext} from '../systems/actor'
 import {upgrade,type RestoreOptions} from './upgrade'
 import {Applications} from '../systems/apps'
@@ -79,6 +80,7 @@ const briefingInputs=new Set<Cmd['type']>(['move','look','crouch','jump','appear
   'aim','reload','activate','drop','cancel','talk','use'])
 
 export class World{
+  readonly rhythm:Rhythm
   readonly football:Football
   readonly society:Community
   readonly physics:Physics
@@ -143,6 +145,7 @@ export class World{
     for(const e of ents)this.defs.set(e.id,e)
     this.zones=ents.filter(e=>e.zone)
     this.doors=ents.filter(e=>e.slide)
+    this.rhythm=new Rhythm(ents,(type,id,data,cause)=>this.emit(type,'player',id,data,cause).id)
     this.rides=ents.filter(e=>e.ride)
     this.fleetReach=this.rides.reduce((r,e)=>e.ride?.cabin?
       Math.max(r,...e.ride.cabin.entry.map(q=>norm(q)+maxCabinApproach)):r,3.6)
@@ -302,11 +305,12 @@ export class World{
     const focus=this.focus(),slot=this.seatChoice(),panel=this.panelFocus()
     const talk=this.society.touch()
     const offer=this.society.errands.target()??this.society.errands.greeting()
-    const interaction=offer?'talk':this.chooseSeat(focus,slot?.seat)?'sit':focus?.ride?'ride':focus?'grab':panel?'panel':talk?'talk':null
+    const beat=this.rhythm.focus(this)
+    const interaction=offer?'talk':beat?'rhythm':this.chooseSeat(focus,slot?.seat)?'sit':focus?.ride?'ride':focus?'grab':panel?'panel':talk?'talk':null
     const pushing=this.actor.riding&&!this.state.vehicles[this.actor.riding].cartSeat&&this.defs.get(this.actor.riding)?.ride?.cart?this.actor.riding:undefined
     const description=actorState(this.state,{active:this.challenge??null,focus:interaction,canLoad:!!this.loadingFocus(),...context,pushing})
     const storage=this.storageFocus(),retrieve=this.basketFocus()?.id
-    const aim=offer?{id:offer.id,kind:'talk'}:interaction==='sit'?{id:slot!.seat.host,kind:'sit'}:
+    const aim=offer?{id:offer.id,kind:'talk'}:beat?{id:beat.e.id,kind:'rhythm',side:beat.side}:interaction==='sit'?{id:slot!.seat.host,kind:'sit'}:
       focus?{id:focus.id,kind:focus.ride&&this.state.vehicles[focus.id].fall?'right':interaction}:panel?{id:panel.id,kind:'panel'}:talk?{id:talk,kind:'talk'}:null
     const objective=this.society.objective()
     if(objective){
@@ -340,6 +344,9 @@ export class World{
       return result
     }
     const action=c.type==='action'?this.def.actions.find(x=>x.id===c.id)??null:undefined
+    if(this.rhythm.active&&(c.type==='cancel'||c.type==='use')){
+      this.rhythm.close('exit');return
+    }
     const decision=actorDecision(s,c,{action,holdingFootball:c.type==='football'&&!!a.held&&this.football.fields.some(g=>g.field.pitch.ball===a.held),canLoad:c.type==='ride'&&!!a.held&&!!loadTarget(this,c.id),active:c.type==='serve'?this.challenge??null:undefined})
     if(!decision.ok)return decision.reason
     if(decision.effect==='reverse'){a.transition!.reversing=true;return}
@@ -438,6 +445,7 @@ export class World{
       }
       case 'talk':return this.society.talk(c.id,id=>this.apply({type:'action',id}),c.choice)
       case 'grab':return this.grab(c.id)
+      case 'rhythm':return this.rhythm.command(c,s.tick)
       case 'use':{
         if(a.seated)return this.stand()
         if(a.riding)return this.off()
@@ -451,6 +459,7 @@ export class World{
           if(loadTarget(this,undefined,true))return 'load-obstructed'
           this.release();return
         }
+        if(this.rhythm.open(this)){a.motion=rest();return}
         const target=this.focusCandidate()
         if(target?.ride&&s.vehicles[target.id].fall)return this.rightBike(target.id,false)
         const plan=target?.ride?this.planBoarding(target.id,p):undefined
@@ -2949,6 +2958,7 @@ export class World{
           a.arrivalAim={id:a.destination,p:[...a.p],yaw:a.yaw,pitch:a.pitch,tick:s.tick}
         a.destination=null;delete this.causes.navigation
       }
+      this.rhythm.step(this)
       const first=this.events.flush()
       const terminal=this.society.observe(first)
       this.origin='system'
@@ -3034,6 +3044,7 @@ export class World{
     if(this.actor.held)p.hold(this.actor.held,false)
     if(this.actor.device?.offhand)p.hold(this.actor.device.offhand.id,false)
     this.sensorBounds.clear();this.sensorRevision=-1
+    this.rhythm.active=undefined
     this.state=s;this.queue=[];this.collisions.length=0;this.steering=undefined
     this.causes=data.transient?.causes??{items:{}}
     this.blocked=data.transient?.blocked??null;this.impacts=data.transient?.impacts??{}

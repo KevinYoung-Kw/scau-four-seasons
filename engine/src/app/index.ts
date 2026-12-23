@@ -39,6 +39,7 @@ import '../ui/dressing.css'
 import '../ui/mobility.css'
 import '../ui/viewfinder.css'
 import '../ui/footprints.css'
+import '../ui/rhythm.css'
 
 declare const __SPATIAL__:boolean
 
@@ -88,6 +89,11 @@ async function start(){
   const admission=attachAdmission(w,data,hud,student,route,capture,()=>!!playback)
   const room=w.def.id==='campus'&&!capture?new CampusRoom(w,view,hud,data,manifest.maps[mapId].version):undefined
   const audioReady=hud.sound.prepare(manifest.audio,resources.read)
+  if(manifest.records&&w.rhythm.cabinets.length){
+    hud.sound.library.records.attach(manifest.records,resources.read)
+    view.arcade.jackets=()=>resources.read(manifest.records!.jackets).then(data=>
+      createImageBitmap(new Blob([data],{type:'image/webp'})))
+  }
   if(params.get('quality')==='clear'){hud.phone.automatic=false;view.scale=1;view.resize()}
   const pacing=new Pacing(view,w)
   // Captures normally keep the world on manual ticks. Drive just the
@@ -187,6 +193,7 @@ async function start(){
     data:()=>w.save(),nearby:(m?:number)=>w.nearby(m),
     events:(...args:Parameters<typeof w.events.since>)=>w.events.since(...args),trace:(id:number)=>w.events.trace(id),
     room:()=>room?.inspect(),
+    rhythm:()=>w.rhythm.inspect(w),
     football:()=>structuredClone({context:w.football.context(),match:w.state.football}),
     lineTarget:()=>w.lineTarget()??null,residents:()=>w.society.inspect(),
     subtitle:()=>hud.subtitle,
@@ -201,7 +208,7 @@ async function start(){
     portraits,admission:admission.open,models:view.wardrobe.api,
     characters:()=>characterDirectory(view.wardrobe.cast?.list,w.def.entities),
     costumes:()=>view.wardrobe.cast?.inspect(),
-    overlay:()=>admission.active()?'admission':hud.editing?'atelier':hud.worldMap.open?'map':hud.phone.page,
+    overlay:()=>admission.active()?'admission':w.rhythm.active?'rhythm':hud.editing?'atelier':hud.worldMap.open?'map':hud.phone.page,
     environment:()=>w.conditions,catalog:()=>eventCatalog(w.def),
     author:createAuthoring(w,()=>!playback&&(hud.paused||capture)),
     metrics:()=>({...view.metrics,timing:pacing.metrics,resources:resources.metrics}),inspect:(id:string)=>w.explain(id),

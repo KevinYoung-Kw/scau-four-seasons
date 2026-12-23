@@ -1,0 +1,340 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>模型入库试算 · 五山共建</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f8f5;--surface:#fff;--ink:#172d28;--sub:#536761;--line:#dce4dd;--green:#076348;--btn:#0b624c;--tint:#e6f1ea;--lite:#d9e9df;--err:#a13a21;--one:#20775e;--two:#4384a6;--three:#c68e3c;--four:#9873a0;--five:#84998b}
+@media(prefers-color-scheme:dark){
+:root{--paper:#131d1a;--surface:#192722;--ink:#edf7f0;--sub:#aec1b7;--line:#374b40;--green:#8ad7b8;--tint:#1c342a;--lite:#2e5144;--err:#ffbba3;--one:#5ac8a5;--two:#66acd5;--three:#e9ae5e;--four:#c49bcb;--five:#819d8f}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,p,ul{margin:0}h1,h2{line-height:1.3;letter-spacing:-.03em}
+h1{font-size:clamp(28px,3vw,38px);font-weight:680}
+h2{font-size:22px;font-weight:650}
+svg{flex:none}small,.sub{color:var(--sub);font-size:13px}
+main,.head{width:min(1136px,91%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.head,.identity,.snap,.barlabel,.toolbar,.brand,.drop,.actions,.more,.detail,footer{display:flex;align-items:center;gap:10px}
+.head{justify-content:space-between;height:68px}.identity{font-size:17px;font-weight:650}.brand{color:var(--green)}
+.head small{border-left:1px solid var(--line);padding-left:15px;margin-left:6px;font-weight:400}
+code{font:13px/1.45 ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.025em}
+.snap{font-size:13px;font-weight:500}
+.snap code{padding:3px 8px;background:var(--tint);border-radius:5px}
+.intro{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(340px,1fr);gap:6%;padding:38px 0 34px;border-bottom:1px solid var(--line)}
+.barlabel{justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 8px;margin-top:22px;font-size:14px}
+.barlabel strong{font-size:24px;font-weight:640;letter-spacing:-.02em}
+#room{color:var(--green)}
+.track{display:flex;overflow:hidden;border-radius:5px;background:var(--line);height:17px;margin:9px 0 14px}
+.track i{display:block}
+ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px}
+li{display:flex;align-items:center;gap:7px;font-size:13px;white-space:nowrap}
+li i{border-radius:2px;height:9px;width:9px;flex:none}li span{color:var(--sub)}
+.drop{position:relative;isolation:isolate;flex-direction:column;justify-content:center;padding:22px 20px;gap:8px;text-align:center;background:var(--tint);border-radius:16px;outline:1.5px dashed color-mix(in srgb,var(--green) 44%,transparent);outline-offset:-5px}
+.drop.active{outline:2px solid var(--green);background:var(--lite)}
+.drop svg{color:var(--green)}.drop p{font-size:16px;font-weight:600}
+input,button{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:7px 17px;min-height:40px;font-size:14px;line-height:1.4}
+button:hover{background:var(--lite)}button:disabled{opacity:.65;cursor:wait}
+#choose{color:#fff;border:0;background:var(--btn);margin-top:4px;min-width:123px}
+#choose:hover{background:#044e38}
+#test{padding:22px 0;border-bottom:1px solid var(--line)}
+.actions,.toolbar,.detail,footer{justify-content:space-between;flex-wrap:wrap}
+.detail{padding:12px 0;border-bottom:1px solid var(--line);gap:5px 18px}
+.detail>span:first-child{flex:1;overflow-wrap:anywhere;min-width:128px}
+#delta{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 24px;margin:15px 0 6px;color:var(--green)}
+#delta span{font-weight:580;font-size:16px;white-space:nowrap}
+.bad,#delta.bad,#room.bad{color:var(--err)}
+.toolbar{margin:32px 0 16px;gap:16px 24px}
+.toolbar p{margin-top:5px}
+.find{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--sub);padding:0 12px;min-height:43px}
+.find input{background:transparent;padding:7px 2px;color:var(--ink);border:none;width:226px;min-width:0}
+.find input::placeholder{color:var(--sub)}
+table{width:100%;border-spacing:0;font-size:14px;line-height:1.45}
+th,td{text-align:right;width:12%;padding:13px 12px;border-bottom:1px solid var(--line);font-weight:400}
+th{color:var(--sub);white-space:nowrap;font-size:13px;background:var(--surface);font-weight:500}
+th:first-child{border-radius:10px 0 0 0}
+th:last-child{border-radius:0 10px 0 0}
+td:first-child,th:first-child{width:32%;text-align:left}
+td:nth-child(2),th:nth-child(2){width:20%}
+td:first-child a{display:flex;gap:14px;align-items:center;font-weight:540;color:var(--ink);min-height:42px}
+td:first-child a:hover{color:var(--green)}
+td:first-child em{color:var(--sub);font:12px/1 ui-monospace,monospace;flex:none}
+td code{display:block;color:var(--sub);font-size:12px;margin-top:3px;overflow-wrap:anywhere}
+tbody tr:hover{background:var(--tint)}
+.cell{display:flex;align-items:center;gap:12px;justify-content:end;color:var(--green);font-weight:610}
+.tick{height:7px;border-radius:3px;flex:1;background:var(--line);overflow:hidden}
+.tick i{display:block;height:100%;background:var(--one)}
+.num{min-width:55px}
+.more{justify-content:center;margin:20px 0}
+footer{padding:16px 0 26px;font-size:13px;color:var(--sub);border-top:1px solid var(--line);gap:10px 22px}
+[hidden]{display:none!important}
+@media(max-width:990px){.intro{gap:4%;grid-template-columns:1.3fr 1fr}ul{grid-template-columns:1fr 1fr}.tick{display:none}}
+@media(max-width:740px){
+  .intro{grid-template-columns:1fr;gap:23px;padding-top:24px;padding-bottom:24px}
+  .head{height:57px}.head small{display:none}.snap{gap:5px}
+  .identity{font-size:15px}.barlabel{margin-top:14px}.barlabel strong{font-size:20px}
+  ul{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .drop{display:grid;grid-template-columns:auto 1fr auto;text-align:left;gap:4px 12px;padding:20px}
+  .drop p{font-size:15px}.drop svg{grid-row:1/3;width:48px}.drop small{grid-column:2}.drop button{grid-column:3;grid-row:1/3}
+  #choose{min-width:0}
+  .toolbar{margin-top:24px}.find{width:100%}.find input{width:100%;font-size:16px}
+  table,tbody,thead{display:block}
+  tr{display:grid;grid-template-columns:52% 24% 24%;align-items:center;border-bottom:1px solid var(--line)}
+  th,td{padding:9px 6px;border:none}td:first-child a{gap:8px}
+  tbody tr:after{content:attr(data-extra);grid-column:1/-1;font-size:12px;color:var(--sub);padding:0 6px 11px}
+  td:nth-child(n+4),th:nth-child(n+4){display:none}
+  tr th:nth-child(n),tr td:nth-child(n){width:100%}
+  #delta{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+  #delta span{font-size:14px}
+  button{min-height:44px}footer a{padding:10px 0}
+}
+@media(max-width:560px){
+  ul{grid-template-columns:1fr 1fr;gap:6px 4px}.drop{grid-template-columns:1fr auto;padding:18px;gap:4px 8px}
+  .drop svg,td:first-child em{display:none}.drop small{grid-column:1}.drop button{grid-column:2}
+  .drop small{font-size:12px}#choose{padding:8px 12px}.identity{gap:6px}
+  .head .snap span{display:none}th{font-size:12px}td{font-size:13px}
+  .barlabel strong{font-size:18px}.track{height:13px}li{gap:5px}h2{font-size:20px}
+  .detail{display:grid;grid-template-columns:1fr;gap:3px}
+}
+@media(max-width:379px){#delta{grid-template-columns:1fr}.drop small{max-width:17ch;text-wrap:balance}}
+</style>
+</head>
+<body>
+<header><div class="head">
+  <div class="identity"><a class="brand" href="https://kevinyoung-kw.github.io/scau-four-seasons/art/" target="_blank" rel="noopener">
+    <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="currentColor">
+      <path d="M2 25 9 8l4 10 5-15 12 22h-6L19 14l-4 11H9l-1-4-2 4Z"/><path d="M2 27h28v2H2z"/>
+    </svg>五山共建</a><small>校园美术库</small></div>
+  <a class="snap" id="permalink" target="_blank" rel="noopener"><span>官网快照</span><code id="stamp"></code> ↗</a>
+</div></header>
+<main>
+  <div class="intro">
+    <section><h1>模型入库试算</h1>
+      <div class="barlabel">
+        <span>已用 <strong id="used"></strong> MiB</span>
+        <span>剩余 <strong id="room"></strong> MiB</span>
+      </div>
+      <div class="track" aria-hidden="true" id="track"></div>
+      <ul id="groups" aria-label="官网各项占用，单位 MiB"></ul>
+    </section>
+    <section class="drop" id="drop">
+      <svg width="66" height="60" viewBox="0 0 80 72" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+        <path d="m7 48 30-15 36 16-31 16z" fill="var(--lite)"/><path d="M17 49V24L46 10l17 8v26L34 58Z" fill="var(--surface)"/>
+        <path d="m17 24 17 9 29-15M34 33v25m-17-9 29-15 17 10M46 10v24" stroke-dasharray="3 2"/>
+        <path d="m26 20 17 9v24m-8-38 18 9v24M17 32l17 9 29-15M17 41l17 8 29-14"/><path d="M68 8v11m-5-6h10" stroke-width="2.2"/>
+      </svg>
+      <p>试放一批校园模型</p><small>GLB 或 GLB.GZ · 仅在本机检查</small>
+      <input hidden multiple type="file" id="files" accept=".glb,.gz">
+      <button id="choose" type="button">选择文件</button>
+    </section>
+  </div>
+  <section id="test" hidden>
+    <div class="actions"><h2>本批试算</h2><button id="clear" type="button">清空本批</button></div>
+    <div id="delta" role="status"></div>
+    <p class="sub">保留旧版本。GLB 由浏览器试压，GLB.GZ 取文件大小。仅算模型本身，实际发布以整站复核为准。</p>
+    <div id="results"></div>
+  </section>
+  <div id="library">
+    <div class="toolbar">
+      <div><h2>校园静态模型</h2><p class="sub" id="count" aria-live="polite"></p></div>
+      <label class="find">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg>
+        <input type="search" id="q" placeholder="搜索地点或模型编号" aria-label="搜索地点或模型编号">
+      </label>
+    </div>
+    <table aria-label="按官网文件大小排序，点名称查美术库">
+      <thead><tr><th>地点与编号 ↗</th><th>发布 MiB</th><th>原始 MiB</th><th>几何占比</th><th>内嵌图 MiB</th><th>实例数</th></tr></thead>
+      <tbody id="list"></tbody>
+    </table>
+    <div class="more"><button type="button" id="show">展开全部</button></div>
+  </div>
+  <footer>
+    <span>按 10 亿字节预算 · 1 MiB = 1,048,576 字节 · 几何占比按原始 GLB 计算</span>
+    <a href="https://github.com/KevinYoung-Kw/scau-four-seasons/blob/main/docs/MAINTAINERS.md#官网容量与旧资源" target="_blank" rel="noopener">合入与清理指南 ↗</a>
+  </footer>
+</main>
+<script type="application/json" id="snapshot">null</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const data=JSON.parse($('snapshot').textContent)
+const models=data?.models??[], mib=1048576
+function size(n){
+  const value=n/mib
+  return value===0?'0.00':Math.abs(value)<.005?(value>0?'<0.01':'−<0.01'):value.toFixed(2)
+}
+function el(tag,parent,value='',cls=''){
+  const node=document.createElement(tag)
+  node.textContent=value
+  if(cls) node.className=cls
+  parent.append(node)
+  return node
+}
+if(data){
+  $('permalink').href='https://github.com/KevinYoung-Kw/scau-four-seasons/tree/'+data.commit
+  $('stamp').textContent=data.commit.slice(0,8)
+  $('used').textContent=size(data.bytes)
+  $('room').textContent=size(data.budget-data.bytes)
+  $('room').classList.toggle('bad',data.bytes>data.budget)
+  const c=data.categories
+  const parts=[['下载包',c['下载包']??0,'one'],['模型与媒体',c['模型与媒体']??0,'two'],
+    ['地图分区',c['地图分区']??0,'three'],['历史存档',c['历史存档']??0,'four']]
+  parts.push(['其他',data.bytes-parts.reduce((s,item)=>s+item[1],0),'five'],
+             ['可用',Math.max(0,data.budget-data.bytes),'line'])
+  for(const [label,n,color] of parts){
+    const bar=el('i',$('track'))
+    bar.style.width=100*n/Math.max(data.budget,data.bytes)+'%'
+    const item=el('li',$('groups'))
+    el('i',item).style.background=bar.style.background='var(--'+color+')'
+    item.append(label)
+    el('span',item,size(n))
+  }
+}else{
+  $('permalink').hidden=$('library').hidden=$('track').hidden=true
+  document.querySelector('.barlabel').textContent='当前为独立试压模式。用 model_budget.py 生成带官网快照的检查页后，可核对已有模型与剩余容量。'
+}
+let more=false
+function showList(){
+  const term=$('q').value.trim().toLowerCase()
+  const rows=models.filter(m=>(m.name+' '+m.key).toLowerCase().includes(term))
+  const sum=rows.reduce((s,r)=>s+r.packed,0)
+  $('count').textContent=rows.length?(term?'匹配 ':'共 ')+rows.length+' 件，发布合计 '+size(sum)+' MiB。点击地点查看美术库。':'未找到匹配项，试试地点简称。'
+  $('list').replaceChildren()
+  $('show').hidden=rows.length<=10
+  $('show').textContent=more?'收起':'查看全部 '+rows.length+' 件'
+  for(const r of rows.slice(0,more?rows.length:10)){
+    const tr=el('tr',$('list'))
+    tr.dataset.extra='几何 '+(100*r.geometry/r.raw).toFixed(1)+'%　内嵌图 '+size(r.textures)+' MiB　实例 '+(r.instances??'—').toLocaleString('zh-CN')
+    const link=el('a',el('td',tr))
+    link.href='https://kevinyoung-kw.github.io/scau-four-seasons/art/#model.'+encodeURIComponent(r.key)
+    link.target='_blank'
+    link.rel='noopener'
+    el('em',link,String(models.indexOf(r)+1).padStart(2,'0'))
+    el('code',el('span',link,r.name),r.key)
+    const cell=el('div',el('td',tr),'','cell')
+    el('i',el('span',cell,'','tick')).style.width=100*r.packed/models[0].packed+'%'
+    el('span',cell,size(r.packed),'num')
+    el('td',tr,size(r.raw))
+    el('td',tr,(100*r.geometry/r.raw).toFixed(1)+'%')
+    el('td',tr,size(r.textures))
+    el('td',tr,r.instances==null?'—':r.instances.toLocaleString('zh-CN'))
+  }
+}
+$('q').oninput=()=>{more=false;showList()}
+$('show').onclick=()=>{
+  more=!more
+  showList()
+  if(!more)$('library').scrollIntoView({block:'start'})
+}
+showList()
+const published=new Map(models.map(r=>[r.rawHash,r.name]))
+const maxRaw=256*mib
+async function streamBytes(stream){
+  const reader=stream.getReader()
+  let length=0
+  const chunks=[]
+  for(;;){
+    const {done,value}=await reader.read()
+    if(done)break
+    length+=value.byteLength
+    if(length>maxRaw){
+      await reader.cancel()
+      throw Error('展开超过本页 256 MiB 试算范围')
+    }
+    chunks.push(value)
+  }
+  return new Blob(chunks)
+}
+async function inspect(file){
+  if(!/\.glb(?:\.gz)?$/i.test(file.name))throw Error('仅接受 GLB 和 GLB.GZ')
+  if(file.size>maxRaw)throw Error('文件超过本页 256 MiB 试算范围')
+  if(!globalThis.CompressionStream||!globalThis.DecompressionStream||!globalThis.crypto?.subtle)
+    throw Error('请用支持本地解压与指纹核对的新版浏览器')
+  const gz=/\.gz$/i.test(file.name)
+  const raw=gz?await streamBytes(file.stream().pipeThrough(new DecompressionStream('gzip'))):file
+  const view=new DataView(await raw.slice(0,20).arrayBuffer())
+  if(raw.size<28||view.getUint32(0,true)!==0x46546c67||view.getUint32(4,true)!==2||
+     view.getUint32(8,true)!==raw.size||view.getUint32(16,true)!==0x4e4f534a)
+    throw Error('请检查 GLB 版本和完整性')
+  const length=view.getUint32(12,true)
+  if(!length||length%4||length+28>raw.size)throw Error('GLB 文件头异常')
+  const meta=JSON.parse(await raw.slice(20,20+length).text())
+  const bin=new DataView(await raw.slice(20+length,28+length).arrayBuffer())
+  const n=bin.getUint32(0,true),declared=meta.buffers?.[0]?.byteLength
+  if(meta.asset?.version!=='2.0'||bin.getUint32(4,true)!==0x004e4942||!n||n%4||
+      n+28+length!==raw.size||!Number.isSafeInteger(declared)||declared<=0||n<declared||n>declared+3)
+    throw Error('请检查 GLB 内嵌数据长度')
+  const digest=await crypto.subtle.digest('SHA-256',await raw.arrayBuffer())
+  const hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')
+  const packed=gz?file:await streamBytes(raw.stream().pipeThrough(new CompressionStream('gzip')))
+  return {hash,bytes:packed.size,estimate:!gz}
+}
+let run=0
+async function measure(batch){
+  if(!batch.length)return
+  const id=++run
+  $('test').hidden=false
+  $('results').replaceChildren()
+  const delta=$('delta')
+  const seen=new Map()
+  let all=0,ok=0
+  delta.className=''
+  for(const [i,file] of batch.entries()){
+    if(id!==run)return
+    delta.textContent='正在本机检查 '+(i+1)+' / '+batch.length+' 件'
+    const row=el('div',$('results'),'','detail')
+    el('span',row,file.name)
+    try{
+      const {hash,bytes,estimate}=await inspect(file)
+      if(id!==run)return
+      const existing=published.get(hash)
+      const repeat=seen.has(hash)
+      const label=existing?'与「'+existing+'」完全相同':repeat?'本批内容重复':data?'未匹配到相同静态模型':'本批首件'
+      el('span',row,label,'sub')
+      el('strong',row,(estimate?'约 ':'')+size(bytes)+' MiB')
+      seen.set(hash,existing?0:Math.min(bytes,seen.get(hash)??bytes))
+      all+=bytes
+      ok++
+    }catch(error){
+      el('span',row,error.name==='Error'?error.message:'无法读取，请检查文件格式或压缩流','bad')
+    }
+  }
+  if(id!==run)return
+  const extra=Array.from(seen.values()).reduce((a,b)=>a+b,0)
+  const summary=['已计入 '+ok+' / '+batch.length+' 件']
+  if(ok){
+    summary.push('全部另存约 '+size(all)+' MiB','复用后新增约 '+size(extra)+' MiB')
+    if(data){
+      const remaining=data.budget-data.bytes-extra
+      summary.push((remaining>=0?'预计剩余 ':'预计超出 ')+size(Math.abs(remaining))+' MiB')
+      delta.classList.toggle('bad',remaining<0)
+    }
+  }
+  delta.replaceChildren()
+  for(const part of summary)el('span',delta,part)
+  if(ok!==batch.length)el('strong',delta,'未计入的文件需单独核对','bad')
+}
+$('choose').onclick=()=>$('files').click()
+$('files').onchange=e=>{measure(Array.from(e.target.files));e.target.value=''}
+$('clear').onclick=()=>{
+  run++
+  $('test').hidden=true
+  $('results').replaceChildren()
+  $('choose').focus()
+}
+const drop=$('drop')
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('active')}
+drop.ondragleave=()=>drop.classList.remove('active')
+drop.ondrop=e=>{
+  e.preventDefault()
+  drop.classList.remove('active')
+  measure(Array.from(e.dataTransfer.files))
+}
+</script>
+</body>
+</html>

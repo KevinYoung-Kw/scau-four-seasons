@@ -2,7 +2,8 @@
 // Add only independent, optional delivery representations. In particular,
 // the authored atlas, FileRefs and canonical gzip are never rewritten.
 import {build} from 'esbuild'
-import {gzipSync,gunzipSync} from 'node:zlib'
+import {siteGzip} from './siteGzip.mjs'
+import {gunzipSync} from 'node:zlib'
 import {readFileSync} from 'node:fs'
 import {join} from 'node:path'
 
@@ -27,7 +28,7 @@ export async function contactDelivery(manifest,emit,out,hash){
       console.log('Contact uses original representation',path)
       continue
     }
-    const archive=gzipSync(wire,{level:8})
+    const archive=siteGzip(wire,{level:8})
     if(archive.length>8*1024*1024||archive.length>ref.bytes*.9)continue
     const decoded=decodeContactWire(gunzipSync(archive,options),raw.length)
     // A future layout may pass the unbounded reference decoder but not

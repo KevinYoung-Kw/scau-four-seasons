@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
+import {Records} from './records'
 import {audioPacks,readClips,type AudioPack,type Clip,type Sample,type SoundDirectory} from '../../content/audioBank'
 
 /** The decoded PCM belongs to the page. A playback context and an
  * offline mix can each borrow it without another network request or a
  * microphone. Only clips that play are expanded to float buffers. */
 export class SoundLibrary{
+  readonly records=new Records()
   private collections=new Map<string,Clip[]>()
   private loaded=new Set<AudioPack>()
   private failed=new Set<AudioPack>()

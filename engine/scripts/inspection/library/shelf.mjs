@@ -10,6 +10,7 @@ import {build} from 'esbuild'
 import {launch} from '../../chrome.mjs'
 import {partBook,partShelf,entry} from './part-shelf.mjs'
 import {districtSources,previewJPEG} from './upstream.mjs'
+import {previousPreviews,previewEntry} from './preview-cache.mjs'
 import {loadSources} from '../../../src/content/load'
 import {compile} from '../../../src/content/compiler'
 import {surfaceFor} from '../../../src/content/surface'
@@ -20,11 +21,13 @@ import {plateHeader} from '../../../src/view/flightPlate'
 const online=process.argv.includes('--web')
 const components=process.argv.slice(2).find(s=>s.startsWith('--components='))?.slice(13)
 const grove=process.argv.slice(2).find(s=>s.startsWith('--grove='))?.slice(8)
-const inputs=process.argv.slice(2).filter(s=>s!=='--web'&&!(components&&s==='--components='+components)&&!(grove&&s==='--grove='+grove))
+const reuse=process.argv.slice(2).find(s=>s.startsWith('--reuse-web='))?.slice('--reuse-web='.length)
+const inputs=process.argv.slice(2).filter(s=>s!=='--web'&&!(components&&s==='--components='+components)&&
+  !(grove&&s==='--grove='+grove)&&!(reuse&&s==='--reuse-web='+reuse))
 const repo=inputs.find(a=>a.startsWith('--districts='))?.slice('--districts='.length)
 const [dest,cacheFolder,...scope]=inputs.filter(a=>!a.startsWith('--districts='))
 if(!dest||grove&&!components||components&&!repo||online&&!repo||inputs.some(a=>a.startsWith('--')&&(!a.startsWith('--districts=')||!repo))||repo&&scope.length)
-  throw Error('shelf.mjs <new export dir> [cache dir] [--districts=<community repo> [--web] [--components=<approved kit> [--grove=<approved variants>]] | kind or id ...]')
+  throw Error('shelf.mjs <new export dir> [cache dir] [--reuse-web=<published art dir>] [--districts=<community repo> [--web] [--components=<approved kit> [--grove=<approved variants>]] | kind or id ...]')
 const output=resolve(dest),cache=resolve(cacheFolder??join(output,'cache'))
 const library=fileURLToPath(new URL('.',import.meta.url))
 const world=compile(loadSources('campus'),'campus')
@@ -46,6 +49,8 @@ const script=outputFiles[0].text
 const stamp=createHash('sha256').update(script).digest('hex')
 const hash=s=>createHash('sha256').update(s).digest('hex')
 const photos={}
+const previous=previousPreviews(reuse),inputsByKey={}
+let reused=0
 const scenes=JSON.parse(readFileSync(join(library,'plates/index.json'),'utf8'))
 mkdirSync(cache,{recursive:true})
 function sample(row){
@@ -90,20 +95,25 @@ try{
     const task=sample(row)
     if(!task)continue
     const key=hash(stamp+JSON.stringify(task))
+    // Give a verified public image precedence over a local, GPU-specific rerender.
+    const prior=previous(key,row.id)
     const path=join(cache,key+'.json')
-    if(!existsSync(path)){
+    if(!prior&&!existsSync(path)){
       console.log('Render',row.id)
       const photo=await page.evaluate(args=>window.paintSample(args),task)
       if(errors.length)throw Error(errors.join('\n').slice(0,1024))
       if(!/^data:image\/webp;base64,/.test(photo.image)||photo.image.length<850)throw Error('Empty sample '+row.id)
       writeFileSync(path,JSON.stringify({id:row.id,...photo}),{flag:'wx'})
     }
-    const photo=JSON.parse(readFileSync(path,'utf8'))
+    const photo=prior??JSON.parse(readFileSync(path,'utf8'))
     if(photo.id!==row.id||!/^data:image\/webp;base64,[a-zA-Z0-9+/=]+$/.test(photo.image))throw Error('Invalid cache '+row.id)
+    if(prior)reused++
+    if(online)inputsByKey[key]=previewEntry(photo)
     photos[row.id]=photo
   }
 }finally{await browser.close()}
 console.log(Object.keys(photos).length,'previews',rows.length,'entries')
+if(reuse)console.log('Verified published previews reused',reused)
 if(!scope.length){
   const files=await inventory(resolve('.'),{withSources:true})
   const registered=new Map(files.assets.map(f=>[f.id,f]))
@@ -141,6 +151,7 @@ if(!scope.length){
     // thumbnails on demand. No model, cache or user work directory is copied.
     const previews=join(web,'preview')
     mkdirSync(previews,{recursive:true})
+    writeFileSync(join(previews,'inputs.json'),JSON.stringify({schema:1,items:inputsByKey}),{flag:'wx'})
     const written=new Set()
     function thumbnail(uri){
       const match=/^data:image\/(webp|jpeg);base64,([a-zA-Z0-9+/=]+)$/.exec(uri)

@@ -30,6 +30,17 @@ const command=input('player','entity?','cmd')
 const stroke=physics('player','court','side','shot','reason','speed','player','opponent','rally')
 const seat=event('player','slot','host')
 export const catalog:Readonly<Record<string,Descriptor>>={
+  'rhythm.opened':event('player','cabinet','side'),
+  'rhythm.selected':event('player','cabinet','song','side','mode'),
+  'rhythm.started':event('player','cabinet','song','side','bpm','count','mode'),
+  'rhythm.held':event('player','cabinet','song','lane','index'),
+  'rhythm.note':event('player','cabinet','song','lane','index','grade','error','combo','score'),
+  'rhythm.paused':event('player','cabinet','song'),
+  'rhythm.resumed':event('player','cabinet','song'),
+  'rhythm.stopped':event('player','cabinet','song','side'),
+  'rhythm.finished':{...event('player','cabinet','song','side','mode','score','combo','hits','perfect','misses','rank','seconds'),
+    numbers:['score','combo','hits','perfect','misses','seconds']},
+  'rhythm.closed':event('player','cabinet','song','reason','side'),
   'resident.invited':event('resident','player','offer','at'),
   'resident.declined':input('player','resident','offer'),
   'scrimmage.accepted':input('activity','resident','at','extra','substitute','replaced','receipt'),

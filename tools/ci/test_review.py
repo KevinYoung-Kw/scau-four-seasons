@@ -20,6 +20,9 @@ class Scope(unittest.TestCase):
         guides = self.plan("engine/README.md", "game/README.md", "src/districts/taishan/README.md")
         self.assertFalse(guides["web"] or guides["rules"] or guides["districts"])
         self.assertEqual(set(guides["counts"]), {"说明与资料"})
+        self.assertTrue(self.plan("engine/scripts/inspection/library/preview-cache.mjs")["art"])
+        self.assertTrue(self.plan("tools/release/model_budget.html")["web"])
+        self.assertFalse(self.plan("tools/release/model_budget.html")["terrain"])
         for item in ("engine/src/kernel/world.ts", "engine/src/systems/vehicleImpact.ts",
                      "engine/public/models/bark.webp", "engine/package-lock.json", "engine/tests/new.test.ts",
                      "tools/landing/cover/index.html", "game/packs/new/activity.json", "tools/gamekit/new.py",
@@ -148,6 +151,40 @@ class Scope(unittest.TestCase):
             self.assertIn("分区建模", result)
             self.assertNotIn("场馆内景与步行", result)
             self.assertIn("未发现文件差异", cli("--staged"))
+
+    def test_source_footprint_tracks_duplicates_without_leaking_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args):
+                return subprocess.check_output(["git", "-c", "user.name=Test", "-c",
+                    "user.email=test@example.org", "-c", "commit.gpgSign=false", *args],
+                    cwd=root, text=True).strip()
+
+            def check(*args):
+                return subprocess.check_output([sys.executable, "-I", SCRIPT, "--base", base, *args],
+                                               cwd=root, text=True)
+
+            git("init", "-q")
+            data = b"m" * 1048576
+            (root / "a.glb").write_bytes(data)
+            git("add", ".")
+            git("commit", "-qm", "base")
+            base = git("rev-parse", "HEAD")
+            (root / "a.glb").rename(root / "new name.glb")
+            git("add", "-A")
+            self.assertIn("总量未变", check("--staged"))
+            (root / "private-model.glb").write_bytes(data)
+            (root / "asset.webp").write_bytes(b"x" * 524288)
+            git("add", "-A")
+            staged = check("--staged")
+            self.assertNotIn("private-model", staged)
+            self.assertIn("+1.50 MiB", staged)
+            self.assertIn("副本占 1.00 MiB", staged)
+            git("commit", "-qm", "copies")
+            self.assertIn("副本占 1.00 MiB", check("--head", "HEAD"))
+            git("rm", "private-model.glb", "new name.glb", "asset.webp")
+            self.assertIn("-1.00 MiB", check("--staged"))
 
     def test_arena_actions_and_all(self):
         with tempfile.TemporaryDirectory() as tmp:

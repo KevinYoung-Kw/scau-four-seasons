@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import {tsImport} from 'tsx/esm/api'
+const {siteRecords}=await tsImport('./audio/ripple-site.ts',import.meta.url)
 const {siteLights}=await tsImport('./lighting/delivery.ts',import.meta.url)
 const repo=fileURLToPath(new URL('../',import.meta.url))
 const root=realpathSync(resolve(repo,'dist/worlds/campus'))
@@ -67,17 +68,18 @@ for(const {path,box} of mapInfo.sectors??[]){
   assert(mapInfo.overflight&&Array.isArray(box)&&box.length===4&&box.every(Number.isFinite)&&box[0]<box[2]&&box[1]<box[3],path)
   flightAsset(path,'campus/flight/',16)
 }
-const lights=siteLights(mapInfo,manifest.files,check)
-for(const [path,ref] of Object.entries(manifest.files)){
-  assert(flight.has(path)||lights.has(path)||cards.has(path)||/^(?:(?:models\/[A-Za-z0-9_-]+|campus\/[a-z0-9_-]+)(?:\.[a-z0-9_-]+)?\.[a-f0-9]{12}(?:[a-f0-9]{4})?\.gz|maps\/campus\.[a-f0-9]{12}(?:\.[a-f0-9]{12})?\.json)$/.test(path),path)
-  assert.deepEqual(artifacts[path],ref)
-  if(path.endsWith('.gz')&&!flight.has(path)&&!lights.has(path))assert(ref.sha256.startsWith(path.split('.').at(-2)))
-  emit(path,check(path))
-}
 const campus=manifest.maps.campus
 assert(Object.hasOwn(manifest.files,campus.path)&&Object.hasOwn(manifest.files,manifest.player))
 const map=JSON.parse(check(campus.path))
 assert(map.id==='campus'&&map.version===campus.version&&map.atlas.pages.length)
+const records=siteRecords(map.entities,manifest.records,manifest.files,check)
+const lights=siteLights(mapInfo,manifest.files,check)
+for(const [path,ref] of Object.entries(manifest.files)){
+  assert(records.has(path)||flight.has(path)||lights.has(path)||cards.has(path)||/^(?:(?:models\/[A-Za-z0-9_-]+|campus\/[a-z0-9_-]+)(?:\.[a-z0-9_-]+)?\.[a-f0-9]{12}(?:[a-f0-9]{4})?\.gz|maps\/campus\.[a-f0-9]{12}(?:\.[a-f0-9]{12})?\.json)$/.test(path),path)
+  assert.deepEqual(artifacts[path],ref)
+  if(path.endsWith('.gz')&&!flight.has(path)&&!lights.has(path))assert(ref.sha256.startsWith(path.split('.').at(-2)))
+  emit(path,check(path))
+}
 for(const row of map.atlas.pages){
   const name=row[11]
   assert.match(name,/^[a-f0-9]{16}$/)
