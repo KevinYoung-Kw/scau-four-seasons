@@ -68,6 +68,14 @@ def _wood(g, x, y, z, h, r, seed, fig):
         16 if fig else 10,
         0.17 if fig else 0.075,
     )
+    if getattr(g, "lot_trees", False):
+        # Follow the centre line and taper so the painted band wraps the trunk.
+        def ring_at(height):
+            f = (height - .05*h) / (.116*h)
+            return _mix(heel,bend,f), b*(1.12-.12*f)+.014
+        p0,r0=ring_at(.695)
+        p1,r1=ring_at(.821)
+        _sweep(g,"Limewash","frost",[p0,p1],[r0,r1],10,.013)
     # The near-ground flanges are kept within the tree well.
     for j in range(10 if fig else 5):
         a = phi + j * 2.4

@@ -114,6 +114,7 @@ def _boom(g, side, y):
         d = 0.326 + 0.452 * j
         for face in (-1, 1):
             box(arm, RED, (x + side * d, ya + face * 0.030, HUB), (0.224, 0.0024, 0.105))
+    localbox("glow_e_stop", 2.16, 0, (3.964, .066, .024))
     localbox(DARK, 4.210, 0, (0.044, 0.068, 0.125))
     localbox(RED, 4.159, 0, (0.061, 0.061, 0.108))
     localbox(DARK, 0.021, 0, (0.291, 0.064, 0.149))

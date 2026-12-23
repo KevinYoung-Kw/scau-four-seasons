@@ -45,6 +45,7 @@ scene["location_status"] = (
 )
 scene["provenance"] = (
     "© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright | scau-four-seasons 6c6653c"
+    + (" | East study e2149aa / TS-011 / TS-012 / 73 s walk-through" if isE else "")
 )
 
 
@@ -79,6 +80,12 @@ def module(code, title, func):
     g = Geometry()
     g.crowns = []
     func(g)
+    if isE and code == "01":
+        from east_inscriptions import labels
+        labels(g)
+    if isE and code == "04":
+        from east_inscriptions import labels
+        labels(g, skyline=True)
     if code == "02":
         (bicycles.east if isE else bicycles.west)(g)
     if code == "03":
@@ -166,7 +173,19 @@ def module(code, title, func):
 subject = module("01", "建筑与门区设施", architecture.build)
 module("02", "街道与地面", grounds.east_paving if isE else grounds.west_paving)
 module("03", "校园植栽", planting.east if isE else planting.west)
-module("04", "环境体块 · 仅作配景", grounds.backdrop_e if isE else grounds.backdrop_w)
+context = module("04", "环境体块 · 仅作配景", grounds.backdrop_e if isE else grounds.backdrop_w)
+if isE:
+    from east_inscriptions import campus_view
+    stats["maker18"] = campus_view(context,angle,origin)
+    if "--parked" in args:
+        from east_cars import place
+        from east_parking import vehicles, BAYS, DISPLAY
+        cars = collection("06 · 停放车辆 · 可隐藏")
+        lot = D.objects.new("East-Gate.Parked", None)
+        cars.objects.link(lot)
+        stats["parking_spaces"] = len(BAYS)
+        stats["occupied"] = [i for i, *_ in DISPLAY]
+        stats["parked"] = place(cars,lot,vehicles())
 rig = collection("05 · 相机与日夜照明")
 
 
@@ -197,6 +216,12 @@ if isE:
     camera(3, "弧窗 · 东南侧", (19.94, -13.95, 3.42), (10.26, -1.82, 1.99), 37)
     camera(4, "东门 · 鸟瞰", (-19.7, -29.9, 35.8), (5, 1.7, 1), 33)
     camera(5, "傍晚 · 雨棚下", (-1.8, -14.65, 4.17), (9.11, -0.88, 1.83), 35)
+    camera(6, "校内 · 出口花列", (-1.3,24.8,2.26),(4.2,0.2,2.26),31)
+    camera(7, "人行出口", (5.85,4.9,1.64),(6.16,-.5,1.05),30)
+    camera(8, "非机动车", (5.15,-10.5,1.82),(10.65,-5.68,1.28),27)
+    camera(9, "林下车位", (-23.95,16.35,1.51),(-30.2,23.85,.99),41)
+    camera(10, "停车场", (-1,1.5,38),(-28.6,14.0,0),21)
+    camera(11, "门前路口", (-26,44,20),(1,10,2),28)
 else:
     camera(1, "西门 · 正面", (3.71, -22.1, 2.05), (2.05, 0.21, 2.05), 31, 0.094)
     camera(2, "树池 · 题字与景墙", (4.95, -7.91, 1.79), (10.79, 0.92, 1.56), 37)
@@ -206,12 +231,16 @@ else:
     camera(6, "灯影 · 稻穗纹样", (6.42, 17.50, 0.98), (8.05, 19.52, 0.54), 36)
     camera(7, "灯影 · 古榕与红砖", (4.54, -9.1, 1.71), (10.93, 1.91, 2.14), 40)
 scene.frame_start = 1
-scene.frame_end = 5 if isE else 7
+scene.frame_end = 11 if isE else 7
 scene.render.fps = 1
 
 
 def animate(obj, attr, a, d):
-    for fr, v in ((1, a), (4, a), (5, d), (scene.frame_end, d)):
+    keys = [(1,a), (4,a), (5,d)]
+    if isE:
+        keys.append((6,a))
+    keys.append((scene.frame_end, a if isE else d))
+    for fr,v in keys:
         setattr(obj, attr, v)
         obj.keyframe_insert(data_path=attr, frame=fr)
 
@@ -251,7 +280,7 @@ warm = (1, 0.59, 0.28)
 if isE:
     for xx, yy in [(6.35, -0.28), (10.24, -5.87)]:
         light("棚灯", "AREA", (xx, yy, 2.36), (xx, yy, 0.1), 63, (1, 0.765, 0.50), 1.5)
-    for xx, yy in [(-5.5, 10.1), (6.12, 18.1), (8.7, -10.3)]:
+    for xx, yy in [(-6.91,8.61),(-6.94,24.2),(5.19,18.85)]:
         light("路灯", "AREA", (xx, yy, 6.87), (xx + 1, yy + 1, 0), 425, (1, 0.75, 0.46), 2.5)
     for xx in (9.22, 11.30):
         for yy in (-1.37, 1.75):

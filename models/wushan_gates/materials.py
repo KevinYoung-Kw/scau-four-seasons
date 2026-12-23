@@ -121,6 +121,17 @@ def material(key, custom, simple=False):
         link(coord, "Object", n, "Vector")
         return n
 
+    if key == "e_brushed":
+        coords = node("TexCoord", -1400, 80)
+        axis = node("VectorMath", -1150, 80)
+        axis.operation = "MULTIPLY"
+        axis.inputs[1].default_value = (3, 3, 490)
+        link(coords, "Object", axis, 0)
+        t = node("TexNoise", -845, 80)
+        t.inputs["Scale"].default_value = 1.6
+        link(axis, 0, t, "Vector")
+        bump(t, "Fac", .11, .00024)
+        bs.inputs["Anisotropic"].default_value = .35
     if key.startswith("brick") or key in ("stone", "stone_dark"):
         tc = node("TexCoord", -1640, 100)
         split = node("SeparateXYZ", -1420, 100)
@@ -257,6 +268,18 @@ def material(key, custom, simple=False):
         else:
             link(n, "Fac", ramp, 0)
         link(ramp, "Color", bs, "Base Color")
+        if key == "paver_park":
+            # Two scales of patches for concrete aggregate and rain streaks.
+            cloud = noise(co, .47, -990, 530)
+            pits = noise(co, 3.4, -1000, 870)
+            blend = node("MixRGB", -720, 580)
+            blend.inputs[0].default_value = .38
+            link(cloud,"Fac",blend,1)
+            link(pits,"Fac",blend,2)
+            link(blend,0,ramp,0)
+            for e,v,p in zip(ramp.color_ramp.elements,(.48,1.32),(.31,.67)):
+                e.color=color(col,v)
+                e.position=p
         t = noise(co, {"grass": 28, "water": 4, "asphalt": 70, "bark": 25}.get(key, 66), -910, -300)
         if key in ("asphalt", "bark") or key.startswith(("rust_", "paver_")):
             fine = noise(co, {"asphalt": 172, "bark": 62}.get(key, 103), -1150, -725)

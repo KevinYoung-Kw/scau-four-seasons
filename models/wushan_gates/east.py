@@ -3,7 +3,7 @@
 
 Reference: the 2022 SCAU campus introduction and 2026 GDIC arrival guide.
 Sizes and hidden faces are inferred. The domed gateway across the road serves
-the housing estate. It is intentionally not part of this campus asset.
+the housing estate. It appears only in the independent background group.
 """
 
 from math import cos, sin, pi, hypot, atan2

@@ -194,15 +194,18 @@ def paving(g, x, y, X, Y, mode):
 
 def roadway(g, s, e, east=True):
     rect(g, "asphalt", -4.5, s, 4.5, e, 0, 0.19, "CampusRoad")
-    for sign in (-1, 1):
-        x = 4.5 * sign
-        curb(g, x, s, e)
-        xx = x - 0.34 * sign
-        rect(g, "paint_ochre", xx - 0.052, s, xx + 0.052, e, 0.005, 0.006, "RoadLines")
-        for k in range(5):
-            grate(g, x - 0.214 * sign, s + 2.55 + k * 9.60)
     if east:
-        rect(g, "paint_ochre", -0.06, s, 0.06, e, 0.005, 0.006, "RoadLines")
+        from east_verge import margin
+        margin(g)
+    else:
+        for sign in (-1, 1):
+            x = 4.5 * sign
+            curb(g, x, s, e)
+            xx = x - 0.34 * sign
+            rect(g, "paint_ochre", xx - 0.052, s, xx + 0.052, e, 0.005, 0.006, "RoadLines")
+            for k in range(5):
+                grate(g, x - 0.214 * sign, s + 2.55 + k * 9.60)
+    if east:
         # Straight-ahead paint on the two approaches, centred between the
         # yellow lines. The outside tip is visible in the campus overview.
         # The reverse approach and exact offsets are inferred. Leave the
@@ -338,64 +341,19 @@ def east_paving(g):
     from east_paving import plaza
 
     plaza(g)
-    paving(g, -9.6, -10, -4.5, 34, "path")
-    rect(g, "paver_cream", 4.5, 24, 50, 58.65, 0.125, 0.155)
-    rect(g, "paver_gray", -35, 34, -4.5, 58.65, 0.12, 0.156)
-    rect(g, "carpark", -55, -10, -9.6, 34, 0.005, 0.16)
-    for t in range(7):
-        rect(g, "paint_cream", -28, 1 + 3.1 * t, -11.0, 1.095 + 3.1 * t, 0.014, 0.01)
+    from east_verge import islands, plaza as fittings
+    from east_parking import parking
+    parking(g)
+    fittings(g)
+    islands(g)
+    rect(g, "paver_cream", 4.59, 24, 36.5, 58.65, 0.125, 0.155)
     rect(g, "asphalt", -110, 58.65, 126, 65.5, 0.001, 0.14)
-    for x in [-6.9, -5.45]:
-        lamp(g, x, 10 if x < -6 else 30)
-    for y in [12.4, 14.2, 16, 17.8, 19.6, 21.4, 23.2, 25]:
-        bollard(g, 4.83, y)
-    # Distant border, campus garden, parking islands and terra-cotta pots.
     rect(g, "grass", 36.5, -9.9, 132, 58.65, 0.098, 0.155)
-    rect(g, "grass", -54, 34, -35, 58.65, 0.055, 0.155)
-    for x, y, r in [(20, 15, 4.28), (27, 6.8, 2.52)]:
-        pole(g, "granite", x, y, 0.127, 0.316, r, "Island", 48)
-        pole(g, "grass", x, y, 0.312, 0.326, r - 0.142, "Island", 48)
-        for j in range(48):
-            a0 = tau * (j + 0.004) / 48
-            a1 = tau * (j + 0.996) / 48
-            g.poly(
-                "IslandCoping",
-                "paver_gray" if j % 4 else "paver_cool",
-                [
-                    (x + R * cos(a), y + R * sin(a))
-                    for R, a in [(r - 0.145, a0), (r + 0.012, a0), (r + 0.012, a1), (r - 0.145, a1)]
-                ],
-                0.315,
-                0.359,
-            )
-    for k in range(7):
-        for x in (-12.0, -20.0):
-            y = 2.55 + k * 3.1
-            g.box("WheelStops", "metal", (x, y, 0.082), (0.164, 1.71, 0.16))
-            for s in (-1, 1):
-                g.box("WheelStops", "paint_ochre", (x, y + s * 0.47, 0.084), (0.168, 0.262, 0.163))
-    for k in range(5):
-        x = 5.97 + k * 3.57
-        rect(g, "paint_cream", x, 25.5, x + 0.08, 36, 0.134, 0.006, "BicycleBays")
-    rect(g, "paint_cream", 6, 25.48, 20.31, 25.56, 0.133, 0.006, "BicycleBays")
-    rect(g, "paint_cream", 6, 35.92, 20.31, 36, 0.133, 0.006, "BicycleBays")
-    for x, y in [(5.43, 7.2), (6.21, 7.75), (7.2, 7.8), (-6.81, 4), (-7.93, 5.51), (-8.31, 7.22)]:
-        pole(g, "vase", x, y, 0.13, 0.63, 0.34, "Terracotta", 18)
-        pole(g, "warmgrey", x, y, 0.559, 0.665, 0.382, "Terracotta", 18)
-        pole(g, "earth", x, y, 0.66, 0.683, 0.32, "Terracotta", 18)
-    for sign in [-1, 1]:
-        rect(g, "warmgrey", sign * 17, -10, sign * 65, -9.68, 1.82, 1.88, "OuterWall")
-        for i in range(12):
-            x = sign * (18 + i * 4.0)
-            rect(g, "concrete", x - 0.21, -10.08, x + 0.21, -9.61, 2.07, 2.08, "OuterWall")
-    for i in range(3):
-        g.box(
-            "StoneFins",
-            "facade_warm",
-            (25 + i * 0.46, 5.0 + i * 0.47, 2.1 + i * 0.19),
-            (0.34, 1.08, 3.95 + i * 0.38),
-            -0.29,
-        )
+    rect(g, "paver_gray", 36.5, 26, 97.2, 40, .125, .155)
+    rect(g, "warmgrey", 17, -10, 65, -9.68, 1.82, 1.88, "OuterWall")
+    for i in range(12):
+        x = 18 + i * 4.0
+        rect(g, "concrete", x - 0.21, -10.08, x + 0.21, -9.61, 2.07, 2.08, "OuterWall")
 
 
 def office(g, x, y, w, d, floors, bays, scheme=0, angle=0, level=3.20):
@@ -492,11 +450,11 @@ def backdrop_e(g):
     for i in range(3):
         office(g, -37.0, 83 + i * 35, 53, 22, 7, 16, 0)
         office(g, 77, 83 + i * 35, 36, 21, 6, 12, 0)
-    office(g, 135, 32, 77, 31, 4, 15, 1, -pi / 2, 4.25)
-    for i, x in enumerate([-69, -28, 18, 71]):
+    from east_backdrop import build
+    build(g)
+    for i, x in enumerate([-69, -28, 11, 52, 93]):
         office(g, x, -67 + (i % 2) * 4, 33, 21, 16 + i % 3, 10, 2, pi)
-    for i in range(8):
-        x = -32 + i * 10
+    for x in [-36, -26, -16, 28, 38, 48]:
         pole(g, "granite", x, -36, 0, 2, 0.19, "GardenWall")
         g.box("GardenWall", "stone", (x + 5, -36, 0.72), (10, 0.38, 1.77))
 

@@ -102,15 +102,17 @@ def _field(g, seed):
 def east(g):
     belt = _field(g, 12109)
     # Residential garden and the verge of Huijing North Road.
-    belt(-77, -42, 140, -42, 5.6, 5.5, 11)
+    belt(-77, -42, -13, -42, 5.6, 5.5, 11)
+    belt(34, -42, 140, -42, 5.6, 5.5, 11)
     belt(-65, -48, 120, -48, 6.8, 9.5, 19, 1.1, False)
     # Leave a view through the grove to the dormitories and orange facade.
     belt(-90, 68, 133, 68, 6.1, 6.7, 12, 1.2)
     belt(-91, 49, -6, 49, 5.7, 7, 13)
     belt(9, 51, 105, 51, 7, 5, 9, 2.5, False)
-    belt(103, -9, 103, 54, 7.9, 5.7, 9.5, 2.1, False)
-    belt(45, 39, 98, 39, 9.2, 4.2, 6.8, 1.5, False)
-    belt(-61, -11, -61, 56, 5.7, 7, 14)
+    belt(103, -9, 103, 10, 7.9, 5.7, 9.5, 2.1, False)
+    belt(45, 46, 93, 46, 9.2, 4.2, 6.8, 1.5, False)
+    belt(-67, -11, -67, 28, 5.7, 6, 13)
+    belt(-67, 41, -67, 56, 5.7, 6, 13)
     belt(143, -37, 143, 66, 6.3, 9, 17)
 
 
