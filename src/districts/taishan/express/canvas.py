@@ -43,8 +43,15 @@ def roof(x, y0, y1, h0, h1):
 
 
 def _line(name, points, radius, mat, n=7):
+    length = 0.
     for a, b in zip(points, points[1:]):
         rod(name, a, b, radius, mat, n)
+        # 热合筋与压边共用带法线纹理的材料。按实际弧长展开圆杆两圈，
+        # 避免导出到网页后整个杆件都取纹理原点的一个像素。
+        if name == '蓝篷/热合筋':
+            end = length + hypot(*(right-left for left, right in zip(a, b)))
+            UV.setdefault(name, []).extend((s, tau*radius*j/n) for s in (length, end) for j in range(n))
+            length = end
 
 
 def _axis(values, step):
@@ -214,8 +221,13 @@ def pavement(pave):
     for a in angles:
         dx,dy = cos(a),sin(a)
         radius = rand(.286,.353)
-        end = min((x1-cx if dx>0 else x0-cx)/(dx or 1e-16),
-                  (y1-cy if dy>0 else y0-cy)/(dy or 1e-16))
+        # 与一组边平行时只取另一组边的交点。零分量不能代成正数，
+        # 否则沿 +X 的射线会把负向交点放大到 10^15 米。
+        end = min((bound-origin)/delta
+                  for origin, delta, bound in ((cx, dx, x1 if dx>0 else x0),
+                                                (cy, dy, y1 if dy>0 else y0))
+                  if abs(delta)>1e-12)
+        assert radius < end < 20, (a, end)
         for r,z in [(radius,-.158),(radius,-.01),(end,-.01),(end,-.158)]:
             v.append((cx+dx*r,cy+dy*r,z))
         bed.append((cx+dx*radius*1.06,cy+dy*radius*1.06,rand(-.029,-.018)))

@@ -17,11 +17,18 @@ for tag in ('蓝白柜/终端','黄柜/终端','京东/JDL','京东/快递','顺
 assert not [x for x in bpy.utils.blend_paths(absolute=True) if not Path(x).exists()]
 
 # 幕布、树皮的图像嵌在工程内，UV 与网格分开做检查。
-for name in ('蓝篷/编织围布','蓝篷/遮阳布'):
+for name in ('蓝篷/编织围布','蓝篷/遮阳布','蓝篷/热合筋'):
     data=scene.objects[name].data
     assert len(data.uv_layers.active.data)==len(data.loops)
 for name in ('蓝篷/金属孔圈','蓝篷/穿孔绑绳','蓝篷/热合筋','靠梯/人字撑','靠梯/六角帽'):
     assert name in names
+# 树穴一圈的轴向射线也必须落在侧棚铺面的边界上。居中的通行射线
+# 检查不到向外飞出的长三角形，逐点检查复开的几何。
+slab = scene.objects['侧棚/水泥地'].data.vertices
+for vertex in slab:
+    x, y, z = vertex.co
+    assert 29.733 <= x <= 37.453 and -12.101 <= y <= 6.101 and -.159 <= z <= -.009, tuple(vertex.co)
+assert any(abs(v.co.x-30.5)<.001 and abs(v.co.y+12.1)<.001 for v in slab)
 feet=scene.objects['靠梯/外梁'].data.vertices
 assert abs(min(v.co.z for v in feet)+.010)<.001
 images=['TS-sheet-N.png','TS-sheet-ORM.png']

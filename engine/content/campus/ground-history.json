@@ -28,5 +28,25 @@
       "bounds": [[-1049, 0.1, -363], [-1019, 6.14, -349.4]], "fallback": "huashan.shedwalk",
       "regrade": {"layer": "hsreal", "cover": ["hsreal-lower-paving", "hsreal-east-steps"], "band": [-1.84, -1.22]}
     }
+  ],
+  "taishan-express": [
+    {"bounds": [[1093.61, -4.92, 642.4], [1097.05, -1.45, 650.88]], "layer": "tsexpress", "kind": "tsexpress-stair", "maxShift": 1.39},
+    {
+      "bounds": [[1067, -6.9, 639.7], [1093, -1.47, 651.75]], "fallback": "district.tsexpress.canopy",
+      "regrade": {"layer": "tsexpress", "cover": ["tsexpress-tent", "tsexpress-bed", "tsexpress-approach"], "band": [-6.66, -4.8], "driveway": "district.tsexpress.canopy"}
+    },
+    {
+      "bounds": [[1104, -4.38, 639.7], [1120, -1.47, 651.75]], "fallback": "district.tsexpress.counter",
+      "regrade": {"layer": "tsexpress", "cover": ["tsexpress-hall", "tsexpress-approach"], "band": [-4.34, -2.58], "driveway": "district.tsexpress.counter"}
+    },
+    {
+      "bounds": [[1120, -3.6, 639.7], [1138, -1.47, 651.75]], "fallback": "district.tsexpress.hall",
+      "regrade": {"layer": "tsexpress", "cover": ["tsexpress-hall", "tsexpress-approach"], "band": [-3.5, -2.55], "driveway": "district.tsexpress.hall"}
+    },
+    {"bounds": [[1084.327, -5.804, 632.037], [1085.773, -5.164, 633.483]], "fallback": [1085.05, -5.462, 633.74]},
+    {"bounds": [[1102.137, -4.463, 642.697], [1103.583, -3.823, 644.143]], "fallback": [1102.86, -4.194, 642.44]},
+    {"bounds": [[1110.727, -4.23, 631.517], [1112.173, -3.59, 632.963]], "fallback": [1111.45, -3.802, 633.22]},
+    {"bounds": [[1128.087, -3.424, 631.397], [1129.533, -2.784, 632.843]], "fallback": [1128.81, -3.008, 633.1]},
+    {"bounds": [[1138.167, -3.052, 642.887], [1139.613, -2.412, 644.333]], "fallback": [1138.89, -2.742, 642.63]}
   ]
 }

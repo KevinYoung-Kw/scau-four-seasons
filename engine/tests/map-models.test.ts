@@ -18,7 +18,7 @@ const models=(body:object={})=>{
 }
 test('integrated Blender, original survey, additional sites and current engine bindings',()=>{
   const r=models()
-  assert.deepEqual(r.totals,{survey:372,bound:225,dedicated:41,sites:39,places:32,plots:574,additional:102})
+  assert.deepEqual(r.totals,{survey:372,bound:225,dedicated:41,sites:40,places:32,plots:574,additional:102})
   assert.notEqual(r.revisions.atlas,r.revisions.study)
   for(const [layer,count] of [['survey',372],['additional',102],['plots',574]])assert.equal(models({layer}).total,count)
   assert.equal(models({query:'田家炳'}).items[0].id,'center-tianjiabing')
@@ -74,6 +74,7 @@ const samples:Record<string,[x:number,y:number,z:number,role:string]>={
   ruting:[-358.4308,-3.9593,453.8517,'roof'],ruyuan:[-384.2175,-6.35,310.5667,'other'],
   eastpool:[709.195,-4.84,429.541,'other'],eastwall:[652.9033,3.8812,472.0527,'column'],
   westgate:[-1253.15,4.715,-668.17,'wall'],
+  tsexpress:[1128,.526947,646,'roof'],
   huijinggate:[965.6933,-4.118,697.3066,'roof'],maker18:[1094.7639,14.43,667.9841,'roof'],
   tsnorth:[828.2134,.31,492.58,'roof'],weststand:[568.6528,22.1077,363.0057,'roof'],
   qilin31:[968.805,10.19704,-99.78,'roof'],qilin32:[947.343,19.25705,-125.331,'other'],
@@ -93,8 +94,8 @@ function checkFace(mesh:T.Mesh,source:string,faceIndex:number,instanceId?:number
 test('district assets / every real GLB and source range resolves through the game picker',async()=>{
   const loader=new GLTFLoader().register(()=>({name:'no_browser_images',loadTexture:async()=>new T.Texture()}))
   const all=models({limit:100})
-  assert.equal(all.total,39)
-  assert.equal(districts.sites.length,39)
+  assert.equal(all.total,40)
+  assert.equal(districts.sites.length,40)
   const anchors=new Set<string>()
   let faces=0,objects=0,instances=0,uniqueFaces=0
   for(const site of districts.sites){
@@ -165,7 +166,7 @@ test('district assets / every real GLB and source range resolves through the gam
   }
   // Shared prototypes are stored once. Each source placement references
   // the full prototype, even when the renderer streams only a subset.
-  assert.deepEqual([anchors.size,objects,instances,uniqueFaces,faces],[109,29228,24309,8364857,114416617])
+  assert.deepEqual([anchors.size,objects,instances,uniqueFaces,faces],[113,29451,24309,9242285,115294045])
 })
 test('holes, second wing and independent world',()=>{
   const outline:Parameters<typeof footprintDistance>[0]=[[[[0,0],[10,0],[10,10],[0,10]],[[3,3],[7,3],[7,7],[3,7]]],
