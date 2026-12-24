@@ -69,6 +69,33 @@ class Carrier(Batches):
             return ink
         return ink[:8] + struct.pack("<2H", *(round(a * 65535) for a in values[color]))
 
+    def mesh(self, vertices, faces, color):
+        # The static illustration supplies both windings of each canvas
+        # panel. pack_vehicle already renders both sides of one GLB face.
+        # Do not send an opposite quad with the same depth and a different
+        # diagonal to the depth and shadow passes.
+        loops = list(faces)
+        if len(loops) != 2 or tuple(loops[0]) != tuple(reversed(loops[1])):
+            return super().mesh(vertices, loops, color)
+        front = loops[0]
+        if self.active != "frame" or color != "566148" or len(front) != 4:
+            raise ValueError("Unexpected paired surface in carrier")
+        super().mesh(vertices, [front], color)
+        positions, normals, *_ = self.groups[self.active]
+        # Give both ends of each hoop the same outward normal at a seam.
+        # The trim, folded valances and supporting tubes keep their own faces.
+        for i, (x, y, _) in enumerate(positions[-4:]):
+            slope = 2 * 0.121 * x / 0.554**2
+            if abs(y - (ten.CANOPY_HEIGHT - slope * x / 2)) > 1e-6:
+                raise ValueError("Recheck the canvas curve")
+            inv = 1 / hypot(slope, 1)
+            struct.pack_into(
+                "<3f", normals, len(normals) - 48 + i * 12, slope * inv, inv, 0
+            )
+        self.panels += 1
+
+    panels = 0
+
     def part(self, name):
         self.active = name
 
@@ -261,6 +288,8 @@ def model(near):
     batch = Carrier()
     vehicle = (CloseUp if near else ten.Parked)(batch, 0, 0, 0, floor=0)
     ten.trike(vehicle, batch.part)
+    if batch.panels != 10:
+        raise ValueError("Unverified canopy winding")
     details(vehicle, batch)
     groups = {k: batch.groups[k] for k in HUB}
     assert set(groups) == set(batch.groups)

@@ -1,8 +1,8 @@
 {
   "nodes": 8,
   "instances": 8,
-  "triangles": 3516,
-  "rawBytes": 279232,
+  "triangles": 3496,
+  "rawBytes": 277672,
   "parts": {
     "Frame": {
       "pivot": [
@@ -207,7 +207,7 @@
     1.037745,
     0.0
   ],
-  "sha256": "58945992c91cb6e333f6a6e25b39e74cf9e5d5cee8eab403849e9d6814b631c3",
+  "sha256": "a1f7295ccc1c7fe1da0bb1651cee5db40ead02188abbd7d09e8247e0a1c2f4c5",
   "source": "tools/gamekit/huashan_ten.py#trike",
   "inputs": {
     "huashan_ten.py": "625824e51bee490f22e0ceb132941c010a6129f736170097b02f9383bbb62173",
@@ -230,8 +230,8 @@
   "track": 0.976,
   "near": {
     "asset": "hsCanopyTrikeNear",
-    "sha256": "bba35b2b8c25410f63d228df49c8d7ec7af2910f5f5bac8eed52cd7284b88e79",
-    "triangles": 11368
+    "sha256": "dda244896a66b29981d92d88e6053052550edc903c8d101842f3d36f6a2a2bb9",
+    "triangles": 11348
   },
   "ride": {
     "offset": [

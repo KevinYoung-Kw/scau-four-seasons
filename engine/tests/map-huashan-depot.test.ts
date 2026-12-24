@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: MIT
 import {test} from 'node:test'
+import {readFileSync} from 'node:fs'
+import {gunzipSync} from 'node:zlib'
+import {DoubleSide,Mesh,MeshStandardMaterial} from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import assert from 'node:assert/strict'
 import {compile} from '../src/content/compiler'
 import {loadSources} from '../src/content/load'
@@ -70,6 +74,44 @@ test('Huashan depot / 29 independent rides link to their marks, ceiling, gate an
     assert(w.defs.get(canopy)!.ride!.cabin!.canopy)
     assert.equal(p.sections(canopy)?.length,12,'canopy ribs and moving tailgate')
   }finally{w.dispose()}
+})
+
+test('Huashan depot / each double-sided canvas strip has just one skin in both GLBs',async()=>{
+  const e=def.entities.find(v=>v.id===canopy)!,roof=e.ride!.cabin!.canopy!
+  const loader=new GLTFLoader()
+  const skins=[]
+  for(const key of [e.view!.asset!,e.view!.detailAsset!]){
+    const raw=gunzipSync(readFileSync('public/'+def.models[key].path))
+    const {scene}=await loader.parseAsync(Uint8Array.from(raw).buffer,'')
+    const frame=scene.getObjectByName('Frame')
+    assert(frame instanceof Mesh&&frame.material instanceof MeshStandardMaterial)
+    assert.equal(frame.material.side,DoubleSide)
+    const g=frame.geometry,idx=g.index!,p=g.attributes.position,n=g.attributes.normal
+    const triangles=[],normals=new Map<number,number[]>()
+    let covered=0
+    for(let i=0;i<idx.count;i+=3){
+      const ids=[idx.getX(i),idx.getX(i+1),idx.getX(i+2)]
+      const z=ids.map(j=>p.getZ(j))
+      if(!ids.every(j=>p.getY(j)>1.92)||Math.max(...z)-Math.min(...z)<1.32||
+        !z.every(v=>Math.min(Math.abs(v-roof.front),Math.abs(v-roof.rear))<1e-5))continue
+      const x=ids.map(j=>p.getX(j))
+      // Both 19 mm valance caps also span the full length of the hood.
+      if(Math.max(...x.map(Math.abs))>.55401)continue
+      for(const j of ids){
+        const normal=[n.getX(j),n.getY(j),n.getZ(j)]
+        assert(normal[1]>.9,'inverted cloth')
+        if(normals.has(p.getX(j)))assert.deepEqual(normals.get(p.getX(j)),normal,'broken normal at strip')
+        normals.set(p.getX(j),normal)
+      }
+      covered+=Math.abs((x[1]-x[0])*(z[2]-z[0])-(x[2]-x[0])*(z[1]-z[0]))/2
+      triangles.push(ids.map(j=>[p.getX(j),p.getY(j),p.getZ(j)]))
+    }
+    assert.equal(triangles.length,20,key)
+    assert.equal(normals.size,11)
+    assert(Math.abs(covered-1.108*(roof.rear-roof.front))<1e-5,'missing or doubled cloth')
+    skins.push(triangles)
+  }
+  assert.deepEqual(skins[0],skins[1])
 })
 
 function legacy(w:World){

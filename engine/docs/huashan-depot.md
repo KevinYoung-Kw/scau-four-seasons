@@ -69,6 +69,7 @@ node --import tsx "$sc/network.ts" "$OUT/net" 0.4 --hull --wide --walks 10623767
 node --import tsx "$sc/drive.ts" "$OUT/net" "$OUT/drive" "$hs/drives.json"
 HTML=dist/五山引擎.html
 node "$hs/flicker.mjs" "$HTML" "$OUT/pixels"
+node "$hs/canopy.mjs" "$HTML" "$OUT/roof"
 for mode in keys touch
 do
   node "$hs/play.mjs" "$HTML" "$OUT/play-$mode" "$mode"
@@ -79,4 +80,5 @@ done
 - `crossings.ts` 独立设置每条线路的测试起点，后来全程用步行输入。114 条中有一条跨过人行道后伸入绿地，末端接触实树 603。检查其具体位置并保留树碰撞。`ride.ts --from-grade` 从相同的站前落点逐车寻路、上车、驶离、制动和下车。
 - `circuit.ts` 只在开头选择一次地点。主角从地面走到三轮车，转弯上坡，进主路调头，回到快递站下车。`commands.json` 是可在同版 `?capture` 页面用 `wushan.review` 和 `wushan.renderSteps` 复放的完整输入。脚本还检查其他停放车辆没有被挪走。
 - `flicker.mjs` 在同一分辨率和同一时刻沿视线每次移 1 毫米，记录 9 帧。`ratings[2]` 是亮度差超过 30/255 且方向至少交替 3 次的像素数。静止对照应为零。头盔、车架、细杆、枝叶边缘也能触发此诊断，要用同机位和拾取记录区分来源。
+- `canopy.mjs` 单独瞄准篷顶。10 块篷布在静态源中各带一对绕序相反的四边形。车模材质已双面渲染，导出时只保留一层，按原拱度计算连续法线。近、远景各用 20 个三角面。脚本在 6 个机位冻结时间，画面中心取样 21 帧，检查沿视线没有重复交点，统计亮度差超过 6/255 且至少交替 4 次的像素。旧版对照用 `--measure` 保存读数。
 - `play.mjs` 驱动实际键盘与触控控件，`directory.mjs` 通过手机和独立地图定位同一辆车。触控使用浏览器模拟。检查旧车、三轮车和移动版后，再运行 `npm test`。
