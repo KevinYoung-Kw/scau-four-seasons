@@ -191,6 +191,11 @@ def patch(s, x0, x1, y0, y1, col, lift=0.092, step=1, walk=True):
                 (x, y, s.ground(x, y) + lift)
                 for x, y in ((a, u), (b, u), (b, v), (a, v))
             ]
+            if walk and hasattr(s, "junction") and v >= 289:
+                for face in s.junction.margin(s, q):
+                    s.mesh(face, [(0, 1, 2)], col)
+                    s.paving.append(face)
+                continue
             s.mesh(q, [(0, 1, 2), (0, 2, 3)], col)
             if walk:
                 s.paving.extend([(q[0], q[1], q[2]), (q[0], q[2], q[3])])
@@ -269,14 +274,18 @@ def parking_stairs(s):
             if flight + 1 < len(bank.PARK_FLIGHTS)
             else -945.76
         )
+        if hasattr(s, "junction"):
+            next_start = min(next_start, -958.0)
         tiled_landing(s, end, next_start, 282.92, 287.5, top, "d5cbbc")
-    for i in range(12):
+    for i in range(1 if hasattr(s, "junction") else 12):
         s.box((-958.15 + i, 285.92, 4.416), (0.04, 2.95, 0.005), "e8d49a")
     # Seal the outer edge to the first row of the terrain-following paving.
     cuts = {PARK_START, -945.76, *(i / 2 for i in range(-1932, -1891))}
     for start, n, _, _ in bank.PARK_FLIGHTS:
         cuts.update((start, start + n * bank.PARK_RUN))
     for a, b in pairwise(sorted(cuts)):
+        if hasattr(s, "junction") and a >= -958:
+            continue
         q = [
             (a, 287.5, bank.landing(a) + 0.08),
             (b, 287.5, bank.landing(b) + 0.08),
@@ -409,8 +418,8 @@ def court(s):
     ten.build(s)
     # Continue the exposed gable to the low landing, below the upper wall.
     foot = BASE - 0.1
-    s.box(
-        (-988.548, 305.432, (5.657 + foot) / 2), (0.167, 9.434, 5.657 - foot), "b97d69"
+    solid(
+        s, (-988.548, 305.432, (5.657 + foot) / 2), (0.167, 9.434, 5.657 - foot), "b97d69"
     )
     s.box((-988.454, 305.432, 5.472), (0.091, 9.434, 0.218), "ece3ce")
     s.box((-988.432, 300.845, (5.12 + foot) / 2), (0.057, 0.464, 5.12 - foot), "eee8d8")
@@ -522,11 +531,15 @@ def contacts(placement, s):
 def shell(s):
     # Tie the ceiling directly to the native slab and close the exposed
     # returns inside the original footprint. No separate upper building.
-    s.box((-1002.33, 278.59, 3.853), (32.53, 11.378, 0.24), "e4e0d6")
+    # One continuous slab over the counter and the locker return.
+    # Keep the L-shaped notch to the east of the sorting room.
+    s.box((-1002.33, 276.7825, 3.853), (32.53, 7.763, 0.24), "e4e0d6")
+    s.box((-998.35, 282.419, 3.853), (40.49, 3.51, 0.24), "e4e0d6")
     # Let the follow camera stop outside the gallery edge above the shop.
     s.barriers.append(((-998.35, 284.166, 4.393), (40.5, 0.246, 1.335), 0))
-    s.box((-1002.33, 284.203, 3.868), (32.54, 0.155, 0.234), "f7f2e5")
-    s.box((-1002.33, 284.216, 3.739), (32.54, 0.12, 0.047), "9e988f")
+    # Tuck the return under the gallery tile and behind its continuous fascia.
+    s.box((-998.35, 284.203, 3.858), (40.50, 0.142, 0.214), "f7f2e5")
+    s.box((-998.35, 284.216, 3.739), (40.50, 0.12, 0.047), "9e988f")
     solid(s, (-1000.61, BACK, 2.197), (35.88, 0.15, 3.19), "e4dbce")
     solid(s, (-1018.49, 277.96, 2.212), (0.176, 9.92, 3.18), "e9e0cc")
     solid(
@@ -537,10 +550,10 @@ def shell(s):
     jamb = sorting.JAMB_X
     solid(s, ((jamb + END) / 2, 281.992, 2.212), (END - jamb, 0.104, 3.18), "e9e0cc")
     s.box(
-        (-984.405, (BACK + 280.664) / 2, 3.853), (3.326, 280.664 - BACK, 0.24), "edece3"
+        (-984.404, (BACK + 280.664) / 2, 3.853),
+        (3.328, 280.664 - BACK, 0.234),
+        "edece3",
     )
-    s.box((-982.085, 282.47, 3.853), (7.96, 3.612, 0.24), "edece3")
-    s.box((-982.085, 284.204, 3.855), (7.96, 0.155, 0.244), "f7f2e5")
     # Storage behind the display panels is separated from the public aisle.
     solid(s, (-1008.76, 278.94, 2.354), (19.35, 0.115, 2.84), "e4dbce")
     solid(
@@ -615,6 +628,32 @@ def platform(s):
         s.box((x + 0.02, 282.657, h), (0.04, 2.71, 0.01), "ede4d4")
 
 
+def printed_panel(s, y, layers):
+    """Resolve poster colours in the model, with one face per visible patch."""
+    visible = []
+    for x, z, w, h, col in layers:
+        left, right = x - w / 2, x + w / 2
+        bottom, top = z - h / 2, z + h / 2
+        retained = []
+        for a, b, c, d, ink in visible:
+            u, v, p, q = max(left, a), min(right, b), max(bottom, c), min(top, d)
+            if u >= v or p >= q:
+                retained.append((a, b, c, d, ink))
+            else:
+                for i, j, k, l in [
+                    (a, u, c, d),
+                    (v, b, c, d),
+                    (u, v, c, p),
+                    (u, v, q, d),
+                ]:
+                    if j - i > 0.0001 and l - k > 0.0001:
+                        retained.append((i, j, k, l, ink))
+        visible = retained + [(left, right, bottom, top, col)]
+    for a, b, c, d, ink in visible:
+        z1, z2 = LOCKER_TOP + c, LOCKER_TOP + d
+        s.mesh([(a, y, z1), (a, y, z2), (b, y, z2), (b, y, z1)], [(0, 1, 2, 3)], ink)
+
+
 def arcade(s):
     for v in (279.84, 282.56):
         s.box((-1006, v, 3.581), (24.9, 0.082, 0.08), "868483")
@@ -627,27 +666,26 @@ def arcade(s):
 
     def case(x, width, height, color):
         depth = yto.DEPTH - 0.046
-        solid(
-            s,
-            (x, back + depth / 2, LOCKER_TOP + height / 2),
-            (width, depth, height),
-            color,
-        )
+        # The metal uprights and cap enclose the case. The side of the
+        # inner carcass must not share their visible outer plane.
+        mid = (x, back + depth / 2, LOCKER_TOP + height / 2)
+        s.box(mid, (width - 0.041, depth, height - 0.076), color)
+        s.barriers.append((mid, (width, depth, height), 0))
         s.box(
             (x, (face + back) / 2, LOCKER_TOP + 0.043),
-            (width + 0.006, face - back, 0.086),
+            (width + 0.006, face - back - 0.019, 0.086),
             "54575b",
         )
         s.box(
             (x, (face + back) / 2, LOCKER_TOP + height - 0.028),
-            (width + 0.01, face - back, 0.056),
+            (width + 0.01, face - back - 0.016, 0.056),
             "d0d1cd",
         )
         for side in (-1, 1):
             xx = x + side * (width / 2 - 0.012)
             s.box(
                 (xx, (back + face) / 2, LOCKER_TOP + height / 2),
-                (0.024, face - back, height - 0.04),
+                (0.024, face - back - 0.012, height - 0.04),
                 "a2aeb5",
             )
             s.box(
@@ -716,32 +754,29 @@ def arcade(s):
     ):
         y = face - 0.122
         case(x, 5.04, 2.275, c)
-        s.box((x, face - 0.019, LOCKER_TOP + 1.137), (5.003, 0.035, 2.11), c)
+        s.box((x, face - 0.022, LOCKER_TOP + 1.137), (4.988, 0.029, 2.11), c)
         for h in (LOCKER_TOP + 0.091, LOCKER_TOP + 2.195):
             s.box((x, y + 0.124, h), (5.04, 0.025, 0.075), "cf4936")
         u = x + 1.49
-        s.box((u, y + 0.111, LOCKER_TOP + 1.128), (1.97, 0.022, 1.905), "a3c2cf")
-        s.box((u, y + 0.115, LOCKER_TOP + 0.623), (1.97, 0.014, 0.807), "8c9d71")
-        s.box((u, y + 0.116, LOCKER_TOP + 0.981), (1.73, 0.012, 0.63), "a75c47")
+        artwork = [
+            (u, 1.128, 1.97, 1.905, "a3c2cf"),
+            (u, 0.623, 1.97, 0.807, "8c9d71"),
+            (u, 0.981, 1.73, 0.63, "a75c47"),
+            (u + 0.36, 1.981, 1.27, 0.278, "bf4838"),
+            (u + 0.29, 0.316, 1.39, 0.177, "c34334"),
+        ]
         for k in range(3):
-            s.box(
-                (u, y + 0.12, LOCKER_TOP + 0.775 + k * 0.197),
-                (1.81, 0.01, 0.05),
-                "eee1c8",
-            )
-            for l in range(8):
-                s.box(
-                    (u - 0.737 + 0.208 * l, y + 0.124, LOCKER_TOP + 0.859 + k * 0.197),
-                    (0.128, 0.011, 0.092),
-                    "455863",
+            artwork.append((u, 0.775 + k * 0.197, 1.81, 0.05, "eee1c8"))
+            for col in range(8):
+                artwork.append(
+                    (u - 0.737 + 0.208 * col, 0.859 + k * 0.197, 0.128, 0.092, "455863")
                 )
-        s.box((u + 0.36, y + 0.122, LOCKER_TOP + 1.981), (1.27, 0.014, 0.278), "bf4838")
-        s.box((u + 0.29, y + 0.122, LOCKER_TOP + 0.316), (1.39, 0.017, 0.177), "c34334")
+        printed_panel(s, face + 0.004, artwork)
         sorting.label(
-            s, "校圆通快递柜", x - 1.119, y + 0.135, LOCKER_TOP + 1.496, 0.338, ink
+            s, "校圆通快递柜", x - 1.119, face + 0.023, LOCKER_TOP + 1.496, 0.338, ink
         )
         sorting.label(
-            s, "自助取件", x - 1.119, y + 0.135, LOCKER_TOP + 0.901, 0.31, ink
+            s, "自助取件", x - 1.119, face + 0.023, LOCKER_TOP + 0.901, 0.31, ink
         )
         for side in (-1, 1):
             s.box(
@@ -774,7 +809,13 @@ def arcade(s):
             (x + 0.215, y + 0.179, LOCKER_TOP + 1.043), (0.176, 0.021, 0.048), "212b36"
         )
         sorting.label(
-            s, "华南农业大学", u + 0.381, y + 0.134, LOCKER_TOP + 1.981, 0.133, "fff5e4"
+            s,
+            "华南农业大学",
+            u + 0.381,
+            face + 0.023,
+            LOCKER_TOP + 1.981,
+            0.133,
+            "fff5e4",
         )
     # Close the backs of the fitted units into the original masonry.
     solid(s, (-1012.929, back - 0.067, 2.293), (10.856, 0.128, 2.796), "ebe4d8")
@@ -1199,34 +1240,48 @@ def details(loop, planter):
     s = loop["hscourts"]
     # Clips 4 (17–39 s and 68 s) and 5 (1 s). The front baskets
     # mostly face the lockers. Keep the walk-in gap, dock and truck clear.
-    for x, y, angle, color in [
-        (-1018.26, 285.34, -111, "42a5ce"),
-        (-1017.39, 285.18, -99, "315374"),
-        (-1016.59, 285.36, -102, "eac542"),
-        (-1015.48, 285.29, -74, "ede3cd"),
-        (-1014.58, 285.48, -71, "e8b323"),
-        (-1011.55, 285.54, -112, "333b48"),
-        (-1010.71, 285.35, -111, "4e9bcb"),
-        (-1009.73, 285.21, -97, "e8b323"),
-        (-1008.86, 285.30, -88, "315374"),
-        (-1007.92, 285.24, -71, "719ca7"),
-        (-1006.81, 285.41, -77, "42a5ce"),
-        (-1005.77, 285.18, -92, "e8b323"),
-        (-1004.85, 285.30, -101, "42a5ce"),
-        (-1003.73, 285.53, -110, "eac542"),
-        (-1002.89, 285.44, -109, "315374"),
-        (-1001.98, 285.28, -91, "e8b323"),
-        (-1001.15, 285.33, -89, "4e9bcb"),
-        (-1000.27, 285.23, -84, "42a5ce"),
-        (-999.31, 285.29, -68, "333b48"),
-        (-998.39, 285.38, -72, "42a5ce"),
-        (-988.51, 285.40, 71, "315374"),
-        (-987.54, 285.31, 82, "333b48"),
-        (-983.14, 285.31, 107, "eac542"),
-        (-982.23, 285.23, 99, "ede3cd"),
+    for key, x, y, angle, color in [
+        ("west-01", -1018.26, 285.34, -111, "42a5ce"),
+        ("west-02", -1017.39, 285.18, -99, "315374"),
+        ("west-03", -1016.59, 285.36, -102, "eac542"),
+        ("west-04", -1015.48, 285.29, -74, "ede3cd"),
+        ("west-05", -1014.58, 285.48, -71, "e8b323"),
+        ("west-06", -1011.55, 285.54, -112, "333b48"),
+        ("west-07", -1010.71, 285.35, -111, "4e9bcb"),
+        ("west-08", -1009.73, 285.21, -97, "e8b323"),
+        ("west-09", -1008.86, 285.30, -88, "315374"),
+        ("west-10", -1007.92, 285.24, -71, "719ca7"),
+        ("west-11", -1006.81, 285.41, -77, "42a5ce"),
+        ("west-12", -1005.77, 285.18, -92, "e8b323"),
+        ("west-13", -1004.85, 285.30, -101, "42a5ce"),
+        ("west-14", -1003.73, 285.53, -110, "eac542"),
+        ("west-15", -1002.89, 285.44, -109, "315374"),
+        ("west-16", -1001.98, 285.28, -91, "e8b323"),
+        ("west-17", -1001.15, 285.33, -89, "4e9bcb"),
+        ("west-18", -1000.27, 285.23, -84, "42a5ce"),
+        ("west-19", -999.31, 285.29, -68, "333b48"),
+        ("west-20", -998.39, 285.38, -72, "42a5ce"),
+        ("east-01", -988.51, 285.40, 71, "315374"),
+        ("east-02", -987.54, 285.31, 82, "333b48"),
+        ("east-03", -983.14, 285.31, 107, "eac542"),
+        ("east-04", -982.23, 285.23, 99, "ede3cd"),
     ]:
         yaw = math.radians(angle)
         h = s.ground(x, y) + bank.PAVING
+        # Keep the filmed bays and directions. Blue/yellow shared fleets,
+        # pedal and electric commuters all use the same source coordinates.
+        asset = {
+            "42a5ce": "blue",
+            "4e9bcb": "blue",
+            "e8b323": "yellow",
+            "eac542": "yellow",
+            "315374": "cycle",
+            "719ca7": "cycle",
+            "ede3cd": "cycle",
+            "333b48": "moped",
+        }[color]
+        if ten.Parked(s, x, y, yaw - math.pi / 2).park(key, asset, color):
+            continue
         scooter(s, x, y, h, yaw, color, follow=True)
         s.barriers.append(((x, y, h + 0.497), (1.44, 0.487, 0.994), yaw))
     kiosk(s, planter)

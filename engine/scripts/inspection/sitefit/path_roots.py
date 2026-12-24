@@ -78,7 +78,14 @@ def live_grade(folder):
     road, fit = [PUB/f'campus/{key}.bin.gz' for key in ('roadbed','sitefit')]
     for path in (road,fit):
         check(digest(path.read_bytes())==layers[str(path.relative_to(PUB))],'Stale backing layer')
-    grid = Grade(PUB/atlas['contact']['path'],road,unpack(fit)[0]['fit'])
+    placements = []
+    for path,sha in layers.items():
+        if PUB/path in (road,fit):
+            continue
+        check(digest((PUB/path).read_bytes())==sha,'Stale parcel layer '+path)
+        for item in unpack(PUB/path)[0].get('placements',[]):
+            placements.extend(item.get('grid',[]))
+    grid = Grade(PUB/atlas['contact']['path'],road,unpack(fit)[0]['fit'],placements)
     # The live coarse grid also contains authored placements and ramp edits.
     grid.base = np.fromfile(folder/'scene/survey.i16','<i2')
     check(len(grid.base)==len(grid.delta),'Incomplete assembled height grid')

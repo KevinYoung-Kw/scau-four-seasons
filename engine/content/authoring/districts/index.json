@@ -1093,6 +1093,42 @@
       "note": "坡道、人行小门、球场内坪及两翼围墙。保留原件开启的人行门扇和原位公示牌。"
     },
     {
+      "id": "taishan-express",
+      "name": "泰山 · 校园通快递服务中心",
+      "area": "taishan",
+      "codes": [],
+      "collection": "泰山 · 校园通快递服务中心",
+      "asset": "tsexpress",
+      "owner": "district.tsexpress.station",
+      "anchors": [
+        "district.tsexpress.hall",
+        "district.tsexpress.aisle",
+        "district.tsexpress.counter",
+        "district.tsexpress.canopy"
+      ],
+      "source": "FeiYi-od / scau-four-seasons #56 @ 6a16f86 + frontage.py",
+      "status": "installed",
+      "parcel": null,
+      "note": "创客空间北侧泰山一路。主厅和蓝棚位置按游戏地形推定，保留原有 18 栋、楼梯及门厅。",
+      "objects": 223,
+      "bytes": 20147,
+      "digest": "04624cdbd8e687cfb8e0c17398b25b56ad1d537fe3c645435f955d3cc6964d85",
+      "glbSHA256": "61def9d48115ad2a2ea7509005c80de07a98931bc5c9fa38bcc367873b689d86",
+      "sha256": "6f94277616ab97695d918469e3dcbd40e0dc0dcfaae109a720017c69c32547e0",
+      "bounds": [
+        [
+          1067.0,
+          -7.18,
+          640.0
+        ],
+        [
+          1139.0,
+          0.7189460754394532,
+          651.55
+        ]
+      ]
+    },
+    {
       "id": "taishan-huijinggate",
       "name": "东南校门 · 汇景北门",
       "area": "taishan",
@@ -1105,18 +1141,19 @@
       "anchors": [
         "district.huijinggate.entry",
         "district.huijinggate.square",
-        "district.huijinggate.inside"
+        "district.huijinggate.inside",
+        "district.huijinggate.parking"
       ],
-      "source": "taishan-huijinggate.blend + FeiYi-od / scau-four-seasons #27 @ ca5112f + #32 @ e7aca29",
-      "sha256": "4bde29b2074a9a22f2d17226657478007c6e5c07725e11a4f369f44a78b6d167",
-      "glbSHA256": "6f8bf756d460ff1bf46b4055d499d8bcb2c97138b86983cf8e8346172dd2f9e0",
-      "digest": "53565acc8e79da07026cebfe2fae7870d5d1570fdbef8a9156d603d5a2ee8bb2",
-      "bytes": 30144,
-      "objects": 348,
+      "source": "FeiYi-od / scau-four-seasons #27 + #32 + #57 @ 4a6a8bb",
+      "sha256": "aa5df4cb9643cc767114d7cf94965ce1af8cdda8a22684d3d336449dbceaefc2",
+      "glbSHA256": "c99a335ac3f283a8db1d889b48a03b9c2a1ad21584fa55365cf7e5b94cf4c628",
+      "digest": "c4a345a855335ac1d9effb31bdfb151ac9dbc84ff04189a366f9eaf2e5484302",
+      "bytes": 35877,
+      "objects": 399,
       "status": "installed",
       "bounds": [
         [
-          947.510009765625,
+          900.5557444331179,
           -10.659210205078125,
           645.3200073242188
         ],
@@ -1127,7 +1164,7 @@
         ]
       ],
       "parcel": null,
-      "note": "东门。保留汇景北门原广场、石碑、围墙、树池、标牌及三个旅行点。保留闭合门房，展开人行、单车闸翼，抬起双向道闸，接入外卖架。"
+      "note": "保留 TS-011 广场、石碑和原出发点。更新人行闸与非机动车抬杆，沿校道西侧接入两排实坡停车位。"
     },
     {
       "id": "taishan-maker18",

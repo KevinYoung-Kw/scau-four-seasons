@@ -112,14 +112,15 @@ class DistrictChecks(unittest.TestCase):
         self.put("huashan/test_model.py")
         self.put("huashan/dorm_12_13/check.py")
         self.put("taishan/shop_super62/checkout62.py")
-        for name in ("maker18", "eastpool", "weststand"):
+        for name in ("maker18", "eastpool", "express", "weststand"):
             self.put("taishan/" + name + "/build.py", "raise SystemExit(9)")
         out, values = self.outputs()
         self.assertIn("huashan/test_model.py", out)
         self.assertIn("需人工复测", out)
         self.assertEqual(json.loads(values["manual"]),
                          ["history/jiaosan", "huashan/dorm_12_13", "taishan/eastpool",
-                          "taishan/maker18", "taishan/shop_super62", "taishan/weststand"])
+                          "taishan/express", "taishan/maker18", "taishan/shop_super62",
+                          "taishan/weststand"])
         self.assertEqual(json.loads(values["uncovered"]), [])
         self.assertGreater(int(values["ran"]), 0)
 
@@ -232,7 +233,8 @@ class DistrictChecks(unittest.TestCase):
         out, values = self.outputs("--all", GITHUB_EVENT_NAME="workflow_dispatch")
         self.assertEqual(json.loads(values["manual"]),
                          ["history/jiaosan", "huashan/dorm_12_13", "taishan/eastpool",
-                          "taishan/maker18", "taishan/shop_super62", "taishan/weststand",
+                          "taishan/express", "taishan/maker18", "taishan/shop_super62",
+                          "taishan/weststand",
                           "yanshan/hospital"])
         self.assertEqual(json.loads(values["uncovered"]), [])
         self.assertGreater(int(values["ran"]), 0)

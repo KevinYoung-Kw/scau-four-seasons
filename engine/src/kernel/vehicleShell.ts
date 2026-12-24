@@ -28,14 +28,17 @@ export function bodywork(e:Entity){
   if(!s?.cabin||e.body?.shape!=='box'||!s.basket&&!s.cabin.deck)return
   const [w,h,l]=e.body.size,[cx,cy,cz]=s.offset
   const out:R.ColliderDesc[]=[]
+  const hull=(xyz:number[])=>{
+    const part=R.ColliderDesc.convexHull(Float32Array.from(xyz))
+    if(!part)throw Error('Invalid vehicle section '+e.id)
+    out.push(part)
+  }
   const strip=(left:number,right:number,front:number,rear:number,base:number,a:number,b=a)=>{
     const xyz:number[]=[]
     for(const x of [left-cx,right-cx])for(const [z,y] of [[front,a],[rear,b]]){
       xyz.push(x,base-cy,z-cz,x,y-cy,z-cz)
     }
-    const part=R.ColliderDesc.convexHull(Float32Array.from(xyz))
-    if(!part)throw Error('Invalid vehicle section '+e.id)
-    out.push(part)
+    hull(xyz)
   }
   if(s.basket){
     const {floor:[x,y,z],base:[width,length],height}=s.basket
@@ -53,6 +56,19 @@ export function bodywork(e:Entity){
     const edge=.012
     for(const pos of [left-edge,right])strip(pos,pos+edge,front-edge,rear+edge,y-.018,y+height)
     strip(left,right,front-edge,front,y-.018,Math.min(cy+h/2,Math.max(y+height,s.grip[1]+.05)))
+    // A skin over the cab must stop the follow camera and loose objects
+    // without filling in the saddle or the rear of the bed. Keep the
+    // articulated tail panel last, as expected by Physics.moveTail.
+    if(s.cabin.canopy){
+      const {front,rear,profile,skin}=s.cabin.canopy
+      for(let i=1;i<profile.length;i++){
+        const points:number[]=[]
+        for(const [x,y] of [profile[i-1],profile[i]])for(const z of [front,rear]){
+          points.push(x-cx,y-cy-skin,z-cz,x-cx,y-cy,z-cz)
+        }
+        hull(points)
+      }
+    }
     if(s.basket.tailgate)out.push(new R.ColliderDesc(tailShape(e,0)))
     else strip(left,right,rear,rear+edge,y-.018,y+height)
   }else{

@@ -182,7 +182,7 @@ export class WorldMap{
         v.id===id?ico('check'):tag(distance(v.distance)))).join('')
     }
     const labels=new Map(this.districts().map(([k,v])=>[k,v]))
-    const vehicles=query&&/稻香园|教[二2]|高顶|轿跑|掀背|三厢|靛蓝|浅灰|石墨|银白|sedan|wagon|fastback|hatch|suv|小[蓝黄]|单车|自行车|电动车|电车|车牌|校巴|校车|粤汉|牌坊|班车|巴士|客车|公交|轿车|汽车|大巴|四轮|coach|car|bus|cycle|moped|^#?(?:\d{3}|[a-z]\d{1,5})(?:号车?)?$|fleet\.|[a-z]+-\d{3}-/i.test(query)?w.rides:personalFleet(w)
+    const vehicles=query&&/稻香园|教[二2]|高顶|轿跑|掀背|三厢|靛蓝|浅灰|石墨|银白|sedan|wagon|fastback|hatch|suv|小[蓝黄]|单车|自行车|电动车|电瓶车|电车|三轮|蓝篷|trike|车牌|校巴|校车|粤汉|牌坊|班车|巴士|客车|公交|轿车|汽车|大巴|四轮|coach|car|bus|cycle|moped|^#?(?:\d{3}|[a-z]\d{1,5})(?:号车?)?$|fleet\.|[a-z]+-\d{3}-/i.test(query)?w.rides:personalFleet(w)
     const candidates=[...vehicles,...w.anchors.filter(e=>e.anchor?.travel),...this.atlas.landmarks]
     const group=(e:typeof candidates[number])=>e.ride?w.locality.at(w.position(e.id)).area??'':e.plot?.area??e.tags?.find(k=>k.startsWith('district.'))?.slice(9)??'south'
     const match=query?placeMatcher(query):undefined

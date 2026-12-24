@@ -19,6 +19,8 @@ const visible=(item)=>{if(!item)return
   if(child.top<box.top)list.scrollTop+=child.top-box.top-5
   else if(child.bottom>box.bottom)list.scrollTop+=child.bottom-box.bottom+5
 }
+// An alias belongs to a specific arrival, not just the surrounding site.
+const aliases=new Map(menu.flatMap(s=>s.points.map(p=>[p.id,[p.label,...(p.aliases||[])].map(norm)])))
 let area='',active,point,hits=menu,needle=''
 const tabsById=new Map()
 for(const [id,label] of [['','全部'],...Object.entries(zones)]){
@@ -92,7 +94,8 @@ function filter(anchor,push=false){
   needle=norm(field.value)
   for(const [id,b]of tabsById)b.setAttribute('aria-pressed',area===id)
   hits=menu.filter(s=>(!area||area===s.area)&&(!needle||
-    norm(zones[s.area]+s.name+s.alias).includes(needle)||s.points.some(p=>norm(s.name+p.label).includes(needle))))
+    norm(zones[s.area]+s.name+s.alias).includes(needle)||s.points.some(p=>
+      norm(s.name+p.label).includes(needle)||aliases.get(p.id).some(a=>a.includes(needle)))))
   thumbs?.disconnect()
   list.replaceChildren()
   $('#total').textContent=hits.length+' 处地点'
@@ -125,7 +128,18 @@ function filter(anchor,push=false){
     text(info,'small',zones[site.area]+'　·　'+site.points.length+' 个出发点')
   }
   const initial=hits.find(s=>s.points.some(p=>p.id===anchor))
-  choose(initial||(hits.includes(active)?active:hits[0]),initial?anchor:undefined,push)
+  if(initial)return choose(initial,anchor,push)
+  // Preserve manual choices and shared links. Only take a shortcut for a
+  // unique destination; a shared shop name must not pick an arbitrary door.
+  if(needle){
+    const named=hits.find(s=>norm(s.name)===needle)
+    const targets=(named?[named]:hits).flatMap(s=>
+      s.points.filter(p=>aliases.get(p.id).includes(needle)).map(p=>({site:s,id:p.id})))
+    if(targets.length===1)return choose(targets[0].site,targets[0].id,push)
+    const exact=named||hits.find(s=>s.alias.split(/\s+/).some(a=>norm(a)===needle))
+    if(exact)return choose(exact,exact.main,push)
+  }
+  choose(hits.includes(active)?active:hits[0],undefined,push)
 }
 function step(n){
   if(hits.length<2)return

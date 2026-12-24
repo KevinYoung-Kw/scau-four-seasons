@@ -21,7 +21,7 @@ export function rackLock(s:Spec){
  * indicate a higher load: seat height is a proxy, not a measured CoG.
  * The accelerator and brakes never read this function's output. */
 export function steeringDemand(s:Spec,left:number,speed:number,wet=0,depth=0){
-  const high=Math.max(s.seat[1],1.8*s.wheelRadius)
+  const high=s.cabin!.loadHeight??Math.max(s.seat[1],1.8*s.wheelRadius)
   // Effective lateral authority for campus driving. The old multiplier
   // capped a coach at 0.56 g even on dry ground. Keep the tall-body cost
   // but let a driver use more of the grip before straightening the wheels.

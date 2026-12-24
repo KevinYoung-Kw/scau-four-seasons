@@ -30,7 +30,8 @@ export function doorRange(p:Pick<Physics,'blocked'>,e:Entity,foot:Vec,v:Pose,sid
   const initial=Math.atan2(dx,dz),length=Math.hypot(dx,dz)
   const count=Math.ceil(yaw*length/.145),arc=yaw/count
   const margin=(length+.02)*Math.sin(.5*arc)
-  const lower=Math.max(.13,hinge[1]-.253),upper=Math.max(lower+.23,e.body.size[1]-.15)
+  const lower=door.span?.[0]??Math.max(.13,hinge[1]-.253)
+  const upper=door.span?.[1]??Math.max(lower+.23,e.body.size[1]-.15)
   const shape=new R.Cuboid(.086+margin,(upper-lower)*.5,length*.5+.028)
   const base=vehicleQ(v.yaw,v.pitch,v.roll),ignore=['player',e.id]
   for(let i=0;i<count;i++){

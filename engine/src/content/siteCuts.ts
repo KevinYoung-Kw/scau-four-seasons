@@ -7,9 +7,12 @@ import type {BuildingPart,Elevations} from './elevation'
 type Span=[first:number,count:number]
 type Edit=[vertex:number,before:number,after:number]
 type RootMove=[index:number,oldX:number,oldY:number,oldZ:number,x:number,y:number,z:number]
+// Signed centimetre dimensions for replacing a baked tree with a live
+// forest instance. Rendering, shade, picking and trunks share this row.
+type TreeSize=[index:number,oldWidth:number,oldHeight:number,width:number,height:number]
 type Contact={id:string;faces:number;drop:Span[]}
 type Chunk={page:string;chunk:number;fragment:number;faces:number;drop:Span[];lower:Edit[]}
-export type SiteCut={fallback?:false;site:string;asset:string;sha256:string;retire?:string[];grid:Edit[];survey?:{road:string;grid:Edit[]};trees?:RootMove[];physical:Contact[];render:Chunk[]}
+export type SiteCut={fallback?:false;site:string;asset:string;sha256:string;retire?:string[];grid:Edit[];survey?:{road:string;grid:Edit[]};trees?:RootMove[];treeSizes?:TreeSize[];physical:Contact[];render:Chunk[]}
 // A newer survey can already be present in the signed WSP. Its replaced
 // entrance pieces belong to source rows, never to an optional GLB.
 export type Renewal={schema:1;geometry:string;contact:string;ledger:string;
@@ -183,10 +186,21 @@ export class SiteCuts{
           roots.add(k)
         }
       }
+      if(s.treeSizes!==undefined){
+        const local=new Set(s.trees?.map(([i])=>i))
+        check(Array.isArray(s.treeSizes)&&s.treeSizes.length<=local.size)
+        for(const row of s.treeSizes){
+          check(Array.isArray(row)&&row.length===5&&row.every(Number.isSafeInteger))
+          const [i,w,h,width,height]=row
+          check(local.delete(i)&&Math.round(trees[i*6+3]*100)===w&&Math.round(trees[i*6+4]*100)===h)
+          check(width>0&&height>0&&width<=32767&&height<=32767)
+        }
+      }
     }
     for(const s of this.sites){
       for(const [k,,y] of s.survey?.grid??[])grid[k]=y
       for(const [i,,,,x,y,z] of s.trees??[])trees.set([x*.01,y*.01,z*.01],i*6)
+      for(const [i,,,width,height]of s.treeSizes??[])trees.set([width*.01,height*.01],6*i+3)
     }
   }
   settleRoots(roots:Edit[]){

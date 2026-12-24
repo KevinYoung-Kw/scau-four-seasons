@@ -86,6 +86,22 @@ test('placement / adjacent replacements on one mesh and contact page remain inde
   assert.throws(()=>new SiteCuts([a,b],[page]),/overlap/)
 })
 
+test('placement / a tree size belongs to one signed transplant and is checked before any move',()=>{
+  const input=sample()
+  input.trees=[[0,70,22,-894,12,44,-554]]
+  const forest=new Float32Array([.7,.22,-8.94,4,5,6,2,2,3,4,5,6])
+  const original=forest.slice()
+  const size:[number,number,number,number,number]=[0,400,500,282,761]
+  for(const invalid of [[[1,400,500,282,761]],[[0,399,500,282,761]],[[0,400,500,0,761]],[size,size]]){
+    const cut=new SiteCuts([{...input,treeSizes:invalid as typeof size[]}],[page])
+    assert.throws(()=>cut.projected(new Int16Array(3),forest),/placement/)
+    assert.deepEqual(forest,original)
+  }
+  const cut=new SiteCuts([{...input,treeSizes:[size]}],[page])
+  cut.projected(new Int16Array(3),forest)
+  assert.deepEqual(forest,new Float32Array([.12,.44,-5.54,2.82,7.61,6,2,2,3,4,5,6]))
+})
+
 test('placement / require the precise prior road and roots before moving either',()=>{
   const a=sample()
   a.survey={road:sha,grid:[[3,41,25]]}

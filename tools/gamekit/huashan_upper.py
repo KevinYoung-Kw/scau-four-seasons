@@ -250,7 +250,20 @@ def _render(e, n, idx, z, roof):
                             IVORY,
                         )
                     else:
-                        e.box(x, 1.416, z + 0.512, 1.20, 0.152, 0.922, BRICK)
+                        # The original brick block overlapped both white
+                        # courses all the way out to their end faces. Keep
+                        # the actual bed joint on either side of the infill.
+                        points = [
+                            e.p(x + u, 1.416 + d)
+                            for u, d in (
+                                (-0.6, 0.076),
+                                (0.6, 0.076),
+                                (0.6, -0.076),
+                                (-0.6, -0.076),
+                            )
+                        ]
+                        for a, b in pairwise(points + points[:1]):
+                            dorm._line(e.m, a, b, z + 0.116, 0.8415, BRICK)
                         e.box(x, 1.416, z + 0.058, 1.20, 0.191, 0.116, PORCELAIN)
                         e.box(x, 1.416, z + 1.018, 1.20, 0.208, 0.121, PORCELAIN)
         if e.x < 0:

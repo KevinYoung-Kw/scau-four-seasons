@@ -8,7 +8,7 @@ on the opposite elevation. Register bays to the original stepped slabs.
 
 import struct
 
-from huashan_dorms import BAY, FLOOR, Edge
+from huashan_dorms import BAY, FLOOR, Edge, _line
 
 PORCELAIN = "f5f4ed"
 IVORY = "d5cfc0"
@@ -89,12 +89,34 @@ def _cut(doc, chunks):
 
 
 def fascia(e, z):
-    for dz, h, d, col in (
-        (-0.60, 0.20, 1.376, PORCELAIN),
-        (-0.40, 0.12, 1.348, CERAMIC),
-        (-0.28, 0.28, 1.376, PORCELAIN),
+    # One folded section, including the two exposed returns. The 46 mm
+    # lip meets the original slab at depth 1.33, without painting over
+    # its upper face. Keep the inset strip clear of both porcelain courses.
+    for lo, hi, depth, first, last, colour in (
+        (-0.60, -0.40, 1.376, 1.278, 1.348, PORCELAIN),
+        (-0.40, -0.28, 1.348, None, None, CERAMIC),
+        (-0.28, 0.0, 1.376, 1.348, 1.330, PORCELAIN),
     ):
-        e.box(e.length / 2, d - 0.049, z + dz + h / 2, e.length, 0.098, h, col)
+        e.wall(depth, z + lo, hi - lo, colour)
+        for a, b, h in ((first, depth, lo), (depth, last, hi)):
+            if a is not None and b is not None:
+                e.m.mesh(
+                    [
+                        e.p(u, d, z + h)
+                        for u, d in ((0, a), (e.length, a), (e.length, b), (0, b))
+                    ],
+                    [(0, 1, 2, 3)],
+                    PORCELAIN,
+                )
+        for u in (0, e.length):
+            e.m.mesh(
+                [
+                    e.p(u, d, z + h)
+                    for d, h in ((1.278, lo), (depth, lo), (depth, hi), (1.278, hi))
+                ],
+                [(0, 1, 2, 3) if not u else (3, 2, 1, 0)],
+                colour,
+            )
 
 
 def sash(e, u, z, code):
@@ -167,8 +189,20 @@ def guard(e, n, z):
         for u in (0.021, rail - 0.021):
             e.box(start + u, 1.242, z + 0.46, 0.035, 0.041, 0.92, STEEL)
         u = start + rail + w / 2
-        e.box(u, 1.241, z + 0.05, w, 0.202, 0.10, IVORY)
-        e.box(u, 1.241, z + 0.50, w, 0.172, 0.8, BRICK)
+        # Seat the plinth in the slab. The brick touches the plinth and cap
+        # across its full width. Neither joint needs a second painted plane.
+        e.box(u, 1.241, z + 0.044, w, 0.202, 0.112, IVORY)
+        corners = [
+            e.p(u + du, 1.241 + dv)
+            for du, dv in (
+                (-w / 2, 0.086),
+                (w / 2, 0.086),
+                (w / 2, -0.086),
+                (-w / 2, -0.086),
+            )
+        ]
+        for a, b in zip(corners, corners[1:] + corners[:1]):
+            _line(e.m, a, b, z + 0.10, 0.8, BRICK)
         e.box(u, 1.241, z + 1, w + 0.019, 0.234, 0.20, PORCELAIN)
         e.face(u, 1.36, z + 0.906, w, 0.012, IVORY)
         for side in (-1, 1):
@@ -222,7 +256,9 @@ def _room(e, bx, pitch, z, ceiling, code):
         else:
             e.face(win, 0.041, z + 1.86, 0.551, 0.543, tone)
         e.box(win, 0.061, z + 1.816, 0.709, 0.117, 0.037, IVORY)
-    e.box(bx + 0.104, 0.62, ceiling - 0.059, 0.166, 1.225, 0.118, IVORY)
+    # The cross beam ends inside the ceiling finish. Its upper face used
+    # to coincide with the underside of the original structural slab.
+    e.box(bx + 0.104, 0.62, ceiling - 0.0665, 0.166, 1.225, 0.103, IVORY)
     e.box(bx + 0.30, 0.597, ceiling - 0.163, 0.023, 0.294, 0.023, "535e63")
     if code % 2 == 0:
         pos = e.p(bx + pitch * 0.53, 0.821, ceiling - 0.044)

@@ -270,7 +270,7 @@ test('botany / separate plazas, aprons and treads own their footprint even befor
   }
   const meadow=read('survey-lawn',1)
   assert.ok(meadow>60)
-  for(const kind of ['survey-floor','hsreal-east-paving','hsreal-west-apron','hsreal-east-steps']){
+  for(const kind of ['survey-floor','hsreal-east-paving','hsreal-west-apron','hsreal-east-steps','taishan-entry-parking']){
     assert.equal(read(kind,1.06),0,kind)
     assert.equal(read(kind,3.1),meadow)
     assert.equal(read(kind,1.04,false),meadow)

@@ -16,7 +16,7 @@ export const rootInset=.182
 const hardscape=new Uint8Array(256)
 for(const kind of [0,3,5,8,9])hardscape[kind]=1
 for(const finish of finishes)if(finish.id.startsWith('path.')&&finish.kind!==undefined)hardscape[finish.kind]=1
-const groundCover=/-(?:floor|paving|apron|steps|sand|strip|grate|base)$/
+const groundCover=/-(?:floor|paving|parking|apron|steps|sand|strip|grate|base)$/
 const scramble=(a:number)=>{
   a=Math.imul(a^(a>>>16),0x7feb352d)
   a=Math.imul(a^(a>>>15),0x846ca68b)

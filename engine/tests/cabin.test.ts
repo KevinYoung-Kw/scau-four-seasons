@@ -134,7 +134,12 @@ for(const e of vehicles){
       const exit=e.ride!.access?.exit??(group?bays.units.find((u:{id:string})=>u.id===id)?.exit:
         bays.cars.find((u:{asset:string})=>u.asset===e.view?.asset)?.exit)
       assert.ok(Math.abs(exit)===1)
-      w.run({type:'move',forward:exit,right:0});w.advance(156)
+      // The parcel ramp faces a retaining rail 10.6 m away. Follow the
+      // right turn out of the loading bay before the moving dismount.
+      // The delivery trike faces the row opposite. Take the open lane
+      // beside the truck so the coasting test does not end in a parked bike.
+      const right=e.view?.asset==='hsparcel42'?1:e.view?.asset==='hsCanopyTrike'?.5:0
+      w.run({type:'move',forward:exit,right});w.advance(156)
       assert(plane(w.actor.p,here)>1.25&&get().speed*exit>2)
       const start=save(w)
       assert(start.state.vehicles[id].corners)

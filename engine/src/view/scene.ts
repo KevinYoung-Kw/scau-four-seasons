@@ -2,6 +2,7 @@ import {ArcadeView} from './rhythm/arcade'
 import {serviceRange} from '../systems/shuttleCall'
 import {liftReachTicks,liftTicks} from '../systems/collection'
 import {RideDriver} from './vehicle/rideDriver'
+import {insideCabin,roofLift} from './vehicle/chase'
 import {TowView} from './vehicle/tow'
 import {ShuttleCrew} from './vehicle/shuttleCrew'
 import {phoneFrame,type PhoneLens} from './phoneLens'
@@ -60,7 +61,7 @@ import {seated,transferSample} from '../systems/transfer'
 import {deskRest} from '../systems/chairStep'
 import {detailDriver} from './detail'
 import {damageBinding} from './vehicle/damage'
-import {FleetViews} from './vehicle/fleet'
+import {FleetViews,parkedBikes} from './vehicle/fleet'
 import {VehicleDetails} from './vehicle/proximity'
 import {chassis} from './vehicle/models'
 import {mountCoach} from './vehicle/coach'
@@ -174,6 +175,7 @@ export class View{
   private lastSpeed=0
   private acceleration=0
   private camD=5.4
+  private roofLift=0
   private nearWall=false
   private ahead=0
   private carryView=new Spring()
@@ -332,13 +334,14 @@ export class View{
     if(scheduled.size&&!this.landscape)throw Error('Missing regional presentation adapter')
     this.arcade=new ArcadeView(this.scene,w,compact)
     const stock=new Set(w.def.atlas?.stock?.units.map(row=>row[0]))
+    const bays=this.landscape?parkedBikes(w,stock):new Map<string,Entity>()
     for(const e of w.def.entities){
       const view=e.view
       if(!view||view.kind==='node'||e.rhythm||scheduled.has(e.id))continue
       const source=view.asset?data.models[view.asset]:prop(e)
       if(!source)throw Error('未能装配 '+e.id)
       if(e.ride)this.fleetTemplates.set(view.asset??e.id,source)
-      if(stock.has(e.id))continue
+      if(stock.has(e.id)||bays.has(e.id))continue
       const mesh=e.ride?chassis(source):source
       mesh.position.fromArray(e.p);mesh.rotation.y=e.yaw??0
       if(e.body?.rotation)mesh.rotation.set(...e.body.rotation)
@@ -377,7 +380,7 @@ export class View{
     // A parked helmet and the wearable one share geometry and material. Only
     // one is visible per vehicle. Transfer ownership at the same transform.
     for(const b of this.bindings.values())if(b.e.ride)this.helmet(b)
-    if(stock.size){
+    if(stock.size||bays.size){
       const stream=this.landscape
       if(!stream)throw Error('Missing stock page adapter')
       const details=data.details
@@ -390,7 +393,13 @@ export class View{
           this.attachRide(b,details)
           this.helmet(b)
           return b
-        })
+        },bays,(e,mesh)=>{
+          this.helmet({e,mesh})
+          const shade=contact(),[x,,z]=envelope(e.body!)
+          shade.position.y=.011;shade.scale.set(1.76*x,1.63*z,1)
+          shade.name='TyreContact'
+          mesh.add(shade)
+        },this.software?41:102)
     }
     this.resize()
   }
@@ -473,7 +482,7 @@ export class View{
     const t=a.transition,{pose,vehicleId,engage,contact}=sample
     const angle=this.sharedRoom?.exchangeYaw??sample.bodyYaw
     let stroke:[ReturnType<typeof pedalPose>,ReturnType<typeof pedalPose>]|undefined
-    this.shared?.update(s)
+    this.shared?.update(s,this.witness?.eye??this.camera.position.toArray())
     let hailAge:number|undefined
     for(const [id,b] of this.bindings){
       const {mesh,e}=b,pos=this.presentation.position(id,p.p(id)),body=e.body!
@@ -880,7 +889,7 @@ export class View{
     const armPitch=pitch-.205-Math.min(.23,this.towZoom.x*.065)-.037*singlesFrame-.24*matchFrame-.11*wideBall+.188*profileSeat-.128*flank+.084*focus+.177*dive+.124*this.lineView.x-.286*this.fallView.x+(cabin?.094*ride:0)
     const goal=vadd(vadd(pivot,side,shift),forward(yaw,armPitch),-horizontal)
     goal[1]+=.425*tight*(1-.55*focus)
-    let orbitPitch=armPitch
+    let orbitPitch=armPitch,orbitYaw=0
     // Camera-only overheads apply continuously while walking, mounting
     // and driving. They have no mass or contact response for the player.
     if(!cockpit&&this.layer?.chaseCeiling){
@@ -917,6 +926,29 @@ export class View{
     const hit=w.physics.castCamera(pivot,goal,.185,skip,true)
     const panel=w.physics.stream?.data.cover?.cast(pivot,goal)
     let max=Math.max(0,Math.min(hit?hit.distance-.055:d,panel?panel.distance-.21:d))
+    const hull=cabin&&vehicle&&!cockpit&&door<.34&&ride>.88?w.defs.get(id!)!.body:undefined
+    const center=hull?.shape==='box'?w.position(id!):undefined
+    this.roofLift=center&&hull?.shape==='box'?
+      roofLift(hull.size,center[1]+hull.size[1]*.5-pivot[1],max,orbitPitch,this.roofLift,dt):0
+    if(this.roofLift){
+      const angle=orbitPitch-this.roofLift
+      const flankAngle=Math.sign(cabin!.eye[0])*Math.min(.61,1.36*this.roofLift)*centre
+      const raised=vadd(pivot,forward(yaw+flankAngle,angle),-d)
+      const cap=this.layer?.chaseCeiling?.(pivot,raised)
+      // Both sweeps, including thin canopy panels, must clear the new ray.
+      if(cap===undefined||raised[1]<=cap){
+        // Stay in front of the original occluder plane as the raised ray
+        // clears a lip. Otherwise the lens can briefly fly behind the
+        // fascia and snap forward again on the very next frame.
+        const plane=max*Math.cos(orbitPitch)/(Math.cos(angle)*Math.cos(flankAngle))
+        const room=Math.min(plane,d*lensTravel(w.physics,skip,pivot,raised))
+        if(room>=max*.86){
+          offset=delta(raised,pivot);max=room
+          orbitPitch=angle+.29*this.roofLift
+          orbitYaw=flankAngle*.78
+        }
+      }
+    }
     // Turning to face a partner can put a narrow post directly behind
     // the player. Try a shorter, wider shoulder before changing views.
     // Both alternatives use the standard lens reserve and collision mask.
@@ -937,7 +969,9 @@ export class View{
     this.camD=Math.min(max,this.camD+(target-this.camD)*factor)
     const filming=this.cinema&&!this.first&&!t&&!this.phone&&!this.suspended&&!this.transit?.active&&!this.witness&&!this.orbit
     this.nearWall=!filming&&this.camD<(this.nearWall?1.13:.82)
-    const first=cockpit||this.nearWall||!filming&&!!(cabin&&door<.34&&ride>.88&&this.camD<mount!.wheelbase*.82)
+    const obscured=center&&vehicle&&hull?.shape==='box'&&
+      (this.camD<mount!.wheelbase*.82||insideCabin(vadd(pivot,offset,this.camD/d),center,hull.size,vehicle))
+    const first=cockpit||this.nearWall||!filming&&!!obscured
     // Allow both wrists to enter the lower part of the frame. Use the
     // saddle frame for the offset, so looking sideways turns the head
     // without orbiting the player's eye around the handlebars.
@@ -1021,7 +1055,7 @@ export class View{
       }
     }
     const inward=first?0:.133*narrow*tight*this.courtSide.x
-    cam.rotation.set(angle+pitchKick,yaw+inward,this.camRoll*(first?.22:.065)+rollKick,'YXZ')
+    cam.rotation.set(angle+pitchKick,yaw+inward+(first?0:orbitYaw),this.camRoll*(first?.22:.065)+rollKick,'YXZ')
     const pos=first?vadd(pivot,f,.056*(1-ride)):vadd(pivot,offset,this.camD/d)
     // Only a deliberate downward look at a reachable, resting item opens
     // the shoulder. No tracking of a thrown ball, a runner or a moving bike.
@@ -1339,6 +1373,7 @@ export class View{
       if(seat?.e.ride?.cabin&&seat.mesh.visible)(this.mirror??=new WingMirror()).update(seat.mesh,cam,s.tick)
       else if(this.mirror){this.mirror.dispose();this.mirror=undefined}
     }
+    this.shared?.project(this.camera)
     this.partitions.update(this.camera)
     this.aim(dt,this.holding,this.assist)
     this.diagnostics()

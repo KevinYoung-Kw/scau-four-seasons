@@ -159,7 +159,7 @@ export class RoadPlanner{
     }
   }
   private inspect(k:number){
-    const g=this.roads,w=g.meta.cols,x=g.x(k),z=g.z(k)
+    const g=this.roads,w=g.meta.cols,x=g.x(k),z=g.sampleZ(k)
     // Check the whole 1 m routing cell against the runtime water mask.
     // Its 2 m samples have different boundaries from the road lattice.
     const s=this.data
@@ -213,7 +213,7 @@ export class RoadPlanner{
     return this.weight(k,opt)!==0
   }
   point(k:number):Vec{
-    const g=this.roads,x=g.x(k),z=g.z(k)
+    const g=this.roads,x=g.x(k),z=g.sampleZ(k)
     return [x,this.surfaceAt(x,z),z]
   }
   nearest(p:Vec,radius:number,opt:Options={},accept?:(q:Vec)=>boolean){
@@ -300,7 +300,18 @@ export class RoadPlanner{
       let end=i+1,ceiling=Math.max(14,this.weight(path[i],opt))
       for(let j=i+1;j<path.length&&j<=i+horizon;j++){
         ceiling=Math.max(ceiling,this.weight(path[j],opt))
-        if(!this.clear(p,this.point(path[j]),opt,ceiling))break
+        // Keep each portal and the taper into a narrow signed path. A
+        // 41 m chord can stay in the right cells but graze the barrier.
+        const q=this.point(path[j])
+        if(this.data.layers?.viaduct){
+          const narrow=this.roads.inNarrowLane(path[i])
+          if(this.roads.inNarrowLane(path[j])!==narrow)break
+          if(narrow&&j>i+1&&q[0]!==p[0]){
+            const m=this.point(path[(i+j)>>1])
+            if(Math.abs(m[2]-p[2]-(q[2]-p[2])*(m[0]-p[0])/(q[0]-p[0]))>.07)break
+          }
+        }
+        if(!this.clear(p,q,opt,ceiling))break
         end=j
       }
       this.profile(points,p,this.point(path[end]))
@@ -317,7 +328,12 @@ export class RoadPlanner{
     // and reroute the last kilometre. Attach both ends with the full live
     // mask. Try the stable corridor, then check every crossed cell (also
     // both sides of a diagonal) with the full mask before accepting it.
-    const work={visits:0,long:plane(a,b)>55}
+    // The 8 m portal field cannot distinguish the two footways on a
+    // replacement span. Keep local walks on the fine grid across both
+    // abutments, including one portal cell beyond the signed geometry.
+    const deck=this.data.layers?.viaduct&&!options.riding&&
+      this.roads.nearDeck(a[0],a[2],8)&&this.roads.nearDeck(b[0],b[2],8)
+    const work={visits:0,long:!deck&&plane(a,b)>55}
     // Keep the surveyed route when a newly signed wall only touches an
     // unrelated branch of the search. The full cell walk below must verify
     // the candidate, even when there are no movable obstructions.

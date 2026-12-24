@@ -36,8 +36,8 @@ FACADE_DEPENDENCIES = ("south", "center", "taishan", "qilin_south")
 # taishan/shop_super62 只被 shop_verify.py / facade78/assemble.py 的 Blender 调用读取，
 # shop_test.py 不读它，故不能算已覆盖。
 NESTED_MANUAL = ("history/jiaosan", "huashan/dorm_12_13", "taishan/shop_super62",
-                 "taishan/maker18", "taishan/eastpool", "taishan/weststand",
-                 "yanshan/hospital")
+                 "taishan/maker18", "taishan/eastpool", "taishan/express",
+                 "taishan/weststand", "yanshan/hospital")
 NESTED_COVERED = ()
 
 

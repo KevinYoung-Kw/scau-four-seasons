@@ -48,7 +48,7 @@ export const clampSeats:Record<string,Vec>={
   blue:[.075,.7,.531],yellow:[.075,.65,.410],moped:[.075,.55,.626],
   f76Arrow:[.12,.3,2.079],f76Furrow:[.12,.6,1.117],
   f76Orchard:[.21,.6,1.514],f76Post:[.21,.65,1.332],
-  s76zijing:[.21,.55,2.448],coach:[.21,.6,4.281],
+  hsCanopyTrike:[.292,.422,1.214],hsparcel42:[.3,.385,2.993],s76zijing:[.21,.55,2.448],coach:[.21,.6,4.281],
   wagon:[.3,.6,2.426],fastback:[.3,.6,2.405],hatch:[.3,.6,2.316],
   sedan:[.3,.6,2.488],so7:[.21,.4,2.493],cove:[.21,.5,2.493]
 }

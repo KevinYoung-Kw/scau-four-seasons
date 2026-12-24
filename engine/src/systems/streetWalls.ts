@@ -91,10 +91,14 @@ export class StreetWalls{
       const nz=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)
       if(ny*ny>.25*(nx*nx+nz*nz))continue // at least 2:1 rise
       const x0=Math.ceil(Math.min(ax,bx,cx)-reach),x1=Math.max(ax,bx,cx)+reach
-      const z0=Math.ceil(Math.min(az,bz,cz)-reach),z1=Math.max(az,bz,cz)+reach
-      for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){
-        const k=g.cell(x,z)
+      // A signed narrow walkway may sit half a cell off the lattice.
+      const shifted=g.nearDeck(ax,az)||g.nearDeck(bx,bz)||g.nearDeck(cx,cz)
+      const margin=shifted?reach+.5:reach
+      const z0=Math.ceil(Math.min(az,bz,cz)-margin),z1=Math.max(az,bz,cz)+margin
+      for(let x=x0;x<=x1;x++)for(let j=z0;j<=z1;j++){
+        const k=g.cell(x,j)
         if(k<0||!(g.cost[k]&63))continue
+        const z=shifted?g.sampleZ(k):j
         const y=(g.upper(x,z)??s.roadHeight(x,z))+knee
         if(y>lo&&y<=hi&&crosses(v,i,x,y,z)){this.close(k);continue}
         // An inclined stair stringer can clear the knee and still cut

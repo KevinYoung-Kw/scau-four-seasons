@@ -18,9 +18,10 @@ export type Collection={
 type Emit=(type:string,subject:string,target:string,data:Record<string,unknown>)=>void
 export function startCollection(entities:Entity[]):Collection{
   const bins:Record<string,Bin>={},duty:string[]=[]
+  const staffed=entities.some(e=>e.id===patrol)
   for(const e of entities)if(e.view?.kind==='wheelieBin'){
     bins[e.id]={yaw:e.yaw??0,pitch:0,roll:0,down:0,floor:e.p[1]-.535}
-    if(e.id.startsWith('clean.duty'))duty.push(e.id)
+    if(staffed&&e.id.startsWith('clean.duty'))duty.push(e.id)
   }
   return {bins,duty,train:[],pending:[],phase:0,distance:0,lastYaw:0,load:0,cooldown:0}
 }

@@ -30,7 +30,7 @@ function street(key:string,at:Vec,item:Vec,extra:Entity[]=[]){
   return new World(compile([{file:'test',data}],'test'),true)
 }
 function pickup(side:number,z:number,key='f76Orchard',extra:Entity[]=[]){
-  const x=side*(key==='f76Orchard'?1.05:.77)
+  const x=side*(key==='f76Orchard'||key==='hsCanopyTrike'?1.05:.77)
   const w=street(key,[x,.014,z],[x+side*.59,.1,z],extra)
   w.advance(30)
   w.run({type:'look',yaw:-side*Math.PI/2,pitch:-.45})
@@ -39,9 +39,10 @@ function pickup(side:number,z:number,key='f76Orchard',extra:Entity[]=[]){
   assert.equal(w.actor.held,id)
   return w
 }
-test('carrying supper to either side of the saddle loads the same body, then boards and drives',()=>{
+const cargoTrikes=['f76Orchard','hsCanopyTrike']
+for(const asset of cargoTrikes)test(asset+' carries supper from either side of the saddle, then boards and drives',()=>{
   for(const side of [-1,1]){
-    const w=pickup(side,-.52)
+    const w=pickup(side,asset==='hsCanopyTrike'?-.34:-.52,asset)
     try{
       const facts:string[]=[]
       w.events.subscribe(batch=>facts.push(...batch.map(e=>e.type)))
@@ -65,8 +66,8 @@ test('carrying supper to either side of the saddle loads the same body, then boa
     }finally{w.dispose()}
   }
 })
-test('tailgate is a moving part of the same chassis: the same load only exits through an open rail',()=>{
-  const w=street('f76Orchard',[0,.01,2.61],[0,.71,1.01])
+for(const asset of cargoTrikes)test(asset+' releases the same load only through an open tailgate',()=>{
+  const w=street(asset,[0,.01,2.61],[0,.71,asset==='hsCanopyTrike'?.78:1.01])
   try{
     w.run({type:'look',yaw:0,pitch:-.39});w.advance(65)
     assert.equal(w.panelFocus()?.id,truck)

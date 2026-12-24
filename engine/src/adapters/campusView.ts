@@ -11,6 +11,7 @@ import {displayRegions} from './regionEnvelopes'
 import shells from './skylineBays.json'
 import exhibits from './exhibits.json'
 import {dressExhibit} from '../view/surfaceExhibits'
+import {dressTrees} from '../view/botany/treeStyles'
 import {gardenFoliage} from '../view/botany/garden'
 import {dressWindows} from '../view/surfaceWindows'
 import windows from './apertures.json'
@@ -81,6 +82,7 @@ registerLayer('campus',({world:w,scene,renderer,sky,weather,compact,software,par
     if(finish&&!software)tileFinish(root,finish,grounds.noise)
     dressDecks(root,asset,hash,decks,stream?.finishes,grounds.noise)
     orderSurfaces(root,asset,hash)
+    if(stream)dressTrees(root,asset,hash,stream.grove)
     if(!software){
       if(stream)dressWindows(root,asset,hash,windows,stream.windowLight,compact,grounds.noise)
       gardenFoliage(root,weather,compact)

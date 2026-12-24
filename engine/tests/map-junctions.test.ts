@@ -79,7 +79,14 @@ test('junction / lake: a continuous centreline avoids the stair and only replace
   // The new embankment owns the grass and upper lane. Only the stone
   // landing at the bottom remains from the original overlay.
   assert.ok(line.some(([x,z])=>x===-1108.11&&z===-407.02))
-  assert.equal(lake.chunks.flatMap(c=>c.paving!).length,12)
+  // Seven of the old twelve panels now belong to the quay cut. They
+  // remain traceable at their original addresses but cannot repaint it.
+  const patch=fit.spec.display.find(p=>p.page==='181bf4c80ada1e4e'&&p.chunk===8)!
+  const omitted=new Set(patch.omit!.flatMap(([i,n])=>Array.from({length:n},(_,j)=>i+j)))
+  const covered=[141,212,214,215,216,1785,1790]
+  assert(covered.every(i=>omitted.has(i)))
+  assert.deepEqual(lake.chunks.flatMap(c=>c.paving!),[1787,25,26,192,193])
+  assert.equal(lake.chunks.flatMap(c=>c.paving!).length+covered.length,12)
   const stale=roadSurfaces({...atlas,layers:atlas.layers!.filter(f=>f.path!=='campus/sitefit.bin.gz')},false)
   for(const {page,chunk,frame,panels,paving} of lake.chunks){
     assert.deepEqual(panels!.map(p=>p[0]),paving)

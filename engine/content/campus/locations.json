@@ -119,20 +119,30 @@
     ]
   },
   {
+    "aliases": [
+      "紫荆桥",
+      "紫金桥",
+      "紫金桥西",
+      "紫荆桥西岸",
+      "紫金桥西岸",
+      "紫荆大桥",
+      "紫金大桥",
+      "西侧减速带"
+    ],
     "area": "south",
     "id": "campus.zijing",
     "kind": "outdoor",
     "name": "紫荆桥西",
     "origin": "web/source/web/customize.json#/landmarks/8",
     "p": [
-      289.5,
-      2.7375,
-      487.68
+      303,
+      2.91,
+      488.7
     ],
     "target": [
-      301.4987,
-      3.8775,
-      487.5043
+      318,
+      4.45,
+      486.6
     ]
   },
   {
@@ -561,6 +571,11 @@
     ]
   },
   {
+    "aliases": [
+      "紫金桥东",
+      "紫荆桥东岸",
+      "紫金桥东岸"
+    ],
     "area": "taishan",
     "id": "campus.east-bank",
     "kind": "outdoor",
@@ -941,7 +956,7 @@
     "name": "西园 · 湖侧广场",
     "origin": "web/source/web/site-nav.gz#/sites/2/spawns/5",
     "p": [
-      -1120.6039,
+      -1121.6539,
       -2.873,
       -412.6644
     ],

@@ -346,13 +346,13 @@
         "HS-006",
         "HS-007"
       ],
-      "source": "Qiongkura · scau-four-seasons / ec95852 + 9825629",
-      "sha256": "eaa12ab22d92ea74579fddf43b5aff7ce6166bbd4e62bbce6c73a1dbf59ce3dc",
-      "glbSHA256": "a141d93c87bae8114022936ef8b1aa507718b1f1e700e6c929446992fc937c6d",
-      "bytes": 1004,
-      "digest": "adbf1a3d664daa8e8edb94ea36db1171675431c7af802027f718e5d49194cc84",
+      "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
+      "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+      "glbSHA256": "133b7e130aa8a930f1f05f48de63e3d9b6d788ee2c0af05b81986992e1953e8e",
+      "bytes": 1119,
+      "digest": "3bef597d5802caa3649d144036e7956eb5b481801b74da765b236592dd3ac7bb",
       "status": "installed",
-      "triangles": 114497,
+      "triangles": 117751,
       "bounds": [
         [
           -1203.1982421875,
@@ -377,17 +377,17 @@
       "owner": "district.hsroads.courts",
       "collection": "华山 8 至 11 栋",
       "codes": [],
-      "source": "Qiongkura · scau-four-seasons / ec95852 + 9825629",
-      "sha256": "eaa12ab22d92ea74579fddf43b5aff7ce6166bbd4e62bbce6c73a1dbf59ce3dc",
-      "glbSHA256": "a241b6f370146f49fced4a81c762206c5520ebb52a580bd803c70794d2af284d",
-      "bytes": 1135,
-      "digest": "f4721de0f2581ac42577ead7da07a71e171e35704216c37c692d8b0dbd2d5017",
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "glbSHA256": "4e32bf6311ed539a2cb26a6a717884036dcd69cffa04e522694c0ff4bbd74b91",
+      "bytes": 1167,
+      "digest": "d81dfcf8934dd7e1e445a76671246c59db297163c5a3b367128893ebc4d07e65",
       "status": "installed",
-      "triangles": 114208,
+      "triangles": 60379,
       "bounds": [
         [
-          -1059.4371337890625,
-          -2.611180067062378,
+          -1056.3065185546875,
+          -2.9000000953674316,
           -413.55059814453125
         ],
         [
@@ -407,13 +407,13 @@
       "owner": "district.hsroads.yard",
       "collection": "华山 14 至 16 栋",
       "codes": [],
-      "source": "Qiongkura · scau-four-seasons / ec95852 + 9825629",
-      "sha256": "eaa12ab22d92ea74579fddf43b5aff7ce6166bbd4e62bbce6c73a1dbf59ce3dc",
-      "glbSHA256": "36cf4f284a40ba1e1961d08e4340b9e093eac44fcd27a6846d0db36b2fec690e",
-      "bytes": 1328,
-      "digest": "1b9694c00364725c60887c521d25ce1022788fbdfe9dd41fed4610c0feb0022f",
+      "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
+      "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+      "glbSHA256": "607c9aa6a12c4ef8acd3cdc87320746c063856ef48093b9264ec0cd798044efb",
+      "bytes": 1672,
+      "digest": "433709c510bb36e494a78b1b07370516bfbd78965353be9fb96fb78423d5040b",
       "status": "installed",
-      "triangles": 105615,
+      "triangles": 98289,
       "bounds": [
         [
           -1162.2115478515625,
@@ -1032,11 +1032,309 @@
         ],
         "baseRevision": "e57f32e550eb303d68d2363304d1d08486e8f3d2"
       }
+    },
+    {
+      "id": "huashan-parcel",
+      "asset": "hsparcel",
+      "owner": "district.hsroads.parcel",
+      "collection": "9 栋 · 快递站与站前广场",
+      "codes": [],
+      "parcels": [],
+      "status": "installed",
+      "glbSHA256": "56d820e9b334a4b0dde1b1a89145d460eb36e8e29343d4d0427b539521db3ec0",
+      "triangles": 56115,
+      "bounds": [
+        [
+          -1076.77880859375,
+          -1.6273468732833862,
+          -374.89642333984375
+        ],
+        [
+          -938.2257080078125,
+          22.36199951171875,
+          -239.8260040283203
+        ]
+      ],
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "bytes": 987,
+      "digest": "7b51302918854679a18a994ab7c089f9ea9de8c801bb911e0ba145417fb9b4bf"
+    },
+    {
+      "id": "huashan-courtyard",
+      "asset": "hscourtyard",
+      "owner": "district.hsroads.courtyard",
+      "collection": "华山下院 · 车棚和楼梯",
+      "codes": [],
+      "parcels": [],
+      "status": "installed",
+      "glbSHA256": "2d47d18d186ccf2d535b3a45e860fbf8347bfd69887ac893cf85a023f7e28e60",
+      "triangles": 29994,
+      "bounds": [
+        [
+          -1084.029052734375,
+          -3.4800000190734863,
+          -377.046630859375
+        ],
+        [
+          -999.7979736328125,
+          7.377628326416016,
+          -279.0
+        ]
+      ],
+      "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
+      "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+      "bytes": 749,
+      "digest": "a0954e6debf5a4ce326a877928d343efc755920b86013d84b5d9043812eb0937"
+    },
+    {
+      "id": "huashan-hall",
+      "asset": "hshall",
+      "owner": "district.hsroads.hall",
+      "collection": "9 栋 · 快递站内装",
+      "codes": [],
+      "parcels": [],
+      "status": "installed",
+      "glbSHA256": "bd937048c65ab104045b2ec6590d9f6ee9a4e1233e26fa7a669d880bbfa3a05b",
+      "triangles": 70264,
+      "bounds": [
+        [
+          -1017.8096313476562,
+          0.8949999809265137,
+          -282.7655029296875
+        ],
+        [
+          -966.4445190429688,
+          3.7325000762939453,
+          -273.2139892578125
+        ]
+      ],
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "bytes": 709,
+      "digest": "d4939db5ebc4f3e7e9170857799f566526e373d9a898d42f90b9220ab28a2c01"
+    },
+    {
+      "id": "huashan-canopy",
+      "asset": "hscanopy",
+      "owner": "district.hsroads.canopy",
+      "collection": "华山下院 · 停放区",
+      "codes": [],
+      "parcels": [],
+      "status": "installed",
+      "glbSHA256": "1008f8b6b752a6a14e9b5ebe62eda63dae189f8e8bbb785cb6c01c7ed31fdfcc",
+      "triangles": 81276,
+      "bounds": [
+        [
+          -1072.3179931640625,
+          -1.5499999523162842,
+          -368.4957275390625
+        ],
+        [
+          -988.4110107421875,
+          7.302478790283203,
+          -300.22900390625
+        ]
+      ],
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "bytes": 633,
+      "digest": "3c745600e273ad0698514824b747715198772f3e15a6ae50df797e156ff61655"
+    },
+    {
+      "id": "huashan-courier",
+      "asset": "hscourier",
+      "owner": "district.hsroads.courier",
+      "collection": "9 栋 · 取件廊与装卸区",
+      "codes": [],
+      "parcels": [],
+      "status": "installed",
+      "glbSHA256": "6eb4f2c4e8c2cc563777ba948557d45b1e9dbabab7d180a64688dc6d5a687013",
+      "triangles": 53016,
+      "bounds": [
+        [
+          -1071.8948974609375,
+          -1.6115000247955322,
+          -368.4955139160156
+        ],
+        [
+          -933.0380249023438,
+          25.389999389648438,
+          -240.21400451660156
+        ]
+      ],
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "bytes": 838,
+      "digest": "28a84da87706ba5110fb39638289f0cb963f9c8d62519e2b4dcf1cd8132ecfbc"
+    },
+    {
+      "id": "huashan-apron",
+      "asset": "hsapron",
+      "owner": "district.hsroads.apron",
+      "collection": "华山下院 · 门廊与沿湖路",
+      "codes": [],
+      "parcels": [],
+      "status": "installed",
+      "glbSHA256": "395440822d71b61371c6c6ed7ed9fd4ecf25fde1c59f18532846986004a83dc4",
+      "triangles": 30489,
+      "bounds": [
+        [
+          -1085.6142578125,
+          1.8945151567459106,
+          -440.2233581542969
+        ],
+        [
+          -936.4990234375,
+          6.761578559875488,
+          -281.40374755859375
+        ]
+      ],
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "bytes": 539,
+      "digest": "c9d556d2b8d276a7101936e7f2bf745d967f006c41824f8ae34e2572b4301233"
+    },
+    {
+      "id": "huashan-gallery",
+      "asset": "hsgallery",
+      "owner": "district.hsroads.gallery",
+      "collection": "8、9 栋 · 楼层与门窗",
+      "codes": [],
+      "parcels": [],
+      "status": "installed",
+      "glbSHA256": "a50796a25ba90c688160dc590248253670dc9a44df4e67a324caaa928b815ee2",
+      "triangles": 102468,
+      "bounds": [
+        [
+          -1032.623046875,
+          3.7225000858306885,
+          -284.32000732421875
+        ],
+        [
+          -933.0170288085938,
+          21.10849952697754,
+          -239.80149841308594
+        ]
+      ],
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "bytes": 596,
+      "digest": "b00b2055609b2782b4edcc170e4cc7c408ce26aa4a8c7df9618c3e1af9a6acc9"
+    },
+    {
+      "id": "huashan-terrace",
+      "asset": "hsterrace",
+      "owner": "district.hsroads.terrace",
+      "collection": "10、11 栋 · 楼层与门窗",
+      "codes": [],
+      "parcels": [],
+      "status": "installed",
+      "glbSHA256": "6e2fd081c750fed327270b91b61c3296d83eb41d6da3aa87ebd71788dd064937",
+      "triangles": 56358,
+      "bounds": [
+        [
+          -1049.8519287109375,
+          5.21999979019165,
+          -341.6219787597656
+        ],
+        [
+          -988.4614868164062,
+          26.12849998474121,
+          -299.2622375488281
+        ]
+      ],
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "bytes": 565,
+      "digest": "dd88bb36352f7a244192af5e3e16b6ccada53cb38ff900ee639d783ccc02305f"
+    },
+    {
+      "id": "huashan-returns",
+      "asset": "hsreturns",
+      "owner": "district.hsroads.returns",
+      "collection": "下院 · 外廊与墙面",
+      "codes": [],
+      "parcels": [],
+      "status": "installed",
+      "glbSHA256": "66e03fb7a7bbc3655df63c5fe1266a61cfb0f80a1a203c7e31f5eccad16e3492",
+      "triangles": 13705,
+      "bounds": [
+        [
+          -1120.78662109375,
+          -3.4800000190734863,
+          -430.9599914550781
+        ],
+        [
+          -933.0380249023438,
+          26.065000534057617,
+          -240.09800720214844
+        ]
+      ],
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "bytes": 1250,
+      "digest": "d88cefa229e6bfc3365e32e4d582c02dc94ebfe59f482028578a1d1df9836955"
+    },
+    {
+      "id": "huashan-mosaic",
+      "asset": "hsmosaic",
+      "owner": "district.hsroads.mosaic",
+      "collection": "下院 · 站前铺地和车棚地砖",
+      "codes": [],
+      "parcels": [],
+      "status": "installed",
+      "glbSHA256": "ebc22bb59a3627d4a675d4b33baef3b8992bb21075c9f152097efd79fceb78dc",
+      "triangles": 9635,
+      "bounds": [
+        [
+          -1087.99267578125,
+          -3.0880000591278076,
+          -440.2233581542969
+        ],
+        [
+          -958.0,
+          6.544083595275879,
+          -279.0
+        ]
+      ],
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "bytes": 774,
+      "digest": "702fd6d5f7aeb62a862f43ab5fd02377afb51b95c6bf8a73add2143aa1250e3e"
+    },
+    {
+      "id": "huashan-quay",
+      "asset": "hsquay",
+      "owner": "district.hsroads.quay",
+      "collection": "下院 · 草地和路面",
+      "codes": [],
+      "parcels": [],
+      "status": "installed",
+      "glbSHA256": "526ef39440b36ad04424ff7c4f7f2053cf348d0b498cef01e6b44338a37b3661",
+      "triangles": 4583,
+      "bounds": [
+        [
+          -1042.28662109375,
+          -0.3801400065422058,
+          -311.0
+        ],
+        [
+          -967.080810546875,
+          5.019761562347412,
+          -287.5
+        ]
+      ],
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "bytes": 632,
+      "digest": "b271d813803d25edfd5353ef23e5a663c98c1e2a98b9a304b980bd0f0eb74f83"
     }
   ],
   "revisions": [
     "ec95852990e756f26d5b4e0ae22c8ebac97be58c",
-    "9825629cb6413d381a280a0b4eee62e27459acdb"
+    "9825629cb6413d381a280a0b4eee62e27459acdb",
+    "349aa44bca3724ecc5faab02b5aea9ed04a2c77b"
   ],
   "additions": {
     "game/roads/footprints.json": "26b3595af3a0f4fe3a6b88cb196c606f1c80f3bd7090d187f78322c403b810da",
@@ -1074,5 +1372,49 @@
     "tools/gamekit/huashan_bridge.py": "ab840408d2fc1b002a94511cf3b6c985e291578bfea39ccb4ffd2d6a7fa02e3e",
     "game/roads/landmarks/bridge.ply.gz": "0c65217e76a52848d44fb811e668bc5ad163c5cc4a3e5e095caa1babe1a879fb",
     "tools/gamekit/huashan_landmarks.py": "633966837ad346b29c57d986cad1215735d79adc0ded180e5e201a3248a4cd0b"
+  },
+  "lowerCourt": {
+    "game/roads/footprints.json": "26b3595af3a0f4fe3a6b88cb196c606f1c80f3bd7090d187f78322c403b810da",
+    "game/roads/huashan-entries.json": "71c2dd161f8c4ad692c84386bc2f830a208aeb920d285f33997502cf9d5d5361",
+    "game/roads/huashan-parcel.json": "c53bbe68bc4d9d01d706256666aa657c6b5d39c1aeebe144e28569549e05e23e",
+    "game/roads/huashan-trees.json": "3b6fd3d4b9d80be8393605b5cfd7d68400903af9799b162577ffeeabbe1758b5",
+    "game/roads/huashan.json": "9256bbd481a2d6f73da72adbc9b9ee1265f34a4bf635ad380153eb4d2a0293a8",
+    "tools/gamekit/huashan.py": "dc58442f0236bbcbe20d4cf1f3c33def44e63ac732dffc064d64a6fb6a8cf6d6",
+    "tools/gamekit/huashan_bank.py": "9426ca8c253d6f462e4ff1a7e025e5a353ff450a7f09cc789a106a6b8ed310b6",
+    "tools/gamekit/huashan_basement.py": "948bab5bb4086840b510586b1082b83d903489fa7e7535ca184c0f312a2e140a",
+    "tools/gamekit/huashan_bend.py": "8f61d5638e5f0f5fc3b3221b2dedc68aea58f2c56177944d138d135b93e245d0",
+    "tools/gamekit/huashan_bridge.py": "ab840408d2fc1b002a94511cf3b6c985e291578bfea39ccb4ffd2d6a7fa02e3e",
+    "tools/gamekit/huashan_colleges.py": "35b2326f43bd4f501dc5b08cc014903b98c09b4be55aaf32350fa2b3f4498ebd",
+    "tools/gamekit/huashan_court.py": "ec281d8bf4d169de33b9cd062370d50addf9b20586e6b01f1b8b2d16ec05c3b5",
+    "tools/gamekit/huashan_delivery.py": "bf2d5097791550192a646c68d8f367fc9a8f6badea4162ad6757f243bd750155",
+    "tools/gamekit/huashan_dorms.py": "a79274ab3a4f5ab99f1540b8118cf59d2a4a2a0d7846a627d0b808761b05bbe3",
+    "tools/gamekit/huashan_east.py": "e374b5cef2e468e08bd45dc6ab5e8795bfffeff8c0ae60483a076387c0e91290",
+    "tools/gamekit/huashan_entries.py": "a9fbb33ea8f90cb25a572679a88d2e16f355e58702cc1f8455f373183b1302a4",
+    "tools/gamekit/huashan_finish.py": "48661fed56e76e9db0c25570f9a9bf778f55cbba1e99060d7b97e90883dbbff2",
+    "tools/gamekit/huashan_lake.py": "7ecb19cee9eebbb2805dfd18515e2981f883b86f213fa0d2c4460d9c2c87cdaa",
+    "tools/gamekit/huashan_lakeside.py": "0f2e96a6b6560bae53854bd93d6172785dcf3b7cb46f9066fc17ec8a144e5fee",
+    "tools/gamekit/huashan_landmarks.py": "7cd74794783851587ab35141e5f8818e69a183967a8a600a587179ffb9992e2d",
+    "tools/gamekit/huashan_lowerdoors.py": "2916910887a50dc8ebb487b0b4e13f8099e79b2c37e52e448b63645133102b34",
+    "tools/gamekit/huashan_nine.py": "a710c4bf3320e48fd09287907ed22223047f77a1188c6ce45c508a8f08a90da3",
+    "tools/gamekit/huashan_north.py": "3d4847bcf82f11da4ef228d0dbfe162ab6ce87699691ebb00d6cfb03ef94e1b0",
+    "tools/gamekit/huashan_pages.py": "c76a3996dc8f6b8e0b65d4315581a8fc9bceb1ac791c4d16cf20b0ab70c66922",
+    "tools/gamekit/huashan_parcel.py": "cdf3d554e8ffe767f4af9692ea94e7bfa9bc01ff364a3a704f8f6321bf34d09d",
+    "tools/gamekit/huashan_scene.py": "9cf453600d1072e0cd9c3d866b270d3b9fca4486963725b05335d6e677292fb9",
+    "tools/gamekit/huashan_shelters.py": "a2c3736443577a456dde11db6b6e9d03318f5d2b3b93221b3366a44ea5f96ac3",
+    "tools/gamekit/huashan_sorting.py": "3854142b3c57430e8c042f21af5bf690ac59860a2ba0df7316d7172ee9552f6a",
+    "tools/gamekit/huashan_south.py": "211525d30d5b0b875b949e5e90396a3a5b43db7592823437c4e8362b2eef1d40",
+    "tools/gamekit/huashan_south_gallery.py": "a1d4195df4d796595d5d74282a0e736c14e2236b4d411a22b0e5c41fc74f88b6",
+    "tools/gamekit/huashan_sport.py": "c2434af8c48efe566abd14afbc5a2f9d081593e3d90d3bbf3c997058c4c65b22",
+    "tools/gamekit/huashan_spur.py": "cb873d916e1b70e6efd7415bd2b7bd83dc389e7001939173aaea738794943fef",
+    "tools/gamekit/huashan_streets.py": "d45f2bc7e57a6235b5888edcc385757e6a376001ce733668f4a79a4abb7f86f8",
+    "tools/gamekit/huashan_ten.py": "625824e51bee490f22e0ceb132941c010a6129f736170097b02f9383bbb62173",
+    "tools/gamekit/huashan_upper.py": "f027fd25198832bec310b8d5fcb7fce4ab877d8afb7800328fd4af94ec50d06d",
+    "tools/gamekit/huashan_xiyuan.py": "dc107ad60e0e32ff16abaa144038440cfdc5bd9edee0d984974c078c22175483",
+    "tools/gamekit/huashan_yto.py": "60e3b20440cfe0c770eefda27a4ba32970094e1816a03a97406b4311f4981607",
+    "tools/gamekit/road_mesh.py": "5d3ff7ee0afbe666b317377528d208250c8656fa416d6a93ec3166f9adf81512",
+    "tools/gamekit/truck_cab.py": "8d83f9c51771e2e3161d566e193b2e8a09accdae04e505b1ade376dfa9addddb",
+    "tools/gamekit/truck_chassis.py": "72a6ceb4108823fbfa986737b86b26c52c37f149d4f224f3cfc515a597e0b811",
+    "tools/gamekit/truck_interior.py": "e7331c2bc0fb8bfaa26bdbf62f54c6881140e522a19a7f267a76dc7f329836ae",
+    "tools/gamekit/truck_ride.py": "ef304f21923305176ead11ec9f624ef10249ec0bba9e1af2dc34820426c74f8a"
   }
 }

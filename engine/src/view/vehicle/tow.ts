@@ -89,9 +89,11 @@ export class TowView{
     draw(patrol,c.duty)
     this.ropes.visible=this.ropes.count>0
     if(this.ropes.visible)this.ropes.instanceMatrix.needsUpdate=true
-    const unit=bindings.get(patrol)!.mesh
-    if(this.rider)this.rider.root.visible=unit.visible
-    if(!unit.visible)return
+    // The optional demo rider has no binding in the playable plaza.
+    // Always finish drawing the player's tethers before testing for it.
+    const unit=c.duty.length?bindings.get(patrol)?.mesh:undefined
+    if(this.rider)this.rider.root.visible=!!unit?.visible
+    if(!unit?.visible)return
     if(!this.rider){
       this.rider=createAvatar(this.data)
       this.rider.setOutfit('relay')

@@ -261,7 +261,7 @@ export function materials(compact:boolean,noise:T.Texture,weather:Precipitation,
     }
     return mat
   }
-  return {bark,canopy,atlas,follow:follow.value,woodDepth:depth(false),canopyDepth:depth(true),
+  return {grove:u,bark,canopy,atlas,follow:follow.value,woodDepth:depth(false),canopyDepth:depth(true),
     update(time:number,sky:Sky,eye:T.Vector3){
       u.windEye.value.copy(eye)
       u.windClock.value=time

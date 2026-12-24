@@ -28,7 +28,7 @@ test('District models have unique live owners and correctly grouped travel desti
       areas.set(s.area,(areas.get(s.area)??0)+1)
     }
   }
-  assert.deepEqual(Object.fromEntries(areas),{south:17,center:17,taishan:20,qilin_south:32,history:4,yanshan:14,huashan:5})
+  assert.deepEqual(Object.fromEntries(areas),{south:17,center:17,taishan:25,qilin_south:32,history:4,yanshan:14,huashan:5})
   assert.deepEqual(new Set(d.entities.filter(e=>e.anchor?.travel&&/^(garden|district)\./.test(e.id)).map(e=>e.id)),points)
 })
 test('Both native pools resolve from original water mesh and runtime entity',()=>{

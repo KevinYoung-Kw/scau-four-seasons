@@ -23,7 +23,7 @@ import type {CastUpdate,GroundChange,Match,Refit,Resurfacing,RetiredOffer,Retire
 import {publishes,unconditionalSignal} from './emissions'
 export type Input = {file:string;data:unknown;origins?:Record<string,string>;generated?:boolean;atlas?:string
   fragments?:import('./surface').Atlas['fragments']
-  upgrades?:(CastUpdate&{refit?:Refit;from:string[];to:string;introduced?:string[];parkedTag?:string|string[];repark?:Record<string,Vec>;resurfaced?:Resurfacing[];retiredOffer?:RetiredOffer;retiredRoom?:RetiredRoom;onGroundChange?:GroundChange[]})[]
+  upgrades?:(CastUpdate&{bridgeRefit?:'zijing';refit?:Refit;from:string[];to:string;introduced?:string[];parkedTag?:string|string[];repark?:Record<string,Vec>;resurfaced?:Resurfacing[];retiredOffer?:RetiredOffer;retiredRoom?:RetiredRoom;onGroundChange?:GroundChange[]})[]
   mount?:{source:string;ports:Record<string,Port>;bindings:Record<string,string>}}
 export type Issue={code:string;message:string;objects:string[];files:string[]}
 export class CompileError extends Error {
@@ -503,6 +503,14 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
         if(deck&&(deck[0][0]!==-1||deck.at(-1)![0]!==1||
           deck.some(([z,y],i)=>y<=ride.offset[1]-h/2+.08||y>ride.offset[1]+h/2+.001||i>0&&(z-deck[i-1][0])*l<.1)))
           issue('vehicle-fit','Cabin deck must run from nose to tail in increasing order inside the shell',id)
+        const canopy=ride.cabin.canopy
+        if(canopy){
+          const {front,rear,profile,skin}=canopy,[cx,cy,cz]=ride.offset
+          if(!ride.basket||rear-front<.1||front<cz-l/2||rear>cz+l/2||skin<.006||
+            profile.some(([x,y],i)=>Math.abs(x-cx)>w/2+.001||y>cy+h/2+.001||
+              y-skin<eye[1]+.15||i>0&&x-profile[i-1][0]<.025))
+            issue('vehicle-fit','Keep the cargo canopy inside the body, above the driver, with increasing X',id)
+        }
         const fits=([x,y,z]:Vec)=>Math.abs(x)<w*.5&&y>.01&&y<h&&Math.abs(z)<l*.5
         if(trike){
           // The single fork turns through its own front hub. A parallel
@@ -516,6 +524,11 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
             trike.rear.some(({width,outset})=>width>=track||Math.abs(track*.5+outset)+width*.5>w*.5+.0075))
             issue('trike-fit','Align the steering axis with the front hub and declare three tyre sections within the chassis',id)
         }
+        if(ride.cabin.loadHeight!==undefined&&(ride.cabin.loadHeight<ride.wheelRadius||ride.cabin.loadHeight>h))
+          issue('vehicle-fit','Cornering load height must fit between the axle and the roof',id)
+        if(door?.span&&(door.span[0]>door.hinge[1]||door.span[1]<door.hinge[1]||
+          door.span[1]-door.span[0]<.23||door.span[1]>h+.01))
+          issue('door-sweep','Door span must include its hinge and fit below the roof',id)
         if(door&&(!fits(door.hinge)||!fits(door.tip)||door.hinge[0]<w*.28||door.tip[0]<w*.28||
           door.tip[2]-door.hinge[2]<.56||Math.abs(door.tip[1]-door.hinge[1])>.19||
           (door.tip[2]-door.hinge[2])*Math.sin(door.yaw)+(door.tip[0]-door.hinge[0])*(Math.cos(door.yaw)-1)<.66))
@@ -859,6 +872,7 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
   // physics edits therefore invalidate an old approval automatically.
   const seen=new Set<string>()
   let layers:Map<string,Set<string>>|undefined
+  const obstacles=new Map<string,Set<string>>()
   for(const pack of active)for(const item of byId.get(pack.id)!.src.upgrades??[]){
     if(item.to!==out.compatibility)continue
     for(const digest of item.from){
@@ -887,6 +901,8 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
       const e=entities.get(id)
       return !e||e.body?.mode!=='dynamic'||e.ride||e.slide
     })))throw Error('invalid-checkpoint-introductions')
+    if(item.bridgeRefit!==undefined&&(item.bridgeRefit!=='zijing'||!out.models.zijingspan||
+      !entities.get('fleet.zijing')?.ride?.cabin))throw Error('invalid-checkpoint-bridge')
     const refit=item.refit
     if(refit)for(const [id,renumber] of Object.entries(refit)){
       const host=entities.get(id)
@@ -923,9 +939,10 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
     const changes=item.resurfaced,ground=item.onGroundChange
     if((changes||ground)&&!layers){
       layers=new Map()
-      for(const pages of surfaceFor(out)?.pages.values()??[])for(const p of pages)if(p.layer&&p.support){
-        if(!layers.has(p.layer))layers.set(p.layer,new Set())
-        layers.get(p.layer)!.add(p.kind)
+      for(const pages of surfaceFor(out)?.pages.values()??[])for(const p of pages)if(p.layer){
+        const index=p.support?layers:obstacles
+        if(!index.has(p.layer))index.set(p.layer,new Set())
+        index.get(p.layer)!.add(p.kind)
       }
     }
     if(ground!==undefined){
@@ -938,9 +955,28 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
           const at=g.fallback
           const valid=typeof at==='string'?entities.get(at)?.anchor?.travel:
             Array.isArray(at)&&at.length===3&&at.every(Number.isFinite)&&g.bounds.every(v=>dist(v,at)<=2)
-          if(!valid||'layer' in g||'kind' in g||'maxShift' in g)
+          if(!valid||'layer' in g||'kind' in g||'maxShift' in g||'obstacle' in g||'refitTyres' in g)
             throw Error('invalid-checkpoint-ground')
-        }else if(!layers?.get(g.layer)?.has(g.kind)||!Number.isFinite(g.maxShift)||g.maxShift<=0||g.maxShift>2)
+          if(g.regrade!==undefined){
+            // Reproject only onto an explicitly signed, single replacement
+            // floor band. Its adjacent travel anchor is the last resort.
+            const r=g.regrade,anchor=typeof at==='string'?entities.get(at)?.p:undefined
+            const drive=typeof r?.driveway==='string'?entities.get(r.driveway):undefined
+            if(!anchor||!r||!Array.isArray(r.cover)||!r.cover.length||
+              r.driveway!==undefined&&(!drive?.anchor?.travel||plane(anchor,drive.p)>20)||
+              r.cover.some(k=>!layers?.get(r.layer)?.has(k))||
+              !Array.isArray(r.band)||r.band.length!==2||!r.band.every(Number.isFinite)||
+              r.band[0]>=r.band[1]||r.band[1]-r.band[0]>2||
+              anchor[1]<r.band[0]||anchor[1]>r.band[1]||
+              [0,2].some(i=>anchor[i]<g.bounds[0][i]||anchor[i]>g.bounds[1][i]))
+              throw Error('invalid-checkpoint-ground')
+          }
+        }else if('regrade' in g||!layers?.get(g.layer)?.has(g.kind)||!Number.isFinite(g.maxShift)||g.maxShift<=0||g.maxShift>2)
+          throw Error('invalid-checkpoint-ground')
+        else if(g.refitTyres!==undefined&&(g.refitTyres!==true||g.obstacle!==undefined||g.maxShift>1))
+          throw Error('invalid-checkpoint-ground')
+        else if(g.obstacle!==undefined&&(!obstacles.get(g.layer)?.has(g.obstacle?.kind)||
+            !Number.isFinite(g.obstacle.radius)||g.obstacle.radius<=0||g.obstacle.radius>2||g.maxShift>.3))
           throw Error('invalid-checkpoint-ground')
       }
     }
@@ -957,7 +993,7 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
       }
     }
     out.upgrades??=[]
-    out.upgrades.push({from:[...item.from],...refit&&{refit:structuredClone(refit)},...added?.length&&{introduced:[...added]},...item.repark&&{repark:structuredClone(item.repark)},
+    out.upgrades.push({from:[...item.from],...item.bridgeRefit&&{bridgeRefit:item.bridgeRefit},...refit&&{refit:structuredClone(refit)},...added?.length&&{introduced:[...added]},...item.repark&&{repark:structuredClone(item.repark)},
       ...ground&&{onGroundChange:structuredClone(ground)},
       ...newPlayers&&{newPlayers:[...newPlayers]},...repost&&{repost:structuredClone(repost)},
       ...retired&&{retiredOffer:structuredClone(retired)},...room&&{retiredRoom:structuredClone(room)},

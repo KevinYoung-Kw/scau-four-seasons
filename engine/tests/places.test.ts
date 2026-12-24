@@ -17,6 +17,20 @@ const find=(q:string)=>candidates.filter(e=>matchesPlace(def,e,placeMatcher(q)))
 const scope=(e:Entity,q:string)=>placeEvidence(def,e,placeMatcher(q))?.scope
 const survey=(s:string)=>JSON.parse(readFileSync('content/campus/'+s+'.json','utf8'))
 
+test('places / the map and Agent resolve the same entrances as the start directory',()=>{
+  for(const [q,id] of [
+    ['紫金桥西','campus.zijing'],['紫荆桥东岸','campus.east-bank'],['紫金桥东','campus.east-bank'],
+    ['东门停车场','district.huijinggate.parking'],['顺丰','district.tsexpress.canopy'],
+    ['蓝色厢式轻卡','huashan.driver'],['华山快递站','huashan.shelves'],['HN001','hn001.start']
+  ]){
+    assert.deepEqual(find(q).filter(e=>e.anchor?.travel).map(e=>e.id),[id],q)
+  }
+  // A building query also returns labelled doors absent from the small atlas.
+  const hall=find('华山9栋快递站').filter(e=>e.anchor?.travel)
+  assert.deepEqual(hall.map(e=>e.id).sort(),['huashan.outward','huashan.parcel','huashan.shelves','huashan.sorting'])
+  assert.deepEqual(hall.filter(e=>e.anchor?.aliases?.includes('华山9栋快递站')).map(e=>e.id),['huashan.shelves'])
+})
+
 test('places / every survey record is either bound once or pending with a reason and a source',()=>{
   const index=survey('index'),links=survey('links'),places=survey('places')
   const named=candidates.filter(namedPlot),assigned=named.flatMap(e=>e.plot!.inventory)

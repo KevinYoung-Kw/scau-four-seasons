@@ -1,0 +1,10 @@
+[
+  {"name":"apron-e","way":"693383719.0","start":2,"end":57,"vehicles":["fleet.blue","fleet.cycle","fleet.depot.canopy"]},
+  {"name":"apron-w","way":"693383719.0","start":57,"end":2,"vehicles":["fleet.blue","fleet.cycle","fleet.depot.canopy"]},
+  {"name":"bank-e","way":"865860595.0","start":0,"end":24.1,"vehicles":["fleet.blue","fleet.cycle","fleet.depot.canopy"]},
+  {"name":"bank-w","way":"865860595.0","start":24.1,"end":0,"vehicles":["fleet.blue","fleet.cycle","fleet.depot.canopy"]},
+  {"name":"street-e","way":"1062376768.0","start":180,"end":235.4,"vehicles":["fleet.blue","fleet.cycle","fleet.depot.canopy"]},
+  {"name":"street-w","way":"1062376768.0","start":235.4,"end":180,"vehicles":["fleet.blue","fleet.cycle","fleet.depot.canopy"]},
+  {"name":"far-e","way":"613986269.0","start":86,"end":30,"vehicles":["fleet.blue","fleet.cycle","fleet.depot.canopy"]},
+  {"name":"far-w","way":"613986269.0","start":30,"end":86,"vehicles":["fleet.blue","fleet.cycle","fleet.depot.canopy"]}
+]

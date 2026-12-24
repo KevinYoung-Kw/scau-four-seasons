@@ -372,7 +372,10 @@ def crest(s):
     def draw(poly, colour):
         for j in range(2, len(poly)):
             tri = (poly[0], poly[j - 1], poly[j])
-            s.mesh(tri, [(0, 1, 2)], colour)
+            if clipped:
+                s.junction.base(tri, colour)
+            else:
+                s.mesh(tri, [(0, 1, 2)], colour)
 
     # Follow the two former sidewalk alignments and soften their corner.
     # Four edges of a rectangular patch must never define the visible kerb.
@@ -405,7 +408,9 @@ def crest(s):
             for tri in ([q[0], q[1], q[2]], [q[0], q[2], q[3]]):
                 # Only the colour is split. Keep the full supporting
                 # triangle for centimetre-quantised pedestrian contacts.
-                s.paving.append(tuple(tri))
+                clipped = hasattr(s, "junction") and i >= -1956
+                if not clipped:
+                    s.paving.append(tuple(tri))
                 # The grey scooter in clip 5 is standing on the return
                 # of the landing, just behind the hazard post.
                 if i / 2 < -981.5 and j / 2 >= 310:
@@ -446,6 +451,17 @@ def crest(s):
                 s.paving.append(tri)
 
 
+def lane_height(x):
+    # One value per cross-section, shared by both incident strips and by
+    # the two cut shoulders. The old per-strip offset left a crack per row.
+    return PAVING + 0.002 + 0.029 * ease((x + 987) / 2.5)
+
+
+def offset(p, t):
+    x, y, n, m, _ = p
+    return x + n * t, y + m * t
+
+
 def paving(s):
     # The painted edge curls around the grass in clip 5 (5-8 s).
     # Match both the road tangent and the line of the brick path.
@@ -457,8 +473,27 @@ def paving(s):
     def planted(p):
         return hypot(min(0, p[0] - cx), min(0, p[1] - cy)) - radius
 
-    def quad(points, colour, lift=0.095, walk=False):
-        q = [(x, y, s.ground(x, y) + lift) for x, y in points]
+    def quad(points, colour, lift=0.095, walk=False, base=False):
+        q = [
+            (x, y, s.ground(x, y) + (lift[i] if isinstance(lift, tuple) else lift))
+            for i, (x, y) in enumerate(points)
+        ]
+        if hasattr(s, "junction") and walk:
+            if base and colour is not None and q[0][0] >= -978:
+                s.junction.base(q, colour)
+                return
+            if base:
+                parts = [(q, colour)]
+                if colour is None:
+                    parts = []
+                    for tri in (q[:3], [q[0], q[2], q[3]]):
+                        parts.extend(zip(split(tri, planted), (TURF, ASPHALT)))
+                for poly, tint in parts:
+                    for face in s.junction.margin(s, poly):
+                        s.mesh(face, [(0, 1, 2)], tint)
+                        s.paving.append(face)
+                return
+            s.junction.lane(q)
         if colour is None:
             # Split the visible surface only. The pedestrian support
             # follows the original half-metre triangles without overlap.
@@ -535,25 +570,26 @@ def paving(s):
                 if under_road or (-990 < x < -987 and -HALF < n < -HALF + 0.35)
                 else PAVING,
                 True,
+                base=True,
             )
 
     crest(s)
 
-    def offset(p, t):
-        x, y, n, m, _ = p
-        return x + n * t, y + m * t
-
+    # Save the last intact cross-section of the bend. The final 3 m
+    # turn into the surveyed main-road edge, not the back of its kerb.
     for a, b in pairwise(AXIS):
-        if a[4] > START + LENGTH - 1.96:
+        if a[4] >= START + LENGTH - 5.18:
             break
         for k in range(16):
             u, v = HALF * (k / 8 - 1), HALF * ((k + 1) / 8 - 1)
-            # Only a 2 mm draw offset across the concrete shoulder. Both
-            # materials encode the same centimetre-high walk surface.
+            # The reassembled road uses shared edge vertices. Keep the
+            # survey's legacy strip height for the isolated artist preview.
             quad(
                 [offset(a, u), offset(b, u), offset(b, v), offset(a, v)],
                 ASPHALT,
-                PAVING + 0.002 + 0.029 * ease((a[0] + 987) / 2.5),
+                tuple(lane_height(p[0]) for p in (a, b, b, a))
+                if hasattr(s, "junction")
+                else lane_height(a[0]),
                 True,
             )
         for sign in (-1, 1):
@@ -576,6 +612,10 @@ def paving(s):
                 LINE,
                 0.139,
             )
+    s.parcel_edge = [
+        (x, y, s.ground(x, y) + PAVING + 0.031)
+        for x, y in (offset(a, HALF * (j / 8 - 1)) for j in range(17))
+    ]
     # Radial joints share both ends. A flush brick channel takes over at
     # the straight edge of the walk, with no raised kerb across the stair.
     prev = None
@@ -605,6 +645,81 @@ def paving(s):
     speed_strip(s)
     verge(s)
     upper_landing(s)
+
+
+# Distance along the edge of the first MAIN segment. Keep a wide,
+# flared entrance between the dropped pavement and the returning path.
+MOUTH = (13.34, 21.54)
+# 17 cm kerb + 3 paving courses + 76 cm of sloping verge.
+VERGE = 1.88 + 0.76
+
+
+def tie_in(s, edge):
+    """Continue the bank up to 17 shared vertices of the through road."""
+    inner = s.parcel_edge
+    prev = inner
+    borders = [[inner[0]], [inner[-1]]]
+    for j in range(1, 11):
+        t = j / 10
+        row = []
+        for i, (a, b) in enumerate(zip(inner, edge, strict=True)):
+            # Round out the visible corners, but keep the original tangent
+            # through the middle of the lane. End each side parallel to MAIN.
+            f = (i - 8) / 8
+            flare = f * abs(f) ** 3
+            u = t
+            along = t * (1 - t) * flare * 1.26
+            x = a[0] + (b[0] - a[0]) * u + 0.796 * along
+            y = a[1] + (b[1] - a[1]) * u - 0.606 * along
+            # Approximate the bank grade at the foot, ease to the actual
+            # road crossfall at the crest, across the full width.
+            h = a[2] + (b[2] - a[2]) * (1 - (1 - u) ** 1.78)
+            row.append((x, y, h) if j < 10 else b)
+        borders[0].append(row[0])
+        borders[1].append(row[-1])
+        if hasattr(s, "junction"):
+            s.junction.lane([prev[0], row[0], row[-1], prev[-1]])
+        # The through lane uses a less blue asphalt. Blend the two actual
+        # material ramps across the ten curved courses, at bake time.
+        ink = "".join(
+            f"{round(int(ASPHALT[k : k + 2], 16) * (1 - t) + int('515456'[k : k + 2], 16) * t):02x}"
+            for k in (0, 2, 4)
+        )
+        for k in range(16):
+            a, b, c, d = prev[k], row[k], row[k + 1], prev[k + 1]
+            s.mesh((a, b, c, d), [(0, 1, 2), (0, 2, 3)], ink)
+            s.paving.extend(((a, b, c), (a, c, d)))
+        if j <= 6:
+            for side in (-1, 1):
+
+                def stripe(r, u, side=side):
+                    q, v = (r[0], r[1]) if side < 0 else (r[-1], r[-2])
+                    w = u / hypot(v[0] - q[0], v[1] - q[1])
+                    return tuple(x + (y - x) * w for x, y in zip(q, v))
+
+                pts = [
+                    stripe(r, u)
+                    for r, u in (
+                        (prev, 0.185),
+                        (row, 0.185),
+                        (row, 0.275),
+                        (prev, 0.275),
+                    )
+                ]
+                s.mesh(
+                    [(x, y, h + 0.021) for x, y, h in pts], [(0, 1, 2), (0, 2, 3)], LINE
+                )
+        prev = row
+    return borders
+
+
+def shoulders(s, rail, far, road):
+    # Both borders are stitched before the draw is assigned to a material.
+    for tri, colour in s.junction.edges(rail, far, road):
+        s.mesh(tri, [(0, 1, 2)], colour)
+        a, b, c = [(round(p[0] * 100), round(p[1] * 100)) for p in tri]
+        if (b[0] - a[0]) * (c[1] - a[1]) > (c[0] - a[0]) * (b[1] - a[1]):
+            s.paving.append(tri)
 
 
 def speed_strip(s):
@@ -659,7 +774,7 @@ def brick_walk(s):
     def flag(x0, x1, y0, y1, tint, lift=None):
         if lift is None:
             # Match the asphalt draw bias on the level apron.
-            lift = 0.002 + 0.008 * ease((-996 - x0) / 2)
+            lift = 0.010
         # Bend the long pavers at half-metre terrain seams. A straight
         # chord can otherwise disappear under the raised brick shoulder.
         seam = x0 // 0.5 * 0.5 + 0.5

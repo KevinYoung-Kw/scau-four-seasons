@@ -215,7 +215,8 @@ test('space / one XZ carries several authored floors and both levels of a bridge
     assert(floors.some(q=>Math.abs(q.y-8.57)<.02)&&floors.some(q=>Math.abs(q.y-24.29)<.02))
     assert(upper.support&&Math.abs(upper.support.y-24.29)<.02&&upper.support.evidence==='static')
     const bridge=s.describe([417,9.26,480]).surface!
-    assert(bridge.levels.some(q=>q.id.startsWith('surface.deck.')&&Math.abs(q.y-9.26)<.015))
+    assert(bridge.levels.some(q=>q.id.startsWith('surface.zijing-deck.')&&Math.abs(q.y-9.26)<.015))
+    assert(!bridge.levels.some(q=>q.id.startsWith('surface.deck.')))
     assert(bridge.levels.some(q=>q.id.startsWith('surface.ground.')&&Math.abs(q.y-.9)<.015))
     assert.deepEqual(stream.stats,before)
   }finally{w.dispose()}

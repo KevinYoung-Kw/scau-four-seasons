@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "campus.tsexpress",
+  "map": "campus",
+  "title": "泰山 · 校园通快递服务中心",
+  "requires": ["campus.world", "campus.taishan"],
+  "models": {"tsexpress": "models/tsexpress.glb.gz"},
+  "entities": [
+    {
+      "id": "district.tsexpress.station",
+      "name": "泰山快递服务中心 · 主厅与蓝棚",
+      "p": [1102, 0, 645],
+      "view": {"kind": "model", "asset": "tsexpress"}
+    },
+    {
+      "id": "district.tsexpress.hall",
+      "name": "泰山快递服务中心 · 泰山一路",
+      "p": [1129.3, -2.89, 639.92],
+      "anchor": {"travel": true, "target": [1126, -1.08, 644.8], "aliases": ["泰山快递站", "泰山区创客空间快递站", "校园通", "校圆通", "泰山一路"]},
+      "tags": ["district.taishan"]
+    },
+    {
+      "id": "district.tsexpress.aisle",
+      "name": "泰山快递站 · 自提长廊",
+      "p": [1132.2, -2.65, 647.81],
+      "anchor": {"travel": true, "target": [1121.1, -1.31, 647.78], "aliases": ["取件柜", "快件箱"]},
+      "tags": ["district.taishan"]
+    },
+    {
+      "id": "district.tsexpress.counter",
+      "name": "泰山快递站 · 大件服务台",
+      "p": [1111.5, -3.71, 639.88],
+      "anchor": {"travel": true, "target": [1111.26, -1.53, 644.1]},
+      "tags": ["district.taishan"]
+    },
+    {
+      "id": "district.tsexpress.canopy",
+      "name": "泰山快递站 · 蓝棚寄件区",
+      "p": [1080.45, -5.76, 639.92],
+      "anchor": {"travel": true, "target": [1079.7, -3.45, 644.1], "aliases": ["顺丰", "京东快递", "泰山寄件"]},
+      "tags": ["district.taishan"]
+    }
+  ],
+  "paths": [
+    {
+      "id": "walk.district.tsexpress.aisle",
+      "destination": "district.tsexpress.aisle",
+      "walkOnly": true,
+      "site": "tsexpress",
+      "points": [
+        [1132.2, -2.828, 640],
+        [1132.2, -2.84, 640.55],
+        [1132.2, -2.65, 642.55],
+        [1132.2, -2.65, 647.81]
+      ]
+    }
+  ]
+}

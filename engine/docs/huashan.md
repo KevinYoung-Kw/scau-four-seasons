@@ -1,5 +1,41 @@
 # 华山路网与校舍
 
+## 华山下院与快递站
+
+**当前游戏装配**请接着看[快递站道路与可用车位](huashan-depot.md)。复建原投稿后，需要保留新增的道路共边、车位、材质和实体步骤。下方 #48 流程仅复原当时的输入。
+
+游戏内可搜索「华山 9 栋」「自助取件区」「华山 12 栋」或定位 `huashan.parcel`、`huashan.shelves`、`huashan.shedtop`。快递站从走廊进玻璃门，下院沿东侧 49 级楼梯通往车棚。[到 9 栋开轻卡](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#huashan.driver) · [进自助取件区](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#huashan.shelves) · [走下院步道](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#huashan.shedwalk)
+
+装卸区的 `huashan.driver` 是车门旁的固定落点。`fleet.parcel42` 是会开走的蓝色厢式轻卡，保留独立车况和停放位置。默认从车道靠近驾驶侧，按 **E** 上车，出车位往右打方向绕开挡墙。导航沿 `huashan.bay` 接到踏板旁，11 栋转角仅供引路。车棚内的跟车镜头根据驾驶室、货厢和顶棚净空选择机位。
+
+### 与投稿底本的差异
+
+- 轻卡复用投稿的 19 个部件、46,008 个三角面。前后轮距和门位按模型校准，货台高度按车厢底板估算为 0.99 米。车位跟随本次合装的院坪。旧存档若落入新墙、车辆或已替换的路面，会按原位置和原驾驶关系校验落脚点。
+- 西园湖侧广场的旧出发方向穿过本次接入的花池护栏。保留护栏、树位与路面，把 `campus.xy.fan` 的落点向西平移 1.05 米，X 从 −1120.6039 调至 −1121.6539，Z 和朝向不变。
+
+[投稿 #48](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/48) 采用 [349aa44](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/349aa44bca3724ecc5faab02b5aea9ed04a2c77b) 的几何和道路。将前后两次计算的差量按来源合到 `e2149aa5`，保留 #40 星湖桥、步道、#17 宿舍楼板与车位。12 栋以实装地下层外墙两角重定车棚、树池和墙面。坡脚按现有路床和院坪重采样，行人另外走台阶、坡道和连廊接触面。快递站保留草和灌木，两个树位回用树库 542、604。原型的高度和干径决定树冠尺寸与碰撞，地面决定根高，不再叠加原型盒和有色树冠。
+
+### 从合入基线复建 #48
+
+在含历史提交与依赖的 `engine/` 下操作。Python 需安装 NumPy。两个阶段从固定提交读取并检验作者模块摘要。复核本批次时在同一提交上执行，后续修改过共享层时用 `--stage "$WORK/candidate"` 单独出件，保留新的层和源指纹。
+
+```sh
+WORK="$PWD/local/hs48-build"
+python3 -I -B scripts/inspection/hs48/prepare.py "$WORK"
+python3 -I -B scripts/inspection/hs48/install.py "$WORK"
+python3 -I -B scripts/inspection/parcel42.py
+node --import tsx scripts/inspection/sitefit/survey.ts "$WORK/fixed.json"
+node --import tsx scripts/inspection/sitefit/capture.ts "$WORK/scene" -1600 -1152 1600 832 2 --authoring
+python3 -B scripts/inspection/sitefit/path_roots.py "$WORK" --out "$WORK/pathRoots.json"
+cmp "$WORK/pathRoots.json" src/view/botany/pathRoots.json
+node --import tsx scripts/inspection/hs48/traverse.ts "$WORK/tracks.json"
+node --import tsx scripts/inspection/huashan/walk.ts
+```
+
+工作目录与轨迹文件需使用新路径。安装脚本默认比较 42 个文件，`--install` 仅接受基线原件或本次已生成的结果。轻卡脚本默认比对车辆模型和实体包，主动重建时另加 `--install`。随后按上面的步骤单独重算路径植被。通行验证从每条路线的两端分别起步，检查实际着地、涉水、强制位移和终点偏移。树位、楼梯和墙体反例见 `tests/map-huashan.test.ts`。合并多个地块后统一重算航拍索引和存档兼容指纹。
+
+## 华山既有地标
+
 在游戏中搜索「农林化学馆」「农学馆」「西湖步桥」「竹铭书屋」「华山宿舍内院」「华山田径场」或「华山泳场」。对应的旅行点依次为 `huashan.chem`、`huashan.agro`、`huashan.bridge`、`huashan.porch`、`huashan.yard`、`huashan.track`、`huashan.pool`。二号楼正梯分两段，三号楼有三列踏步。二者可走到门廊，室内没有开放。搜索「星湖石拱桥」和「星湖桥」也能定位到同一个北口。桥面和两岸接坡已更新，原有旅行点 ID 保留。
 
 [Qiongkura 的投稿 #28](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/28) 固定于 [ec95852](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/ec95852990e756f26d5b4e0ae22c8ebac97be58c)。沿用原作的道路、宿舍、教学楼、工程楼、田径场、泳场和院落。详见[逐栋记录](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/ec95852990e756f26d5b4e0ae22c8ebac97be58c/game/roads/huashan-audit.md)和[二、三号楼参考图纸与推定范围](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/ec95852990e756f26d5b4e0ae22c8ebac97be58c/game/roads/huashan-colleges.md)。背立面、门位、台阶尺寸、树位和灯位包含游戏推定。旧有华山 12、13 栋与西园的作者和实体保持原样。

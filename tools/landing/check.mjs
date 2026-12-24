@@ -56,7 +56,7 @@ try{
     await press('#explore')
     await page.waitForURL(/explore\.html\?quality=clear/)
     await page.waitForFunction(()=>document.querySelector('#photo')?.naturalWidth>0)
-    assert((await page.locator('#places button').count())>=35)
+    assert((await page.locator('#places button').count())>=39)
     assert(await page.evaluate(()=>{
       const tabs=document.querySelector('#tabs')
       return tabs.scrollWidth<=tabs.clientWidth+1&&[...tabs.children].every((t,i,all)=>
@@ -90,6 +90,12 @@ try{
       ['华山十二栋','华山 12 栋',['district.hs17.open'],''],
       ['华山13栋','华山 13 栋',['district.hs17.mixed'],'room'],
       ['西湖步桥','星湖石拱桥',['huashan.bridge'],'bridge'],
+      ['紫荆桥','紫荆桥',['campus.zijing','campus.east-bank'],'east'],
+      ['紫金桥','紫荆桥',['campus.zijing'],'zijing'],
+      ['清运','西北广场清运点',['clean.start','hn001.start'],'clean'],
+      ['华山下院','华山下院',['huashan.shedwalk','huashan.shedtop'],'lower'],
+      ['蓝色厢式轻卡','华山快递站',['huashan.shelves','huashan.driver'],'van'],
+      ['华山9栋快递站','华山快递站',['huashan.shelves'],''],
       ['华山9栋','华山 8、9 栋',['campus.hs.d08-09.lobby'],''],
       ['华山十一栋','华山 10、11 栋',['campus.hs.d10-11.lobby'],''],
       ['华山15栋','华山 15 栋',['campus.hs.d15.court'],'yard'],
@@ -110,6 +116,30 @@ try{
       }
       if(shot)await frame(shot)
     }
+    // Choosing the right building alone is insufficient: check the actual
+    // play target before any manual click on a door, vehicle or bridge bank.
+    for(const [query,id] of [
+      ['东门','district.huijinggate.entry'],['东门停车场','district.huijinggate.parking'],
+      ['东校门停车场','district.huijinggate.parking'],['汇景北门','district.huijinggate.entry'],
+      ['林下停车场','district.huijinggate.parking'],['东广场','district.huijinggate.square'],
+      ['蓝色厢式轻卡','huashan.driver'],['华山9栋快递站','huashan.shelves'],
+      ['清运车','clean.start'],['HN-001','hn001.start'],['无人车','hn001.start'],
+      ['泰山快递站','district.tsexpress.hall'],['取件柜','district.tsexpress.aisle'],
+      ['顺丰','district.tsexpress.canopy'],['紫金桥','campus.zijing'],
+      ['紫金桥东','campus.east-bank'],['紫荆桥西','campus.zijing'],['紫荆桥东','campus.east-bank']
+    ]){
+      await page.fill('#find',query)
+      assert.equal(new URL(await page.locator('#play').getAttribute('href'),home).hash,'#'+id,query)
+      assert.equal(await page.locator('#choices [aria-pressed=true]').getAttribute('data-id'),id)
+    }
+    // An explicit choice in the same search must survive history restore.
+    await press('#choices [data-id="campus.zijing"]')
+    await page.goBack()
+    await page.waitForFunction(()=>location.hash==='#campus.east-bank')
+    assert.equal(await page.locator('#choices [aria-pressed=true]').getAttribute('data-id'),'campus.east-bank')
+    await page.goForward()
+    await page.waitForFunction(()=>location.hash==='#campus.zijing')
+    assert.equal(await page.locator('#choices [aria-pressed=true]').getAttribute('data-id'),'campus.zijing')
     await page.fill('#find','游泳场')
     await page.waitForFunction(()=>document.querySelector('#title')?.textContent.includes('游泳'))
     await page.locator('#choices button').last().click()

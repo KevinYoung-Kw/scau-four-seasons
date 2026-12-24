@@ -12,6 +12,7 @@ import {look,plane} from '../../../src/kernel/math'
 import {ready} from '../../../src/kernel/physics'
 import {World} from '../../../src/kernel/world'
 import {driver} from '../../qa/path-driver'
+import {parcelWalk,walkSurface} from '../hs48/walkSurface'
 import index from '../../../content/authoring/huashan/index.json'
 
 const north:XZ=[-1228.5,-374.82],south:XZ=[-1217.6,-330.62]
@@ -106,6 +107,9 @@ function roads(w:World){
         const deck=w.physics.stream!.data.levels(...xz).find(v=>v.id.startsWith('surface.hsreal-bridge-deck.'))
         if(deck)at[1]=deck.y
       }
+      if(parcelWalk(key)||key==='hs.walk.d10-11.court'||key==='hs.link.d10-11.2'){
+        return walkSurface(w.physics.stream!.data,...xz)
+      }
       if(key==='693294867.0'){
         const steps=w.physics.stream!.data.levels(...xz).filter(v=>v.id.startsWith('surface.hsreal-east-steps.'))
         if(steps.length)at[1]=Math.max(...steps.map(v=>v.y))
@@ -124,7 +128,7 @@ function roads(w:World){
       let p=sample(a)
       for(let j=1;j<=n;j++){
         const q=sample([a[0]+dx*j/n,a[1]+dz*j/n])
-        const requireContact=live||key==='693294867.0'||key.startsWith('hs.walk.')||process.argv.includes('--live')
+        const requireContact=live||key==='hs.link.d10-11.2'||key==='693294867.0'||key.startsWith('hs.walk.')||process.argv.includes('--live')
         if(requireContact){
           const stream=w.physics.stream!
           for(const v of [p,q]){
@@ -142,7 +146,14 @@ function roads(w:World){
   for(const [index,[key,,,,line]]of ways.entries()){
     const a=line[0],end=line.at(-1)!
     const b=line.length>2&&plane(point(a),point(end))<4?line[Math.floor(line.length/2)]:end
-    route(key,a,b);route(key,b,a)
+    // The low endpoint is on 10 cm paving, not on the grid under it.
+    if(key==='hs.link.d10-11.2'||parcelWalk(key)){
+      const [p,q]=[a,b].map(v=>walkSurface(w.physics.stream!.data,...v))
+      for(const [from,to]of [[p,q],[q,p]]){
+        const plan=w.space.route({point:to},'walk',from)
+        assert(plan.reachable&&plan.points.length>=2&&plane(plan.points.at(-1)!,to)<1.25,key)
+      }
+    }else{route(key,a,b);route(key,b,a)}
     surveyed+=scan(key,line)
     if(process.argv.includes('--progress')&&index%20===0)console.log(key,surveyed)
   }
@@ -154,11 +165,10 @@ function roads(w:World){
     ...ways.filter(([key])=>/^hs\.path\.(chem-entry|agro-entry|quadrangle.*)$/.test(key)).map(r=>r[4])
   ]
   for(const [i,line]of spans.entries())live+=scan('local.'+i,line,true)
-  assert.equal(ways.length,198)
-  // The current 198 routes have 877 segments after sitefit. Sampling each
-  // segment every half metre gives 24,810 pairs, including the three lake ways.
-  assert.equal(ways.reduce((n,r)=>n+r[4].length-1,0),877)
-  assert.equal(surveyed,49620)
+  assert.equal(ways.length,200)
+  // Includes both new walks, six realignments and all three lake ways.
+  assert.equal(ways.reduce((n,r)=>n+r[4].length-1,0),932)
+  assert.equal(surveyed,50342)
   assert.equal(live,1670)
   // Also test both sides of the bridge centre line in loaded tiles.
   const lake=ways.filter(([id])=>/^61398624[123]\.0$/.test(id))
@@ -226,7 +236,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   try{
     console.log(roads(w))
     const result=entrances(w)
-    assert.deepEqual(result,{entrances:50,treads:230,adjacent:360,links:100})
+    assert.deepEqual(result,{entrances:46,treads:210,adjacent:328,links:92})
     console.log(result,walk(w,true))
   }finally{w.dispose()}
 }

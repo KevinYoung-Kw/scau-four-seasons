@@ -262,6 +262,40 @@
       "main": "district.dulei.gable"
     },
     {
+      "area": "center",
+      "name": "紫荆桥",
+      "alias": "紫金桥 紫金大桥 紫荆大桥 泰山 藤架 花槽 藤廊 紫荆桥西 紫荆桥东 减速带",
+      "description": "从西岸上桥，顺着藤廊的影子走。东岸蓝牌下，非机动车道和人行道在这里分开。",
+      "points": [
+        {
+          "id": "campus.zijing",
+          "label": "西侧藤廊"
+        },
+        {
+          "id": "campus.east-bank",
+          "label": "东侧桥头"
+        }
+      ],
+      "main": "campus.zijing"
+    },
+    {
+      "area": "center",
+      "name": "西北广场清运点",
+      "alias": "五山清运队 清运车 青柠 拖挂 垃圾桶 无人车 HN001 HN-001",
+      "description": "青柠清运车停在广场路边。骑上车，沿路接起分类桶。树下还能近看 HN-001 无人车。",
+      "points": [
+        {
+          "id": "clean.start",
+          "label": "清运车旁"
+        },
+        {
+          "id": "hn001.start",
+          "label": "无人车展位"
+        }
+      ],
+      "main": "clean.start"
+    },
+    {
       "area": "taishan",
       "name": "东区游泳场",
       "alias": "东区游泳场 TS-009 TS-010",
@@ -376,9 +410,9 @@
     },
     {
       "area": "taishan",
-      "name": "汇景北门",
-      "alias": "东南校门 · 汇景北门 TS-011",
-      "description": "从东广场近看门房和题字石碑，穿过校门接回校园道路。",
+      "name": "东门 · 汇景北门",
+      "alias": "东校门 东南校门 汇景北门 东门停车场 林下停车场 TS-011",
+      "description": "从值班室旁穿过人行闸，到东广场看石碑和取餐架。开车入校后左转，两排车位藏在林荫道旁。",
       "points": [
         {
           "id": "district.huijinggate.entry",
@@ -391,9 +425,38 @@
         {
           "id": "district.huijinggate.inside",
           "label": "校内侧"
+        },
+        {
+          "id": "district.huijinggate.parking",
+          "label": "林下停车场"
         }
       ],
       "main": "district.huijinggate.square"
+    },
+    {
+      "area": "taishan",
+      "name": "泰山快递服务中心",
+      "alias": "泰山快递站 校园通 校圆通 创客空间 泰山一路 顺丰 京东",
+      "description": "从泰山一路走上台阶，穿过蓝白柜间的长廊。沿街越过创客空间的石阶，树旁蓝棚下就是寄件区。",
+      "points": [
+        {
+          "id": "district.tsexpress.hall",
+          "label": "沿街入口"
+        },
+        {
+          "id": "district.tsexpress.aisle",
+          "label": "自提长廊"
+        },
+        {
+          "id": "district.tsexpress.counter",
+          "label": "大件服务台"
+        },
+        {
+          "id": "district.tsexpress.canopy",
+          "label": "蓝棚寄件区"
+        }
+      ],
+      "main": "district.tsexpress.hall"
     },
     {
       "area": "qilin_south",
@@ -702,6 +765,40 @@
         }
       ],
       "main": "huashan.stands"
+    },
+    {
+      "area": "huashan",
+      "name": "华山下院",
+      "alias": "华山十一栋下院 华山十二栋下院 11栋下院 12栋下院 车棚 花池 下院步道 49级台阶",
+      "description": "从上层校道走下 49 级台阶，穿过两排红砖宿舍间的树荫，就到车棚了。",
+      "points": [
+        {
+          "id": "huashan.shedwalk",
+          "label": "下院步道"
+        },
+        {
+          "id": "huashan.shedtop",
+          "label": "上层平台"
+        }
+      ],
+      "main": "huashan.shedwalk"
+    },
+    {
+      "area": "huashan",
+      "name": "华山快递站",
+      "alias": "华山9栋快递站 华山九栋快递站 快递服务站 快递柜 自助取件区 装卸区 厢式货车 蓝色厢式轻卡 京东",
+      "description": "从 9 栋玻璃门进去，顺着货架找取件区。想试试蓝色轻卡，就从门外的装卸车道出发。",
+      "points": [
+        {
+          "id": "huashan.shelves",
+          "label": "自助取件区"
+        },
+        {
+          "id": "huashan.driver",
+          "label": "轻卡驾驶位"
+        }
+      ],
+      "main": "huashan.shelves"
     }
   ],
   "photos": {
@@ -910,16 +1007,20 @@
       "./explore/2c4eb9f1634adf1ccd976fb3.webp"
     ],
     "district.huijinggate.entry": [
-      "./explore/e53abca193f6fc68e1ac1c6f.webp",
-      "./explore/c3050adcf04ee4b6cab1f0f6.webp"
+      "./explore/1602b39fd328ffea918cd3b2.webp",
+      "./explore/77186558415bb105d073762e.webp"
     ],
     "district.huijinggate.square": [
-      "./explore/94f9322655ba14ed3408d43f.webp",
-      "./explore/2d41015006e0913484ad9205.webp"
+      "./explore/5881e63c5d39976ab39de516.webp",
+      "./explore/d7f96f478ffadb9ce6c2f709.webp"
     ],
     "district.huijinggate.inside": [
-      "./explore/f5ac5a18dfbf4adb7b696ab2.webp",
-      "./explore/86d6c55c1f00fbcf10929a2f.webp"
+      "./explore/71a6ea1dd931be5fb681bc19.webp",
+      "./explore/f3d456cd0637bc005d4c8ae3.webp"
+    ],
+    "district.huijinggate.parking": [
+      "./explore/817b171ad8bbe0544bf5f467.webp",
+      "./explore/a0f0509e721c67b5bc9dd2bf.webp"
     ],
     "district.qilin31.south": [
       "./explore/26aad0a7d798725ea3d885f0.webp",
@@ -1084,6 +1185,54 @@
     "district.liuyiprops.arrival": [
       "./explore/7c4004ac7863849edd5f8e2e.webp",
       "./explore/d6475dd170967d4fa1cdcad6.webp"
+    ],
+    "campus.zijing": [
+      "./explore/d63f80416f8f82d9be04e1c1.webp",
+      "./explore/267efada8fd30ef2901f9cc9.webp"
+    ],
+    "campus.east-bank": [
+      "./explore/9e719f1aacd8e9875f3a79f6.webp",
+      "./explore/b799f00429fcf8a316fa7e86.webp"
+    ],
+    "clean.start": [
+      "./explore/f4679316c345482d57ec32fb.webp",
+      "./explore/57fea1333bcff95312243968.webp"
+    ],
+    "hn001.start": [
+      "./explore/867a085fea24660fa0bd27b9.webp",
+      "./explore/fb073cd477edbeaafd717e62.webp"
+    ],
+    "huashan.shedwalk": [
+      "./explore/e2e1c131c5b9aada86da7c02.webp",
+      "./explore/014915a3e8e201b7f16cd9d3.webp"
+    ],
+    "huashan.shedtop": [
+      "./explore/68a83e801bed093454f87456.webp",
+      "./explore/1010c6612972763023341cfc.webp"
+    ],
+    "huashan.shelves": [
+      "./explore/6b3e221427139ebf4e90e426.webp",
+      "./explore/13ec6bbe1e3b3cc2b8d1e067.webp"
+    ],
+    "huashan.driver": [
+      "./explore/c014451edf7090b14103d1fa.webp",
+      "./explore/710c2d87abe4a585717d75ac.webp"
+    ],
+    "district.tsexpress.hall": [
+      "./explore/dd8f91363c85fd06488d7333.webp",
+      "./explore/5ff3e8f752bc913cc9bdae95.webp"
+    ],
+    "district.tsexpress.aisle": [
+      "./explore/7a98a8589e300322c579b678.webp",
+      "./explore/b54397ab2ec306fc1d441737.webp"
+    ],
+    "district.tsexpress.counter": [
+      "./explore/185523519947340156925e42.webp",
+      "./explore/ee2e3cd26b19518db1687e0d.webp"
+    ],
+    "district.tsexpress.canopy": [
+      "./explore/2bdef4ea961b4b7cf58dd688.webp",
+      "./explore/2e88fe993522a8e1b6f9917d.webp"
     ]
   },
   "game": "play.html",

@@ -19,7 +19,8 @@ profiles={
     'poyang':('#ffda9e',0,.17,{
         '大台阶庭院灯 · 磨砂灯罩':('globe',1.25,5.6,None)}),
     'huijinggate':('#ffe1ab',0,.14,{
-        'HJ · 西侧门柱乳白球灯':('globe',2.1,6.4,None)})
+        'HJ · 西侧门柱乳白球灯':('globe',2.1,6.4,None),
+        '林下双排路灯 · E02.BlueLights.glow_lamp':('down',2.2,8.2,None)})
 }
 for n in [31,32,35,36,37,40]:
     profiles['qilin'+str(n)]=('#ffebc7',.035,.32,{})

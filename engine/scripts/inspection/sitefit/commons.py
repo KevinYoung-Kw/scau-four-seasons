@@ -29,7 +29,7 @@ SURFACES = {
     'hsnorth-court-mesh': (0, {MINERAL: '7f796d 797365 827c73 7f7769'}),
     'hscourts-entries-mesh': (0, {MINERAL: '958e85 928b80 8e8880'}),
     'hscourts-entries-scene': (0, {GRAIN: 'ad9f8a'}),
-    'hsyard-lake-mesh': (0, {BANK: '182508 121d08 23300c', ASPHALT: '202426',
+    'hsyard-lake-mesh': (0, {BANK: '182508 121d08 23300c',
                               MINERAL: '917f69 6a6252 93856c aca58e 8e8065'}),
     'hsyard-court-mesh': (0, {BANK: '19290b 1c2d0e 192c0c 1a2d0d 192b0b'}),
     'hsyard-west-bank': (0, {BANK: ' '.join(bytes((24+i,43+i,9+i)).hex() for i in range(-7,8)),
@@ -40,8 +40,9 @@ SURFACES = {
 }
 for key in ('hsyard', 'hslane', 'hscourts', 'hsnorth', 'hsactivity'):
     SURFACES[key+'-road_mesh-0'] = (0, {ASPHALT: '202426'})
-for key in ('hsyard','hscourts'):
-    SURFACES[key+'-east-mesh'] = (0, {ASPHALT: '202426'})
+# The lower court's former east mesh is now textured by the #48 quay
+# material. Do not stack the procedural grain on the authored asphalt.
+SURFACES['hsyard-east-mesh'] = (0, {ASPHALT: '202426'})
 for plot in ('693383725','912254646','912254647'):
     SURFACES[f'hstrack-court{plot}-0'] = (.094, {RUBBER: '173e2e 093f52'})
 

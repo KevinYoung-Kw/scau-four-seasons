@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""East forecourt. Squares and joint counts inferred from the SCAU overview.
+"""East forecourt. The crossing bands and octagonal imprint follow the exit footage.
 
 One tile pitch includes its joint. The slab at the curb is a partial repeat.
 The atlas is generated in memory, then packed into the project and full GLB.
@@ -8,8 +8,8 @@ The atlas is generated in memory, then packed into the project and full GLB.
 from math import cos, sin
 from random import Random
 
-PITCH = 0.15
-REPEAT = 20
+PITCH = 0.2
+REPEAT = 10
 TILE = 128
 GRID = 16
 SIDE = TILE * GRID
@@ -19,24 +19,20 @@ NAMES = ("ash", "red", "ochre")
 
 
 def tile_family(i, j):
-    # Four red courses, sixteen infill courses. The small yellow squares
-    # are centred in the fields. Gold bars flank each red intersection.
-    a = abs(i % REPEAT + 0.5 - 10)
-    b = abs(j % REPEAT + 0.5 - 10)
-    if a < 2 and b < 2:
+    # The square at the centre and the red border are each two tiles wide.
+    a, b = (abs(k % REPEAT + .5 - REPEAT / 2) for k in (i,j))
+    if max(a, b) < 1:
         return 2
-    if min(a, b) > 6:
-        return 2 if (a > 8) != (b > 8) else 1
-    if max(a, b) > 8:
-        return 1
-    return 0
+    if min(a, b) > 3:
+        return 2 if (a > 4) != (b > 4) else 1
+    return int(max(a, b) > 4)
 
 
 def plaza(g):
     x0, y0, x1, y1 = 4.59, -9.98, 36.5, 24.0
     # Band centre along the kerb. The next field is aligned with the
     # outer cycle lane. Preserve the pitch even at cut boundary pieces.
-    ox, oy = 4.44, -8.2
+    ox, oy = 4.59, -8.2
     rng = Random(68140)
     g.material("e_joint", "#504d48", 0.95)
     g.material(MATERIAL, "#ffffff", 0.79)
@@ -47,9 +43,9 @@ def plaza(g):
     for k in range(4):
         t = (k + 1) % 4
         faces.extend(((k, t, t + 4, k + 4), (k + 4, t + 4, t + 8, k + 8)))
-    for j in range(-12, 215):
+    for j in range(-9, 161):
         bottom, top = max(y0, oy + j * PITCH), min(y1, oy + (j + 1) * PITCH)
-        for i in range(1, 214):
+        for i in range(160):
             left, right = max(x0, ox + i * PITCH), min(x1, ox + (i + 1) * PITCH)
             if min(right - left, top - bottom) < 0.01:
                 continue
@@ -94,7 +90,7 @@ def plaza(g):
                     )
             g.mesh(PART, MATERIAL, verts, faces if near else [(0, 1, 2, 3)])
     g.plaza_stats = dict(
-        pitch_m=PITCH, repeat=REPEAT, courses=4, units=sum(count), **dict(zip(NAMES, count))
+        pitch_m=PITCH, repeat=REPEAT, courses=2, units=sum(count), **dict(zip(NAMES, count))
     )
 
 
@@ -117,7 +113,7 @@ def atlas():
     # Colour values are stored in the byte image's sRGB space.
     # Rows are sorted from cleaner to more weathered units within a family.
     colors = []
-    for base, n in [((178, 177, 175), 128), ((151, 81, 69), 80), ((174, 138, 92), 48)]:
+    for base, n in [((189, 187, 181), 128), ((145, 93, 89), 80), ((190, 158, 116), 48)]:
         for i in range(n):
             v = i / (n - 1) - 0.4
             colors.append(np.array(base, dtype=np.float32) * (1 - 0.36 * v) + rng.normal(0, 2.9, 3))
@@ -156,6 +152,16 @@ def atlas():
         - 0.14 * aggregate
         - 0.46 * worn
     )
+    # A small lozenge at the heart of every ash paver. Keep
+    # the imprinted bed continuous across the two pairs of opposing seams.
+    u = np.abs(v - (TILE - 1) * .5) / (TILE - 14)
+    a, b = u[None, :], u[:, None]
+    # The four radial chases leave the diamond at the cardinal points.
+    stamp = np.minimum(np.abs(a+b-.112), np.where(a+b > .112,np.minimum(a,b),1.0))
+    groove = np.clip(1 - stamp*60 + grit*.074, 0, 1)
+    groove[8*TILE:, :] = 0
+    patina *= 1 - .45*groove
+    h -= 1.1*groove
     gy, gx = np.gradient(h)
     nrm = np.stack((-gx, -gy, np.ones_like(h)), axis=2)
     nrm *= 0.5 / np.sqrt(np.sum(nrm * nrm, axis=2, keepdims=True))

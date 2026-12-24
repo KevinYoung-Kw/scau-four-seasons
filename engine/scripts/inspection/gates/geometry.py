@@ -85,6 +85,8 @@ class Archive:
             extensionsUsed=['KHR_mesh_quantization'],extensionsRequired=['KHR_mesh_quantization'],
             scene=0,scenes=[dict(nodes=[])],nodes=[],meshes=[],materials=[],accessors=[],bufferViews=[])
         self.batches = defaultdict(list)
+        self.receipts=PIN['exports']
+        self.prior={}
         self.revision='32' if asset=='huijinggate' else '27'
         if self.revision=='32':
             self.gl['asset']['copyright']=self.gl['asset']['copyright'].replace('PR 27','PR 27 + 32')
@@ -218,12 +220,15 @@ class Archive:
             elif pbr.get('roughnessFactor',1)<.48:
                 style = 'satin'
         objid = (self.site+'.p32.'+mesh if self.revision=='32' else self.site+'.p27.'+str(len(self.page['objects'])))
+        if self.revision=='57':
+            # Preserve a source ID when its Blender part survived the revision.
+            objid = self.prior.get(mesh, self.site+'.p57.'+mesh)
         palette = self.page['materials']
         if matname not in palette:
             palette.append(matname)
         lo,hi = p.min(0),p.max(0)
         origin = 'FeiYi-od / '+source
-        sha = PIN['exports'].get(source)
+        sha = self.receipts.get(source)
         if not sha:
             origin = 'scripts/inspection/gates/'+source
             sha = digest((HERE/source).read_bytes())

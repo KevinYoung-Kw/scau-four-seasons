@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "campus.zijing",
+  "map": "campus",
+  "title": "紫荆桥 · 两岸藤廊",
+  "requires": ["campus.world"],
+  "models": {
+    "zijingspan": "models/zijingspan.glb.gz"
+  },
+  "entities": [
+    {
+      "id": "district.zijing.span",
+      "name": "紫荆桥 · 藤廊、步道与西接路",
+      "p": [433, 0, 482],
+      "view": {"kind": "model", "asset": "zijingspan"}
+    }
+  ]
+}

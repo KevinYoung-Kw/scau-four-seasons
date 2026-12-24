@@ -19,11 +19,12 @@ type GLTF={extras?:{wushan?:Dict};asset:{version:string;generator?:string;copyri
   skins?:unknown[];animations?:unknown[]}
 export type Occurrence={node:string;nodeIndex:number;mesh:number;ordinal?:number;matrix:number[];extras?:Node['extras']}
 export type Signature={geometry:string;material:string;uv:string|null;triangles:number;primitives:number;accessorBytes:number;imageBytes:number}
-// Only value-only variants can be copied verbatim. An extension texture
-// would need a remapped image/texture index, never a dangling reference.
+// Only named fields below are copied. The cloth clearcoat normal has its
+// own texture slot even when it samples the same image as the base normal.
 const factors=new Map([
   ['KHR_materials_emissive_strength',['emissiveStrength']],
-  ['KHR_materials_clearcoat',['clearcoatFactor','clearcoatRoughnessFactor']]
+  ['KHR_materials_clearcoat',['clearcoatFactor','clearcoatRoughnessFactor','clearcoatNormalTexture']],
+  ['KHR_materials_sheen',['sheenColorFactor','sheenRoughnessFactor']]
 ])
 const bytes:Record<number,number>={5120:1,5121:1,5122:2,5123:2,5125:4,5126:4}
 const dimension:Record<string,number>={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}
@@ -181,7 +182,17 @@ export class Model {
           ensure(keys&&g.extensionsUsed?.includes(name)&&params&&typeof params==='object'&&!Array.isArray(params),
             'library-material-extension',{name})
           for(const [key,value] of Object.entries(params)){
-            ensure(keys.includes(key)&&typeof value==='number'&&Number.isFinite(value)&&value>=0&&
+            ensure(keys.includes(key),'library-material-factor',{name,key})
+            if(key==='clearcoatNormalTexture'){
+              const info=value as Dict
+              ensure(info&&typeof info==='object'&&Number.isSafeInteger(info.index)&&
+                Object.keys(info).every(k=>k==='index'||k==='scale'||k==='texCoord')&&
+                (info.texCoord===undefined||info.texCoord===0)&&
+                (info.scale===undefined||Number.isFinite(info.scale)),'library-material-texture',{name,key})
+            }else if(key==='sheenColorFactor'){
+              ensure(Array.isArray(value)&&value.length===3&&value.every(v=>Number.isFinite(v)&&v>=0&&v<=1),
+                'library-material-factor',{name,key})
+            }else ensure(typeof value==='number'&&Number.isFinite(value)&&value>=0&&
               (key==='emissiveStrength'||value<=1),'library-material-factor',{name,key})
           }
           extensions.add(name)
@@ -189,9 +200,13 @@ export class Model {
       }
       const copy=structuredClone(source),signature=structuredClone(source)
       delete signature.name
-      for(const key of ['baseColorTexture','metallicRoughnessTexture','normalTexture','occlusionTexture','emissiveTexture']){
+      for(const key of ['baseColorTexture','metallicRoughnessTexture','normalTexture','occlusionTexture','emissiveTexture','clearcoatNormalTexture']){
         const pbr=key==='baseColorTexture'||key==='metallicRoughnessTexture'
-        const slot=(v:Dict)=>(pbr?v.pbrMetallicRoughness as Dict:v)?.[key] as Dict|undefined
+        const slot=(v:Dict)=>{
+          const owner=key==='clearcoatNormalTexture'?(v.extensions as Dict)?.KHR_materials_clearcoat:
+            pbr?v.pbrMetallicRoughness:v
+          return (owner as Dict)?.[key] as Dict|undefined
+        }
         const field=slot(copy)
         if(!field)continue
         const entry=texture(field.index as number)

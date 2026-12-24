@@ -69,16 +69,17 @@ export function matchesPlace(def:WorldDef,e:Entity,match:Match){
     if(badge&&(match(badge.name)||match(badge.category)))return true
     if(e.ride.cart)return ['手推车','购物车','推车','手推购物车','cart','trolley'].some(match)
     const number=e.name.split(' · ')[1]??''
+    if(number&&[number+'号车','车牌'+number,'#'+number].some(match))return true
     if(e.ride.cabin){
-      const aliases=e.tags?.includes('coach')?'校巴 校车 校园巴士 大巴 班车 公交 客车 coach bus':'汽车 轿车 四轮 car'
+      const aliases=e.tags?.includes('coach')?'校巴 校车 校园巴士 大巴 班车 公交 客车 coach bus':
+        e.ride.cabin.trike?'三轮车 电三轮 电动三轮车 三轮货车 trike':'汽车 轿车 四轮 car'
       const asset=e.view?.asset??''
       const kind:Record<string,string>={wagon:'SUV 高顶车 旅行车',fastback:'溜背 轿跑 轿车',sedan:'三厢 轿车',hatch:'两厢 掀背'}
       return [asset,...aliases.split(' '),...(kind[asset]?.split(' ')??[])].some(match)||match(e.name.replace(' · ',''))
     }
     if(e.tags?.includes('street')&&match(e.name.split(' · ').at(-1)?.replace(/\s/g,'')))return true
-    const type=e.ride.pedals?'单车 自行车 cycle':'电车 电动自行车 电动车 moped'
-    if(type.split(' ').some(t=>match(t+number))||match(e.name.replace(' · ','')+'号车')||
-      number&&[number+'号车','车牌'+number,'#'+number].some(match))return true
+    const type=e.ride.pedals?'单车 自行车 cycle':'电车 电动自行车 电动车 电瓶车 moped'
+    if(type.split(' ').some(t=>match(t+number))||match(e.name.replace(' · ','')+'号车'))return true
   }
   const check=(a:PlaceAlias)=>match(a.name)||match(a.code)
   if(e.plot?.aliases?.some(check))return true

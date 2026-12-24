@@ -87,11 +87,16 @@ export function speedHumpsFor(def:WorldDef):readonly SpeedHump[]{
   if(def.id!=='campus'||!def.atlas)return []
   const surface=surfaceFor(def)
   if(!surface)return []
-  const grade=(x:number,z:number)=>surface.height(x,z)
+  const integrated=!!surface.layers?.viaduct&&!!def.models.zijingspan
+  // The GLB already contains the paint and the crown. Sample its local
+  // approach sheet, excluding the old ground below and the crown itself.
+  const grade=(x:number,z:number)=>integrated?
+    surface.levels(x,z).find(hit=>hit.id.startsWith('surface.zijing-approach.'))?.y??surface.height(x,z):
+    surface.height(x,z)
   const x=282,z=483.663,angle=Math.atan(.008733)
   const bridge:SpeedHump={id:'surface.hump.zijing-west',kind:'large',
     center:[x,grade(x,z),z],along:[Math.cos(angle),Math.sin(angle)],
-    halfLength:.88,height:.060,halfWidth:6.05,taper:1.1,ground:grade}
+    halfLength:.88,height:.060,halfWidth:6.05,taper:1.1,ground:grade,existingArt:integrated}
   // Gate local X, Y and rotation are those of scripts/inspection/gates/fit.py.
   // Keep the two existing visual strips, conform each collision skin to the
   // walkable plaza rather than the lower terrain grid under the gate.
@@ -99,7 +104,7 @@ export function speedHumpsFor(def:WorldDef):readonly SpeedHump[]{
     const theta=1.32740562190306*Math.PI/180,c=Math.cos(theta),s=Math.sin(theta)
     const gx=955.423+c*localX-s*6.70,gz=699.962+s*localX+c*6.70
     const ground=(x:number,z:number)=>surface!.levels(x,z).reduce((y,f)=>
-      f.id.startsWith('surface.taishan-huijinggate-floor.')?Math.max(y,f.y):y,grade(x,z))
+      f.id.startsWith('surface.taishan-huijinggate-floor.')?Math.max(y,f.y):y,surface!.height(x,z))
     return {id:'surface.hump.east-gate.'+localX,kind:'small',existingArt:true,
       center:[gx,ground(gx,gz),gz],along:[c,s],halfLength:width/2,halfWidth:.79,
       height,taper:.134,ground}

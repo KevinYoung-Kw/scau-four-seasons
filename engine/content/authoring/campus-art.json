@@ -180,10 +180,10 @@
     "bytes": 3575
   },
   "huijinggate": {
-    "model": "6f8bf756d460ff1bf46b4055d499d8bcb2c97138b86983cf8e8346172dd2f9e0",
+    "model": "c99a335ac3f283a8db1d889b48a03b9c2a1ad21584fa55365cf7e5b94cf4c628",
     "path": "campus/art/huijinggate.json.gz",
-    "sha256": "a9f6db519ad6467515932015b32cd7094b210399b14140891990055c92616089",
-    "bytes": 5182
+    "sha256": "d5fd06aa4be9ab14b243375b695f1924d85fa9a595be1bd1399c721c47780117",
+    "bytes": 6074
   },
   "eastlab": {
     "model": "691166d2421f93355c056e1486cab03186346dfc99afbb7b786cef9e89399196",

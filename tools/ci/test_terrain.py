@@ -25,6 +25,9 @@ class Terrain(unittest.TestCase):
                         "engine/content/authoring/huashan/index.json", "engine/content/venues/grounds.json",
                         "engine/src/view/grounds/verge.ts", "engine/src/view/roadOverlay.ts",
                         "engine/tests/map-roadbed.test.ts", "engine/scripts/qa/terrain.ts",
+                        "engine/scripts/qa/routes.ts", "engine/src/systems/route.ts", "engine/src/systems/roadPlanner.ts",
+                        "engine/tests/pathing.test.ts", "engine/tests/fleet.test.ts",
+                        "engine/tests/zijing.test.ts", "engine/tests/taishan-express.test.ts",
                         "engine/scripts/inspection/districts/walk.ts", "engine/scripts/inspection/sitefit/gallery.py",
                         "engine/src/content/landscape-kit.json", "engine/src/adapters/artSources.ts",
                         "engine/scripts/art/inventory.mjs", "engine/src/view/botany/understory.ts",
@@ -78,6 +81,21 @@ class Terrain(unittest.TestCase):
             data = scope([("M", path)])
             self.assertTrue(data["rules"])
             self.assertFalse(data["terrain"] or data["web"])
+
+    def test_arrival_requires_the_correct_build_and_completed_transfer(self):
+        check = qa["arrivals"]
+        landings = [dict(id="hall", version="a"), dict(id="court", version="a")]
+        hall = dict(landings[0], ok=True, gap=0, route=dict(reachable=True))
+        court = dict(landings[1], ok=True, gap=0, route=dict(reachable=True, transfer=dict(destination="court")),
+                     transfer=dict(ok=True, arrived=True, gap=.01, landing=.01))
+        self.assertEqual(check([court, hall], landings), 2)
+        for case in ([hall], [hall, hall], [court, dict(hall, version="b")],
+                     [court, dict(hall, route=dict(reachable=True, approach=True))],
+                     [hall, dict(court, transfer=None)],
+                     [hall, dict(court, transfer=dict(court["transfer"], landing=70))],
+                     [hall, dict(court, transfer=dict(court["transfer"], arrived=False))]):
+            with self.assertRaises(ValueError):
+                check(case, landings)
 
     def test_valid_archive_and_bad_transforms(self):
         road = dict(id=815, part=0, width_m=4, bbox=[0, 0, 3, 4], xy=[[0, 0], [3, 4]], length_m=5)

@@ -20,7 +20,7 @@ def smooth(v):
     return t*t*(3.-2.*t)
 
 class Grade:
-    def __init__(self,surface,road,fit):
+    def __init__(self,surface,road,fit,placements=()):
         h,data=unpack(surface)
         self.x,self.z,self.cell=h['x'],h['z'],h['step']
         self.cols=h['width']//self.cell+1
@@ -28,6 +28,11 @@ class Grade:
         n=self.cols*rows
         a=np.frombuffer(data,'u1',count=n*2).reshape(2,n).astype('i2')
         before=np.cumsum((a[0]+a[1]*256).reshape(rows,-1),axis=1,dtype='i2').ravel()
+        # Match SurfaceData. Placed foundations precede the roadbed and
+        # can themselves be the input to a later exterior regrade.
+        for i,old,new in placements:
+            check(before[i]==old,('Re-survey placed ground',i,old,int(before[i])))
+            before[i]=new
         bed=unpack(road)[0]['roadbed']
         for i,_,to in bed['grid']:before[i]=to
         self.base=before

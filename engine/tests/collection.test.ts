@@ -10,14 +10,17 @@ import {compile} from '../src/content/compiler'
 import {loadSources} from '../src/content/load'
 import {ready} from '../src/kernel/physics'
 import {World} from '../src/kernel/world'
+import {preParcel} from './fixtures/preGarage'
 import {plane} from '../src/kernel/math'
 import {bike,patrol,startCollection,fallenInReach} from '../src/systems/collection'
 import {driveLane,driver} from '../scripts/qa/cabin-lane'
 
 await ready()
 const campus=compile(loadSources('campus'),'campus')
-function mount(enabled=true){
-  const w=new World(campus,true)
+const demoPath='content/examples/collection-patrol.json'
+const demo=compile([...loadSources('campus'),{file:demoPath,data:JSON.parse(readFileSync(demoPath,'utf8'))}],'campus')
+function mount(enabled=true,world=campus){
+  const w=new World(world,true)
   const entry=w.defs.get('clean.start')!
   w.run({type:'debug.pose',p:entry.p,yaw:Math.PI},'debug')
   w.run({type:'use'})
@@ -29,7 +32,8 @@ function mount(enabled=true){
 }
 function clear(w:World){
   const p=w.physics,c=w.state.collection!
-  const ids=[...Object.keys(c.bins),bike,patrol]
+  const ids=[...Object.keys(c.bins),bike]
+  if(w.defs.has(patrol))ids.push(patrol)
   for(const [i,id] of ids.entries()){
     const a=p.object(id)
     for(const other of ids.slice(i+1)){
@@ -78,8 +82,8 @@ test('plaza: compact, collision-free train, saved links, one moving release and 
     const fallen=w.save()
     w.load(fallen)
     assert.deepEqual(w.state.collection!.spill,c.spill)
-    assert.equal(c.duty.length,4)
-    assert(c.distance>14)
+    assert.deepEqual(c.duty,[])
+    assert.equal(c.distance,0)
     w.run({type:'move',forward:0,right:0,brake:true})
     for(let i=0;i<155;i++){w.step();clear(w)}
     assert.equal(w.state.collection!.train.length,4)
@@ -198,6 +202,7 @@ test('a preview convoy already on the move survives the plaza layout update',()=
     const saved=w.save(),chain=w.state.collection!.train.slice()
     assert.equal(chain.length,5)
     const points=chain.map(id=>w.position(id))
+    preParcel(saved)
     saved.compatibility=saved.version='616fba33a49f904f8148b19b8fdb616d869738daad3bf391e7ea490087a36433'
     w.advance(24)
     assert.equal(w.resume(saved),'upgrade')
@@ -266,8 +271,28 @@ test('backing up moves the whole train and preserves the hitch gap',()=>{
   }finally{w.dispose()}
 })
 
-test('the four-bin patrol completes a circuit without overlapping',()=>{
+test('the default plaza has one usable bike, eight loose bins and no patrol collision',t=>{
   const w=new World(campus,true)
+  t.after(()=>w.dispose())
+  w.run({type:'debug.pose',p:w.defs.get('clean.start')!.p,yaw:Math.PI},'debug')
+  w.advance(32)
+  const c=w.state.collection!
+  assert(w.defs.get(bike)?.ride)
+  assert.deepEqual(Object.keys(c.bins),Array.from({length:8},(_,i)=>'clean.bin'+i))
+  for(const id of [patrol,...Array.from({length:4},(_,i)=>'clean.duty'+i)]){
+    assert(!w.defs.has(id))
+    assert(!w.physics.mutable.includes(id))
+    const [x,,z]=demo.entities.find(e=>e.id===id)!.p
+    assert(w.physics.canStand([x,.114,z]),id)
+  }
+  w.advance(2350)
+  assert.equal(c.phase,0)
+  assert.equal(c.distance,0)
+  assert.deepEqual(c.duty,[])
+})
+
+test('the optional four-bin patrol completes a circuit without overlapping',()=>{
+  const w=new World(demo,true)
   try{
     w.run({type:'debug.pose',p:w.defs.get('clean.start')!.p,yaw:Math.PI},'debug')
     for(let i=0;i<2350;i++){w.step();clear(w)}
@@ -279,23 +304,68 @@ test('the four-bin patrol completes a circuit without overlapping',()=>{
   }finally{w.dispose()}
 })
 
-test('plaza upgrade keeps the patrol together and clears the old moped exit',()=>{
-  const w=new World(campus)
+test('removing the patrol retains a moving five-bin train and its queued pickups',t=>{
+  const previous=mount(true,demo),w=new World(campus)
+  t.after(()=>{previous.dispose();w.dispose()})
+  previous.advance(332)
+  const save=previous.save(),tow=save.state.collection!
+  preParcel(save)
+  save.compatibility=save.version='c6271c9576ffa47d13e26dc2e04ed42cb57bc37c72639f9c52356042c939dad0'
+  assert.equal(tow.train.length,5)
+  assert(tow.pending.length>0&&tow.distance>14)
+  const retired=[patrol,...tow.duty]
+  const contact=tow.duty[0],key=contact+'/'+w.zones[0].id
+  save.transient!.blocked=contact
+  save.transient!.impacts[patrol]=save.state.tick
+  save.state.inside.push(key)
+  save.state.settled.push(key)
+  const corrupt=structuredClone(save)
+  corrupt.state.collection!.duty[0]=tow.train[0]
+  assert.throws(()=>w.resume(corrupt),/invalid-mapping/)
+  assert.equal(w.resume(save),'upgrade')
+  const clean=w.save(),c=clean.state.collection!
+  assert.equal(clean.state.actor.riding,bike)
+  assert.equal(clean.state.vehicles[bike].speed,save.state.vehicles[bike].speed)
+  assert.deepEqual(c.train,tow.train)
+  assert.deepEqual(c.pending,tow.pending)
+  assert.deepEqual(c.duty,[])
+  assert.equal(c.distance,0)
+  assert.equal(c.phase,0)
+  for(const id of retired){
+    assert(save.objects[id]&&!clean.objects[id]&&!c.bins[id])
+    assert(!Object.hasOwn(clean.transient!.impacts,id))
+  }
+  assert.equal(clean.transient!.blocked,null)
+  assert(!clean.state.inside.includes(key)&&!clean.state.settled.includes(key))
+  for(const id of Object.keys(c.bins)){
+    assert.deepEqual(c.bins[id],tow.bins[id])
+    assert.deepEqual(clean.objects[id].p,save.objects[id].p)
+  }
+  w.load(clean)
+  w.run({type:'unhook'})
+  assert.deepEqual(w.state.collection!.train,tow.train.slice(0,-1))
+})
+
+test('earlier plaza upgrade removes the whole demo and clears the old moped exit',()=>{
+  const w=new World(campus),previous=new World(demo)
   try{
-    const save=w.save(),c=save.state.collection!
+    const save=previous.save(),c=save.state.collection!
+    preParcel(save)
     save.compatibility=save.version='6a1c2ecbc485b56d01b3ce24a048957d252ed3f092166500bd14b30d0074abb3'
     for(const id of [patrol,...c.duty])save.objects[id].p[0]-=8
     save.objects['clean.bin2'].p=[107.7,.635,473.3]
     assert.equal(w.resume(save),'upgrade')
-    for(const id of [patrol,...c.duty,'clean.bin2'])
-      assert(plane(w.position(id),w.defs.get(id)!.p)<.001,id)
-  }finally{w.dispose()}
+    const restored=w.save()
+    for(const id of [patrol,...c.duty])assert(!restored.objects[id],id)
+    assert(plane(w.position('clean.bin2'),w.defs.get('clean.bin2')!.p)<.001)
+  }finally{w.dispose();previous.dispose()}
 })
 
 test('pre-collection checkpoints gain an empty train and all plaza bodies',()=>{
   const w=new World(campus)
   try{
     const preview=w.save()
+    preParcel(preview)
     preview.version=preview.compatibility='2239a6310f1f8aad3117022bfe20e68333e8c33da1675b4c9c3a5a39ae56c16c'
     // The original sanitation preview predates the underground car park.
     for(const e of campus.entities.filter(e=>e.tags?.includes('garage.parked'))){
@@ -305,13 +375,16 @@ test('pre-collection checkpoints gain an empty train and all plaza bodies',()=>{
     assert.equal(w.resume(preview),'upgrade')
     assert.equal(Object.keys(w.state.vehicles).length,campus.entities.filter(e=>e.ride).length)
     const data=w.save()
+    preParcel(data)
     data.version=data.compatibility='2b1828a07543e264f9eae829052bd81a4f6860280598d30843d063ac9c5713f7'
-    for(const id of [bike,patrol,...Object.keys(data.state.collection!.bins)])delete data.objects[id]
+    for(const id of [bike,...Object.keys(data.state.collection!.bins)])delete data.objects[id]
     delete data.state.collection
     delete data.state.vehicles[bike]
     assert.equal(w.resume(data),'upgrade')
     assert.equal(w.state.collection!.train.length,0)
-    assert.equal(w.state.collection!.duty.length,4)
+    assert.deepEqual(w.state.collection!.duty,[])
+    assert.equal(Object.keys(w.state.collection!.bins).length,8)
+    assert(!w.save().objects[patrol])
     assert.equal(w.state.vehicles[bike].speed,0)
   }finally{w.dispose()}
 })

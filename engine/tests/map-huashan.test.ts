@@ -14,6 +14,7 @@ import {World} from '../src/kernel/world'
 import {dist,plane} from '../src/kernel/math'
 import {driver} from '../scripts/qa/path-driver'
 import {entrances,walk} from '../scripts/inspection/huashan/walk'
+import {parcelWalk,walkSurface} from '../scripts/inspection/hs48/walkSurface'
 import index from '../content/authoring/huashan/index.json'
 import grades from '../scripts/inspection/huashan/root-grades.json'
 import * as T from 'three'
@@ -26,36 +27,50 @@ test('Huashan / source pointers, bounded regional GLBs and signed replacements',
   const s=surfaceFor(def)!,layers=s.layers!
   const assets=new Set(index.sites.map(r=>r.asset))
   const cuts=layers.cuts!.sites.filter(p=>assets.has(p.asset))
-  assert.equal(assets.size,24)
+  assert.equal(assets.size,24+11)
   assert.equal(new Set(index.sites.flatMap(s=>s.parcels)).size,29)
-  assert.equal(index.sites.reduce((n,s)=>n+s.triangles,0),1260597+146288)
-  assert.equal(cuts.flatMap(p=>p.render.flatMap(r=>r.drop)).reduce((n,r)=>n+r[1],0),262832+16+1152+196+1)
-  assert.equal(cuts.flatMap(p=>p.physical.flatMap(r=>r.drop)).reduce((n,r)=>n+r[1],0),14653+225+24)
+  // #48 now exports 29 authored parking marks instead of parked bodies.
+  // The legacy carriageway loses 1091 faces inside the replacement.
+  // The apron, labels and new junction remove a further 518 net faces.
+  // 146 mirrored kerb quads, 283+123 covered guard joints and 44
+  // three-box ceramic fascias have become single exposed surfaces.
+  const retired=42776+1091+518+146*2+(283+123)*4+44*10
+  assert.equal(index.sites.reduce((n,s)=>n+s.triangles,0),1260597+146288+496743-retired)
+  assert.equal(cuts.flatMap(p=>p.render.flatMap(r=>r.drop)).reduce((n,r)=>n+r[1],0),262832+16+1152+196+1+658)
+  assert.equal(cuts.flatMap(p=>p.physical.flatMap(r=>r.drop)).reduce((n,r)=>n+r[1],0),14653+225+24+262)
   const trees=cuts.flatMap(p=>p.trees??[])
   const moved=trees.filter(([,x,,z,a,,b])=>x!==a||z!==b)
   const settled=trees.filter(([,x,,z,a,,b])=>x===a&&z===b)
-  assert.equal(new Set(moved.map(([k])=>k)).size,326)
-  assert.equal(new Set(trees.map(([k])=>k)).size,342)
+  assert.equal(new Set(moved.map(([k])=>k)).size,336)
+  assert.equal(new Set(trees.map(([k])=>k)).size,354)
   assert.equal(grades.length,18)
   assert.deepEqual(settled.sort((a,b)=>a[0]-b[0]),grades.filter(([id])=>![146,11870].includes(id))
-    .map(([id,x,y,z,h])=>[id,x,y,z,x,id===12018?-165:h,z]))
+    .map(([id,x,y,z,h])=>[id,x,y,z,x,id===12018?-165:h,z]).concat([[12141,-104650,-50,-28400,-104650,-52,-28400],
+      [15983,-101710,529,-35850,-101710,153,-35850]]))
   for(const [id]of trees){
     const [x,y,z]=s.trees.subarray(id*6,id*6+3)
     assert(Math.abs(y-s.height(x,z))<=.0051,'root '+id)
   }
-  // Seven newly surveyed trees displaced by the activity centre, the
-  // east ramps and paths. Every other tree stays in its 10 m envelope.
+  // Pin the 14 long-distance transplants, including the fitted planter
+  // beds and two real trunks replacing the parcel verge's baked crowns.
   assert.deepEqual(trees.filter(([,x,,z,a,,b])=>Math.hypot(a-x,b-z)>1000).sort((a,b)=>a[0]-b[0]),[
     [118,-144470,-519,-31390,-143670,-664,-33220],
+    [479,-106220,17,-35290,-104615,-165,-35174],
+    [542,-99950,355,-28870,-99225,15,-29897],
+    [604,-98510,507,-30650,-98285,248,-29639],
+    [4554,-106280,296,-36180,-105024,-165,-36265],
     [4557,-107680,719,-45850,-107098,317,-44442],
     [4607,-102660,680,-43450,-103480,559,-41186],
     [4658,-96910,182,-20240,-97530,157,-18120],
+    [8582,-107320,-188,-35610,-105218,-165,-34165],
     [8584,-105600,456,-40610,-105260,433,-41862],
+    [8632,-101410,569,-34400,-102835,-165,-35832],
+    [12143,-103620,484,-34770,-103434,-165,-35853],
     [12253,-95440,199,-20290,-94380,140,-18580],
     [12254,-96490,156,-19570,-94920,129,-18020]
   ])
   assert.equal(new Set(index.ways).size,114)
-  assert.equal(s.roads!.meta.roads.filter(r=>r[0].startsWith('hs.')).length,84)
+  assert.equal(s.roads!.meta.roads.filter(r=>r[0].startsWith('hs.')).length,86)
   for(const v of index.sites){
     const {bytes,path,sha256}=def.models[v.asset]
     assert(bytes<1_350_000,v.asset)
@@ -184,8 +199,8 @@ test('Huashan / new travel points and existing dormitory and Xiyuan landings',()
   try{
     w.advance(24)
     const points=def.entities.filter(e=>e.anchor?.travel&&/^(huashan\.|campus\.(hs|xy)\.)/.test(e.id))
-    assert.equal(points.filter(e=>e.id.startsWith('huashan.')).length,9)
-    assert(points.length>=27)
+    assert.equal(points.filter(e=>e.id.startsWith('huashan.')).length,42)
+    assert(points.length>=60)
     for(const [query,id]of [['星湖石拱桥','huashan.bridge'],['星湖桥','huashan.bridge'],
       ['新学活','huashan.activity'],['华山西看台','huashan.stands']]){
       const match=placeMatcher(query)
@@ -234,16 +249,52 @@ test('Huashan / lobby mats face into both halls and their thresholds work on foo
   }finally{w.dispose()}
 })
 
+test('Huashan / parcel verge uses forest heights and a single trunk per planting',()=>{
+  const s=surfaceFor(def)!
+  const sites=s.layers!.cuts!.sites.filter(p=>p.asset==='hscourts')
+  assert.deepEqual(sites.flatMap(e=>e.treeSizes??[]).sort((a,b)=>a[0]-b[0]),
+    [[542,431,1012,282,761],[604,756,1548,427,746]])
+  for(const [id,x,y,z,width,height]of [[542,-99225,15,-29897,282,761],[604,-98285,248,-29639,427,746]]){
+    const local:number[]=[]
+    for(let i=0;i<s.trees.length;i+=6){
+      if(Math.hypot(s.trees[i]-x/100,s.trees[i+2]-z/100)<.5)local.push(i/6)
+    }
+    assert.deepEqual(local,[id])
+    assert.deepEqual(Array.from(s.trees.subarray(6*id,6*id+5),q=>Math.round(q*100)),[x,y,z,width,height])
+  }
+})
+
+test('Huashan / all four stair flights keep their rises, the two B1 wall crossings stay solid',()=>{
+  const w=new World(def,true),s=w.physics.stream!.data
+  try{
+    const levels=new Set<number>()
+    for(let i=0;i<=805;i++)for(const hit of s.levels(-1024+i*.02,-355.5)){
+      if(hit.id.startsWith('surface.hsreal-east-steps.'))levels.add(Math.round(hit.y*100))
+    }
+    assert.deepEqual([...levels],Array.from({length:49},(_,i)=>-140+15*i))
+    for(const x of [-1047.53,-1027]){
+      const a:Vec=[x,-1.54,-363.12]
+      w.physics.refresh(a)
+      const hit=w.space.trace(a,[x,-1.54,-365.1],'walk')
+      assert.equal(hit.status,'blocked')
+      assert.equal(hit.evidence,'live')
+      assert.match(hit.reason?.id??'',/^surface\.hsreal-east-rail\./)
+    }
+  }finally{w.dispose()}
+})
+
 test('Huashan / every dormitory walk clears the remote street grid and the live contacts in both directions',()=>{
   const w=new World(def,true),s=w.physics.stream!.data
   try{
     const lines=s.roads!.meta.roads.filter(([id])=>id.startsWith('hs.walk.'))
-    assert.equal(lines.length,36)
-    const point=(x:number,z:number):Vec=>[x,s.height(x,z),z]
+    assert.equal(lines.length,38)
+    assert.equal(lines.filter(([key])=>!parcelWalk(key)).length,36)
     // Complete the remote pass before bringing any dormitory tiles into
     // memory. Loaded contacts alone cannot catch a blocked street cell.
     for(const evidence of ['static','live']){
       for(const [id,,,,line]of lines){
+        const onDeck=parcelWalk(id)||evidence==='live'&&id==='hs.walk.d10-11.court'
+        const point=(x:number,z:number):Vec=>onDeck?walkSurface(s,x,z):[x,s.height(x,z),z]
         let from=point(...line[0])
         if(evidence==='live')w.physics.refresh(from)
         for(let i=1;i<line.length;i++){
@@ -253,8 +304,19 @@ test('Huashan / every dormitory walk clears the remote street grid and the live 
             const to=point(x+dx*j/n,z+dz*j/n)
             if(evidence==='live')w.physics.ensure(to)
             for(const [p,q]of [[from,to],[to,from]]){
-              const r=w.space.trace(p,q,'walk')
-              assert(r.status==='clear'&&r.evidence===evidence,JSON.stringify({id,evidence,p,q,r}))
+              // The two #48 walks enter a raised shop. A 2D street cell
+              // cannot certify its interior. Check the entire unloaded
+              // contact strip against the signed mesh, then live sweeps.
+              if(evidence==='static'&&parcelWalk(id)){
+                for(const t of [0,.25,.5,.75,1]){
+                  const x=p[0]+t*(q[0]-p[0]),z=p[2]+t*(q[2]-p[2])
+                  const y=p[1]+t*(q[1]-p[1])
+                  assert(!s.isWet(x,z)&&s.levels(x,z).some(v=>Math.abs(v.y-y)<.24),id+' lost contact at '+[x,y,z])
+                }
+              }else{
+                const r=w.space.trace(p,q,'walk')
+                assert(r.status==='clear'&&r.evidence===evidence,JSON.stringify({id,evidence,p,q,r}))
+              }
             }
             from=to
           }
@@ -267,7 +329,7 @@ test('Huashan / every dormitory walk clears the remote street grid and the live 
 test('Huashan / retained entrances, real stairs and lake crossing in both directions',()=>{
   const w=new World(def,true)
   try{
-    assert.deepEqual(entrances(w),{entrances:50,treads:230,adjacent:360,links:100})
+    assert.deepEqual(entrances(w),{entrances:46,treads:210,adjacent:328,links:92})
     const result=walk(w)
     assert.equal(result.passes,6)
   }finally{w.dispose()}

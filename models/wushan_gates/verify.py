@@ -26,13 +26,13 @@ for gate in ("East", "West"):
     assert not [
         im for im in b.data.images if im.source == "FILE" and im.filepath and not im.packed_file
     ]
-    check = 5 if gate == "East" else 7
+    check = 11 if gate == "East" else 7
     assert scene.cycles.device == "CPU" and not scene.cycles.denoising_use_gpu
     assert len(scene.timeline_markers) == check
     for i in range(1, check + 1):
         scene.frame_set(i)
         assert scene.camera.name.startswith("%02d " % i)
-        assert (b.data.lights["日光"].energy > 1.0) == (i <= 4)
+        assert (b.data.lights["日光"].energy > 1.0) == (i != 5 if gate == "East" else i <= 4)
     assert len([o for o in scene.objects if o.type == "MESH"]) == stats["mesh_objects"]
     for me in b.data.meshes:
         assert not me.validate(verbose=False), me.name
@@ -45,14 +45,12 @@ for gate in ("East", "West"):
         check_actuators(scene, stats)
         from east_paving import tile_family, SIDE
 
-        # The centre is four gold units flanked by six ash units per side.
-        stripe = [1] * 2 + [0] * 6 + [2] * 4 + [0] * 6 + [1] * 2
-        assert [tile_family(i, 10) for i in range(20)] == stripe
-        assert [tile_family(10, j) for j in range(20)] == stripe
-        pattern = ["RYYR", "YRRY", "YRRY", "RYYR"]
-        for i in range(8):
-            for j in range(8):
-                assert tile_family(i - 4, j - 4) == ".RY".index(pattern[j // 2][i // 2])
+        stripe = [1, 0, 0, 0, 2, 2, 0, 0, 0, 1]
+        assert [tile_family(i, 5) for i in range(10)] == stripe
+        assert [tile_family(5, j) for j in range(10)] == stripe
+        for i in range(4):
+            for j in range(4):
+                assert tile_family(i-2,j-2) == ".RY".index(("RYYR", "YRRY", "YRRY", "RYYR")[j][i])
         slab = stats["02"]["plaza"]
         assert slab["units"] == sum(slab[k] for k in ("ash", "red", "ochre"))
         tiles = b.data.objects["E02.PlazaTiles.e_plaza"].data
@@ -93,7 +91,7 @@ for gate in ("East", "West"):
                     assert "POSITION" in group["attributes"]
                     assert group["material"] < len(gl["materials"])
             roots = gl["scenes"][gl["scene"]]["nodes"]
-            assert len(roots) == (1 if "Core" in pr else 4)
+            assert len(roots) == (1 if "Core" in pr else 4 + int("parked" in stats))
         b.ops.wm.read_factory_settings(use_empty=True)
         assert "FINISHED" in b.ops.import_scene.gltf(filepath=str(f))
         meshobj = [o for o in b.context.scene.objects if o.type == "MESH"]

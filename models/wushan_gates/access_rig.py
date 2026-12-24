@@ -6,16 +6,19 @@ import bpy
 from access_drive import P0, P1, L, scissor_fraction
 
 LABELS = {
-    "walk1": "人行一 · 红白标识摆翼",
-    "walk2": "人行二 · 红白标识摆翼",
-    "cycle1": "非机动车一 · 靠门房",
-    "cycle2": "非机动车二 · 靠减速带",
+    "walk1": "人行一 · 出口玻璃摆翼",
+    "walk2": "人行二 · 入口玻璃摆翼",
+    "cycle1": "非机动车一 · 靠门房抬杆",
+    "cycle2": "非机动车二 · 靠减速带抬杆",
     "driveL": "机动车 · 西侧抬杆",
     "driveR": "机动车 · 东侧抬杆",
     "fold": "伸缩门 · 1 为收起",
     "boothW": "值班室 · 西门",
     "boothE": "值班室 · 东门",
 }
+
+
+ROTATION_INDEX = {"X": 0, "Y": 1, "Z": 2, "Scissor": 1, "Wheel": 1}
 
 
 def drive(obj, field, index, root, key, expression):
@@ -74,7 +77,7 @@ def bind(g, root, group, stats):
             drive(
                 obj,
                 "rotation_euler",
-                2 if axis == "Z" else 1,
+                ROTATION_INDEX[axis],
                 root,
                 control,
                 f"{radians(travel)}*{prog}",
@@ -102,5 +105,5 @@ def check(scene, stats):
             axis = p["axis"]
             if axis != "Xslide":
                 rot = radians(p["travel"]) * (scissor_fraction(t) if axis == "Scissor" else t)
-                assert isclose(p.rotation_euler[2 if axis == "Z" else 1], rot, abs_tol=0.00002), p.name
+                assert isclose(p.rotation_euler[ROTATION_INDEX[axis]], rot, abs_tol=0.00002), p.name
     print("RIG OK", len(pivots), "pivots", len(LABELS), "channels", flush=True)

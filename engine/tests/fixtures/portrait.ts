@@ -53,7 +53,10 @@ export function compileTen(sources:ReturnType<typeof loadSources>){
     }
     const parking=JSON.parse(readFileSync(join(ten,'hsParking.json'),'utf8'))
     const fleet=prior.find(s=>(s.data as Pack).id==='fleet')!.data as Pack
-    fleet.entities=fleet.entities.filter(e=>!e.id.startsWith('fleet.garage.'))
+    fleet.entities=fleet.entities.filter(e=>!e.id.startsWith('fleet.garage.')&&!e.id.startsWith('fleet.depot.'))
+    fleet.paths=fleet.paths!.filter(p=>!p.destination?.startsWith('fleet.depot.'))
+    delete fleet.models!.hsCanopyTrike
+    delete fleet.models!.hsCanopyTrikeNear
     for(const {id,p,yaw,access,path} of parking){
       const vehicle=fleet.entities.find(e=>e.id===id)
       const entry=fleet.paths!.find(e=>e.destination===id)
@@ -69,6 +72,17 @@ export function compileTen(sources:ReturnType<typeof loadSources>){
     cove.p=[183.9,.92,455.62]
     const stock=fleet.entities.find(e=>e.id==='fleet.stock.139')
     const places=prior.find(s=>s.file==='content/campus/locations.json')!.data as Pack
+    // The old west plaza predates the east planter rail at the departure.
+    const terrace=places.entities.find(e=>e.id==='campus.xy.fan')!
+    // The adapter extends corridors only when the destination lies
+    // outside the last sample. Restore the pre-rail corridor too.
+    const spur=places.paths!.find(p=>p.destination===terrace.id)!.points
+    if(spur.at(-1)![0]!==terrace.p[0])throw Error('Missing west plaza extension')
+    spur.pop()
+    terrace.p=[-1120.6039,-2.873,-412.6644]
+    const crossing=places.entities.find(e=>e.id==='campus.zijing')!
+    crossing.p=[289.5,2.7375,487.68]
+    crossing.anchor!.target=[301.4987,3.8775,487.5043]
     // The east stand landing moved one metre with the replacement pitch.
     const stand=places.entities.find(e=>e.id==='campus.liuyi')
     if(!stand)throw Error('Missing historic east stand')
@@ -96,7 +110,7 @@ export function compileTen(sources:ReturnType<typeof loadSources>){
 }
 
 export function beforeStories(){
-  const added=['story','visits','cart','northbank','shuttle76','fleet76','hsroads','gates','community','football','liuyi','liuyiprops','hs17','tianhe','shuttles','exteriors','footprints','ripple','collection','hn001'].map(k=>'content/packs/campus.'+k+'.json')
+  const added=['story','visits','cart','northbank','shuttle76','fleet76','hsroads','gates','community','football','liuyi','liuyiprops','hs17','tianhe','shuttles','exteriors','footprints','ripple','collection','hn001','parcel42','zijing','tsexpress'].map(k=>'content/packs/campus.'+k+'.json')
   const sources=loadSources('campus').filter(s=>!added.includes(s.file))
   // The pre-story vehicle package predates the walkable roof profiles.
   for(const source of sources)for(const entity of (source.data as Pack).entities??[])
@@ -109,6 +123,8 @@ export function beforeStories(){
   for(const s of sources)if(['campus.qilin.json','campus.district.paths.json'].includes(basename(s.file)))
     s.data=JSON.parse(readFileSync(join(ten,basename(s.file)),'utf8'))
   const taishan=sources.find(s=>s.file==='content/packs/campus.taishan.json')!.data as Pack
+  // The PR 57 car park was commissioned after this save format.
+  taishan.entities=taishan.entities.filter(e=>e.id!=='district.huijinggate.parking')
   const entry=taishan.entities.find(e=>e.id==='district.huijinggate.entry')!
   delete entry.anchor!.aliases
   return {sources,people}

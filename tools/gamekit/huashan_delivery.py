@@ -22,6 +22,23 @@ class Vehicle:
         self.x, self.y, self.yaw = x, y, yaw
         self.c, self.s = cos(yaw), sin(yaw)
 
+    def park(self, key, asset, paint):
+        """One ENU record replaces BOTH baked mesh and obstacle in playable exports."""
+        bays = getattr(self.scene, "ride_bays", None)
+        if bays is None:
+            return False
+        x, y, h = self.at(0, 0, 0)
+        bays.append(
+            {
+                "key": key,
+                "asset": asset,
+                "paint": paint,
+                "at": [x, y, h],
+                "yaw": self.yaw,
+            }
+        )
+        return True
+
     def at(self, u, v, h):
         return (
             self.x + self.c * u - self.s * v,
@@ -274,12 +291,13 @@ YAW = 0.0
 
 
 def build(s):
-    # Only the scooter and sack stay in the static campus tile.
+    # Always retain the sack. The scooter can use a live parking bay.
     # From the glass door the yellow moped is to the right of the
     # tailgate. Its front wheel points toward the loading edge.
     bike = Vehicle(s, -992.74, 285.02, 2.82)
-    moped(bike)
-    s.barriers.append((bike.at(0, 0, 0.474), (0.417, 1.416, 0.948), bike.yaw))
+    if not bike.park("dock", "yellow", YELLOW):
+        moped(bike)
+        s.barriers.append((bike.at(0, 0, 0.474), (0.417, 1.416, 0.948), bike.yaw))
     # Soft pink sack visible on the paving by the rear wheel in both clips.
     centre = (-991.91, 285.28)
     prev = []

@@ -8,7 +8,7 @@ import {existsSync,readFileSync} from 'node:fs'
 import type {Pack,Entity,Vec} from '../content/schema'
 import type {Input} from '../content/compiler'
 import {vehicleBody} from '../systems/riding'
-import {measureBikeTyres,measureTyres} from './tyres'
+import {measureBikeTyres,measureTrikeTyres,measureTyres} from './tyres'
 import {vadd,mul} from '../kernel/math'
 import type rawArena from '../../content/venues/arena.json'
 import type rawBike from '../../content/vehicles/blue.json'
@@ -23,9 +23,20 @@ const identities:Record<string,{name:string;category:string;short?:string}>=exis
 // Expand before validation so the engine keeps one migration protocol.
 type Upgrade=NonNullable<Input['upgrades']>[number]
 function checkpointRules(file:string,slabs:string[]):Upgrade[]{
-  const rows:(Upgrade&{baySets?:string[]})[]=read(file)
+  const rows:(Upgrade&{baySets?:string[];groundSets?:string[]})[]=read(file)
   let sets:Record<string,Record<string,Vec>>|undefined
-  return rows.map(({baySets,...row})=>{
+  let surfaces:Record<string,NonNullable<Upgrade['onGroundChange']>>|undefined
+  return rows.map(({baySets,groundSets,...row})=>{
+    if(groundSets){
+      if(!Array.isArray(groundSets)||!groundSets.length||new Set(groundSets).size!==groundSets.length)
+        throw Error('Invalid ground history')
+      const all=surfaces??=read('content/campus/ground-history.json')
+      row.onGroundChange=[...row.onGroundChange??[],...groundSets.flatMap(key=>{
+        if(typeof key!=='string'||!Object.hasOwn(all,key)||!Array.isArray(all[key])||!all[key].length)
+          throw Error('Unknown ground history '+key)
+        return all[key]
+      })]
+    }
     // The old northern parking apron now spans several coplanar boxes.
     // Restore only those original supports. Ramp and underground surfaces
     // must never be treated as garden fill, even at the same XZ.
@@ -155,7 +166,22 @@ export function campusInputs(options:{projectBays?:boolean}={}):Input[]{
   const aisle=!options.projectBays&&existsSync(linkFile)?read(linkFile):undefined
   if(aisle&&(aisle.schema!==1||aisle.contact!==contacts.contact.sha256||aisle.navigation!==contacts.navigation.sha256))
     throw Error('Recompile vehicle approaches for these contact and road layers')
-  for(const group of ['stock','commuter']){
+  // Unlike a WSP parking mask, an author-exported bay contributes no
+  // parked shell or blocker. Only its vehicle occupies the bay, at any LOD.
+  const bayFile='content/vehicles/depot.json'
+  if(existsSync(bayFile)){
+    const asset='hsCanopyTrike',spec=read('content/vehicles/'+asset+'.json')
+    const name='蓝篷三轮车',detailAsset=spec.near.asset
+    models[detailAsset]='models/'+detailAsset+'.glb.gz'
+    spec.ride.cabin.trike=measureTrikeTyres(spec,asset)
+    models[asset]='models/'+asset+'.glb.gz'
+    templates.set(asset,{id:asset,p:[0,0,0],name,tags:['commuter','garage.special'],
+      view:{kind:'vehicle',asset,detailAsset,badge:{name,category:'快递电动三轮车'},offset:mul(spec.ride.offset,-1)},
+      body:{mode:'kinematic',shape:'box',size:spec.size,mass:285,surface:'metal'},
+      ride:{...spec.ride,parking:config.parking,noRide:config.noRide,summon:true}})
+  }
+  const accessPaths:Pack['paths']=[]
+  for(const group of ['stock','commuter','depot']){
     const stockFile='content/vehicles/'+group+'.json'
     if(!existsSync(stockFile))continue
     const stock=read(stockFile)
@@ -163,14 +189,23 @@ export function campusInputs(options:{projectBays?:boolean}={}):Input[]{
     for(const [index,u] of stock.units.entries()){
       const model=templates.get(u.asset)
       if(!model?.ride||u.id!=='fleet.'+group+'.'+u.key)throw Error('Invalid vehicle reference at '+index)
-      const ride={...model.ride,parkPitch:u.pitch,access:{entry:u.entry,stand:u.approach,trail:aisle?.links[u.id]}}
+      const depot=group==='depot'
+      const ride={...model.ride,parkPitch:u.pitch,access:{entry:u.entry,stand:u.approach,trail:aisle?.links[u.id],...depot&&{exit:u.exit}}}
       // Public fleet codes stay short on the map and the in-world phone.
       // The original mesh and instance keys remain stable in every entity id.
-      const badge=String(u.key).replace(/^([a-z])[a-z]*-(\d{3})-(\d{2})$/,(_,area,row,no)=>
+      const badge=depot?u.code:String(u.key).replace(/^([a-z])[a-z]*-(\d{3})-(\d{2})$/,(_,area,row,no)=>
         area.toUpperCase()+String(Number(row)).padStart(2,'0')+no)
-      vehicles.push({...model,id:u.id,name:model.name+' · '+badge,tags:['shared',...model.tags??[],...u.origin?.site?['site.'+u.origin.site]:[]],yaw:u.yaw,
+      const tags=['shared',...(model.tags??[])]
+      if(depot)tags.push('depot.parked','parking.flexible')
+      if(u.origin?.site)tags.push('site.'+u.origin.site)
+      vehicles.push({...model,id:u.id,name:model.name+' · '+badge,tags,yaw:u.yaw,
         p:vehicleBody(u.p,ride,u.yaw,u.pitch),ride})
       sources[u.id]=stockFile+'#/units/'+index
+      if(depot&&u.path){
+        const id='walk.'+u.id
+        accessPaths.push({id,points:u.path,walkOnly:true,site:'parking.'+u.origin.site,destination:u.id})
+        sources[id]=sources[u.id]+'/path'
+      }
     }
   }
   // Each signed street projection owns its real vehicles. An entry can
@@ -231,7 +266,6 @@ export function campusInputs(options:{projectBays?:boolean}={}):Input[]{
       vehicles.push({...model,ride,id,name,tags,yaw,p:vehicleBody(u.p,ride,yaw,0)})
     }else cabin(asset,id,u.p,yaw,[...tags,'auto'],21.67,name,access)
   }
-  const accessPaths:Pack['paths']=[]
   const parking='content/campus/parking.json'
   if(existsSync(parking))for(const [i,branch] of read(parking).branches.entries()){
     const destination='fleet.commuter.'+branch.key,id='walk.'+destination

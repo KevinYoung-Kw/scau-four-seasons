@@ -3,9 +3,11 @@ import R from '@dimforge/rapier3d-compat'
 import type {World} from './world'
 import type {Save,Vehicle} from './protocol'
 import {playerSensorPoint} from './zones'
-import {RADIUS,rest} from './protocol'
+import {HEIGHT,RADIUS,rest} from './protocol'
 import {validateSave} from './restore'
+import {bike,patrol} from '../systems/collection'
 import {upgradeDialogue} from './dialogueUpgrade'
+import {refitBridge} from './bridgeUpgrade'
 import {actorHeight} from '../systems/stance'
 import {validCommunity,atPost} from '../systems/community/restore'
 import {chassisCenter,pilot} from '../systems/cabin'
@@ -14,7 +16,7 @@ import {cabinTransfer,cartSeatTransfer,passengerFrame,planTransfer,transferSampl
 import {relocateBasket} from '../systems/basket'
 import {vehicleBody,vehicleClearance,vehicleFoot,vehicleQ} from '../systems/riding'
 import type {CastUpdate,GroundChange,Refit,Resurfacing,RetiredOffer,RetiredRoom,Vec} from '../content/schema'
-import {delta,dist,forward,inBox,plane,vadd,wave,zero} from './math'
+import {delta,dist,forward,inBox,plane,rot,vadd,wave,xyz,yawQ,zero} from './math'
 
 /** Trace the SAME walk surface from a recorded recent foothold to feet
  * that were saved on a removed seam or falling inside a stair. Do not
@@ -185,13 +187,13 @@ export function recoveryBay(w:World,id:string,v:Vehicle,occupied:boolean,foot:Ve
   return {fit,center,q,load}
 }
 
-// One deliberate return to this vehicle's own authored bay. A transfer
-// is settled with the rider on board. A nearby pedestrian stays on foot.
+// Either a deliberate return to the authored bay or a signed replacement
+// surface at a rebuilt site. Settle a transfer with the rider on board.
 // This operates only on the validated clone in the isolated trial world.
-function parkForRestore(w:World,data:Save,id:string){
+function parkForRestore(w:World,data:Save,id:string,local?:Vec){
   const s=data.state,a=s.actor,e=w.defs.get(id)!,r=e.ride!,v=s.vehicles[id],p=w.physics
   const occupied=a.riding===id||a.transition?.host===id
-  const yaw=e.yaw??0,home=vehicleFoot(e.p,r,yaw,r.parkPitch??0)
+  const yaw=local?v.yaw:e.yaw??0,home=local??vehicleFoot(e.p,r,yaw,r.parkPitch??0)
   const unavailable='recovery-parking-unavailable'
   if(v.fall||a.righting?.id===id||occupied&&a.water)throw Error(unavailable)
   const bay=recoveryBay(w,id,v,occupied,home,yaw)
@@ -230,11 +232,14 @@ function parkForRestore(w:World,data:Save,id:string){
   }
 }
 
-export function refreshZones(w:World,s:Save['state'],moved:Map<string,Vec>){
-  const retained=(key:string)=>!moved.has(key.split('/')[0])
+function clearZoneTracking(s:Save['state'],subjects:ReadonlySet<string>|ReadonlyMap<string,Vec>){
+  const retained=(key:string)=>!subjects.has(key.split('/')[0])
   s.inside=s.inside.filter(retained)
   s.settled=s.settled.filter(retained)
   if(s.settling)for(const key of Object.keys(s.settling))if(!retained(key))delete s.settling[key]
+}
+export function refreshZones(w:World,s:Save['state'],moved:Map<string,Vec>){
+  clearZoneTracking(s,moved)
   for(const [subject,at] of moved)for(const z of w.zones){
     if(inBox(at,z.p,z.zone!.size))s.inside.push(subject+'/'+z.id)
   }
@@ -284,6 +289,43 @@ function retire(w:World,data:Save,{resident:id,offer,at}:RetiredOffer){
     if(!Number.isSafeInteger(c.start)||c.start<0||c.start>s.tick||c.count!==0||c.stage!==0||
       c.cause!==undefined&&(!Number.isSafeInteger(c.cause)||c.cause<1||c.cause>data.seq))throw Error('invalid-save')
     s.challenge=null;s.returnAt=0
+  }
+}
+
+// Freshly registered infill vehicles may replace smaller, decorative
+// geometry. A returning player has priority over the NEW parking mark.
+// Only the signed introductions in this upgrade can yield. Do not move a
+// player's existing vehicle, relocate the person or invent a general respawn.
+function yieldNewBay(w:World,data:Save,id:string){
+  const e=w.defs.get(id)!,r=e.ride!,a=data.state.actor
+  if(!e.tags?.includes('parking.flexible')||!r.access||e.body?.shape!=='box')return
+  const p=w.physics,v=data.state.vehicles[id],pose=data.objects[id]
+  const {yaw}=v,home=vehicleFoot(pose.p,r,yaw,v.pitch,v.roll)
+  const body=p.object(id)
+  if(!body?.isEnabled())return
+  const hull=body.collider(0).shape
+  const occupiedBy=p.blocked(pose.p,hull,[id],pose.q,true)
+  const touchesPlayer=plane(a.p,home)<e.body.size[2]+1&&p.standBlocker(a.p,['player',a.held??''])===id
+  if(!touchesPlayer&&!occupiedBy)return
+  // Probe along the original bay first. Never cross a wall, jump to an
+  // upper level or substitute a distant parking lot on load.
+  p.ensure(home)
+  // Reserve a standing space even when the player collider is disabled
+  // (a passenger or midway through a transfer). Allow a small skin.
+  const capsule=new R.Capsule(HEIGHT/2-RADIUS,RADIUS+.035)
+  const player=xyz(vadd(a.p,[0,HEIGHT/2,0])),upright=rot(yawQ(0))
+  for(const radius of [.45,.7,1,1.25,1.55,1.9,2.25])for(const k of [0,4,2,-2,1,-1,3,-3]){
+    const q=vadd(home,forward(yaw+k*Math.PI/4),radius)
+    const ignore=['player',id,occupiedBy??'']
+    const floor=p.support(q,.27,.27,ignore)
+    if(!floor||!floor.id.startsWith('surface.'))continue
+    q[1]=floor.y+.003
+    if(p.traceWalk(home,q,ignore))continue
+    const bay=recoveryBay(w,id,v,false,q,yaw)
+    if(!bay)continue
+    if(hull.intersectsShape(xyz(bay.center),rot(bay.q),capsule,player,upright))continue
+    parkForRestore(w,data,id,q)
+    return
   }
 }
 
@@ -360,6 +402,24 @@ function retireRoom(w:World,data:Save,room:RetiredRoom){
   }
 }
 
+// The former plaza demo owned exactly these five bodies. Never use a
+// save-provided list as permission to remove a player's vehicle or bins.
+function retireCollectionPatrol(data:Save){
+  const c=data.state.collection!,duty=['clean.duty0','clean.duty1','clean.duty2','clean.duty3']
+  if(!Array.isArray(c.duty)||c.duty.length!==duty.length||
+    duty.some((id,i)=>c.duty[i]!==id||!c.bins?.[id]||!data.objects[id]))throw Error('invalid-mapping')
+  const retired=new Set([patrol,...duty])
+  for(const id of retired){
+    delete data.objects[id]
+    if(data.transient?.impacts)delete data.transient.impacts[id]
+  }
+  if(data.transient?.blocked&&retired.has(data.transient.blocked))data.transient.blocked=null
+  clearZoneTracking(data.state,retired)
+  for(const id of duty)delete c.bins[id]
+  c.duty=[]
+  c.phase=c.distance=0
+}
+
 export function upgrade(sandbox:World,input:Save,options?:RestoreOptions):Save{
   const rule=sandbox.def.upgrades?.find(u=>u.from.includes(input.compatibility??''))
   if(!rule||!input.objects||!input.state?.vehicles)throw Error('incompatible-save')
@@ -385,8 +445,9 @@ export function upgrade(sandbox:World,input:Save,options?:RestoreOptions):Save{
   // Older commuter migrations may already have installed the new bike.
   const collection=sandbox.state.collection
   if(collection&&!data.state.collection){
-    const bike='clean.mint'
-    for(const id of ['clean.patrol',...Object.keys(collection.bins)]){
+    const fixtures=Object.keys(collection.bins)
+    if(sandbox.defs.has(patrol))fixtures.push(patrol)
+    for(const id of fixtures){
       if(Object.hasOwn(data.objects,id))throw Error('invalid-mapping')
       data.objects[id]=p.pose(id)
     }
@@ -397,14 +458,16 @@ export function upgrade(sandbox:World,input:Save,options?:RestoreOptions):Save{
     }
     data.state.collection=structuredClone(collection)
   }else if(collection&&data.state.collection){
-    // Early plaza builds used a patrol oval eight metres farther west.
-    // Shift the whole NPC convoy together, preserving its phase and spacing.
-    const c=data.state.collection,old=data.objects['clean.patrol']?.p
-    if(old&&Math.abs(old[0]-(115-12*Math.cos(c.phase)))<.001&&Math.abs(old[2]-(483-6.2*Math.sin(c.phase)))<.001){
-      for(const id of ['clean.patrol',...collection.duty]){
-        if(!data.objects[id])throw Error('invalid-mapping')
-        data.objects[id].p[0]+=8
-      }
+    // Identify the earlier plaza layout before retiring the demo. Its
+    // untouched third bin would otherwise still block the moped exit.
+    const c=data.state.collection,old=data.objects[patrol]?.p
+    const early=old&&Math.abs(old[0]-(115-12*Math.cos(c.phase)))<.001&&Math.abs(old[2]-(483-6.2*Math.sin(c.phase)))<.001
+    if(old&&!sandbox.defs.has(patrol))retireCollectionPatrol(data)
+    else if(early)for(const id of [patrol,...collection.duty]){
+      if(!data.objects[id])throw Error('invalid-mapping')
+      data.objects[id].p[0]+=8
+    }
+    if(early){
       const id='clean.bin2',pos=data.objects[id]?.p
       if(pos&&!c.train.includes(id)&&!c.pending.includes(id)&&dist(pos,[107.7,.635,473.3])<.001)
         data.objects[id]=p.pose(id)
@@ -425,6 +488,7 @@ export function upgrade(sandbox:World,input:Save,options?:RestoreOptions):Save{
     }
   }
   sandbox.load(data)
+  if(rule.bridgeRefit)refitBridge(sandbox,data)
   for(const id of Object.keys(rule.repost??{}))yieldPost(sandbox,data,id)
   if(rule.retiredOffer)yieldPost(sandbox,data,rule.retiredOffer.resident)
   else if(input.state.social===undefined){
@@ -435,6 +499,7 @@ export function upgrade(sandbox:World,input:Save,options?:RestoreOptions):Save{
       if(!r.walk&&!r.returnItem&&!r.offer&&plane(sandbox.actor.p,e.p)<1)yieldPost(sandbox,data,e.id)
     }
   }
+  for(const id of rule.parked??[])yieldNewBay(sandbox,data,id)
   const backup=options?.recover==='parking'?structuredClone(data):undefined
   try{return verifyRestore(sandbox,data,rule.resurfaced,rule.onGroundChange)}
   catch(error){
@@ -446,13 +511,101 @@ export function upgrade(sandbox:World,input:Save,options?:RestoreOptions):Save{
   }
 }
 
+function groundAt(ground:GroundChange[],p:Vec){
+  return ground.find(({bounds:[lo,hi]})=>p.every((v,i)=>v>=lo[i]&&v<=hi[i]))
+}
+
+type Regrade=NonNullable<Extract<GroundChange,{fallback:unknown}>['regrade']>
+function replacementFaces(w:World,r:Regrade,[x,,z]:Vec){
+  const atlas=w.physics.stream?.data
+  if(!atlas)return []
+  const ids=atlas.pages.get(atlas.cell(x,z))?.filter(q=>q.support&&q.layer===r.layer&&r.cover.includes(q.kind))
+  return atlas.levels(x,z).filter(l=>l.y>=r.band[0]&&l.y<=r.band[1]&&ids?.some(q=>q.key===l.id))
+    .sort((a,b)=>b.y-a.y)
+}
+
+// Formerly level grass can become a much lower loading yard. A restored
+// vehicle should neither hang in mid-air nor land on the new shop roof.
+// Only try an adjacent signed driveway when the original XZ no longer fits.
+function regradeVehicles(w:World,data:Save,ground:GroundChange[]){
+  const p=w.physics
+  for(const e of w.rides){
+    const id=e.id,s=data.state,a=s.actor,v=s.vehicles[id],occupied=a.riding===id
+    if(!occupied&&v.lastUsed===undefined||v.service||v.fall||v.axles?.air||v.axles?.falling||
+       v.coast?.slide||a.transition?.host===id||a.seated?.host===id||a.righting?.id===id||
+       s.collection?.owner===id&&(s.collection.train.length||s.collection.pending.length)||occupied&&a.water)continue
+    const foot=vehicleFoot(data.objects[id].p,e.ride!,v.yaw,v.pitch,v.roll)
+    const change=groundAt(ground,foot)
+    if(!change)continue
+    // A reprofiled street is the same parking space. Require one signed
+    // replacement at the tyre column. No search for a different address,
+    // and never pull a vehicle off an intact support above the new street.
+    const exact='kind' in change&&change.refitTyres
+    const r:Regrade|undefined=exact?{
+      layer:change.layer,cover:[change.kind],band:[foot[1]-change.maxShift,foot[1]+change.maxShift],
+    }:'regrade' in change?change.regrade:undefined
+    if(!r)continue
+    const faces=replacementFaces(w,r,foot)
+    if(!faces.length||exact&&faces.length!==1||faces.some(hit=>Math.abs(foot[1]-hit.y)<(exact?.08:.3)))continue
+    p.ensure(foot)
+    if(p.support(foot,exact?.06:.18,exact?.06:.24,[id,'player']))continue
+    const targets:Vec[]=faces.map(hit=>[foot[0],hit.y+.015,foot[2]])
+    const alternate=r.driveway&&w.defs.get(r.driveway)?.p
+    if(alternate&&plane(alternate,foot)<13)targets.push(alternate)
+    let parked=false
+    for(const target of targets){
+      const trial=structuredClone(data)
+      try{
+        parkForRestore(w,trial,id,target)
+        Object.assign(data,trial)
+        parked=true
+        break
+      }catch(error){
+        if(!(error instanceof Error)||error.message!=='recovery-parking-unavailable')throw error
+        w.load(data)
+      }
+    }
+    if(!parked)throw new VehicleRestoreError(id,'changed-vehicle-support')
+  }
+}
+
+// A revised model can put a narrow fixed object on a previously clear
+// footprint. Only the exact registered collision page may opt in. Check
+// nearby ground before touching the save, including both carried items.
+function besideFixture(w:World,data:Save,change:Extract<GroundChange,{kind:string}>,
+  blocked:string|undefined,held:string[],ignore:string[]):Vec|undefined{
+  const p=w.physics,a=data.state.actor,atlas=p.stream?.data,object=change.obstacle
+  if(!atlas||!object||!blocked)return
+  const [x,y,z]=a.p
+  if(!atlas.pages.get(atlas.cell(x,z))?.some(r=>r.key===blocked&&!r.support&&
+      r.layer===change.layer&&r.kind===object.kind))return
+  // Fixed angular order for deterministic history replay. Never change
+  // floors, climb a ledge, board a parked vehicle or land in water.
+  const rings=Math.ceil(object.radius/.20)
+  for(let i=1;i<=rings;i++)for(let j=0;j<16;j++){
+    const bearing=j*Math.PI/8,d=i*object.radius/rings
+    const q:Vec=[x+d*Math.cos(bearing),y,z+d*Math.sin(bearing)]
+    const floor=p.support(q,change.maxShift,change.maxShift,ignore)
+    if(!floor?.id.startsWith('surface.')||Math.abs(floor.y-y)>change.maxShift)continue
+    q[1]=floor.y+.015
+    if(!groundAt([change],q)||p.waterAt(q)||p.standBlocker(q,ignore))continue
+    const move=delta(q,a.p)
+    if(held.some(id=>{
+      const o=data.objects[id]
+      return p.blocked(vadd(o.p,move),p.object(id).collider(0).shape,ignore,o.q)
+    }))continue
+    return q
+  }
+}
+
 function verifyRestore(sandbox:World,data:Save,changes?:Resurfacing[],ground?:GroundChange[]){
+  if(ground?.some(c=>'kind' in c?c.refitTyres:c.regrade))regradeVehicles(sandbox,data,ground)
   if(changes)resurfacing(sandbox,data,changes)
   const a=data.state.actor,p=sandbox.physics
   if(!ground||!a.grounded||a.riding||a.seated||a.transition||a.tether||a.flight||a.water||a.stance||
       a.loading||a.righting||a.reach||a.dribble&&a.dribble.mode!=='hold')return verifyPose(sandbox,data)
   // Match the original location before a floor correction can change Y.
-  const change=ground.find(({bounds:[lo,hi]})=>a.p.every((v,i)=>v>=lo[i]&&v<=hi[i]))
+  const change=groundAt(ground,a.p)
   if(!change)return verifyPose(sandbox,data)
   const held=[a.held,a.device?.offhand?.id].filter((v):v is string=>!!v)
   const ignore=['player',...held]
@@ -474,9 +627,25 @@ function verifyRestore(sandbox:World,data:Save,changes?:Resurfacing[],ground?:Gr
         error.message!=='changed-support')throw error
     const [x,y,z]=a.p
     let at:Vec
-    if('fallback' in change){
-      if(typeof change.fallback==='string')at=sandbox.landing(sandbox.defs.get(change.fallback)!).p
-      else{
+    const nearby='kind' in change&&besideFixture(sandbox,data,change,blocked,held,ignore)
+    if(nearby)at=nearby
+    else if('fallback' in change){
+      if(typeof change.fallback==='string'){
+        at=sandbox.landing(sandbox.defs.get(change.fallback)!).p
+        const r=change.regrade
+        if(r){
+          // A lowered yard may contain a roof or an upper footbridge.
+          // Require a signed face within its surveyed floor interval.
+          // Keep XZ unless the new post, stairs or delivery van occupy it.
+          for(const floor of replacementFaces(sandbox,r,a.p)){
+            const candidate:Vec=[x,floor.y+.015,z]
+            const hit=p.support(candidate,.06,.09,ignore)
+            if(hit?.id!==floor.id||p.standBlocker(candidate,ignore)||p.waterAt(candidate))continue
+            at=candidate
+            break
+          }
+        }
+      }else{
         // A relocated trunk or post can invalidate a single square metre.
         // Use the surveyed adjacent foothold, never a distant destination.
         at=[...change.fallback]

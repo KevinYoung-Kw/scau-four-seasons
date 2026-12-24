@@ -3,6 +3,7 @@
 // checkpoint identity are unchanged, and a layer never reuses a base page ID.
 import type {AdditiveRegion,RegionSource} from './modelRegions'
 import {Openings,type OpeningSpec} from './openings'
+import type {DeckProfile} from './roads'
 import type {RoadEdges} from './roadEdges'
 import {roadContacts,type RoadArcade} from './roadArcade'
 import {Roadbed,type RoadbedSpec} from './roadbed'
@@ -15,7 +16,7 @@ import {unpack,type Atlas,type FileRef,type ContactPage,type ContactRow} from '.
 
 type Sources=Pick<Atlas,'contact'|'geometry'|'textures'|'cover'|'navigation'|'finishes'|'layers'>&Partial<Pick<Atlas,'pages'>>
 type Header={schema:1;name:string;geometry:string;contact:string;supports:string[];pages:ContactRow[]
-  fit?:SiteFitSpec;elevation?:ElevationSpec;placements?:SiteCut[];renewal?:Renewal;parentLayer?:string;roadbed?:RoadbedSpec
+  viaduct?:DeckProfile;fit?:SiteFitSpec;elevation?:ElevationSpec;placements?:SiteCut[];renewal?:Renewal;parentLayer?:string;roadbed?:RoadbedSpec
   openings?:OpeningSpec;models?:Record<string,string>;regions?:Record<string,AdditiveRegion['bounds']>
   // Uniform materials by page kind, or a trailing signed Finishes volume.
   materials?:Record<string,Surface>;finishBytes?:number}
@@ -24,7 +25,7 @@ const MiB=1048576
 export const maxLayerBytes=32*MiB
 // Give independent districts manifest slots without raising the 48 MiB
 // combined decoded budget or the per-file limit.
-export const maxLayers=24
+export const maxLayers=32
 
 export function layerFiles(atlas:Sources){
   if(atlas.layers===undefined)return []
@@ -89,6 +90,7 @@ export class ContactLayers{
   }
   private readonly origins=new Map<string,Section>()
   private readonly finishes=new Map<string,Finishes|Surface>()
+  readonly viaduct?:DeckProfile
   readonly elevation?:Elevations
   readonly cuts?:SiteCuts
   readonly fit?:SiteFit
@@ -107,6 +109,11 @@ export class ContactLayers{
       const {header,data:bytes}=unpack<Header>(data[i])
       const section={ref:refs[i],header,bytes}
       const at=check(section,sources)
+      if(header.viaduct!==undefined){
+        if(!header.viaduct||this.viaduct||!header.placements?.length||!header.supports.length||!sources.navigation)
+          throw Error('Bridge routing needs one supported replacement')
+        this.viaduct=header.viaduct
+      }
       if(header.fit!==undefined){
         if(header.name!=='sitefit'||this.fit||!sources.pages||!this.roadbed||header.placements||header.roadbed||
            header.elevation||header.regions||header.openings||header.renewal)throw Error('Invalid site assembly')

@@ -108,6 +108,7 @@ export class SurfaceData{
     }
     layers?.mount(h.tile,h.pages,attach)
     layers?.fit?.mount(this)
+    if(layers?.viaduct)roads!.replaceDeck(layers.viaduct)
     this.alignRoad=roadProfile(this)
   }
   cell(x:number,z:number){return Math.floor(x/this.shape.tile)*65536+Math.floor(z/this.shape.tile)}
