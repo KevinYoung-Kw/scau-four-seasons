@@ -2,18 +2,20 @@
 import {test} from 'node:test'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
-import {DoubleSide,Mesh,MeshStandardMaterial} from 'three'
+import {DoubleSide,InstancedMesh,Mesh,MeshStandardMaterial,Object3D,PerspectiveCamera,Scene} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import assert from 'node:assert/strict'
 import {compile} from '../src/content/compiler'
 import {loadSources} from '../src/content/load'
 import {surfaceFor} from '../src/content/surface'
-import type {Vec} from '../src/content/schema'
+import type {Entity,Vec} from '../src/content/schema'
 import {dist,plane} from '../src/kernel/math'
 import {ready} from '../src/kernel/physics'
 import {World} from '../src/kernel/world'
 import {vehicleFoot} from '../src/systems/riding'
 import depot from '../content/vehicles/depot.json'
+import {FleetViews,parkedBikes} from '../src/view/vehicle/fleet'
+import {chassis} from '../src/view/vehicle/models'
 import {preDepot} from './fixtures/preGarage'
 
 await ready()
@@ -172,4 +174,65 @@ test('Huashan depot / resurvey settles tyres on the same column and retains the 
     assert.equal(copy.resume(slab),'upgrade')
     assert(plane(copy.actor.p,slab.state.actor.p)<.001&&copy.actor.p[1]<3.99)
   }finally{copy.dispose()}
+})
+
+test('Huashan depot / a parked bike has one identity through culling, promotion, summoning and restore',async()=>{
+  const w=new World(def)
+  try{
+    const scene=new Scene(),source=new Map<string,Object3D>(),bays=parkedBikes(w)
+    const bindings=new Map<string,{e:Entity;mesh:Object3D}>()
+    const id='fleet.depot.west-01',e=w.defs.get(id)!
+    assert.equal(bays.size,28)
+    assert(!bays.has(canopy))
+    assert(!parkedBikes(w,new Set([id])).has(id),'duplicate WSP unit')
+    for(const {view} of bays.values()){
+      const key=view!.asset!
+      if(source.has(key))continue
+      const raw=gunzipSync(readFileSync('public/'+def.models[key].path))
+      const glb=await new GLTFLoader().parseAsync(Uint8Array.from(raw).buffer,'')
+      source.set(key,glb.scene)
+    }
+    const fleet=new FleetViews(w,bindings,scene,source,{},4,
+      ()=>{throw Error('a new bay cannot mask a WSP vehicle')},
+      e=>({e,mesh:chassis(source.get(e.view!.asset!)!)}),bays)
+    const cam=new PerspectiveCamera(68,1.45,.055,300)
+    function project(eye:Vec,target:Vec){
+      cam.position.fromArray(eye);cam.lookAt(...target);cam.updateMatrixWorld()
+      fleet.update(w.state,eye)
+      fleet.project(cam)
+      const slots=new Set<string>()
+      scene.traverseVisible(m=>{
+        if(!(m instanceof InstancedMesh))return
+        const ids=m.userData.vehicles as string[]
+        assert.equal(ids.length,m.count)
+        for(const name of ids){
+          assert(bays.has(name)&&!bindings.has(name),'duplicate '+name)
+          slots.add(name)
+        }
+      })
+      assert.equal(slots.size,fleet.metrics.visibleBays)
+      assert.equal(bindings.size+fleet.metrics.parked,bays.size)
+      return slots
+    }
+    w.run({type:'travel',id:'huashan.grade'});w.advance(22)
+    const start=w.save(),far:Vec=[-1001,36,-291],center:Vec=[-1001,0,-291]
+    assert.equal(project(far,center).size+bindings.size,bays.size)
+    assert(!bindings.has(id))
+    // One rotation without a physics tick must drop the old instance list.
+    assert.equal(project(far,[-1001,70,-291]).size,0)
+    assert(project(far,center).has(id))
+    const near:Vec=[e.p[0],e.p[1]+.4,e.p[2]-1.8]
+    assert(!project(near,e.p).has(id)&&bindings.has(id))
+    assert(project(far,center).has(id)&&!bindings.has(id))
+    w.run({type:'summon',id});w.advance(24)
+    assert(dist(w.position(id),w.actor.p)<5)
+    assert(!project(far,center).has(id)&&bindings.has(id))
+    w.run({type:'use'})
+    assert.equal(w.actor.transition?.host,id)
+    w.advance(w.actor.transition!.duration+2)
+    assert.equal(w.actor.riding,id)
+    assert(!project(far,center).has(id)&&bindings.has(id))
+    w.load(start)
+    assert(project(far,center).has(id)&&!bindings.has(id))
+  }finally{w.dispose()}
 })

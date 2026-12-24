@@ -60,7 +60,7 @@ import {actorSample} from '../systems/actor'
 import {seated,transferSample} from '../systems/transfer'
 import {deskRest} from '../systems/chairStep'
 import {detailDriver} from './detail'
-import {FleetViews} from './vehicle/fleet'
+import {FleetViews,parkedBikes} from './vehicle/fleet'
 import {VehicleDetails} from './vehicle/proximity'
 import {chassis} from './vehicle/models'
 import {mountCoach} from './vehicle/coach'
@@ -333,13 +333,14 @@ export class View{
     if(scheduled.size&&!this.landscape)throw Error('Missing regional presentation adapter')
     this.arcade=new ArcadeView(this.scene,w,compact)
     const stock=new Set(w.def.atlas?.stock?.units.map(row=>row[0]))
+    const bays=this.landscape?parkedBikes(w,stock):new Map<string,Entity>()
     for(const e of w.def.entities){
       const view=e.view
       if(!view||view.kind==='node'||e.rhythm||scheduled.has(e.id))continue
       const source=view.asset?data.models[view.asset]:prop(e)
       if(!source)throw Error('未能装配 '+e.id)
       if(e.ride)this.fleetTemplates.set(view.asset??e.id,source)
-      if(stock.has(e.id))continue
+      if(stock.has(e.id)||bays.has(e.id))continue
       const mesh=e.ride?chassis(source):source
       mesh.position.fromArray(e.p);mesh.rotation.y=e.yaw??0
       if(e.body?.rotation)mesh.rotation.set(...e.body.rotation)
@@ -378,7 +379,7 @@ export class View{
     // A parked helmet and the wearable one share geometry and material. Only
     // one is visible per vehicle. Transfer ownership at the same transform.
     for(const b of this.bindings.values())if(b.e.ride)this.helmet(b)
-    if(stock.size){
+    if(stock.size||bays.size){
       const stream=this.landscape
       if(!stream)throw Error('Missing stock page adapter')
       const details=data.details
@@ -391,7 +392,13 @@ export class View{
           this.attachRide(b,details)
           this.helmet(b)
           return b
-        })
+        },bays,(e,mesh)=>{
+          this.helmet({e,mesh})
+          const shade=contact(),[x,,z]=envelope(e.body!)
+          shade.position.y=.011;shade.scale.set(1.76*x,1.63*z,1)
+          shade.name='TyreContact'
+          mesh.add(shade)
+        },this.software?41:102)
     }
     this.resize()
   }
@@ -471,7 +478,7 @@ export class View{
     const t=a.transition,{pose,vehicleId,engage,contact}=sample
     const angle=this.sharedRoom?.exchangeYaw??sample.bodyYaw
     let stroke:[ReturnType<typeof pedalPose>,ReturnType<typeof pedalPose>]|undefined
-    this.shared?.update(s)
+    this.shared?.update(s,this.witness?.eye??this.camera.position.toArray())
     let hailAge:number|undefined
     for(const [id,b] of this.bindings){
       const {mesh,e}=b,pos=this.presentation.position(id,p.p(id)),body=e.body!
@@ -1352,6 +1359,7 @@ export class View{
       if(seat?.e.ride?.cabin&&seat.mesh.visible)(this.mirror??=new WingMirror()).update(seat.mesh,cam,s.tick)
       else if(this.mirror){this.mirror.dispose();this.mirror=undefined}
     }
+    this.shared?.project(this.camera)
     this.partitions.update(this.camera)
     this.aim(dt,this.holding,this.assist)
     this.diagnostics()
