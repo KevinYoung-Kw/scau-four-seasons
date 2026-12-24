@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "map": "campus",
-  "version": "37dd0fd44d582b6eceda125d309a32982c9ee5189f9efb030fc0718521a20c57",
+  "version": "cfaa645ce1fb82881b7b6372312e21e5f1ceb41bcd96e7edd0883995582c6368",
   "counts": {
     "model": 86,
     "tree": 5,
@@ -14,7 +14,7 @@
   },
   "issues": [],
   "files": 307,
-  "bytes": 332622934,
+  "bytes": 332091819,
   "rows": [
     {
       "kind": "model",
@@ -2679,14 +2679,14 @@
         {
           "path": "public/models/hscourts.glb.gz",
           "id": "art.5f79128c7aae21dc786cb93f",
-          "bytes": 617428,
-          "sha256": "d33db4aee9464ade8ef43582d9e8438d1b460aa35e1c5216dd387ce96e98646c"
+          "bytes": 605391,
+          "sha256": "4e32bf6311ed539a2cb26a6a717884036dcd69cffa04e522694c0ff4bbd74b91"
         },
         {
           "id": "art.45a3361022a75f2c0694e0d1",
           "path": "content/authoring/huashan/huashan-courts.json.gz",
-          "sha256": "efcb98cf60d918bb9ddf1b71f7bd55bcea5edf085665482795eacff6c897387b",
-          "bytes": 1113
+          "sha256": "d81dfcf8934dd7e1e445a76671246c59db297163c5a3b367128893ebc4d07e65",
+          "bytes": 1167
         }
       ],
       "detail": {
@@ -2701,26 +2701,26 @@
             "site": "huashan-courts",
             "codes": [],
             "collection": "华山 8 至 11 栋",
-            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+            "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
             "status": "installed",
-            "model": "d33db4aee9464ade8ef43582d9e8438d1b460aa35e1c5216dd387ce96e98646c",
+            "model": "4e32bf6311ed539a2cb26a6a717884036dcd69cffa04e522694c0ff4bbd74b91",
             "file": {
               "id": "art.45a3361022a75f2c0694e0d1",
               "path": "content/authoring/huashan/huashan-courts.json.gz",
-              "sha256": "efcb98cf60d918bb9ddf1b71f7bd55bcea5edf085665482795eacff6c897387b",
-              "bytes": 1113
+              "sha256": "d81dfcf8934dd7e1e445a76671246c59db297163c5a3b367128893ebc4d07e65",
+              "bytes": 1167
             }
           }
         ],
         "surfaceFaces": {
-          "沥青路面": 1128,
+          "沥青路面": 671,
           "矿物铺装": 3879,
           "原铺面细纹": 38
         },
         "definition": "src/adapters/commonsDecks.json",
         "recipe": "scripts/inspection/sitefit/commons.py",
-        "triangles": 61470,
+        "triangles": 60379,
         "instances": 9,
         "finishes": [
           "floor.authored"
@@ -4268,14 +4268,14 @@
         {
           "path": "public/models/hsparcel.glb.gz",
           "id": "art.7318401b756a108e4db067cf",
-          "bytes": 725618,
-          "sha256": "fb0d6f8c2632eb09fdb54a11e5b69e85ae99f46a2d98d8e5aa2ecf21995453a2"
+          "bytes": 731663,
+          "sha256": "56d820e9b334a4b0dde1b1a89145d460eb36e8e29343d4d0427b539521db3ec0"
         },
         {
           "id": "art.fcedd79425a463354703c848",
           "path": "content/authoring/huashan/huashan-parcel.json.gz",
-          "sha256": "3de9637f8130a76477c3321bae8bbfe914178323313f72705c7b77ebf2acc8cf",
-          "bytes": 990
+          "sha256": "7b51302918854679a18a994ab7c089f9ea9de8c801bb911e0ba145417fb9b4bf",
+          "bytes": 987
         }
       ],
       "detail": {
@@ -4290,19 +4290,19 @@
             "site": "huashan-parcel",
             "codes": [],
             "collection": "9 栋 · 快递站与站前广场",
-            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+            "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
             "status": "installed",
-            "model": "fb0d6f8c2632eb09fdb54a11e5b69e85ae99f46a2d98d8e5aa2ecf21995453a2",
+            "model": "56d820e9b334a4b0dde1b1a89145d460eb36e8e29343d4d0427b539521db3ec0",
             "file": {
               "id": "art.fcedd79425a463354703c848",
               "path": "content/authoring/huashan/huashan-parcel.json.gz",
-              "sha256": "3de9637f8130a76477c3321bae8bbfe914178323313f72705c7b77ebf2acc8cf",
-              "bytes": 990
+              "sha256": "7b51302918854679a18a994ab7c089f9ea9de8c801bb911e0ba145417fb9b4bf",
+              "bytes": 987
             }
           }
         ],
-        "triangles": 56171,
+        "triangles": 56115,
         "instances": 15,
         "finishes": [],
         "art": false,
@@ -4424,14 +4424,14 @@
         {
           "path": "public/models/hshall.glb.gz",
           "id": "art.4a03d47bc657ac529198b35e",
-          "bytes": 821360,
-          "sha256": "63f47d982d092974610d88af8c71d7cbb73c4bb5241aebccb2089b227531acff"
+          "bytes": 822943,
+          "sha256": "bd937048c65ab104045b2ec6590d9f6ee9a4e1233e26fa7a669d880bbfa3a05b"
         },
         {
           "id": "art.0875af620d613863265bc2df",
           "path": "content/authoring/huashan/huashan-hall.json.gz",
-          "sha256": "fa204aa99c49e61cf32ba786b85c5dd34730c78f02d3000d2f7fdf8e0bb0e838",
-          "bytes": 706
+          "sha256": "d4939db5ebc4f3e7e9170857799f566526e373d9a898d42f90b9220ab28a2c01",
+          "bytes": 709
         }
       ],
       "detail": {
@@ -4446,15 +4446,15 @@
             "site": "huashan-hall",
             "codes": [],
             "collection": "9 栋 · 快递站内装",
-            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+            "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
             "status": "installed",
-            "model": "63f47d982d092974610d88af8c71d7cbb73c4bb5241aebccb2089b227531acff",
+            "model": "bd937048c65ab104045b2ec6590d9f6ee9a4e1233e26fa7a669d880bbfa3a05b",
             "file": {
               "id": "art.0875af620d613863265bc2df",
               "path": "content/authoring/huashan/huashan-hall.json.gz",
-              "sha256": "fa204aa99c49e61cf32ba786b85c5dd34730c78f02d3000d2f7fdf8e0bb0e838",
-              "bytes": 706
+              "sha256": "d4939db5ebc4f3e7e9170857799f566526e373d9a898d42f90b9220ab28a2c01",
+              "bytes": 709
             }
           }
         ],
@@ -4494,7 +4494,7 @@
       "uses": [
         {
           "id": "district.hsroads.canopy",
-          "count": 8,
+          "count": 7,
           "unit": "instances"
         }
       ],
@@ -4502,14 +4502,14 @@
         {
           "path": "public/models/hscanopy.glb.gz",
           "id": "art.89f83f1d06b6011ee7b6d4be",
-          "bytes": 1306024,
-          "sha256": "2c51103483e5fd4b64839c996f0ca869b0441224d38abce99114b830e56321df"
+          "bytes": 948734,
+          "sha256": "1008f8b6b752a6a14e9b5ebe62eda63dae189f8e8bbb785cb6c01c7ed31fdfcc"
         },
         {
           "id": "art.35ba2c3a1db0d2015251ec80",
           "path": "content/authoring/huashan/huashan-canopy.json.gz",
-          "sha256": "67d637b530e96b17b2c032a59262d42ff3577a2de0e1416595ead491e84a9579",
-          "bytes": 642
+          "sha256": "3c745600e273ad0698514824b747715198772f3e15a6ae50df797e156ff61655",
+          "bytes": 633
         }
       ],
       "detail": {
@@ -4524,20 +4524,20 @@
             "site": "huashan-canopy",
             "codes": [],
             "collection": "华山下院 · 停放区",
-            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+            "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
             "status": "installed",
-            "model": "2c51103483e5fd4b64839c996f0ca869b0441224d38abce99114b830e56321df",
+            "model": "1008f8b6b752a6a14e9b5ebe62eda63dae189f8e8bbb785cb6c01c7ed31fdfcc",
             "file": {
               "id": "art.35ba2c3a1db0d2015251ec80",
               "path": "content/authoring/huashan/huashan-canopy.json.gz",
-              "sha256": "67d637b530e96b17b2c032a59262d42ff3577a2de0e1416595ead491e84a9579",
-              "bytes": 642
+              "sha256": "3c745600e273ad0698514824b747715198772f3e15a6ae50df797e156ff61655",
+              "bytes": 633
             }
           }
         ],
-        "triangles": 110388,
-        "instances": 8,
+        "triangles": 81276,
+        "instances": 7,
         "finishes": [],
         "art": false,
         "loading": "regional",
@@ -4572,7 +4572,7 @@
       "uses": [
         {
           "id": "district.hsroads.courier",
-          "count": 14,
+          "count": 12,
           "unit": "instances"
         }
       ],
@@ -4580,14 +4580,14 @@
         {
           "path": "public/models/hscourier.glb.gz",
           "id": "art.617750b3837138d1ca09b7fd",
-          "bytes": 763151,
-          "sha256": "29d23ad2d2f0ee1250ba0e6d1c14a5ccca47d90f1e16027166a50b7487308b6f"
+          "bytes": 591132,
+          "sha256": "6eb4f2c4e8c2cc563777ba948557d45b1e9dbabab7d180a64688dc6d5a687013"
         },
         {
           "id": "art.f3cd0d31a5981c475f6beb45",
           "path": "content/authoring/huashan/huashan-courier.json.gz",
-          "sha256": "c554825222cdfa491108c191b0f864765663332f70da3bc597a07ed4fb7a7a6a",
-          "bytes": 868
+          "sha256": "28a84da87706ba5110fb39638289f0cb963f9c8d62519e2b4dcf1cd8132ecfbc",
+          "bytes": 838
         }
       ],
       "detail": {
@@ -4602,28 +4602,28 @@
             "site": "huashan-courier",
             "codes": [],
             "collection": "9 栋 · 取件廊与装卸区",
-            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+            "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
             "status": "installed",
-            "model": "29d23ad2d2f0ee1250ba0e6d1c14a5ccca47d90f1e16027166a50b7487308b6f",
+            "model": "6eb4f2c4e8c2cc563777ba948557d45b1e9dbabab7d180a64688dc6d5a687013",
             "file": {
               "id": "art.f3cd0d31a5981c475f6beb45",
               "path": "content/authoring/huashan/huashan-courier.json.gz",
-              "sha256": "c554825222cdfa491108c191b0f864765663332f70da3bc597a07ed4fb7a7a6a",
-              "bytes": 868
+              "sha256": "28a84da87706ba5110fb39638289f0cb963f9c8d62519e2b4dcf1cd8132ecfbc",
+              "bytes": 838
             }
           }
         ],
-        "triangles": 65800,
-        "instances": 14,
+        "triangles": 53016,
+        "instances": 12,
         "finishes": [],
         "art": false,
         "loading": "regional",
         "bounds": [
           -1072,
           -369,
-          -934,
-          -253
+          -933,
+          -240
         ],
         "position": [
           0,
@@ -4658,14 +4658,14 @@
         {
           "path": "public/models/hsapron.glb.gz",
           "id": "art.3091df55b03c93c2cff269db",
-          "bytes": 334962,
-          "sha256": "3ed757e7b554ca491a8b2371384002d02a27ec65ef6e33e6f73d1f455013c3f0"
+          "bytes": 361336,
+          "sha256": "395440822d71b61371c6c6ed7ed9fd4ecf25fde1c59f18532846986004a83dc4"
         },
         {
           "id": "art.bd815c7fbd5d7e209ea9a2c2",
           "path": "content/authoring/huashan/huashan-apron.json.gz",
-          "sha256": "c096aff2bea3416f6e75d439befd4b4fde8cd46a43e701ba308d1abdab8deb99",
-          "bytes": 526
+          "sha256": "c9d556d2b8d276a7101936e7f2bf745d967f006c41824f8ae34e2572b4301233",
+          "bytes": 539
         }
       ],
       "detail": {
@@ -4680,19 +4680,19 @@
             "site": "huashan-apron",
             "codes": [],
             "collection": "华山下院 · 门廊与沿湖路",
-            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+            "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
             "status": "installed",
-            "model": "3ed757e7b554ca491a8b2371384002d02a27ec65ef6e33e6f73d1f455013c3f0",
+            "model": "395440822d71b61371c6c6ed7ed9fd4ecf25fde1c59f18532846986004a83dc4",
             "file": {
               "id": "art.bd815c7fbd5d7e209ea9a2c2",
               "path": "content/authoring/huashan/huashan-apron.json.gz",
-              "sha256": "c096aff2bea3416f6e75d439befd4b4fde8cd46a43e701ba308d1abdab8deb99",
-              "bytes": 526
+              "sha256": "c9d556d2b8d276a7101936e7f2bf745d967f006c41824f8ae34e2572b4301233",
+              "bytes": 539
             }
           }
         ],
-        "triangles": 28580,
+        "triangles": 30489,
         "instances": 2,
         "finishes": [],
         "art": false,
@@ -4700,8 +4700,8 @@
         "bounds": [
           -1086,
           -441,
-          -945,
-          -287
+          -936,
+          -281
         ],
         "position": [
           0,
@@ -4736,14 +4736,14 @@
         {
           "path": "public/models/hsgallery.glb.gz",
           "id": "art.642e5c1b811ab32a99053fd4",
-          "bytes": 922554,
-          "sha256": "641502f9ae962d032fa3a33f9ffe4326759da01b49464b6a7639f6e27ed5fc3b"
+          "bytes": 915873,
+          "sha256": "a50796a25ba90c688160dc590248253670dc9a44df4e67a324caaa928b815ee2"
         },
         {
           "id": "art.00c424c7cba460f1b3bd2b70",
           "path": "content/authoring/huashan/huashan-gallery.json.gz",
-          "sha256": "b8dcca754c53c583f915b031b6903f1485326219f2b57e9d7f4c8f23ab3775d4",
-          "bytes": 585
+          "sha256": "b00b2055609b2782b4edcc170e4cc7c408ce26aa4a8c7df9618c3e1af9a6acc9",
+          "bytes": 596
         }
       ],
       "detail": {
@@ -4758,19 +4758,19 @@
             "site": "huashan-gallery",
             "codes": [],
             "collection": "8、9 栋 · 楼层与门窗",
-            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+            "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
             "status": "installed",
-            "model": "641502f9ae962d032fa3a33f9ffe4326759da01b49464b6a7639f6e27ed5fc3b",
+            "model": "a50796a25ba90c688160dc590248253670dc9a44df4e67a324caaa928b815ee2",
             "file": {
               "id": "art.00c424c7cba460f1b3bd2b70",
               "path": "content/authoring/huashan/huashan-gallery.json.gz",
-              "sha256": "b8dcca754c53c583f915b031b6903f1485326219f2b57e9d7f4c8f23ab3775d4",
-              "bytes": 585
+              "sha256": "b00b2055609b2782b4edcc170e4cc7c408ce26aa4a8c7df9618c3e1af9a6acc9",
+              "bytes": 596
             }
           }
         ],
-        "triangles": 103188,
+        "triangles": 102468,
         "instances": 5,
         "finishes": [],
         "art": false,
@@ -4814,14 +4814,14 @@
         {
           "path": "public/models/hsterrace.glb.gz",
           "id": "art.0739cac456fe2bb5f4292db5",
-          "bytes": 622028,
-          "sha256": "c8a6824f381b51dbdde042acb1e5a04b50c067d5049c9a7f5040a94c5d19de3c"
+          "bytes": 616291,
+          "sha256": "6e2fd081c750fed327270b91b61c3296d83eb41d6da3aa87ebd71788dd064937"
         },
         {
           "id": "art.ac6b048c50be9a502b81b511",
           "path": "content/authoring/huashan/huashan-terrace.json.gz",
-          "sha256": "5cd30d16407af2e5d3fcbe8b363a6479d40cfd5c7528f3d827d89db3b137ed3a",
-          "bytes": 552
+          "sha256": "dd88bb36352f7a244192af5e3e16b6ccada53cb38ff900ee639d783ccc02305f",
+          "bytes": 565
         }
       ],
       "detail": {
@@ -4836,19 +4836,19 @@
             "site": "huashan-terrace",
             "codes": [],
             "collection": "10、11 栋 · 楼层与门窗",
-            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+            "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
             "status": "installed",
-            "model": "c8a6824f381b51dbdde042acb1e5a04b50c067d5049c9a7f5040a94c5d19de3c",
+            "model": "6e2fd081c750fed327270b91b61c3296d83eb41d6da3aa87ebd71788dd064937",
             "file": {
               "id": "art.ac6b048c50be9a502b81b511",
               "path": "content/authoring/huashan/huashan-terrace.json.gz",
-              "sha256": "5cd30d16407af2e5d3fcbe8b363a6479d40cfd5c7528f3d827d89db3b137ed3a",
-              "bytes": 552
+              "sha256": "dd88bb36352f7a244192af5e3e16b6ccada53cb38ff900ee639d783ccc02305f",
+              "bytes": 565
             }
           }
         ],
-        "triangles": 56958,
+        "triangles": 56358,
         "instances": 3,
         "finishes": [],
         "art": false,
@@ -4884,7 +4884,7 @@
       "uses": [
         {
           "id": "district.hsroads.returns",
-          "count": 9,
+          "count": 10,
           "unit": "instances"
         }
       ],
@@ -4892,14 +4892,14 @@
         {
           "path": "public/models/hsreturns.glb.gz",
           "id": "art.207b2f89a0c7c828b54f79ee",
-          "bytes": 465711,
-          "sha256": "3ad5189371af18adf8d3730a2b7f92cce00a85ea95c4a387aa0d39742559b0dd"
+          "bytes": 457305,
+          "sha256": "66e03fb7a7bbc3655df63c5fe1266a61cfb0f80a1a203c7e31f5eccad16e3492"
         },
         {
           "id": "art.8342f4055db7530f81b92d56",
           "path": "content/authoring/huashan/huashan-returns.json.gz",
-          "sha256": "747d341b7a8b7730467d7c55ff0d1c6c882d8d210ef42f60d5b2435ef77b5e31",
-          "bytes": 1158
+          "sha256": "d88cefa229e6bfc3365e32e4d582c02dc94ebfe59f482028578a1d1df9836955",
+          "bytes": 1250
         }
       ],
       "detail": {
@@ -4914,20 +4914,20 @@
             "site": "huashan-returns",
             "codes": [],
             "collection": "下院 · 外廊与墙面",
-            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+            "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
             "status": "installed",
-            "model": "3ad5189371af18adf8d3730a2b7f92cce00a85ea95c4a387aa0d39742559b0dd",
+            "model": "66e03fb7a7bbc3655df63c5fe1266a61cfb0f80a1a203c7e31f5eccad16e3492",
             "file": {
               "id": "art.8342f4055db7530f81b92d56",
               "path": "content/authoring/huashan/huashan-returns.json.gz",
-              "sha256": "747d341b7a8b7730467d7c55ff0d1c6c882d8d210ef42f60d5b2435ef77b5e31",
-              "bytes": 1158
+              "sha256": "d88cefa229e6bfc3365e32e4d582c02dc94ebfe59f482028578a1d1df9836955",
+              "bytes": 1250
             }
           }
         ],
-        "triangles": 15156,
-        "instances": 9,
+        "triangles": 13705,
+        "instances": 10,
         "finishes": [],
         "art": false,
         "loading": "regional",
@@ -4970,14 +4970,14 @@
         {
           "path": "public/models/hsmosaic.glb.gz",
           "id": "art.22c9d2f0bbce97580bb55879",
-          "bytes": 486128,
-          "sha256": "aa889692073813ee50e11fddeb90ba303e5f9a6809ce294bb4615a791a084535"
+          "bytes": 485480,
+          "sha256": "ebc22bb59a3627d4a675d4b33baef3b8992bb21075c9f152097efd79fceb78dc"
         },
         {
           "id": "art.0c994de79a7aa930f78a88a6",
           "path": "content/authoring/huashan/huashan-mosaic.json.gz",
-          "sha256": "9c15ea639a91176e0a28a9091f8259fd9ccb2a8967afb24fcdf906c64f2336d1",
-          "bytes": 782
+          "sha256": "702fd6d5f7aeb62a862f43ab5fd02377afb51b95c6bf8a73add2143aa1250e3e",
+          "bytes": 774
         }
       ],
       "detail": {
@@ -4992,19 +4992,19 @@
             "site": "huashan-mosaic",
             "codes": [],
             "collection": "下院 · 站前铺地和车棚地砖",
-            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+            "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
             "status": "installed",
-            "model": "aa889692073813ee50e11fddeb90ba303e5f9a6809ce294bb4615a791a084535",
+            "model": "ebc22bb59a3627d4a675d4b33baef3b8992bb21075c9f152097efd79fceb78dc",
             "file": {
               "id": "art.0c994de79a7aa930f78a88a6",
               "path": "content/authoring/huashan/huashan-mosaic.json.gz",
-              "sha256": "9c15ea639a91176e0a28a9091f8259fd9ccb2a8967afb24fcdf906c64f2336d1",
-              "bytes": 782
+              "sha256": "702fd6d5f7aeb62a862f43ab5fd02377afb51b95c6bf8a73add2143aa1250e3e",
+              "bytes": 774
             }
           }
         ],
-        "triangles": 9685,
+        "triangles": 9635,
         "instances": 4,
         "finishes": [],
         "art": false,
@@ -5048,14 +5048,14 @@
         {
           "path": "public/models/hsquay.glb.gz",
           "id": "art.d84f4175377c830f83058b8e",
-          "bytes": 150873,
-          "sha256": "b506a5b3ad14c015b7ab5a9800ab28c1007c1f071e4df7db60bc9d82c5e1b861"
+          "bytes": 122194,
+          "sha256": "526ef39440b36ad04424ff7c4f7f2053cf348d0b498cef01e6b44338a37b3661"
         },
         {
           "id": "art.f401a8c766c48db8ab8e8103",
           "path": "content/authoring/huashan/huashan-quay.json.gz",
-          "sha256": "7734f5dce643997c2079e82b860fc6874dfc2527349cfb230ebb6465588e89d5",
-          "bytes": 623
+          "sha256": "b271d813803d25edfd5353ef23e5a663c98c1e2a98b9a304b980bd0f0eb74f83",
+          "bytes": 632
         }
       ],
       "detail": {
@@ -5070,19 +5070,19 @@
             "site": "huashan-quay",
             "codes": [],
             "collection": "下院 · 草地和路面",
-            "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-            "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
+            "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+            "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
             "status": "installed",
-            "model": "b506a5b3ad14c015b7ab5a9800ab28c1007c1f071e4df7db60bc9d82c5e1b861",
+            "model": "526ef39440b36ad04424ff7c4f7f2053cf348d0b498cef01e6b44338a37b3661",
             "file": {
               "id": "art.f401a8c766c48db8ab8e8103",
               "path": "content/authoring/huashan/huashan-quay.json.gz",
-              "sha256": "7734f5dce643997c2079e82b860fc6874dfc2527349cfb230ebb6465588e89d5",
-              "bytes": 623
+              "sha256": "b271d813803d25edfd5353ef23e5a663c98c1e2a98b9a304b980bd0f0eb74f83",
+              "bytes": 632
             }
           }
         ],
-        "triangles": 7369,
+        "triangles": 4583,
         "instances": 2,
         "finishes": [],
         "art": false,
@@ -8542,7 +8542,7 @@
       "detail": {
         "way": "854103391.0",
         "layers": {
-          "campus/roadbed.bin.gz": "eb41a8fe59e7ccdb8a58c489dbdaa6944e6693fb3668924bda0f8de7517d952d",
+          "campus/roadbed.bin.gz": "46633b73d81cdd4d757da15436ac94121c9bdfefed7e945c2d504689711d694b",
           "campus/garden.bin.gz": "8964e780804d65574f163134be872317c23c69725a1bd3e95523873778c96919"
         },
         "definition": "src/view/roadSurfaces.json",
@@ -8576,9 +8576,9 @@
       "detail": {
         "way": "613986273.0",
         "layers": {
-          "campus/roadbed.bin.gz": "eb41a8fe59e7ccdb8a58c489dbdaa6944e6693fb3668924bda0f8de7517d952d",
-          "campus/hsreal.bin.gz": "f6fa2da550a5f835054d9b0104c3c7d3938d53fca961681f3be3b9c51ff7ed93",
-          "campus/sitefit.bin.gz": "5dd153fa37daa1cc9afe80954ca93dcf82e959ad60bcc0955348df601e2403b6"
+          "campus/roadbed.bin.gz": "46633b73d81cdd4d757da15436ac94121c9bdfefed7e945c2d504689711d694b",
+          "campus/hsreal.bin.gz": "8a509e93708fef7ff7d7e99dbf52ffa130ee1ab0c8e6685c1ab145bbc3ccb6fe",
+          "campus/sitefit.bin.gz": "f6a67b4a91fccc5acc2ced915ce5b1cd79476bbebdeea723078ceb825d15da5b"
         },
         "definition": "src/view/roadSurfaces.json",
         "resources": [
@@ -8603,9 +8603,9 @@
       "detail": {
         "way": "693341422.0",
         "layers": {
-          "campus/roadbed.bin.gz": "eb41a8fe59e7ccdb8a58c489dbdaa6944e6693fb3668924bda0f8de7517d952d",
-          "campus/hsreal.bin.gz": "f6fa2da550a5f835054d9b0104c3c7d3938d53fca961681f3be3b9c51ff7ed93",
-          "campus/sitefit.bin.gz": "5dd153fa37daa1cc9afe80954ca93dcf82e959ad60bcc0955348df601e2403b6"
+          "campus/roadbed.bin.gz": "46633b73d81cdd4d757da15436ac94121c9bdfefed7e945c2d504689711d694b",
+          "campus/hsreal.bin.gz": "8a509e93708fef7ff7d7e99dbf52ffa130ee1ab0c8e6685c1ab145bbc3ccb6fe",
+          "campus/sitefit.bin.gz": "f6a67b4a91fccc5acc2ced915ce5b1cd79476bbebdeea723078ceb825d15da5b"
         },
         "definition": "src/view/roadSurfaces.json",
         "resources": [
@@ -8640,8 +8640,8 @@
       "detail": {
         "way": "1052608578.0",
         "layers": {
-          "campus/roadbed.bin.gz": "eb41a8fe59e7ccdb8a58c489dbdaa6944e6693fb3668924bda0f8de7517d952d",
-          "campus/sitefit.bin.gz": "5dd153fa37daa1cc9afe80954ca93dcf82e959ad60bcc0955348df601e2403b6"
+          "campus/roadbed.bin.gz": "46633b73d81cdd4d757da15436ac94121c9bdfefed7e945c2d504689711d694b",
+          "campus/sitefit.bin.gz": "f6a67b4a91fccc5acc2ced915ce5b1cd79476bbebdeea723078ceb825d15da5b"
         },
         "definition": "src/view/roadSurfaces.json",
         "resources": [
@@ -8694,9 +8694,9 @@
       "detail": {
         "way": "613986274.0",
         "layers": {
-          "campus/roadbed.bin.gz": "eb41a8fe59e7ccdb8a58c489dbdaa6944e6693fb3668924bda0f8de7517d952d",
-          "campus/hsreal.bin.gz": "f6fa2da550a5f835054d9b0104c3c7d3938d53fca961681f3be3b9c51ff7ed93",
-          "campus/sitefit.bin.gz": "5dd153fa37daa1cc9afe80954ca93dcf82e959ad60bcc0955348df601e2403b6"
+          "campus/roadbed.bin.gz": "46633b73d81cdd4d757da15436ac94121c9bdfefed7e945c2d504689711d694b",
+          "campus/hsreal.bin.gz": "8a509e93708fef7ff7d7e99dbf52ffa130ee1ab0c8e6685c1ab145bbc3ccb6fe",
+          "campus/sitefit.bin.gz": "f6a67b4a91fccc5acc2ced915ce5b1cd79476bbebdeea723078ceb825d15da5b"
         },
         "definition": "src/view/roadSurfaces.json",
         "resources": [],
@@ -8735,9 +8735,9 @@
       "detail": {
         "way": "613986272.0",
         "layers": {
-          "campus/roadbed.bin.gz": "eb41a8fe59e7ccdb8a58c489dbdaa6944e6693fb3668924bda0f8de7517d952d",
-          "campus/hsreal.bin.gz": "f6fa2da550a5f835054d9b0104c3c7d3938d53fca961681f3be3b9c51ff7ed93",
-          "campus/sitefit.bin.gz": "5dd153fa37daa1cc9afe80954ca93dcf82e959ad60bcc0955348df601e2403b6"
+          "campus/roadbed.bin.gz": "46633b73d81cdd4d757da15436ac94121c9bdfefed7e945c2d504689711d694b",
+          "campus/hsreal.bin.gz": "8a509e93708fef7ff7d7e99dbf52ffa130ee1ab0c8e6685c1ab145bbc3ccb6fe",
+          "campus/sitefit.bin.gz": "f6a67b4a91fccc5acc2ced915ce5b1cd79476bbebdeea723078ceb825d15da5b"
         },
         "definition": "src/view/roadSurfaces.json",
         "resources": [],
@@ -10676,7 +10676,7 @@
         },
         {
           "id": "hscourts",
-          "count": 5045,
+          "count": 4588,
           "unit": "faces"
         },
         {
@@ -11121,8 +11121,8 @@
         {
           "path": "public/campus/roadbed.bin.gz",
           "id": "art.008cb7d85c77c64166314b23",
-          "bytes": 229909,
-          "sha256": "eb41a8fe59e7ccdb8a58c489dbdaa6944e6693fb3668924bda0f8de7517d952d"
+          "bytes": 230337,
+          "sha256": "46633b73d81cdd4d757da15436ac94121c9bdfefed7e945c2d504689711d694b"
         }
       ]
     },
@@ -11240,8 +11240,8 @@
         {
           "path": "public/campus/districts.bin.gz",
           "id": "art.845dd427461ba756f98c0b38",
-          "bytes": 88476,
-          "sha256": "aafcc06936799a99f823341a850fde24c88352f4810bfa0182209fb6c26c8704"
+          "bytes": 88473,
+          "sha256": "c0a046f3e946ae7f4eb3e2738a9605532fd105d70ce36ac4c85a0d882ae3f001"
         }
       ]
     },
@@ -11257,8 +11257,8 @@
         {
           "path": "public/campus/central.bin.gz",
           "id": "art.9762f8f693aed636a5067e03",
-          "bytes": 188385,
-          "sha256": "48e69a4180be538ca1140bf83c310c2447a61092cd2abe380fb10d410d18cc6e"
+          "bytes": 188386,
+          "sha256": "7a8723a60cc0fe8596c2e2999eb5610c60876a076a582a718a272637a2463377"
         }
       ]
     },
@@ -11274,8 +11274,8 @@
         {
           "path": "public/campus/taishan.bin.gz",
           "id": "art.b4d63d575c6c33579171c909",
-          "bytes": 207052,
-          "sha256": "f77d801f5ab179dd4493667c17f59b3f15aabbf291f5bfda14bd5848715586b9"
+          "bytes": 207057,
+          "sha256": "c5cd0042a7146575179fb6b458edb4d04926e1988944c5107b3b534c62378801"
         }
       ]
     },
@@ -11325,8 +11325,8 @@
         {
           "path": "public/campus/northbank.bin.gz",
           "id": "art.f9abc1c4ef8094308b625aad",
-          "bytes": 279136,
-          "sha256": "89c38b7c4cd798ff180adf6a5d629f56da628a568e23f0ec29a6cc5f97703423"
+          "bytes": 279141,
+          "sha256": "bd209b53ced0be8be0df4e602ae9fd46168f3a549cc7c76b572e2846150818ad"
         }
       ]
     },
@@ -11342,8 +11342,8 @@
         {
           "path": "public/campus/hsreal.bin.gz",
           "id": "art.f13b03385dedcde9ba187303",
-          "bytes": 1055680,
-          "sha256": "f6fa2da550a5f835054d9b0104c3c7d3938d53fca961681f3be3b9c51ff7ed93"
+          "bytes": 1089743,
+          "sha256": "8a509e93708fef7ff7d7e99dbf52ffa130ee1ab0c8e6685c1ab145bbc3ccb6fe"
         }
       ]
     },
@@ -11377,7 +11377,7 @@
           "path": "public/campus/sitefit.bin.gz",
           "id": "art.c183c5b1c202500603f6e3eb",
           "bytes": 727851,
-          "sha256": "5dd153fa37daa1cc9afe80954ca93dcf82e959ad60bcc0955348df601e2403b6"
+          "sha256": "f6a67b4a91fccc5acc2ced915ce5b1cd79476bbebdeea723078ceb825d15da5b"
         }
       ]
     },
@@ -11512,8 +11512,8 @@
         {
           "path": "public/campus/tsexpress.bin.gz",
           "id": "art.b1a3abe122dd84bb71810aae",
-          "bytes": 14284,
-          "sha256": "a1086dd3e7e7a3a973fdd4ca1c58a4923717dbafc48adfadf44f90fbf1b7ae40"
+          "bytes": 14288,
+          "sha256": "34e3bed1e1f673a84fec32d93edbe52778620630f91bf479b3726b43b6f51186"
         }
       ]
     },
@@ -11528,8 +11528,8 @@
         {
           "path": "public/campus/overflight.bin.gz",
           "id": "art.efa210afdcf9681aac71d2bf",
-          "bytes": 2900012,
-          "sha256": "2bec6d416815207c52e5ba9e235aa059b9469b7096cf098ba84f0e0674960543"
+          "bytes": 2899702,
+          "sha256": "0b8f2490a1ac7135f9f6f694189cc78d71a97400e3f3ae279ee190adeb00c3d5"
         }
       ],
       "detail": {
@@ -11591,8 +11591,8 @@
         {
           "path": "public/campus/flight/sector--1212--536.bin.gz",
           "id": "art.b1337b4bd06c5ccb98b8b581",
-          "bytes": 1153618,
-          "sha256": "6d244cc7e9315a35517f5b0e058e24d716e2c28a87c1a4e89a3329e1c77b971e"
+          "bytes": 1148605,
+          "sha256": "938b413601395f04c5c11e3d246778fe933a823ae61e4965d9239bdb6b90bd69"
         }
       ],
       "uses": [
@@ -12504,8 +12504,8 @@
         {
           "path": "public/campus/flight/sector--1296--564.bin.gz",
           "id": "art.2569fcf280395b732cb37543",
-          "bytes": 739676,
-          "sha256": "cd0cfac4020342aacd21f92c98a0a7135e4480a35350aadabcb899208c4c45c2"
+          "bytes": 738888,
+          "sha256": "a77d4ed56518290ed0c2b38885dfa4b024ef0d8e7106fae26852020dbb27f429"
         }
       ],
       "uses": [
@@ -13964,8 +13964,8 @@
         {
           "path": "public/campus/flight/sector--1064--368.bin.gz",
           "id": "art.dea86eee594ef219e63d39d0",
-          "bytes": 582770,
-          "sha256": "39fdc03956ba4d40b8a97269461e8f72555b61b23355690d9aa850ecc8f19180"
+          "bytes": 580613,
+          "sha256": "be6880a40491a0c1d253623221696deb853c6b0d918550230c5f7da9cce15e54"
         }
       ],
       "uses": [
