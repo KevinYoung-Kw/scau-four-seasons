@@ -15,6 +15,9 @@ NAVY = "223777"
 BLUE = "3257a1"
 BAY = 3.932  # centres of the original 614119150 upper window stacks
 END = -990.454
+# The interactive vehicle needs room for the rise onto the step as well
+# as the seated rider. This is the inside height at the centre of the arch.
+CANOPY_HEIGHT = 2.065
 
 
 def opening(s, x):
@@ -141,7 +144,12 @@ def facade(s):
     # Small ceramic squares around the corner at the stair toe.
     # Cover the end of the gable up to the sloping cheek. Keep all
     # ceramic joints on the exposed face of the return.
-    s.box((-988.772, 300.841, (5.6785 + base) / 2), (0.722, 0.746, 5.6785 - base), TILE)
+    pier = (-988.772, 300.841, (5.6785 + base) / 2)
+    section = (0.722, 0.746, 5.6785 - base)
+    s.box(pier, section, TILE)
+    # The corner projects 24 cm in front of the original wall, beside the
+    # first flight. Model the actual return, with no box over the stairs.
+    s.barriers.append((pier, section, 0))
     for i in range(6):
         s.box(
             (-989.031 + i * 0.108, 300.466, (5.365 + base) / 2),
@@ -427,11 +435,23 @@ def bike(v, paint, *, private=False, slim=False, detail=True, covered=False):
         v.scene.barriers.append((v.at(0, 0, 0.509), (0.44, 1.398, 1.018), v.yaw))
 
 
-def trike(v):
+def trike(v, section=None):
+    """Use the same survey for a parked illustration and the articulated vehicle."""
+    live = section is not None
+    # Clear the driver's full seated pose and the brow of the camera.
+    lift = CANOPY_HEIGHT - 1.785 if live else 0
+    if not live:
+
+        def section(_):
+            pass
+
+    section("front")
     # Front fork and round headlamp face downhill. The open-sided blue
     # bed and tubular rails sit behind the rider under the canvas hood.
     v.spoke_wheel(0.936, 0.28, 0.081)
+    section("steering")
     v.fender(0.936, 0.28, 0.078, BLUE)
+    section("frame")
     v.box(0, -0.555, 0.479, 0.801, 1.412, 0.102, NAVY)
     v.box(0, -0.555, 0.596, 1.042, 1.412, 0.049, NAVY)
     v.box(0, 0.332, 0.26, 0.612, 0.619, 0.063, BLUE)
@@ -444,8 +464,10 @@ def trike(v):
         (0.825, 0.21, 0.678, 0.388),
     )
     v.box(0, 0.08, 0.915, 0.711, 0.067, 0.244, RUBBER)
+    section("steering")
     v.box(0, 0.646, 1.104, 0.699, 0.034, 0.031, STEEL)
     for i in (-1, 1):
+        section("frame")
         # Two blue guard rails in front of the pale hanging splash guards.
         v.beam(
             (0.269 * i, 0.642, 0.215), (0.269 * i, 0.727, 0.621), 0.196, 0.019, "b8b8b4"
@@ -459,8 +481,11 @@ def trike(v):
         v.beam(
             (0.359 * i, 0.461, 0.663), (0.359 * i, 0.499, 0.475), 0.027, 0.026, STEEL
         )
+        section("steering")
         v.box(0.329 * i, 0.642, 1.104, 0.138, 0.069, 0.063, "191b22")
+        section("wheelRL" if i < 0 else "wheelRR")
         v.wheel(0.488 * i, -0.69, 0.282, 0.113)
+        section("frame")
         v.box(0.484 * i, -0.69, 0.585, 0.198, 0.581, 0.03, BLUE)
         v.box(0.49 * i, -0.593, 0.717, 0.041, 1.331, 0.245, BLUE)
         for z in (0.638, 0.799):
@@ -471,32 +496,59 @@ def trike(v):
         for y in (-1.25, -0.813, -0.377):
             v.box(0.51 * i, y, 0.877, 0.024, 0.024, 0.177, STEEL)
         for y in (-0.302, 0.616):
-            v.beam((0.45 * i, y, 0.471), (0.499 * i, y, 1.68), 0.022, 0.023, "bbc0bd")
+            v.beam(
+                (0.45 * i, y, 0.471),
+                (0.499 * i, y, 1.68 + lift),
+                0.022,
+                0.023,
+                "bbc0bd",
+            )
+        section("steering")
         v.beam(
             (0.073 * i, 0.936, 0.271), (0.079 * i, 0.631, 1.117), 0.035, 0.045, "bbc0bd"
         )
-        v.beam((0.051 * i, 0.917, 0.243), (0.215 * i, 0.512, 0.276), 0.042, 0.04, NAVY)
+        section("frame")
+        if not live:
+            v.beam(
+                (0.051 * i, 0.917, 0.243), (0.215 * i, 0.512, 0.276), 0.042, 0.04, NAVY
+            )
         v.beam(
             (0.413 * i, -0.094, 0.75), (0.383 * i, 0.404, 0.692), 0.037, 0.038, STEEL
         )
+    section("tailgate")
     v.box(0, -1.255, 0.687, 1.039, 0.057, 0.279, BLUE)
-    headlight(v, 0.901, 0.767, 1)
+    section("steering")
+    headlight(v, 0.901, 0.767, 1, section)
+    section("frame")
 
     for y in (-0.285, 0.599):
-        v.box(0, y, 1.553, 1.015, 0.038, 0.032, "b1b4a1")
-        v.box(0, y, 1.669, 1.015, 0.027, 0.024, TRIM)
+        if live:
+            # The two hoops follow the fabric, not a straight crossbar
+            # through the driver's forehead when stepping up to the cab.
+            def hoop(j, y=y):
+                a = j / 5.0
+                return 0.554 * a, y, CANOPY_HEIGHT - 0.121 * a * a - 0.016
+
+            for j in range(-5, 5):
+                v.beam(hoop(j), hoop(j + 1), 0.024, 0.021, TRIM)
+        else:
+            v.box(0, y, 1.553, 1.015, 0.038, 0.032, "b1b4a1")
+            v.box(0, y, 1.669, 1.015, 0.027, 0.024, TRIM)
     # An arched tarpaulin over the saddle, with a short overhang.
     sides = 10
     rim = []
     for y in (-0.656, 0.733):
         for i in range(sides + 1):
             a = i / sides * 2 - 1
-            rim.append(v.at(0.554 * a, y, 1.785 - 0.121 * a * a))
+            rim.append(v.at(0.554 * a, y, 1.785 + lift - 0.121 * a * a))
     for i in range(sides):
         j = i + sides + 1
         v.scene.mesh(rim, [(i, i + 1, j + 1, j), (j, j + 1, i + 1, i)], "566148")
     for sign in (-1, 1):
-        v.box(0.554 * sign, 0.0385, 1.612, 0.019, 1.389, 0.111, "424933")
+        v.box(0.554 * sign, 0.0385, 1.612 + lift, 0.019, 1.389, 0.111, "424933")
+    if live:
+        # The usable cargo bay starts empty. Bags can be loaded by players.
+        return
     # Folded canvas and soft bundles in the front half of the bed.
     v.shell(
         "77816b",
@@ -524,7 +576,7 @@ def trike(v):
     v.scene.barriers.append((v.at(0, -0.071, 0.845), (1.117, 2.422, 1.69), v.yaw))
 
 
-def headlight(v, z, y, scale):
+def headlight(v, z, y, scale, section=None):
     # Recessed reflector, silver rim and lens on the steering column.
     def lens(radius, offset):
         r = radius * scale
@@ -548,6 +600,8 @@ def headlight(v, z, y, scale):
             color,
         )
         back = face
+    if section:
+        section("headlamp")
     v.scene.mesh(back, [tuple(reversed(range(18)))], "f8ecd6")
 
 
@@ -555,10 +609,17 @@ def build(s):
     facade(s)
     # Clip 5, 00:07–00:11. The headlamp faces down the approach. Leave
     # the passage on the east between the cargo bed and the grass edge.
-    trike(
-        Parked(s, -989.92, 295.75, pi - 0.30, front=0.936, rear=-0.69, half_track=0.488)
+    cargo = Parked(
+        s, -989.92, 295.75, pi - 0.30, front=0.936, rear=-0.69, half_track=0.488
     )
-    bike(Parked(s, -990.8, 299.51, -0.16), "272934", private=True)
-    bike(Parked(s, -989.57, 299.5, 0.06), "34323a", private=True, slim=True)
-    # The light-grey bike beside the chevron post at 00:24.
-    bike(Parked(s, -984.6, 311.04, pi - 0.36), "d1cec6", private=True, covered=True)
+    if not cargo.park("canopy", "hsCanopyTrike", BLUE):
+        trike(cargo)
+    for key, x, y, yaw, paint, style in [
+        ("wall-west", -990.8, 299.51, -0.16, "272934", {}),
+        ("wall-east", -989.57, 299.5, 0.06, "34323a", {"slim": True}),
+        # The light-grey bike beside the chevron post at 00:24.
+        ("crest", -984.6, 311.04, pi - 0.36, "d1cec6", {"covered": True}),
+    ]:
+        v = Parked(s, x, y, yaw)
+        if not v.park(key, "moped", paint):
+            bike(v, paint, private=True, **style)

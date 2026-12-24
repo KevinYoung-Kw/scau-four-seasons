@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {preDepot} from './fixtures/preGarage'
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {readFileSync} from 'node:fs'
@@ -220,7 +221,7 @@ test('East entrance / old unobstructed feet keep XZ, new fixture conflicts settl
   try{
     for(const [x,y,z,moved] of [[907.756,-7.2579,691.505,false],[965.604,-8.0154,696.136,true],
         [968.717,-8.174,695.619,true],[901.73,-7.84,684.78,true],[930.28,-9.06,671.46,true]]as const){
-      const data=structuredClone(seed)
+      const data=preDepot(structuredClone(seed))
       data.version=data.compatibility='523d0f800ec7f7345a51ea956cf746d6c7bcbdfb930ecacc5a4fdd86b193d0e7'
       const p:Vec=[x,y,z]
       data.state.actor.p=[...p];data.state.lastSafe.p=[...p]

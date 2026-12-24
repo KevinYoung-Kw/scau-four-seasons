@@ -2,9 +2,20 @@
 import assert from 'node:assert/strict'
 import type {World} from '../../src/kernel/world'
 
-// Recreate a real pre-#48 roster. Only the van is new. A save that
-// already has either half of the registration must still be rejected.
+// Restore the actual vehicle roster at each cut. Half-registrations
+// remain invalid in both legacy saves and current checkpoints.
+export function preDepot(data:ReturnType<World['save']>){
+  const units=Object.keys(data.state.vehicles).filter(id=>id.startsWith('fleet.depot.'))
+  assert.equal(units.length,29)
+  for(const id of units){
+    assert(data.objects[id])
+    delete data.objects[id]
+    delete data.state.vehicles[id]
+  }
+  return data
+}
 export function preParcel(data:ReturnType<World['save']>){
+  preDepot(data)
   assert(data.objects['fleet.parcel42']&&data.state.vehicles['fleet.parcel42'])
   delete data.objects['fleet.parcel42']
   delete data.state.vehicles['fleet.parcel42']

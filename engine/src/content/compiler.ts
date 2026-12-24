@@ -503,6 +503,14 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
         if(deck&&(deck[0][0]!==-1||deck.at(-1)![0]!==1||
           deck.some(([z,y],i)=>y<=ride.offset[1]-h/2+.08||y>ride.offset[1]+h/2+.001||i>0&&(z-deck[i-1][0])*l<.1)))
           issue('vehicle-fit','Cabin deck must run from nose to tail in increasing order inside the shell',id)
+        const canopy=ride.cabin.canopy
+        if(canopy){
+          const {front,rear,profile,skin}=canopy,[cx,cy,cz]=ride.offset
+          if(!ride.basket||rear-front<.1||front<cz-l/2||rear>cz+l/2||skin<.006||
+            profile.some(([x,y],i)=>Math.abs(x-cx)>w/2+.001||y>cy+h/2+.001||
+              y-skin<eye[1]+.15||i>0&&x-profile[i-1][0]<.025))
+            issue('vehicle-fit','Keep the cargo canopy inside the body, above the driver, with increasing X',id)
+        }
         const fits=([x,y,z]:Vec)=>Math.abs(x)<w*.5&&y>.01&&y<h&&Math.abs(z)<l*.5
         if(trike){
           // The single fork turns through its own front hub. A parallel
@@ -947,7 +955,7 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
           const at=g.fallback
           const valid=typeof at==='string'?entities.get(at)?.anchor?.travel:
             Array.isArray(at)&&at.length===3&&at.every(Number.isFinite)&&g.bounds.every(v=>dist(v,at)<=2)
-          if(!valid||'layer' in g||'kind' in g||'maxShift' in g||'obstacle' in g)
+          if(!valid||'layer' in g||'kind' in g||'maxShift' in g||'obstacle' in g||'refitTyres' in g)
             throw Error('invalid-checkpoint-ground')
           if(g.regrade!==undefined){
             // Reproject only onto an explicitly signed, single replacement
@@ -964,6 +972,8 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
               throw Error('invalid-checkpoint-ground')
           }
         }else if('regrade' in g||!layers?.get(g.layer)?.has(g.kind)||!Number.isFinite(g.maxShift)||g.maxShift<=0||g.maxShift>2)
+          throw Error('invalid-checkpoint-ground')
+        else if(g.refitTyres!==undefined&&(g.refitTyres!==true||g.obstacle!==undefined||g.maxShift>1))
           throw Error('invalid-checkpoint-ground')
         else if(g.obstacle!==undefined&&(!obstacles.get(g.layer)?.has(g.obstacle?.kind)||
             !Number.isFinite(g.obstacle.radius)||g.obstacle.radius<=0||g.obstacle.radius>2||g.maxShift>.3))

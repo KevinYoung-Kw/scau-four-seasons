@@ -2,6 +2,8 @@
 
 ## 华山下院与快递站
 
+**当前游戏装配**请接着看[快递站道路与可用车位](huashan-depot.md)。复建原投稿后，需要保留新增的道路共边、车位、材质和实体步骤。下方 #48 流程仅复原当时的输入。
+
 游戏内可搜索「华山 9 栋」「自助取件区」「华山 12 栋」或定位 `huashan.parcel`、`huashan.shelves`、`huashan.shedtop`。快递站从走廊进玻璃门，下院沿东侧 49 级楼梯通往车棚。[到 9 栋开轻卡](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#huashan.driver) · [进自助取件区](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#huashan.shelves) · [走下院步道](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#huashan.shedwalk)
 
 装卸区的 `huashan.driver` 是车门旁的固定落点。`fleet.parcel42` 是会开走的蓝色厢式轻卡，保留独立车况和停放位置。默认从车道靠近驾驶侧，按 **E** 上车，出车位往右打方向绕开挡墙。导航沿 `huashan.bay` 接到踏板旁，11 栋转角仅供引路。车棚内的跟车镜头根据驾驶室、货厢和顶棚净空选择机位。

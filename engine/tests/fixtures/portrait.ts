@@ -53,7 +53,10 @@ export function compileTen(sources:ReturnType<typeof loadSources>){
     }
     const parking=JSON.parse(readFileSync(join(ten,'hsParking.json'),'utf8'))
     const fleet=prior.find(s=>(s.data as Pack).id==='fleet')!.data as Pack
-    fleet.entities=fleet.entities.filter(e=>!e.id.startsWith('fleet.garage.'))
+    fleet.entities=fleet.entities.filter(e=>!e.id.startsWith('fleet.garage.')&&!e.id.startsWith('fleet.depot.'))
+    fleet.paths=fleet.paths!.filter(p=>!p.destination?.startsWith('fleet.depot.'))
+    delete fleet.models!.hsCanopyTrike
+    delete fleet.models!.hsCanopyTrikeNear
     for(const {id,p,yaw,access,path} of parking){
       const vehicle=fleet.entities.find(e=>e.id===id)
       const entry=fleet.paths!.find(e=>e.destination===id)

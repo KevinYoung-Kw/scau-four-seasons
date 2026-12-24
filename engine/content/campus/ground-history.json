@@ -1,4 +1,13 @@
 {
+  "parcel-bank": [
+    {"bounds": [[-959, 3, -299], [-936, 4.62, -277]], "layer": "hsreal", "kind": "hsreal-lower-paving", "maxShift": 0.93, "refitTyres": true},
+    {"bounds": [[-985.5, 2.72, -325.2], [-944.8, 5.5, -286.8]], "layer": "hsreal", "kind": "hsreal-lower-paving", "maxShift": 0.52},
+    {
+      "bounds": [[-989.92, -0.1, -310.55], [-987.74, 5.76, -299.78]],
+      "layer": "hsreal", "kind": "hsreal-lower-paving", "maxShift": 0.23,
+      "obstacle": {"kind": "hsreal-east-rail", "radius": 0.8}
+    }
+  ],
   "huashan-lower-courts": [
     {
       "bounds": [[-1008, 2.2, -285.2], [-982, 5.4, -273.5]], "fallback": "huashan.dock",

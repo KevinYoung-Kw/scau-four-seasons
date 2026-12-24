@@ -425,8 +425,12 @@ def rack(s, rng, x, y, w, yaw=0, kind="mixed"):
         if top and kind not in ("soft", "hold", "boxes"):
             break
         space = (3.469 if top else levels[j + 1] - 0.024) - z - 0.026
+        # Recess the concealed underside into the 44 mm board by 4 mm.
+        # Even when the camera clips a shelf the two materials never share
+        # a plane. Stacked parcels need the same allowance on the lower lid.
+        seat = z + 0.018
         if kind == "soft" and j in (1, 2, 3):
-            _files(f, rng, w, z + 0.022, space, (-1 if j == 2 else 1))
+            _files(f, rng, w, seat, space, (-1 if j == 2 else 1))
             continue
         # At 00:53 the hold shelves nearest the camera have large gaps.
         # The L shelf at 01:01 only has scattered packages on its left.
@@ -454,7 +458,7 @@ def rack(s, rng, x, y, w, yaw=0, kind="mixed"):
                 continue
             v = rng.uniform(0.178, 0.313)
             height = space * rng.uniform(0.51, 0.98)
-            bottom = z + 0.022
+            bottom = seat
             if bag:
                 colour = None
                 if kind == "jd":
@@ -467,7 +471,7 @@ def rack(s, rng, x, y, w, yaw=0, kind="mixed"):
                 # Stacked cartons are narrower above, with uneven reveals.
                 h = height * rng.uniform(0.43, 0.64)
                 carton(f, rng, u, v, bottom, width, 0.423, h)
-                bottom += h
+                bottom += h - 0.004
                 v -= rng.uniform(0.011, 0.056)
                 width *= rng.uniform(0.7, 0.93)
                 height -= h

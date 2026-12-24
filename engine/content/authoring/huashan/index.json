@@ -377,13 +377,13 @@
       "owner": "district.hsroads.courts",
       "collection": "华山 8 至 11 栋",
       "codes": [],
-      "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-      "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
-      "glbSHA256": "d33db4aee9464ade8ef43582d9e8438d1b460aa35e1c5216dd387ce96e98646c",
-      "bytes": 1113,
-      "digest": "efcb98cf60d918bb9ddf1b71f7bd55bcea5edf085665482795eacff6c897387b",
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "glbSHA256": "4e32bf6311ed539a2cb26a6a717884036dcd69cffa04e522694c0ff4bbd74b91",
+      "bytes": 1167,
+      "digest": "d81dfcf8934dd7e1e445a76671246c59db297163c5a3b367128893ebc4d07e65",
       "status": "installed",
-      "triangles": 61470,
+      "triangles": 60379,
       "bounds": [
         [
           -1056.3065185546875,
@@ -1041,8 +1041,8 @@
       "codes": [],
       "parcels": [],
       "status": "installed",
-      "glbSHA256": "fb0d6f8c2632eb09fdb54a11e5b69e85ae99f46a2d98d8e5aa2ecf21995453a2",
-      "triangles": 56171,
+      "glbSHA256": "56d820e9b334a4b0dde1b1a89145d460eb36e8e29343d4d0427b539521db3ec0",
+      "triangles": 56115,
       "bounds": [
         [
           -1076.77880859375,
@@ -1055,10 +1055,10 @@
           -239.8260040283203
         ]
       ],
-      "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-      "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
-      "bytes": 990,
-      "digest": "3de9637f8130a76477c3321bae8bbfe914178323313f72705c7b77ebf2acc8cf"
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "bytes": 987,
+      "digest": "7b51302918854679a18a994ab7c089f9ea9de8c801bb911e0ba145417fb9b4bf"
     },
     {
       "id": "huashan-courtyard",
@@ -1095,7 +1095,7 @@
       "codes": [],
       "parcels": [],
       "status": "installed",
-      "glbSHA256": "63f47d982d092974610d88af8c71d7cbb73c4bb5241aebccb2089b227531acff",
+      "glbSHA256": "bd937048c65ab104045b2ec6590d9f6ee9a4e1233e26fa7a669d880bbfa3a05b",
       "triangles": 70264,
       "bounds": [
         [
@@ -1109,10 +1109,10 @@
           -273.2139892578125
         ]
       ],
-      "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-      "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
-      "bytes": 706,
-      "digest": "fa204aa99c49e61cf32ba786b85c5dd34730c78f02d3000d2f7fdf8e0bb0e838"
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "bytes": 709,
+      "digest": "d4939db5ebc4f3e7e9170857799f566526e373d9a898d42f90b9220ab28a2c01"
     },
     {
       "id": "huashan-canopy",
@@ -1122,8 +1122,8 @@
       "codes": [],
       "parcels": [],
       "status": "installed",
-      "glbSHA256": "2c51103483e5fd4b64839c996f0ca869b0441224d38abce99114b830e56321df",
-      "triangles": 110388,
+      "glbSHA256": "1008f8b6b752a6a14e9b5ebe62eda63dae189f8e8bbb785cb6c01c7ed31fdfcc",
+      "triangles": 81276,
       "bounds": [
         [
           -1072.3179931640625,
@@ -1131,15 +1131,15 @@
           -368.4957275390625
         ],
         [
-          -982.0064086914062,
+          -988.4110107421875,
           7.302478790283203,
-          -284.4423522949219
+          -300.22900390625
         ]
       ],
-      "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-      "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
-      "bytes": 642,
-      "digest": "67d637b530e96b17b2c032a59262d42ff3577a2de0e1416595ead491e84a9579"
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "bytes": 633,
+      "digest": "3c745600e273ad0698514824b747715198772f3e15a6ae50df797e156ff61655"
     },
     {
       "id": "huashan-courier",
@@ -1149,8 +1149,8 @@
       "codes": [],
       "parcels": [],
       "status": "installed",
-      "glbSHA256": "29d23ad2d2f0ee1250ba0e6d1c14a5ccca47d90f1e16027166a50b7487308b6f",
-      "triangles": 65800,
+      "glbSHA256": "6eb4f2c4e8c2cc563777ba948557d45b1e9dbabab7d180a64688dc6d5a687013",
+      "triangles": 53016,
       "bounds": [
         [
           -1071.8948974609375,
@@ -1158,15 +1158,15 @@
           -368.4955139160156
         ],
         [
-          -934.641357421875,
-          25.029499053955078,
-          -253.68150329589844
+          -933.0380249023438,
+          25.389999389648438,
+          -240.21400451660156
         ]
       ],
-      "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-      "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
-      "bytes": 868,
-      "digest": "c554825222cdfa491108c191b0f864765663332f70da3bc597a07ed4fb7a7a6a"
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "bytes": 838,
+      "digest": "28a84da87706ba5110fb39638289f0cb963f9c8d62519e2b4dcf1cd8132ecfbc"
     },
     {
       "id": "huashan-apron",
@@ -1176,8 +1176,8 @@
       "codes": [],
       "parcels": [],
       "status": "installed",
-      "glbSHA256": "3ed757e7b554ca491a8b2371384002d02a27ec65ef6e33e6f73d1f455013c3f0",
-      "triangles": 28580,
+      "glbSHA256": "395440822d71b61371c6c6ed7ed9fd4ecf25fde1c59f18532846986004a83dc4",
+      "triangles": 30489,
       "bounds": [
         [
           -1085.6142578125,
@@ -1185,15 +1185,15 @@
           -440.2233581542969
         ],
         [
-          -945.6078491210938,
+          -936.4990234375,
           6.761578559875488,
-          -287.2805480957031
+          -281.40374755859375
         ]
       ],
-      "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-      "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
-      "bytes": 526,
-      "digest": "c096aff2bea3416f6e75d439befd4b4fde8cd46a43e701ba308d1abdab8deb99"
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "bytes": 539,
+      "digest": "c9d556d2b8d276a7101936e7f2bf745d967f006c41824f8ae34e2572b4301233"
     },
     {
       "id": "huashan-gallery",
@@ -1203,8 +1203,8 @@
       "codes": [],
       "parcels": [],
       "status": "installed",
-      "glbSHA256": "641502f9ae962d032fa3a33f9ffe4326759da01b49464b6a7639f6e27ed5fc3b",
-      "triangles": 103188,
+      "glbSHA256": "a50796a25ba90c688160dc590248253670dc9a44df4e67a324caaa928b815ee2",
+      "triangles": 102468,
       "bounds": [
         [
           -1032.623046875,
@@ -1217,10 +1217,10 @@
           -239.80149841308594
         ]
       ],
-      "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-      "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
-      "bytes": 585,
-      "digest": "b8dcca754c53c583f915b031b6903f1485326219f2b57e9d7f4c8f23ab3775d4"
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "bytes": 596,
+      "digest": "b00b2055609b2782b4edcc170e4cc7c408ce26aa4a8c7df9618c3e1af9a6acc9"
     },
     {
       "id": "huashan-terrace",
@@ -1230,8 +1230,8 @@
       "codes": [],
       "parcels": [],
       "status": "installed",
-      "glbSHA256": "c8a6824f381b51dbdde042acb1e5a04b50c067d5049c9a7f5040a94c5d19de3c",
-      "triangles": 56958,
+      "glbSHA256": "6e2fd081c750fed327270b91b61c3296d83eb41d6da3aa87ebd71788dd064937",
+      "triangles": 56358,
       "bounds": [
         [
           -1049.8519287109375,
@@ -1244,10 +1244,10 @@
           -299.2622375488281
         ]
       ],
-      "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-      "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
-      "bytes": 552,
-      "digest": "5cd30d16407af2e5d3fcbe8b363a6479d40cfd5c7528f3d827d89db3b137ed3a"
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "bytes": 565,
+      "digest": "dd88bb36352f7a244192af5e3e16b6ccada53cb38ff900ee639d783ccc02305f"
     },
     {
       "id": "huashan-returns",
@@ -1257,8 +1257,8 @@
       "codes": [],
       "parcels": [],
       "status": "installed",
-      "glbSHA256": "3ad5189371af18adf8d3730a2b7f92cce00a85ea95c4a387aa0d39742559b0dd",
-      "triangles": 15156,
+      "glbSHA256": "66e03fb7a7bbc3655df63c5fe1266a61cfb0f80a1a203c7e31f5eccad16e3492",
+      "triangles": 13705,
       "bounds": [
         [
           -1120.78662109375,
@@ -1271,10 +1271,10 @@
           -240.09800720214844
         ]
       ],
-      "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-      "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
-      "bytes": 1158,
-      "digest": "747d341b7a8b7730467d7c55ff0d1c6c882d8d210ef42f60d5b2435ef77b5e31"
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "bytes": 1250,
+      "digest": "d88cefa229e6bfc3365e32e4d582c02dc94ebfe59f482028578a1d1df9836955"
     },
     {
       "id": "huashan-mosaic",
@@ -1284,8 +1284,8 @@
       "codes": [],
       "parcels": [],
       "status": "installed",
-      "glbSHA256": "aa889692073813ee50e11fddeb90ba303e5f9a6809ce294bb4615a791a084535",
-      "triangles": 9685,
+      "glbSHA256": "ebc22bb59a3627d4a675d4b33baef3b8992bb21075c9f152097efd79fceb78dc",
+      "triangles": 9635,
       "bounds": [
         [
           -1087.99267578125,
@@ -1293,15 +1293,15 @@
           -440.2233581542969
         ],
         [
-          -945.760009765625,
+          -958.0,
           6.544083595275879,
           -279.0
         ]
       ],
-      "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-      "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
-      "bytes": 782,
-      "digest": "9c15ea639a91176e0a28a9091f8259fd9ccb2a8967afb24fcdf906c64f2336d1"
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "bytes": 774,
+      "digest": "702fd6d5f7aeb62a862f43ab5fd02377afb51b95c6bf8a73add2143aa1250e3e"
     },
     {
       "id": "huashan-quay",
@@ -1311,8 +1311,8 @@
       "codes": [],
       "parcels": [],
       "status": "installed",
-      "glbSHA256": "b506a5b3ad14c015b7ab5a9800ab28c1007c1f071e4df7db60bc9d82c5e1b861",
-      "triangles": 7369,
+      "glbSHA256": "526ef39440b36ad04424ff7c4f7f2053cf348d0b498cef01e6b44338a37b3661",
+      "triangles": 4583,
       "bounds": [
         [
           -1042.28662109375,
@@ -1320,15 +1320,15 @@
           -311.0
         ],
         [
-          -964.7529296875,
+          -967.080810546875,
           5.019761562347412,
           -287.5
         ]
       ],
-      "source": "Qiongkura · scau-four-seasons / 349aa44 + native thresholds",
-      "sha256": "81968a3191d663788c8da684ef6e856deaaaff69c11e064fcb7e04a24783417f",
-      "bytes": 623,
-      "digest": "7734f5dce643997c2079e82b860fc6874dfc2527349cfb230ebb6465588e89d5"
+      "source": "Qiongkura · 349aa44 / 华山快递站 · 通行与共享车位",
+      "sha256": "0a9d87d270c49dcd4f32d1e7e48367abb19ee9a91bf066728e0756258274ca93",
+      "bytes": 632,
+      "digest": "b271d813803d25edfd5353ef23e5a663c98c1e2a98b9a304b980bd0f0eb74f83"
     }
   ],
   "revisions": [
@@ -1380,13 +1380,13 @@
     "game/roads/huashan-trees.json": "3b6fd3d4b9d80be8393605b5cfd7d68400903af9799b162577ffeeabbe1758b5",
     "game/roads/huashan.json": "9256bbd481a2d6f73da72adbc9b9ee1265f34a4bf635ad380153eb4d2a0293a8",
     "tools/gamekit/huashan.py": "dc58442f0236bbcbe20d4cf1f3c33def44e63ac732dffc064d64a6fb6a8cf6d6",
-    "tools/gamekit/huashan_bank.py": "82ad258e836c0f01ca675522e4d9b4c06c9e85f10ea3e7843ad2cb9b48b2f1ee",
+    "tools/gamekit/huashan_bank.py": "9426ca8c253d6f462e4ff1a7e025e5a353ff450a7f09cc789a106a6b8ed310b6",
     "tools/gamekit/huashan_basement.py": "948bab5bb4086840b510586b1082b83d903489fa7e7535ca184c0f312a2e140a",
     "tools/gamekit/huashan_bend.py": "8f61d5638e5f0f5fc3b3221b2dedc68aea58f2c56177944d138d135b93e245d0",
     "tools/gamekit/huashan_bridge.py": "ab840408d2fc1b002a94511cf3b6c985e291578bfea39ccb4ffd2d6a7fa02e3e",
     "tools/gamekit/huashan_colleges.py": "35b2326f43bd4f501dc5b08cc014903b98c09b4be55aaf32350fa2b3f4498ebd",
     "tools/gamekit/huashan_court.py": "ec281d8bf4d169de33b9cd062370d50addf9b20586e6b01f1b8b2d16ec05c3b5",
-    "tools/gamekit/huashan_delivery.py": "2617c5c9ede2aef5995d5a82b2069020d52e73a8293b009882fbf5199212dbe4",
+    "tools/gamekit/huashan_delivery.py": "bf2d5097791550192a646c68d8f367fc9a8f6badea4162ad6757f243bd750155",
     "tools/gamekit/huashan_dorms.py": "a79274ab3a4f5ab99f1540b8118cf59d2a4a2a0d7846a627d0b808761b05bbe3",
     "tools/gamekit/huashan_east.py": "e374b5cef2e468e08bd45dc6ab5e8795bfffeff8c0ae60483a076387c0e91290",
     "tools/gamekit/huashan_entries.py": "a9fbb33ea8f90cb25a572679a88d2e16f355e58702cc1f8455f373183b1302a4",
@@ -1395,20 +1395,20 @@
     "tools/gamekit/huashan_lakeside.py": "0f2e96a6b6560bae53854bd93d6172785dcf3b7cb46f9066fc17ec8a144e5fee",
     "tools/gamekit/huashan_landmarks.py": "7cd74794783851587ab35141e5f8818e69a183967a8a600a587179ffb9992e2d",
     "tools/gamekit/huashan_lowerdoors.py": "2916910887a50dc8ebb487b0b4e13f8099e79b2c37e52e448b63645133102b34",
-    "tools/gamekit/huashan_nine.py": "9bb56bfb514a6ec0cbdb89ac1f9878fd4b898d347792653fe945ab2fdffccf39",
+    "tools/gamekit/huashan_nine.py": "a710c4bf3320e48fd09287907ed22223047f77a1188c6ce45c508a8f08a90da3",
     "tools/gamekit/huashan_north.py": "3d4847bcf82f11da4ef228d0dbfe162ab6ce87699691ebb00d6cfb03ef94e1b0",
     "tools/gamekit/huashan_pages.py": "c76a3996dc8f6b8e0b65d4315581a8fc9bceb1ac791c4d16cf20b0ab70c66922",
-    "tools/gamekit/huashan_parcel.py": "669c2aa6160bc7a7700ec7c12744e78cc293f11365242afcafde9dc4b6110c24",
+    "tools/gamekit/huashan_parcel.py": "cdf3d554e8ffe767f4af9692ea94e7bfa9bc01ff364a3a704f8f6321bf34d09d",
     "tools/gamekit/huashan_scene.py": "9cf453600d1072e0cd9c3d866b270d3b9fca4486963725b05335d6e677292fb9",
     "tools/gamekit/huashan_shelters.py": "a2c3736443577a456dde11db6b6e9d03318f5d2b3b93221b3366a44ea5f96ac3",
-    "tools/gamekit/huashan_sorting.py": "4616620e1f00106418044176f9bc9cf2f522a637242278f7b296e12b12693fdd",
+    "tools/gamekit/huashan_sorting.py": "3854142b3c57430e8c042f21af5bf690ac59860a2ba0df7316d7172ee9552f6a",
     "tools/gamekit/huashan_south.py": "211525d30d5b0b875b949e5e90396a3a5b43db7592823437c4e8362b2eef1d40",
     "tools/gamekit/huashan_south_gallery.py": "a1d4195df4d796595d5d74282a0e736c14e2236b4d411a22b0e5c41fc74f88b6",
     "tools/gamekit/huashan_sport.py": "c2434af8c48efe566abd14afbc5a2f9d081593e3d90d3bbf3c997058c4c65b22",
     "tools/gamekit/huashan_spur.py": "cb873d916e1b70e6efd7415bd2b7bd83dc389e7001939173aaea738794943fef",
-    "tools/gamekit/huashan_streets.py": "54bfbfea427b670019b00b9efbee33104c07c941223bb5fb31f49a41c9e0c51f",
-    "tools/gamekit/huashan_ten.py": "123049a2bd0afe2145b2ca4585ac1e5b1320479a4718366ca591412c001c3339",
-    "tools/gamekit/huashan_upper.py": "d6c5d1cf59ad482d6d9be4e833c1e4d3c5e0acf0464f00a87d2956a189fea0ff",
+    "tools/gamekit/huashan_streets.py": "d45f2bc7e57a6235b5888edcc385757e6a376001ce733668f4a79a4abb7f86f8",
+    "tools/gamekit/huashan_ten.py": "625824e51bee490f22e0ceb132941c010a6129f736170097b02f9383bbb62173",
+    "tools/gamekit/huashan_upper.py": "f027fd25198832bec310b8d5fcb7fce4ab877d8afb7800328fd4af94ec50d06d",
     "tools/gamekit/huashan_xiyuan.py": "dc107ad60e0e32ff16abaa144038440cfdc5bd9edee0d984974c078c22175483",
     "tools/gamekit/huashan_yto.py": "60e3b20440cfe0c770eefda27a4ba32970094e1816a03a97406b4311f4981607",
     "tools/gamekit/road_mesh.py": "5d3ff7ee0afbe666b317377528d208250c8656fa416d6a93ec3166f9adf81512",

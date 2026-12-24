@@ -84,6 +84,7 @@ def finish(rgb):
 
 class Batches:
     box, beam, cylinder = Scene.box, Scene.beam, Scene.cylinder
+    convert, paint = staticmethod(xyz), staticmethod(finish)
 
     def __init__(self):
         self.groups = defaultdict(
@@ -93,14 +94,14 @@ class Batches:
 
     def mesh(self, vertices, faces, color):
         positions, normals, colors, materials, indices = self.groups[self.active]
-        tint = finish(color)
+        tint = self.paint(color)
         for face in faces:
             a, b, c = (vertices[k] for k in face[:3])
             n = unit(cross(difference(b, a), difference(c, a)))
             if n == (0, 0, 0):
                 continue
             start = len(positions)
-            positions.extend(xyz(*vertices[k]) for k in face)
+            positions.extend(self.convert(*vertices[k]) for k in face)
             normals.extend(struct.pack("<3f", n[0], n[2], -n[1]) * len(face))
             colors.extend(tint[:8] * len(face))
             materials.extend(tint[8:] * len(face))
@@ -154,8 +155,13 @@ def pivot(name):
 
 
 def compile_model():
+    return pack_vehicle(build(), pivot, "Huashan 9 / parcel42")
+
+
+def pack_vehicle(groups, origin, generator, *, parents=None, names=None):
+    """Bake a hierarchy of rigid components. Author all pivots in vehicle metres."""
     doc = {
-        "asset": {"version": "2.0", "generator": "Huashan 9 / parcel42"},
+        "asset": {"version": "2.0", "generator": generator},
         "scene": 0,
         "scenes": [{"nodes": []}],
         "nodes": [],
@@ -180,16 +186,31 @@ def compile_model():
         return i
 
     total = 0
-    for i, (name, (pos, norm, tint, pbr, idx)) in enumerate(build().items()):
-        center = pivot(name)
+    keys = list(groups)
+    for i, (name, (pos, norm, tint, pbr, idx)) in enumerate(groups.items()):
+        center = origin(name)
         extras = {"ws_part": name, "ws_finish": "enamel-1"}
         if name.startswith(("door", "glassDoor")):
             side = -1 if name.endswith("L") else 1
             extras["ws_door"] = {"side": side, "travel": [0, 0, 0], "yaw": side * SWING}
+        parent = (parents or {}).get(name)
+        translation = center
+        if parent is not None:
+            host = keys.index(parent)
+            if host >= i:
+                raise ValueError("Export the parent before " + name)
+            doc["nodes"][host].setdefault("children", []).append(i)
+            translation = [round(a - b, 7) for a, b in zip(center, origin(parent))]
+        else:
+            doc["scenes"][0]["nodes"].append(i)
         doc["nodes"].append(
-            {"name": name, "mesh": i, "translation": center, "extras": extras}
+            {
+                "name": (names or {}).get(name, name),
+                "mesh": i,
+                "translation": translation,
+                "extras": extras,
+            }
         )
-        doc["scenes"][0]["nodes"].append(i)
         coords = [difference(v, center) for v in pos]
         n = len(coords)
         points = b"".join(struct.pack("<3f", *p) for p in coords)

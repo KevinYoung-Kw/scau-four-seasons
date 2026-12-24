@@ -1,0 +1,133 @@
+// SPDX-License-Identifier: MIT
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {compile} from '../src/content/compiler'
+import {loadSources} from '../src/content/load'
+import {surfaceFor} from '../src/content/surface'
+import type {Vec} from '../src/content/schema'
+import {dist,plane} from '../src/kernel/math'
+import {ready} from '../src/kernel/physics'
+import {World} from '../src/kernel/world'
+import {vehicleFoot} from '../src/systems/riding'
+import depot from '../content/vehicles/depot.json'
+import {preDepot} from './fixtures/preGarage'
+
+await ready()
+const def=compile(loadSources('campus'),'campus')
+const before='e0ffa0b116415714b02be54fc9e5c85657a60048f88b5e1a16ab09eff23a0230'
+const s=surfaceFor(def)!
+const canopy='fleet.depot.canopy'
+
+test('Huashan depot / no conflicting contacts under the mouth or through the old parking slab',()=>{
+  // 8.2 m flared throat onto Huashan Road. Test both sides of every
+  // surveyed vertex including the endpoints, not just the route centre.
+  for(let i=0;i<=16;i++){
+    const x=-963.87806955-6.65978112*i/16,z=-297.02034314-5.06729889*i/16
+    const heights=[-.11,-.025,0,.025,.11].map(d=>{
+      const hits=s.levels(x-d*.60552744,z+d*.79582443).filter(h=>h.id.includes('hsreal-lower-paving'))
+      assert.equal(hits.length,1,'ambiguous paving at '+[i,d])
+      return hits[0].y
+    })
+    assert(Math.max(...heights)-Math.min(...heights)<.026,'lip '+i)
+  }
+  const len=Math.hypot(17.17,10.705),dx=17.17/len,dz=10.705/len
+  for(const side of [-1,1]){
+    let prev:number|undefined
+    for(let i=-8;i<=64;i++){
+      const t=i/4,d=side*3
+      const x=-949.895+dx*t-dz*d,z=-292.915+dz*t+dx*d
+      const levels=s.levels(x,z).filter(h=>h.y>2.8&&h.y<5.1)
+      assert(levels.length&&levels.length<=2,'doubled terrace '+[t,d])
+      const y=Math.max(...levels.map(h=>h.y))
+      assert(y<4.4&&y>3.07,'parking slab on roadway '+[t,d])
+      if(prev!==undefined)assert(Math.abs(y-prev)<.049,'broken grade '+[t,d])
+      prev=y
+    }
+  }
+})
+
+test('Huashan depot / 29 independent rides link to their marks, ceiling, gate and boarding space',()=>{
+  const w=new World(def)
+  try{
+    const p=w.physics
+    assert.equal(depot.units.length,29)
+    assert.deepEqual(new Set(w.rides.filter(e=>e.tags?.includes('depot.parked')).map(e=>e.id)),
+      new Set(depot.units.map(m=>m.id)))
+    for(const [i,m] of depot.units.entries()){
+      const e=w.defs.get(m.id)!
+      assert.equal(e.view?.asset,m.asset)
+      assert.equal(w.def.index[m.id].origin,'content/vehicles/depot.json#/units/'+i)
+      assert(e.ride?.access&&w.state.vehicles[m.id])
+      p.refresh(e.p);p.ensure(e.p)
+      const approach=e.ride.access.stand
+      assert(approach&&p.canStand(approach),m.id+' boarding space')
+      assert(plane(m.origin.p as Vec,e.p)<1.34,m.id+' drift')
+    }
+    const pos:Vec=[-990.4,1.8,-295.49]
+    p.refresh(pos);p.ensure(pos);w.advance(2)
+    const hit=p.castCamera(pos,[-987.4,4.74,-303.26],.185,['player',canopy],true)
+    assert(hit?.id.startsWith('surface.hsreal-east-rail.')&&hit.distance<5.6,'stair pier')
+    assert(w.defs.get(canopy)!.ride!.cabin!.canopy)
+    assert.equal(p.sections(canopy)?.length,12,'canopy ribs and moving tailgate')
+  }finally{w.dispose()}
+})
+
+function legacy(w:World){
+  const data=preDepot(w.save())
+  data.compatibility=data.version=before
+  return data
+}
+test('Huashan depot / a returning person or an old parked scooter keeps a newly occupied mark',()=>{
+  for(const player of [false,true]){
+    const w=new World(def)
+    try{
+      const old=legacy(w),key='fleet.blue',mark='fleet.depot.west-20'
+      const foot:Vec=[-997.359985,.242112,-285.380005]
+      if(player){
+        old.state.actor.p=foot
+        old.state.lastSafe.p=[...foot]
+      }else{
+        Object.assign(old.objects[key],{p:[foot[0],.8195325,foot[2]],q:[0,0,0,1]})
+        Object.assign(old.state.vehicles[key],{yaw:0,pitch:0,roll:0,lastUsed:old.state.tick})
+      }
+      const source=structuredClone(old)
+      assert.equal(w.resume(old),'upgrade')
+      assert.deepEqual(source,old)
+      assert(dist(w.position(key),old.objects[key].p)<.001)
+      if(player)assert(plane(foot,w.actor.p)<.001)
+      const delta=plane(w.position(mark),w.defs.get(mark)!.p)
+      assert(delta>.4&&delta<2.26,'only the new bay can yield: '+delta)
+      const copy=w.save();w.load(copy);w.advance(5)
+      if(player)assert(plane(foot,w.actor.p)<.02)
+    }finally{w.dispose()}
+  }
+})
+
+test('Huashan depot / resurvey settles tyres on the same column and retains the room behind the wall',()=>{
+  const w=new World(def)
+  try{
+    const old=legacy(w),id='fleet.cycle'
+    // f95618f: a bicycle parked on the former 4.41 m terrace.
+    Object.assign(old.objects[id],{p:[-948.605957,4.96397877,-287.044037],q:[0,-.874375701,0,.485249579]})
+    Object.assign(old.state.vehicles[id],{yaw:-2.128295504,pitch:0,roll:0,lastUsed:old.state.tick})
+    const room:Vec=[-946.764587,4.342109,-282.125]
+    old.state.actor.p=[...room]
+    old.state.lastSafe.p=[...room]
+    assert.equal(w.resume(old),'upgrade')
+    const v=w.state.vehicles[id]
+    const foot=vehicleFoot(w.position(id),w.defs.get(id)!.ride!,v.yaw,v.pitch,v.roll)
+    assert(plane(foot,old.objects[id].p)<.001)
+    assert(Math.abs(foot[1]-3.904)<.016)
+    assert.equal(w.state.vehicles[id].yaw,old.state.vehicles[id].yaw)
+    w.advance(12)
+    assert(w.actor.grounded&&dist(w.actor.p,room)<.025)
+  }finally{w.dispose()}
+  const copy=new World(def)
+  try{
+    const slab=legacy(copy)
+    slab.state.actor.p=[-948.294189,4.4221,-286.967529]
+    slab.state.lastSafe.p=[...slab.state.actor.p]
+    assert.equal(copy.resume(slab),'upgrade')
+    assert(plane(copy.actor.p,slab.state.actor.p)<.001&&copy.actor.p[1]<3.99)
+  }finally{copy.dispose()}
+})

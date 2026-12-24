@@ -29,7 +29,13 @@ test('Huashan / source pointers, bounded regional GLBs and signed replacements',
   const cuts=layers.cuts!.sites.filter(p=>assets.has(p.asset))
   assert.equal(assets.size,24+11)
   assert.equal(new Set(index.sites.flatMap(s=>s.parcels)).size,29)
-  assert.equal(index.sites.reduce((n,s)=>n+s.triangles,0),1260597+146288+496743)
+  // #48 now exports 29 authored parking marks instead of parked bodies.
+  // The legacy carriageway loses 1091 faces inside the replacement.
+  // The apron, labels and new junction remove a further 518 net faces.
+  // 146 mirrored kerb quads, 283+123 covered guard joints and 44
+  // three-box ceramic fascias have become single exposed surfaces.
+  const retired=42776+1091+518+146*2+(283+123)*4+44*10
+  assert.equal(index.sites.reduce((n,s)=>n+s.triangles,0),1260597+146288+496743-retired)
   assert.equal(cuts.flatMap(p=>p.render.flatMap(r=>r.drop)).reduce((n,r)=>n+r[1],0),262832+16+1152+196+1+658)
   assert.equal(cuts.flatMap(p=>p.physical.flatMap(r=>r.drop)).reduce((n,r)=>n+r[1],0),14653+225+24+262)
   const trees=cuts.flatMap(p=>p.trees??[])

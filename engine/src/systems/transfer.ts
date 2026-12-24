@@ -15,6 +15,7 @@ import {clamp,delta,dist,dot,euler,forward,look,mul,norm,plane,right,vadd,wave,x
 export type TransferSpace=Pick<Physics,'cast'|'support'|'canStand'|'traceWalk'|'object'|'blocked'>&{
   previewSegment?:Physics['clearStandingSegment']
   contactBox?:Physics['contactBox']
+  standBlocker?:Physics['standBlocker']
 }
 
 /** HUD and inspectors may read the player's resident contacts, but a
@@ -24,7 +25,7 @@ export function residentTransfers(p:Physics):TransferSpace{
   return {
     cast:p.cast.bind(p),support:p.support.bind(p),traceWalk:p.traceWalk.bind(p),
     object:p.object.bind(p),blocked:p.blocked.bind(p),previewSegment:p.clearStandingSegment.bind(p),
-    contactBox:p.contactBox.bind(p),
+    contactBox:p.contactBox.bind(p),standBlocker:p.standBlocker.bind(p),
     canStand:(q,id,sole=0)=>!p.outside(q)&&!p.standBlocker(q,['player',id??''],sole)
   }
 }
@@ -385,7 +386,15 @@ function mountStart(p:TransferSpace,a:Vec,host:string){
     // triangle on a cross slope. Re-seat both soles on that triangle,
     // without moving sideways, ignoring the vehicle or lifting over a prop.
     const ground=p.support(a,.047,.004,['player',host])
-    if(!ground?.id.startsWith('surface.ground.')||ground.y<a[1]||ground.y-a[1]>.045)return
+    if(!ground?.id.startsWith('surface.')||ground.y<a[1]||ground.y-a[1]>.045)return
+    if(!ground.id.startsWith('surface.ground.')){
+      // A paved road can be a surveyed contact mesh above bare terrain.
+      // Only its own underfoot contact may be corrected. Check a full
+      // stance on that level before allowing the ordinary transfer sweep.
+      if(p.standBlocker?.(a,['player',host])!==ground.id)return
+      const feet=footSpace(p,a,.045)
+      if(!feet||Math.abs(feet[1]-(ground.y+.014))>.003)return
+    }
     const start:Vec=[a[0],ground.y+.014,a[2]]
     if(p.canStand(start)&&!passage(p,a,start,host,ground.y-a[1],0))return start
     return

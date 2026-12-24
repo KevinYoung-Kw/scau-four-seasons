@@ -7,6 +7,7 @@ from functools import lru_cache
 from itertools import pairwise
 from typing import NamedTuple
 
+import huashan_bank as bank
 from huashan import corridor
 from road_mesh import joins
 
@@ -592,10 +593,20 @@ def surface(s, shore):
             return
         length = math.dist(a, b)
 
-        def p(t, d, h=0, i=i, a=a, b=b, length=length):
+        entrance = not shore and i == 0 and hasattr(s, "parcel_edge")
+        knots = (
+            [
+                bank.MOUTH[0] + k * (bank.MOUTH[1] - bank.MOUTH[0]) / 16
+                for k in range(17)
+            ]
+            if entrance
+            else []
+        )
+
+        def p(t, d, h=0, i=i, a=a, b=b, length=length, entrance=entrance, knots=knots):
             # Stop the raised footway where the new paved return starts.
             # The road itself still reaches the original join.
-            drop = not shore and i == 0 and d >= half and h != 0
+            drop = not entrance and not shore and i == 0 and d >= half and h != 0
             f = (t / length) * (1 - 3.0 / length if drop else 1)
             nx, ny = [u + (v - u) * f for u, v in zip(normals[i], normals[i + 1])]
             x = a[0] + f * (b[0] - a[0]) + d * nx
@@ -612,17 +623,79 @@ def surface(s, shore):
                 if drop and h > 0:
                     r = min(1, max(0, (length - t) / 2.6))
                     h = -0.013 + (h + 0.013) * r * r * (3 - 2 * r)
+                if entrance and d >= half and h > 0:
+                    h *= min(1.0, max(0.0, (knots[0] - t) / 1.55))
             return x, y, z + h
 
-        def ribbon(lo, hi, color, h=0, start=0, end=length, p=p):
+        if entrance:
+            rail, far = bank.tie_in(s, [p(t, half) for t in knots])
+
+            def road(t, depth, p=p):
+                return p(t, half + depth)
+
+        # The surveyed street and its two pavements use the same stations.
+        # Include the tangent of the dropped kerb on every adjoining ribbon.
+        stitched = not shore and i <= 1 and hasattr(s, "junction")
+        count = math.ceil(length / 0.86)
+        samples = [length * k / count for k in range(count + 1)]
+        if entrance:
+            join = s.junction.approach.station(p, half + bank.VERGE)
+            samples = sorted([*samples, join])
+            samples = (
+                [t for t in samples if t < knots[0]]
+                + knots
+                + [t for t in samples if t > knots[-1]]
+            )
+
+        def stations(start, end, spacing, samples=samples, stitched=stitched):
+            if stitched:
+                return (
+                    [start]
+                    + [t for t in samples if start + 1e-5 < t < end - 1e-5]
+                    + [end]
+                )
+            count = math.ceil((end - start) / spacing)
+            return [start + (end - start) * k / count for k in range(count + 1)]
+
+        def contact(t, d, p=p, i=i, length=length):
+            # Bevel the inside of the 17 cm kerb for wheel contact. The top
+            # meets the pavement and the bottom meets the actual asphalt.
+            # Only the ends fade into the still unraised adjoining terrain.
+            lift = min(1.0, max(0.0, (abs(d) - half) / 0.17)) * 0.09
+            x, y, z = p(t, d, lift)
+            fade = 1 if i == 0 else bank.ease((length - t) / 3.0)
+            base = s.ground(x, y)
+            return x, y, base + fade * (z - base)
+
+        def ribbon(
+            lo,
+            hi,
+            color,
+            h=0,
+            start=0,
+            end=length,
+            p=p,
+            stitched=stitched,
+            stations=stations,
+            contact=contact,
+        ):
             if end - start < 0.001:
                 return
-            count = math.ceil((end - start) / 0.86)
-            for k in range(count):
-                u = start + (end - start) * k / count
-                v = start + (end - start) * (k + 1) / count
-                q = [p(u, lo, h), p(v, lo, h), p(v, hi, h), p(u, hi, h)]
+            solid = stitched and h in (0, 0.09, 0.096)
+            if solid:
+                stops = stations(start, end, 0.86)
+            else:
+                count = math.ceil((end - start) / 0.86)
+                stops = [start + (end - start) * k / count for k in range(count + 1)]
+            for u, v in pairwise(stops):
+                corners = ((u, lo), (v, lo), (v, hi), (u, hi))
+                q = [p(t, d, h) for t, d in corners]
                 s.mesh(q, [(0, 1, 2), (0, 2, 3)], color)
+                if solid:
+                    if lo >= 0:
+                        s.junction.lane(q)
+                    a0, b0, c0, d0 = [contact(t, d) for t, d in corners]
+                    s.paving.extend(((a0, b0, c0), (a0, c0, d0)))
 
         for j in range(8):
             ribbon(
@@ -630,6 +703,8 @@ def surface(s, shore):
                 half * ((j + 1) / 4 - 1),
                 ("aba699" if j < 4 else "ada89c") if shore else "515456",
             )
+        if not shore and i == 1 and hasattr(s, "junction"):
+            bank.shoulders(s, rail, far, road)
         for side in (-1, 1):
             opening = (
                 shore
@@ -638,13 +713,11 @@ def surface(s, shore):
                 and side == 1
                 and i in (1, 2)
             )
+            stop = knots[0] if entrance and side == 1 else length
             if not opening:
                 # Stop the kerb at the tangent of the Xiyuan junction.
                 start = 2.15 if shore and side == 1 and i == 1 else 0
-                count = math.ceil((length - start) / 0.85)
-                for k in range(count):
-                    u = start + (length - start) * k / count
-                    v = start + (length - start) * (k + 1) / count
+                for u, v in pairwise(stations(start, stop, 0.85)):
                     for d, z1, z2 in [
                         (half, -0.14, 0.096),
                         (half + 0.17, -1.55 if shore else -0.36, 0.096),
@@ -655,9 +728,20 @@ def surface(s, shore):
                             p(v, side * d, z2),
                             p(u, side * d, z2),
                         ]
-                        s.mesh(q, [(0, 1, 2, 3), (3, 2, 1, 0)], "938d81")
+                        # The campus material already draws both sides. A
+                        # second quad with reversed winding gives every
+                        # point two depths and opposite lighting normals.
+                        faces = [(0, 1, 2, 3), (3, 2, 1, 0)]
+                        if stitched:
+                            inward = side > 0 if d == half else side < 0
+                            faces = [faces[0 if inward else 1]]
+                        s.mesh(q, faces, "938d81")
                 ribbon(
-                    *sorted((side * half, side * (half + 0.17))), "ccc3b3", 0.096, start
+                    *sorted((side * half, side * (half + 0.17))),
+                    "ccc3b3",
+                    0.096,
+                    start,
+                    stop,
                 )
             if not shore:
                 u, v = sorted((side * (half - 0.29), side * (half - 0.15)))
@@ -665,16 +749,59 @@ def surface(s, shore):
                     for k in range(0, int(length), 3):
                         ribbon(u, v, YELLOW, 0.018, k, min(length, k + 1.55))
                 else:
-                    ribbon(u, v, YELLOW, 0.018)
+                    ribbon(u, v, YELLOW, 0.018, end=stop)
                 if not opening:
+                    # Let the last paving courses lead into the forecourt
+                    # instead of running through the old parking slab.
+                    apron = entrance and side == 1
+                    start_walk = join if apron else 0
                     for k in range(3):
                         d = half + 0.17 + 0.57 * k
                         ribbon(
                             *sorted((side * d, side * (d + 0.57))),
                             "c5bbae" if k != 1 else "c0b6a8",
                             0.09,
+                            start=start_walk,
+                            end=stop,
                         )
-            for k in range(3, int(length) - 1, 14):
+                    if stitched:
+                        # Graded turf from the back of the walk to raw
+                        # terrain. Do not leave a second 21 cm vertical
+                        # face hidden under grass or extend a flat slab.
+                        outer = side * (half + 1.88)
+                        toe = side * (half + bank.VERGE)
+                        lo, hi = sorted((outer, toe))
+                        if apron:
+                            x, y, _ = p(join, toe)
+                            curb = [(x, y, s.ground(x, y) + 0.021)]
+                            curb.extend(
+                                p(join, half + offset, 0.09)
+                                for offset in [1.88, 1.31, 0.74]
+                            )
+                            curb.extend(
+                                p(t, half + 0.17, 0.09)
+                                for t in reversed(stations(0, join, 0.86))
+                            )
+                            for pts, ink in s.junction.approach.build(s, p, curb):
+                                s.mesh(pts, [(0, 1, 2)], ink)
+                        for u, v in pairwise(stations(start_walk, stop, 0.86)):
+                            q, bed = [], []
+                            for t, d in ((u, lo), (v, lo), (v, hi), (u, hi)):
+                                if d == toe:
+                                    x, y, _ = p(t, d)
+                                    z = s.ground(x, y)
+                                    q.append((x, y, z + 0.021))
+                                    bed.append((x, y, z))
+                                else:
+                                    q.append(p(t, d, 0.09))
+                                    bed.append(contact(t, d))
+                            if side == 1:
+                                s.junction.lane(q)
+                            s.mesh(q, [(0, 1, 2), (0, 2, 3)], bank.TURF)
+                            s.paving.extend(
+                                [(bed[0], bed[1], bed[2]), (bed[0], bed[2], bed[3])]
+                            )
+            for k in range(3, int(stop) - 1, 14):
                 u, v = sorted((side * (half - 0.45), side * (half - 0.04)))
                 ribbon(u, v, "494842", 0.025, k, k + 0.68)
                 for m in range(8):

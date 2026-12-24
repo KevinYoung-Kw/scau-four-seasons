@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import {preGarage,preParcel} from './fixtures/preGarage'
+import {preDepot,preGarage,preParcel} from './fixtures/preGarage'
 import {readFileSync} from 'node:fs'
 import test from 'node:test'
 import {strict as assert} from 'node:assert'
@@ -174,6 +174,8 @@ const alreadyParked=[beforePoolJoin,beforeBankJoin,firstCabinet,secondCabinet,be
   'c74386eaccaa2d664b3044d7801b4d2993b79459a1fc0d17a50ba7e46a68f825',
   '5c2c17f88ce2bef1d41b79a59cf31666b8b7f7a4d2cd30538ceaed8b94dcd338',
   '523d0f800ec7f7345a51ea956cf746d6c7bcbdfb930ecacc5a4fdd86b193d0e7',beforeExpressPath]
+const depotRoster=def.entities.filter(e=>e.tags?.includes('depot.parked')).map(e=>e.id)
+assert.equal(depotRoster.length,29)
 const loopBays=['fleet.arrow','fleet.cove','fleet.furrow','fleet.orchard','fleet.ruby']
 test('checkpoints / a new walking path leaves a borrowed bike, parked fleet and active destination in place',()=>{
   const w=new World(def),copy=new World(def)
@@ -184,7 +186,7 @@ test('checkpoints / a new walking path leaves a borrowed bike, parked fleet and 
     assert(dist(w.position(id),w.defs.get(id)!.p)>1)
     w.run({type:'mark',id:target})
     w.advance(10)
-    const data=w.save()
+    const full=w.save(),data=preDepot(w.save())
     assert.equal(data.state.actor.destination,target)
     data.version=data.compatibility=beforeExpressPath
     const input=structuredClone(data)
@@ -192,7 +194,7 @@ test('checkpoints / a new walking path leaves a borrowed bike, parked fleet and 
     assert.deepEqual(data,input)
     const after=copy.save()
     assert.equal(after.state.actor.destination,target)
-    assert.deepEqual(after.state.vehicles,data.state.vehicles)
+    assert.deepEqual(after.state.vehicles,full.state.vehicles)
     for(const key of Object.keys(data.state.vehicles))
       assert(dist(after.objects[key].p,data.objects[key].p)<.001,key)
     const route=copy.space.route({id:target},'walk')
@@ -206,7 +208,7 @@ test('checkpoints / the new Huashan ground preserves every current bay and borro
     const rule=def.upgrades!.find(r=>r.from.includes(beforePoolJoin))!
     assert(rule&&rule.from.includes(beforeBankJoin))
     assert.deepEqual(Object.keys(rule.repark!),['fleet.arrow'])
-    assert.deepEqual(rule.parked,['fleet.parcel42'])
+    assert.deepEqual(rule.parked,['fleet.parcel42',...depotRoster])
     assert(!w.run({type:'summon',id:'fleet.stock.139'}).some(e=>e.type==='command.rejected'))
     w.advance(30)
     const expected=w.save(),data=preParcel(w.save())
@@ -229,7 +231,7 @@ test('checkpoints / unchanged lobby and borrowed and parked vehicles after cabin
     const rule=def.upgrades!.find(r=>r.from.includes(prior))
     assert(rule)
     assert.deepEqual(Object.keys(rule.repark!),['fleet.arrow'])
-    assert.deepEqual(rule.parked,['fleet.parcel42'])
+    assert.deepEqual(rule.parked,['fleet.parcel42',...depotRoster])
     const called='fleet.commuter.hs-067-09'
     assert(!w.run({type:'summon',id:called}).some(e=>e.type==='command.rejected'))
     w.advance(30)

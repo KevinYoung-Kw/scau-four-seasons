@@ -273,6 +273,15 @@ scenes = {k: Scene(site, ground) for k in east.CUT}
 meshes = {k: Surface(ground) for k in east.CUT}
 loop = {k: Scene(site, ground) for k in ("hscourts", "hslane", "hsyard")}
 spans = defaultdict(list)
+if "--ride-bays" in sys.argv:
+    from depot_seams import Junction
+    from east_join import Approach
+
+    loop["hscourts"].ride_bays = []
+    loop["hscourts"].junction = Junction()
+    loop["hscourts"].junction.approach = Approach(
+        json.loads((IN / "edge.json").read_bytes())
+    )
 # Keep draw-to-source identity across the contributor's opaque, light,
 # glass and tile batches, even if two blocks use the very same paint.
 owners = defaultdict(list)
@@ -426,6 +435,10 @@ def native_verge(scene):
 
 
 bank.verge = native_verge
+if "--ride-bays" in sys.argv:
+    from east_join import approach
+
+    approach(ground, bed)
 record(east.parcel.build, loop, world, east.planter)
 bank.verge = plant_verge
 assert len(trees) == 2
@@ -473,6 +486,8 @@ for name, scene in loop.items():
         if sys.byteorder != "little":
             indices.byteswap()
         indices.tofile(dest)
+if "--ride-bays" in sys.argv:
+    output("ride-bays.json", loop["hscourts"].ride_bays)
 output("owners.json", owners)
 parts = {**scenes, **{k + "-lower": v for k, v in loop.items()}}
 output("paths.json", world["paths"])

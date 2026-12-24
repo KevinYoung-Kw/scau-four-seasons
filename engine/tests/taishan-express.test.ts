@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {preDepot} from './fixtures/preGarage'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -99,7 +100,7 @@ test('Taishan express / reproject old feet to the associated surface, not to roo
       [[1122.30,-2.683,646.42],w.defs.get('district.tsexpress.hall')!.p],
       [[1071.36,-4.84,646.75],w.defs.get('district.tsexpress.canopy')!.p]
     ] as [Vec,Vec][]){
-      const data=structuredClone(seed)
+      const data=preDepot(structuredClone(seed))
       data.version=data.compatibility=prior
       data.state.actor.p=[...p];data.state.lastSafe.p=[...p]
       assert.equal(w.resume(data),'upgrade')

@@ -87,6 +87,10 @@ const ride = z.strictObject({
   cabin:z.strictObject({
     deck:z.array(z.tuple([z.number().min(-1).max(1),positive])).min(2).max(10).optional()
       .describe('Walkable body profile [longitudinal position as fraction of half-length, top in metres above road]. From nose (-1) through roof to tail (+1).'),
+    canopy:z.strictObject({
+      front:z.number(),rear:z.number(),skin:positive.max(.1),
+      profile:z.array(z.tuple([z.number(),positive])).min(2).max(12)
+    }).optional().describe('Cargo cab awning. Front and rear Z, thickness and ordered [X, top Y] arch points in chassis metres. The space underneath stays open.'),
     track:positive,rearTrack:positive.optional().describe('Rear hub spacing if different from the front track, in metres.'),
     eye:vec,entry:z.array(vec).min(1).max(16),headlights:z.array(vec).max(8),
     tyres:z.tuple([tyreSection,tyreSection,tyreSection,tyreSection]).optional()
@@ -415,7 +419,7 @@ export type Resurfacing={base:string;layer:string;cover:string[];rise:number}
  * inside this volume can use its designated contact family or travel stop. */
 export type GroundChange={bounds:[Vec,Vec]}&(
   {fallback:string|Vec;regrade?:{layer:string;cover:string[];band:[number,number];driveway?:string}}|
-  {layer:string;kind:string;maxShift:number;obstacle?:{kind:string;radius:number}}
+  {layer:string;kind:string;maxShift:number;refitTyres?:true;obstacle?:{kind:string;radius:number}}
 )
 /** A stationary host moved to a new post and no longer offers this activity. */
 export type RetiredRoom={anchor:string;zone:string;p:Vec;size:Vec;fallback:string}

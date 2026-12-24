@@ -3,7 +3,7 @@ import R from '@dimforge/rapier3d-compat'
 import type {World} from './world'
 import type {Save,Vehicle} from './protocol'
 import {playerSensorPoint} from './zones'
-import {RADIUS,rest} from './protocol'
+import {HEIGHT,RADIUS,rest} from './protocol'
 import {validateSave} from './restore'
 import {bike,patrol} from '../systems/collection'
 import {upgradeDialogue} from './dialogueUpgrade'
@@ -16,7 +16,7 @@ import {cabinTransfer,cartSeatTransfer,passengerFrame,planTransfer,transferSampl
 import {relocateBasket} from '../systems/basket'
 import {vehicleBody,vehicleClearance,vehicleFoot,vehicleQ} from '../systems/riding'
 import type {CastUpdate,GroundChange,Refit,Resurfacing,RetiredOffer,RetiredRoom,Vec} from '../content/schema'
-import {delta,dist,forward,inBox,plane,vadd,wave,zero} from './math'
+import {delta,dist,forward,inBox,plane,rot,vadd,wave,xyz,yawQ,zero} from './math'
 
 /** Trace the SAME walk surface from a recorded recent foothold to feet
  * that were saved on a removed seam or falling inside a stair. Do not
@@ -292,6 +292,43 @@ function retire(w:World,data:Save,{resident:id,offer,at}:RetiredOffer){
   }
 }
 
+// Freshly registered infill vehicles may replace smaller, decorative
+// geometry. A returning player has priority over the NEW parking mark.
+// Only the signed introductions in this upgrade can yield. Do not move a
+// player's existing vehicle, relocate the person or invent a general respawn.
+function yieldNewBay(w:World,data:Save,id:string){
+  const e=w.defs.get(id)!,r=e.ride!,a=data.state.actor
+  if(!e.tags?.includes('parking.flexible')||!r.access||e.body?.shape!=='box')return
+  const p=w.physics,v=data.state.vehicles[id],pose=data.objects[id]
+  const {yaw}=v,home=vehicleFoot(pose.p,r,yaw,v.pitch,v.roll)
+  const body=p.object(id)
+  if(!body?.isEnabled())return
+  const hull=body.collider(0).shape
+  const occupiedBy=p.blocked(pose.p,hull,[id],pose.q,true)
+  const touchesPlayer=plane(a.p,home)<e.body.size[2]+1&&p.standBlocker(a.p,['player',a.held??''])===id
+  if(!touchesPlayer&&!occupiedBy)return
+  // Probe along the original bay first. Never cross a wall, jump to an
+  // upper level or substitute a distant parking lot on load.
+  p.ensure(home)
+  // Reserve a standing space even when the player collider is disabled
+  // (a passenger or midway through a transfer). Allow a small skin.
+  const capsule=new R.Capsule(HEIGHT/2-RADIUS,RADIUS+.035)
+  const player=xyz(vadd(a.p,[0,HEIGHT/2,0])),upright=rot(yawQ(0))
+  for(const radius of [.45,.7,1,1.25,1.55,1.9,2.25])for(const k of [0,4,2,-2,1,-1,3,-3]){
+    const q=vadd(home,forward(yaw+k*Math.PI/4),radius)
+    const ignore=['player',id,occupiedBy??'']
+    const floor=p.support(q,.27,.27,ignore)
+    if(!floor||!floor.id.startsWith('surface.'))continue
+    q[1]=floor.y+.003
+    if(p.traceWalk(home,q,ignore))continue
+    const bay=recoveryBay(w,id,v,false,q,yaw)
+    if(!bay)continue
+    if(hull.intersectsShape(xyz(bay.center),rot(bay.q),capsule,player,upright))continue
+    parkForRestore(w,data,id,q)
+    return
+  }
+}
+
 /** A player or a bike can already occupy the new post. Move only the
  * arriving person, onto connected dry ground within their home radius. */
 function yieldPost(w:World,data:Save,id:string){
@@ -462,6 +499,7 @@ export function upgrade(sandbox:World,input:Save,options?:RestoreOptions):Save{
       if(!r.walk&&!r.returnItem&&!r.offer&&plane(sandbox.actor.p,e.p)<1)yieldPost(sandbox,data,e.id)
     }
   }
+  for(const id of rule.parked??[])yieldNewBay(sandbox,data,id)
   const backup=options?.recover==='parking'?structuredClone(data):undefined
   try{return verifyRestore(sandbox,data,rule.resurfaced,rule.onGroundChange)}
   catch(error){
@@ -498,11 +536,19 @@ function regradeVehicles(w:World,data:Save,ground:GroundChange[]){
        s.collection?.owner===id&&(s.collection.train.length||s.collection.pending.length)||occupied&&a.water)continue
     const foot=vehicleFoot(data.objects[id].p,e.ride!,v.yaw,v.pitch,v.roll)
     const change=groundAt(ground,foot)
-    if(!change||!('regrade' in change)||!change.regrade)continue
-    const r=change.regrade,faces=replacementFaces(w,r,foot)
-    if(!faces.length||faces.some(hit=>Math.abs(foot[1]-hit.y)<.3))continue
+    if(!change)continue
+    // A reprofiled street is the same parking space. Require one signed
+    // replacement at the tyre column. No search for a different address,
+    // and never pull a vehicle off an intact support above the new street.
+    const exact='kind' in change&&change.refitTyres
+    const r:Regrade|undefined=exact?{
+      layer:change.layer,cover:[change.kind],band:[foot[1]-change.maxShift,foot[1]+change.maxShift],
+    }:'regrade' in change?change.regrade:undefined
+    if(!r)continue
+    const faces=replacementFaces(w,r,foot)
+    if(!faces.length||exact&&faces.length!==1||faces.some(hit=>Math.abs(foot[1]-hit.y)<(exact?.08:.3)))continue
     p.ensure(foot)
-    if(p.support(foot,.18,.24,[id,'player']))continue
+    if(p.support(foot,exact?.06:.18,exact?.06:.24,[id,'player']))continue
     const targets:Vec[]=faces.map(hit=>[foot[0],hit.y+.015,foot[2]])
     const alternate=r.driveway&&w.defs.get(r.driveway)?.p
     if(alternate&&plane(alternate,foot)<13)targets.push(alternate)
@@ -553,7 +599,7 @@ function besideFixture(w:World,data:Save,change:Extract<GroundChange,{kind:strin
 }
 
 function verifyRestore(sandbox:World,data:Save,changes?:Resurfacing[],ground?:GroundChange[]){
-  if(ground?.some(c=>'regrade' in c&&c.regrade))regradeVehicles(sandbox,data,ground)
+  if(ground?.some(c=>'kind' in c?c.refitTyres:c.regrade))regradeVehicles(sandbox,data,ground)
   if(changes)resurfacing(sandbox,data,changes)
   const a=data.state.actor,p=sandbox.physics
   if(!ground||!a.grounded||a.riding||a.seated||a.transition||a.tether||a.flight||a.water||a.stance||
