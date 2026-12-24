@@ -45,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: ${{ inputs.art && 2 || 1 }}
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -63,6 +63,28 @@ jobs:
           node --test scripts/siteGzip.test.mjs scripts/inspection/library/preview-cache.test.mjs
           node --test scripts/qa/walk-report.test.mjs
           node --import tsx --test --test-concurrency=2 tests/{interaction,roots,map-zhanguan,event-addon,admission,admission-tuning,player-identity,workshop,contributions,sensor-order}.test.ts
+      - name: 本次新增或修改的引擎测试
+        env:
+          BASE: ${{ inputs.art_base }}
+        run: |
+          set -euo pipefail
+          base="${BASE:-}"
+          if [ -z "$base" ]; then
+            base="$(git rev-parse HEAD^1)"
+          fi
+          if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$base"
+          fi
+          list="$(mktemp)"
+          python3 -I tools/ci/engine_tests.py --base "$base" --head HEAD > "$list"
+          mapfile -t changed < "$list"
+          if [ "${#changed[@]}" -eq 0 ]; then
+            echo '本次没有新增或修改的引擎测试。'
+            exit 0
+          fi
+          printf '运行 %d 个新增或修改的引擎测试：\n' "${#changed[@]}"
+          printf '  %s\n' "${changed[@]}"
+          (cd engine && node --import tsx --test --test-concurrency=2 "${changed[@]}")
       - name: 已装配地形、落点、过桥和岸线回放
         id: terrain
         if: inputs.terrain

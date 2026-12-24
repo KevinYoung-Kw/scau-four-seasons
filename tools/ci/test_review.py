@@ -47,8 +47,9 @@ class Scope(unittest.TestCase):
 
     def test_maintenance_and_manual_runs(self):
         for path in (".github/workflows/contributions.yml", ".agents/skills/wushan-maintain/SKILL.md",
-                     "AGENTS.md", "tools/ci/check_contributions.py"):
+                     "AGENTS.md", "tools/ci/check_contributions.py", "wushan.py"):
             self.assertTrue(self.plan(path)["rules"])
+        self.assertTrue(self.plan("wushan.py")["web"])
         for result in (self.plan(full=True), self.plan(".github/workflows/contributions.yml")):
             self.assertTrue(all(result[key] for key in ("districts", "all_districts", "web", "rules")))
         self.assertTrue(self.plan(full=True)["arena"])

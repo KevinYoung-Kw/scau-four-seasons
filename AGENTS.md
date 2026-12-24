@@ -50,7 +50,7 @@
 | 范围 | 最小检查 |
 | --- | --- |
 | 已暂存文件 | `git diff --cached --check` 和 `python3 -I tools/ci/check_contributions.py` |
-| 引擎 | `npm --prefix engine run typecheck` 和相应的 [无画面测试](engine/tests/)，说明实走和触屏范围 |
+| 引擎 | `npm --prefix engine run typecheck` 和相应的 [无画面测试](engine/tests/)，说明实走和触屏范围；本次新增或修改的 `engine/tests/*.test.ts` 会由网页检查自动运行，测试应可独立执行 |
 | 首页、选点与部署 | [整站构建和浏览器检查](tools/landing/README.md) |
 | 综合体育馆内景 | 在 `engine/` 执行 `node --import tsx --test tests/arena-*.test.ts`。从西北广场入馆，复查落座、带球与进出 |
 | 分区主模型，以泰山为例 | `python3 -B src/districts/scene.py taishan` 和 `python3 -B src/districts/taishan/test_model.py`，另跑所改模块的独立测试 |

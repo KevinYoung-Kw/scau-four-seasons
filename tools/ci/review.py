@@ -176,7 +176,7 @@ def plan(entries, full=False):
         if is_site(path) or asset or logic:
             tags.add("站点几何与步行")
             site = True
-        if path.startswith((".github/", ".agents/", "engine/.agents/", "tools/ci/")) or path == "AGENTS.md":
+        if path.startswith((".github/", ".agents/", "engine/.agents/", "tools/ci/")) or path in ("AGENTS.md", "wushan.py"):
             tags.add("维护规则")
             rules = True
         if not doc and path.startswith("src/districts/"):
