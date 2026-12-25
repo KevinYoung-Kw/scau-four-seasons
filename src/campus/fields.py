@@ -8,6 +8,7 @@ from math import pi, sin, cos, atan2, hypot, sqrt, acos, ceil
 import json, random
 import bpy
 from mathutils import Vector
+from collections.abc import Mapping
 
 DATA=Path(__file__).resolve().parent/'geo'/'base.json'
 TOP=.12
@@ -21,9 +22,19 @@ COLORS={
  '暗绿':'326C61','蓝绿':'35797A','水泥':'ABA799','深水泥':'797B72','旧墙':'C6C3AF',
  '看台绿':'528274','看台蓝':'426EA0','浅蓝':'709FB4','立柱':'4C5558','金属':'B6C0BE',
  '钢索':'778583','棚面':'D0D5D2','背光':'364047','栅绿':'23574F','砖沙':'C4A071',
- '篮筐':'C64226','单杠蓝':'27508F','泳池':'389BB1','浅池':'59B1BF','泳道':'1A596C','浮橙':'E3733D',
+ '篮筐':'C64226','单杠蓝':'27508F','篮架蓝':'163F74',
+ '篮板透明':'78AFC0','泰山跑道灰蓝':'5B7692',
+ '泰山场蓝':'238FBD','泰山场红':'BD5D68','泳池':'389BB1','浅池':'59B1BF','泳道':'1A596C','浮橙':'E3733D',
  '泳道浅':'83C4C2','网绳':'E0E1D5','遮棚蓝':'6896AE','玻璃':'8CABA9','地垫':'356C89',
- '灯板':'EBE9DE','水磨石':'B7B5A6','踏道':'928E80','暗红':'934D42'}
+ '灯板':'EBE9DE','灯杆白':'EDEDE8','球场灯头':'24282A','水磨石':'B7B5A6','踏道':'928E80','暗红':'934D42'}
+
+# Stable IDs and names used by the R79 local assembler. Keep these separate
+# from the generic OSM pitch loop so a caller can install this parcel once.
+TAISHAN_NORTH_COURT_IDS=(865195428,865195429,865195430)
+TAISHAN_NORTH_COURT_NAMES={rid:'泰山 · 篮球 '+str(rid) for rid in TAISHAN_NORTH_COURT_IDS}
+TAISHAN_NORTH_APRON_NAME='泰山 · 北侧篮球场连续红铺地'
+TAISHAN_NORTH_BASKET_NAMES={rid:'泰山 · 篮架 '+str(rid) for rid in TAISHAN_NORTH_COURT_IDS}
+TAISHAN_NORTH_LIGHTS_NAME='泰山 · 北侧篮球场白色侧灯'
 def create_materials():
     items={}
     for key,hexcode in COLORS.items():
@@ -39,13 +50,22 @@ def create_materials():
         bs=next(n for n in nodes if n.type=='BSDF_PRINCIPLED')
         bs.inputs['Base Color'].default_value=(*base,1)
         bs.inputs['Roughness'].default_value=.74
-        if key in ('金属','钢索','立柱','棚面','栅绿','看台蓝','篮筐','单杠蓝'):
+        if key in ('金属','钢索','立柱','棚面','栅绿','看台蓝','篮筐','单杠蓝','篮架蓝'):
             bs.inputs['Metallic'].default_value=.42
             bs.inputs['Roughness'].default_value=.4
         if key in ('泳池','浅池','玻璃','泳道','泳道浅'):
             bs.inputs['Roughness'].default_value=.16
             bs.inputs['IOR'].default_value=1.333
-        if key in ('金属','钢索','标黄','线漆','网绳','灯板','玻璃','立柱','栅绿','浮橙','单杠蓝'):
+        if key=='篮板透明':
+            bs.inputs['Roughness'].default_value=.09
+            bs.inputs['IOR'].default_value=1.45
+            if 'Transmission Weight' in bs.inputs:
+                bs.inputs['Transmission Weight'].default_value=.58
+            bs.inputs['Alpha'].default_value=.30
+            try:m.surface_render_method='DITHERED'
+            except (AttributeError,TypeError):pass
+            items[key]=m;continue
+        if key in ('金属','钢索','标黄','线漆','网绳','灯板','灯杆白','球场灯头','玻璃','立柱','栅绿','浮橙','单杠蓝','篮架蓝'):
             items[key]=m;continue
         # Use metres so neighbouring stripes share continuous discoloration.
         p=nodes.new('ShaderNodeNewGeometry');p.location=(-840,35)
@@ -62,7 +82,50 @@ def create_materials():
         b.color=(*[min(v*(1+spread),1) for v in base],1)
         cable(noise.outputs['Fac'],ramp.inputs['Fac'])
         cable(ramp.outputs['Color'],bs.inputs['Base Color'])
-        if key in ('泳池','浅池','泳道','泳道浅'):
+        if key=='泰山跑道灰蓝':
+            _lin=lambda hx:(*( (v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4) for v in (int(hx[n:n+2],16)/255 for n in (0,2,4)) ),1)
+            # 与 northfield/materials.py 的 _epdm("TS13 · 灰蓝跑道缓冲带") 逐项同频对齐（世界米坐标零色差接缝）
+            vor=nodes.new('ShaderNodeTexVoronoi');vor.location=(-860,220);vor.inputs['Scale'].default_value=180.0
+            sep=nodes.new('ShaderNodeSeparateXYZ');sep.location=(-660,220)
+            cable(p.outputs['Position'],vor.inputs['Vector']);cable(vor.outputs['Color'],sep.inputs['Vector'])
+            noise.inputs['Scale'].default_value=235.0;noise.inputs['Detail'].default_value=2.0;noise.inputs['Roughness'].default_value=.62
+            ramp.color_ramp.elements[0].position=.04;ramp.color_ramp.elements[0].color=_lin('33495F')
+            ramp.color_ramp.elements[1].position=.94;ramp.color_ramp.elements[1].color=_lin('91A7BC')
+            for pos,hx in ((.18,'5B7692'),(.83,'5B7692'),(.987,'91A7BC'),(.998,'E4ECED')):
+                e=ramp.color_ramp.elements.new(pos);e.color=_lin(hx)
+            cable(sep.outputs['X'],ramp.inputs['Fac'])
+            grit_ramp=nodes.new('ShaderNodeValToRGB');grit_ramp.location=(-385,-10)
+            grit_ramp.color_ramp.elements[0].position=.23;grit_ramp.color_ramp.elements[0].color=_lin('33495F')
+            grit_ramp.color_ramp.elements[1].position=.77;grit_ramp.color_ramp.elements[1].color=_lin('91A7BC')
+            gm=grit_ramp.color_ramp.elements.new(.50);gm.color=(*base,1)
+            cable(noise.outputs['Fac'],grit_ramp.inputs['Fac'])
+            mix0=nodes.new('ShaderNodeMix');mix0.data_type='RGBA';mix0.location=(-200,110)
+            mix0.inputs[0].default_value=.34
+            cable(ramp.outputs['Color'],mix0.inputs[6]);cable(grit_ramp.outputs['Color'],mix0.inputs[7])
+            wear=nodes.new('ShaderNodeTexNoise');wear.location=(-660,-180)
+            wear.inputs['Scale'].default_value=.35;wear.inputs['Detail'].default_value=5.0;wear.inputs['Roughness'].default_value=.62
+            cable(p.outputs['Position'],wear.inputs['Vector'])
+            def _mr(val,lo,hi,a,b,x,y):
+                n=nodes.new('ShaderNodeMapRange');n.clamp=True;n.location=(x,y)
+                cable(val,n.inputs[0])
+                for idx,v in enumerate((lo,hi,a,b),1):n.inputs[idx].default_value=v
+                return n.outputs['Result']
+            mix1=nodes.new('ShaderNodeMix');mix1.data_type='RGBA';mix1.location=(-40,110)
+            cable(_mr(wear.outputs['Fac'],.29,.47,.27,0.,-360,-180),mix1.inputs[0])
+            cable(mix0.outputs[2],mix1.inputs[6]);mix1.inputs[7].default_value=_lin('44443F')
+            mix2=nodes.new('ShaderNodeMix');mix2.data_type='RGBA';mix2.location=(120,110)
+            cable(_mr(wear.outputs['Fac'],.52,.74,0.,.19,-360,-340),mix2.inputs[0])
+            cable(mix1.outputs[2],mix2.inputs[6]);mix2.inputs[7].default_value=_lin('91A7BC')
+            cable(mix2.outputs[2],bs.inputs['Base Color'])
+            cable(_mr(wear.outputs['Fac'],.30,.70,.72,.90,-180,-340),bs.inputs['Roughness'])
+            mul_d=nodes.new('ShaderNodeMath');mul_d.operation='MULTIPLY';mul_d.location=(-480,-360)
+            cable(vor.outputs['Distance'],mul_d.inputs[0]);mul_d.inputs[1].default_value=.64
+            sub_h=nodes.new('ShaderNodeMath');sub_h.operation='SUBTRACT';sub_h.location=(-300,-360)
+            cable(noise.outputs['Fac'],sub_h.inputs[0]);cable(mul_d.outputs[0],sub_h.inputs[1])
+            bump=nodes.new('ShaderNodeBump');bump.location=(-100,-360)
+            bump.inputs['Strength'].default_value=.38;bump.inputs['Distance'].default_value=.004
+            cable(sub_h.outputs[0],bump.inputs['Height']);cable(bump.outputs['Normal'],bs.inputs['Normal'])
+        elif key in ('泳池','浅池','泳道','泳道浅'):
             noise.inputs['Scale'].default_value=4.5
             bump=nodes.new('ShaderNodeBump');bump.location=(-390,-145)
             bump.inputs['Strength'].default_value=.20;bump.inputs['Distance'].default_value=.036
@@ -440,6 +503,8 @@ def track(m,loc,w,l):
     if loc=='六一':
         m.ring('淡绿',46.26,48.05,.100)
         m.ring('水泥',48.05,48.20,.104)
+    elif loc=='泰山':
+        m.ring('泰山跑道灰蓝',46.26,47.50,.112)
     else:
         m.ring('水泥',46.26,47.50,.095)
     m.ring('旧墙',36.32,36.5,.125)
@@ -558,39 +623,56 @@ def net(m,w,height,depth):
     for k in range(1,16):
         x=half*(k/8-1)
         m.rod('立柱',(x,0,low-.085),(x,0,height-.085),.009,3)
-def court(m,sport,W,L,index):
+def court(m,sport,W,L,index,with_racks=True,with_apron=True):
     W=min(W,15.0 if sport=='basketball' else 10.97 if sport=='tennis' else 9 if sport=='volleyball' else 6.1)
     L=min(L,28 if sport=='basketball' else 23.77 if sport=='tennis' else 18 if sport=='volleyball' else 13.4)
     w=W*.5;l=L*.5
     apron=.83 if sport!='badminton' else .55
-    m.box('深水泥',0,0,.029,W+apron*2+.23,L+apron*2+.23,.078)
-    m.deck('暗绿',0,0,W+apron*2,L+apron*2,.098)
-    pigment={'basketball':'淡绿' if index%3 else '棕红','tennis':'海蓝','badminton':'淡绿','volleyball':'棕红'}[sport]
-    m.deck(pigment,0,0,W,L)
+    taishan_basketball = index in (865195428,865195429,865195430)
+    if with_apron:
+        m.box('深水泥',0,0,.029,W+apron*2+.23,L+apron*2+.23,.078)
+    if taishan_basketball and with_apron:
+        # Video survey confirms the three Taishan north courts were resurfaced
+        # in blue with red key areas and a red perimeter apron.
+        m.deck('泰山场红',0,0,W+apron*2,L+apron*2,.098)
+    elif not taishan_basketball and with_apron:
+        m.deck('暗绿',0,0,W+apron*2,L+apron*2,.098)
+    pigment={'basketball':('泰山场蓝' if taishan_basketball else '淡绿' if index%3 else '棕红'),'tennis':'海蓝','badminton':'淡绿','volleyball':'棕红'}[sport]
+    m.deck(pigment,0,0,W,L,.108 if taishan_basketball else TOP)
     m.rect(W,L,line=.075)
     if sport=='basketball':
         half=index==922693994
         if not half:
             m.path([(-w,0),(w,0)])
             m.path(arc(0,0,1.8))
+            if taishan_basketball:
+                # 678 / 721 / t156 可辨白色内环，保留无字中圈。
+                inner,outer=arc(0,0,1.30,n=72),arc(0,0,1.45,n=72)
+                for a,b,c,d in zip(inner,outer,outer[1:],inner[1:]):
+                    m.quad('线漆',[a,b,c,d],PAINT+.001)
         for side in ((-1,) if half else (-1,1)):
             y=l*side;rim=y-1.58*side
-            m.deck('淡绿' if pigment=='棕红' else '暗红',0,y-side*2.9,4.85,5.78,.129)
+            key_color = ('泰山场红' if taishan_basketball else '淡绿' if pigment=='棕红' else '暗红')
+            m.deck(key_color,0,y-side*2.9,4.85,5.78,.129)
             m.path([(-2.42,y),(-2.42,y-side*5.8),(2.42,y-side*5.8),(2.42,y)])
             m.path(arc(0,y-side*5.8,1.79,n=24))
             r=min(6.75,w-.51)
             m.path(arc(0,rim,r,-side*pi/2-pi/2,-side*pi/2+pi/2,n=32))
             for t in (-1,1):m.path([(r*t,y),(r*t,rim)])
-            m.box('栅绿',0,y+side*.49,1.8,.145,.16,3.36)
-            m.box('地垫',0,y+side*.49,.96,.31,.32,1.65)
-            m.rod('金属',(0,y+side*.49,2.1),(0,y-side*1.2,3.49),.076)
-            m.box('金属',0,y-side*.34,3.48,.15,1.7,.15)
-            m.box('玻璃',0,y-side*1.20,3.61,1.8,.08,1.05)
-            m.box('线漆',0,y-side*1.20,3.08,1.84,.105,.069)
-            pts=arc(0,rim,.225,n=12)
-            for k,((x1,y1),(x2,y2)) in enumerate(zip(pts,pts[1:])):
-                m.rod('篮筐',(x1,y1,3.17),(x2,y2,3.17),.024,4)
-                if k%2==0:m.rod('网绳',(x1,y1,3.17),(x1*.58,rim+.58*(y1-rim),2.79),.011,3)
+            if taishan_basketball and with_racks:
+                _basketball_rack(m,side,l)
+            elif not taishan_basketball:
+                m.box('栅绿',0,y+side*.49,1.8,.145,.16,3.36)
+                m.box('地垫',0,y+side*.49,.96,.31,.32,1.65)
+                m.rod('金属',(0,y+side*.49,2.1),(0,y-side*1.2,3.49),.076)
+                m.box('金属',0,y-side*.34,3.48,.15,1.7,.15)
+                m.box('玻璃',0,y-side*1.20,3.61,1.8,.08,1.05)
+            if with_racks and not taishan_basketball:
+                m.box('线漆',0,y-side*1.20,3.08,1.84,.105,.069)
+                pts=arc(0,rim,.225,n=12)
+                for k,((x1,y1),(x2,y2)) in enumerate(zip(pts,pts[1:])):
+                    m.rod('篮筐',(x1,y1,3.17),(x2,y2,3.17),.024,4)
+                    if k%2==0:m.rod('网绳',(x1,y1,3.17),(x1*.58,rim+.58*(y1-rim),2.79),.011,3)
     else:
         serve=min(l*.83,6.4 if sport=='tennis' else 1.98 if sport=='badminton' else 3.0)
         sideMargin=1.37 if sport=='tennis' else .46
@@ -610,6 +692,113 @@ def court(m,sport,W,L,index):
             for s in (-1,1):
                 for j in range(-2,3):m.box('栅绿',j*(w+.6)/2,s*(l+1.12),1.70,.081,.081,3.16)
                 for z in (1.24,2.19,3.27):m.box('栅绿',0,s*(l+1.12),z,W+1.30,.08,.08)
+
+def _record_id(record):
+    if isinstance(record, Mapping):
+        return int(record.get('id', record.get('osm_id')))
+    return int(record)
+
+def _record_for(records, rid):
+    if isinstance(records, Mapping):
+        rec=records.get(rid, records.get(str(rid)))
+        if rec is None: raise KeyError(f'missing Taishan north court {rid}')
+        return rec
+    for rec in records:
+        if _record_id(rec)==rid:return rec
+    raise KeyError(f'missing Taishan north court {rid}')
+
+def _basketball_rack(m, side, l, *, base_z=0.0):
+    y=l*side
+    post_y=y+side*.49; board_y=y-side*1.20
+    # The field photos show a blue near-round column without the old thick pad.
+    m.rod('篮架蓝',(0,post_y,base_z+.10),(0,post_y,base_z+3.23),.17,16)
+    arm=[(0,post_y,base_z+3.13),
+         (0,post_y-side*.10,base_z+3.34),
+         (0,post_y-side*.38,base_z+3.55),
+         (0,post_y-side*.78,base_z+3.58),
+         (0,board_y,base_z+3.56)]
+    for p,q,r in zip(arm,arm[1:],(.135,.13,.12,.115)):
+        m.rod('篮架蓝',p,q,r,12)
+    for brace_x in (-.22,.22):
+        # Upper twin stays and lower triangular stays remain visible through
+        # the glass-board silhouette, matching the photo's layered arm.
+        m.rod('篮架蓝',(brace_x,post_y-side*.16,base_z+3.20),
+              (brace_x,board_y-side*.14,base_z+3.72),.043,8)
+        m.rod('篮架蓝',(brace_x,post_y-side*.08,base_z+2.33),
+              (brace_x,board_y-side*.08,base_z+3.31),.052,8)
+    # Open dark-blue perimeter frame leaves the transparent centre and braces
+    # readable in oblique views.
+    board_bottom,board_top=base_z+3.02,base_z+4.20
+    for p,q in (((-.99,board_y,board_bottom),(.99,board_y,board_bottom)),
+                ((.99,board_y,board_bottom),(.99,board_y,board_top)),
+                ((.99,board_y,board_top),(-.99,board_y,board_top)),
+                ((-.99,board_y,board_top),(-.99,board_y,board_bottom))):
+        m.rod('篮架蓝',p,q,.055,10)
+    m.box('篮板透明',0,board_y-side*.015,base_z+3.61,1.84,.02,1.08)
+    # Backboard target square and red hoop / white-red net.
+    target_y=board_y-side*.030
+    for xa,za,xb,zb in ((-.295,3.36-.225,.295,3.36-.225),
+                        (.295,3.36-.225,.295,3.36+.225),
+                        (.295,3.36+.225,-.295,3.36+.225),
+                        (-.295,3.36+.225,-.295,3.36-.225)):
+        m.rod('线漆',(xa,target_y,base_z+za),(xb,target_y,base_z+zb),.018,4)
+    rim=board_y-side*.31
+    pts=arc(0,rim,.225,n=16)
+    for k,((x1,y1),(x2,y2)) in enumerate(zip(pts,pts[1:])):
+        m.rod('篮筐',(x1,y1,base_z+3.17),(x2,y2,base_z+3.17),.024,4)
+        if k%2==0:
+            m.rod('网绳' if (k//2)%2 else '篮筐',(x1,y1,base_z+3.17),
+                  (x1*.58,rim+.58*(y1-rim),base_z+2.79),.011,3)
+
+def build_taishan_north_courts(parent, records, *, base_z=0.0):
+    """Build the three photographed Taishan north courts as a local parcel.
+
+    `records` accepts the OSM records sequence or an id-keyed mapping. The
+    original three court objects keep their stable names and OSM IDs. The
+    adjacent red apron is one continuous mesh, so blue courts never expose a
+    green strip between them. Separate rack and light meshes let R79 replace
+    legacy objects without duplicating collision surfaces. The red-apron top
+    remains 4 mm below the blue-court finish to avoid z-fighting at its seams.
+    """
+    mats=create_materials(); built=[]; court_data=[]
+    for rid in TAISHAN_NORTH_COURT_IDS:
+        rec=_record_for(records,rid); pose,L,W=frame(rec); x,y,a=pose
+        L=min(L,28.0);W=min(W,15.0)
+        court_data.append((rid,rec,pose,L,W))
+    minx=min(pose[0]-W/2-.83 for _,_,pose,L,W in court_data)
+    maxx=max(pose[0]+W/2+.83 for _,_,pose,L,W in court_data)
+    miny=min(pose[1]-L/2-.83 for _,_,pose,L,W in court_data)
+    maxy=max(pose[1]+L/2+.83 for _,_,pose,L,W in court_data)
+    # One shared red apron under all three courts. Keep its finish below the
+    # per-court blue finish while leaving old collision/base elevations intact.
+    apron=Mesh(parent,TAISHAN_NORTH_APRON_NAME,(0,0,0),mats,list(TAISHAN_NORTH_COURT_IDS))
+    apron.box('深水泥',(minx+maxx)/2,(miny+maxy)/2,base_z+.029,maxx-minx+.23,maxy-miny+.23,.078)
+    apron.deck('泰山场红',(minx+maxx)/2,(miny+maxy)/2,maxx-minx,maxy-miny,base_z+.094)
+    aob=apron.finish(); aob['part']='continuous_red_apron'; aob['source_courts']=','.join(map(str,TAISHAN_NORTH_COURT_IDS))
+    built.append(aob)
+    for rid,rec,pose,L,W in court_data:
+        m=Mesh(parent,TAISHAN_NORTH_COURT_NAMES[rid],pose,mats,[rid])
+        court(m,'basketball',W,L,rid,with_racks=False,with_apron=False)
+        ob=m.finish(); ob.location.z=base_z; ob['part']='court'; ob['osm_id']=rid
+        built.append(ob)
+        # Make the racks separately callable while preserving court object names.
+        rack=Mesh(parent,TAISHAN_NORTH_BASKET_NAMES[rid],pose,mats,[rid])
+        _basketball_rack(rack,-1,L/2,base_z=base_z); _basketball_rack(rack,1,L/2,base_z=base_z)
+        rob=rack.finish(); rob['part']='basketball_racks'; rob['source_court']=rid; built.append(rob)
+    lights=Mesh(parent,TAISHAN_NORTH_LIGHTS_NAME,(0,0,0),mats,list(TAISHAN_NORTH_COURT_IDS))
+    # Photos 1/2/5/6 and east148 place the white lamps at the red seams and
+    # outer edges, away from the basket-post x axes. These are proportional
+    # placements because the photos have no measured survey grid.
+    lamp_xy=((603.1,-249.4),(622.0,-249.4),(642.7,-249.4),(661.1,-249.4))
+    for x,y in lamp_xy:
+        lights.box('灯杆白',x,y,base_z+.135,.34,.34,.08)
+        lights.rod('灯杆白',(x,y,base_z+.16),(x,y,base_z+8.15),.072,12)
+        lights.box('球场灯头',x,y,base_z+8.10,1.08,.13,.11)
+        for offset in (-.34,.34):
+            lights.box('球场灯头',x+offset,y,base_z+7.92,.48,.13,.22)
+            lights.box('灯板',x+offset,y-.071,base_z+7.92,.39,.012,.15)
+    lob=lights.finish();lob['part']='court_side_lights';lob['source_courts']=','.join(map(str,TAISHAN_NORTH_COURT_IDS));built.append(lob)
+    return built
 def pool(m,W,L,covered):
     count=8 if L>40 else 4
     spacing=W/count
@@ -660,6 +849,7 @@ def build(parent_collection):
         ('六一',362332929,969710160,969710161),
         ('启林南',875393855,875393856,875393857),
         ('泰山',865195423,865195424,205495157)]
+    by_id={int(rid):r for rid,r in sport.items()}
     for zone,land,oval,pitch in inventory:
         parent=groups[zone]
         pl=sport[oval]
@@ -668,7 +858,29 @@ def build(parent_collection):
         pose=(x,y,angle)
         m=Mesh(parent,zone+' · 八道田径场与足球场',pose,mats,[oval,pitch,land])
         track(m,zone,min(W,68),min(L,105))
-        built.append(m.finish())
+        track_ob=m.finish()
+        if zone=='泰山':
+            # Compare both the eight-lane red edge and the surrounding gray
+            # concrete ring with the OSM running-polygon bound. Photos show
+            # the red/gray transition meeting the blue apron, but do not give
+            # a metric survey or the complete lane count. Preserve the existing
+            # eight-lane geometry and expose both differences to the R79 audit.
+            track_record=by_id[oval]
+            track_pose,_,_=frame(sport[pitch])
+            tx,ty=track_record['center'];ta=track_pose[2]
+            a_straight=42.195
+            red_radius=36.5+8*1.22
+            gray_radius=47.50
+            generated_red_north=ty+(a_straight+red_radius)*cos(ta)
+            generated_gray_north=ty+(a_straight+gray_radius)*cos(ta)
+            osm_north=max(p[1] for p in track_record['xy'][:-1])
+            track_ob['north_edge_osm_y_m']=round(osm_north,3)
+            track_ob['north_red_edge_generated_y_m']=round(generated_red_north,3)
+            track_ob['north_gray_edge_generated_y_m']=round(generated_gray_north,3)
+            track_ob['north_red_edge_minus_osm_m']=round(generated_red_north-osm_north,3)
+            track_ob['north_gray_edge_minus_osm_m']=round(generated_gray_north-osm_north,3)
+            track_ob['north_edge_review']='OSM north boundary y=-279.024 m; generated red edge is about 4.28 m north and its gray ring outer edge about 5.52 m north. Photo 4 shows the red/gray transition adjacent to the blue belt, but cannot settle the metric perimeter. Eight lanes are retained pending local measurement.'
+        built.append(track_ob)
         refs=[205495150] if zone=='泰山' else [land]
         m=Mesh(parent,zone+' · 西看台' if zone!='启林南' else zone+' · 东看台',pose,mats,refs)
         bleachers(m,zone);built.append(m.finish())
@@ -689,8 +901,18 @@ def build(parent_collection):
             # 2026-12-20 field photos confirm the northern semicircle is plain green
             # turf with no basketball court. Skip the legacy OSM 969710162 placeholder.
             continue
+        if rid in TAISHAN_NORTH_COURT_IDS:
+            # These three adjacent courts are assembled together below so
+            # their red apron is continuous and racks/lights stay separable.
+            continue
         m=Mesh(groups[zone],zone+' · '+label+' '+str(rid),pose,mats,[rid])
         if facility=='swimming_pool':pool(m,W,L,tag.get('covered')=='yes')
         else:court(m,kind,W,L,rid)
         built.append(m.finish())
+    if all(rid in sport for rid in TAISHAN_NORTH_COURT_IDS):
+        built.extend(build_taishan_north_courts(
+            groups['泰山'],
+            {rid:sport[rid] for rid in TAISHAN_NORTH_COURT_IDS},
+            base_z=0.0,
+        ))
     return built

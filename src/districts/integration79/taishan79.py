@@ -37,6 +37,9 @@ SHOTS = {
         "track_front": "东区运动场 · 跑道侧",
         "arch_underside": "东区运动场 · 主拱下方",
     },
+    # TS-013 is a separate north-side field package. Its camera names are read
+    # from the package so adding a view does not require changing the assembler.
+    "northfield": {},
 }
 
 
@@ -81,13 +84,28 @@ def _assemble(parent, ground):
     checks, views = {}, []
     for package, shots in SHOTS.items():
         with _module(package) as builder:
-            root = builder.install_geometry(parent)
+            if package == "northfield":
+                # TS-013 is a light-weight field package with a direct geometry
+                # entry point. It deliberately leaves the existing OSM courts
+                # and their collision surfaces in place.
+                north_root = bpy.data.collections.new("TS13 · 东区运动场北侧设施")
+                parent.children.link(north_root)
+                root = builder.build_geometry(north_root)
+                verify_mod = import_module("verify")
+            else:
+                root = builder.install_geometry(parent)
+                verify_mod = builder.verify_mod
             bpy.context.view_layer.update()
-            args = {} if package == "weststand" else {"ground_bvh": ground}
-            checks[package] = builder.verify_mod.run_checks(
-                root, check_terrain=ground is not None, **args
-            )
-            for key, label in shots.items():
+            if package in ("weststand", "northfield"):
+                checks[package] = verify_mod.run_checks(root)
+            else:
+                checks[package] = verify_mod.run_checks(
+                    root, check_terrain=ground is not None, ground_bvh=ground
+                )
+            shot_map = shots or {
+                key: f"东区运动场北侧 · {key}" for key in builder.C.CAMERAS
+            }
+            for key, label in shot_map.items():
                 eye, target, lens = builder.C.CAMERAS[key]
                 views.append([f"ts_{package}_{key}", label, list(eye), list(target), lens])
     return checks, views
@@ -96,7 +114,12 @@ def _assemble(parent, ground):
 def install(parent):
     objects = bpy.context.scene.objects
     old = [objects[name] for name in RETIRED]
-    for name in ("TS18 · 创新创业学院与创客空间", "TS09_10 · 东区游泳场与更衣室看台", "TS08 · 东区运动场西看台"):
+    for name in (
+        "TS18 · 创新创业学院与创客空间",
+        "TS09_10 · 东区游泳场与更衣室看台",
+        "TS08 · 东区运动场西看台",
+        "TS13 · 东区运动场北侧设施",
+    ):
         if bpy.data.collections.get(name):
             raise RuntimeError(f"泰山模块已装配 {name}")
     matches = [ob for ob in objects if ob.type == "MESH" and not ob.hide_render
@@ -108,7 +131,7 @@ def install(parent):
     for ob in old:
         ob.hide_viewport = ob.hide_render = True
     return {
-        "sites": ["TS-012", "TS-009", "TS-010", "TS-008"],
+        "sites": ["TS-012", "TS-009", "TS-010", "TS-008", "TS-013"],
         "hidden": list(RETIRED),
         "views": views,
         "checks": checks,
