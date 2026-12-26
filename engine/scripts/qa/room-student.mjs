@@ -11,6 +11,7 @@ mkdirSync(out,{recursive:true})
 const script=await build({stdin:{contents:`
 import {buildDom} from './src/online/shell'
 import {RoomPanel} from './src/online/panel'
+import {MatchHUD} from './src/online/match'
 import {CampusLink} from './src/online/link'
 import {localStudent,renameStudent} from './src/app/studentProfile'
 const root=buildDom(),link=new CampusLink('offline.sample')
@@ -33,6 +34,29 @@ window.six=(count)=>{
       id:'p'+(i+1),name,p:[1,0,2],speed:0,yaw:0,mode:'foot'
     }))},[0,0,0])
 }
+window.scoreboard=(phase)=>{
+  panel.hide()
+  const touch=root.classList.contains('touch')
+  const hud=new MatchHUD(root,{reset(){},push(){}},touch)
+  const game={sport:'badminton',phase,owner:'p2',players:['p1','p2'],score:[3,2],hits:12,velocity:[0,0,0],hint:'测试'}
+  const actors=['刚刚下课的树木园园长','刚刚下课的树木园园长·2'].map((name,team)=>({id:'p'+(team+1),team,name}))
+  hud.show(true,false,game)
+  hud.draw({actors,game},game,actors[1],false,false)
+  hud.update(performance.now())
+  const live=phase==='ready'
+  const board=document.querySelector(live?'#wl-score':'.wl-final')
+  const rect=board.getBoundingClientRect()
+  const exit=document.querySelector('#wl-exit').getBoundingClientRect()
+  const labels=[...board.querySelectorAll('span')]
+  const lines=labels.map(el=>{
+    const range=document.createRange()
+    range.selectNodeContents(el.firstChild)
+    return new Set([...range.getClientRects()].map(r=>Math.floor(r.y))).size
+  })
+  return {lines,clipped:labels.filter(el=>el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1).length,
+    outside:rect.left<0||rect.right>innerWidth||(live&&rect.right>exit.left-3),
+    names:labels.map(el=>el.firstChild.textContent)}
+}
 root.addEventListener('click',e=>{
   const action=e.target.closest('[data-wl]')?.dataset.wl
   if(action)panel.handle(action)
@@ -41,7 +65,7 @@ addEventListener('keydown',e=>{
   if(!e.isComposing)panel.cursor.keyboard(e,()=>panel.back(),k=>panel.handle(k))
 })
 `,resolveDir:process.cwd()},bundle:true,write:false})
-const style=['src/app/style.css','src/online/rooms.css','src/online/hall.css','src/online/student.css'].map(n=>readFileSync(n,'utf-8')).join('\n')
+const style=['src/app/style.css','src/ui/football.css','src/online/rooms.css','src/online/hall.css','src/online/student.css'].map(n=>readFileSync(n,'utf-8')).join('\n')
 const doc='<!DOCTYPE html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+style+'</style><body><script>'+script.outputFiles[0].text+'</script>'
 const browser=await launch(),errors=[],report=[]
 const sizes=[[1440,900],[932,430],[667,375],[568,320],[320,568],[390,844],[520,330],[720,450],[1024,768]]
@@ -137,7 +161,11 @@ try{
     })
     roster.push(checkRows)
   }
-  report.push({width,height,entry,card,longest,roster})
+  const score=await p.evaluate(()=>window.scoreboard('ready'))
+  await shot('score')
+  const result=await p.evaluate(()=>window.scoreboard('over'))
+  await shot('final')
+  report.push({width,height,entry,card,longest,roster,score,result})
   console.log(JSON.stringify(report.at(-1)))
   await p.close()
  }
@@ -148,6 +176,12 @@ try{
    for(const [i,row] of x.roster.entries()){
      assert.equal(row.count,i===0?4:6)
      assert.equal(row.bad,0,'roster names fit at '+x.width)
+   }
+   for(const board of [x.score,x.result]) {
+     assert.deepEqual(board.names,['刚刚下课的树木园园长','刚刚下课的树木园园长·2'])
+     assert.deepEqual(board.lines,[1,1],'one line per name at '+x.width)
+     assert.equal(board.outside,false,'no overlap at '+x.width)
+     assert.equal(board.clipped,0,'full name and seat at '+x.width)
    }
    assert.ok(x.card.scroll<=2,'card should fit at '+x.width)
  }
