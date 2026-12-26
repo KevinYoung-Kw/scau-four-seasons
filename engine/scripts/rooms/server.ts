@@ -95,7 +95,10 @@ function originFilter(host: string, origins?: string[]) {
 
 export async function startServer(options: ServerOptions = {}) {
   const {host = '127.0.0.1', port = 4188, maxRooms = 64, resumeMs = 30_000,
-    helloMs = 5_000, heartbeatMs = 10_000} = options
+    // A black-holed TCP connection needs both an initial ping and the
+    // following deadline before we can suspend play. Keep the hosted
+    // service within the client's eight-second silent transport window.
+    helloMs = 5_000, heartbeatMs = options.compactOnly ? 4_000 : 10_000} = options
   const seatsPerRoom=options.seatsPerRoom??6
   if(!Number.isInteger(seatsPerRoom)||seatsPerRoom<2||seatsPerRoom>6)throw Error('Invalid seatsPerRoom')
   const traffic=new Traffic(options)

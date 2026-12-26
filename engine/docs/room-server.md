@@ -56,7 +56,7 @@ node --import tsx --test tests/room-server*.test.ts
 | ROOM_PORT | 4188 | 传 0 可以自动选端口 |
 | ROOM_MAX_ROOMS | 64 | 可选 1 到 128。公网用 2，保留席位的房间也计入 |
 | ROOM_SEATS | 6 | 每间 2 到 6 位真人。公网用 4，观战和断线保留同样占位 |
-| ROOM_COMPACT_ONLY | 0 | 设 1 后仅接受 v2。公网开启 |
+| ROOM_COMPACT_ONLY | 0 | 官网设为 1，仅接受 v2，每 4 秒探测一次连接。彻底断网且没有关闭信号时，通常 4 至 8 秒后暂停比赛并开始为掉线者保留座位 |
 | ROOM_KBPS | 未限制 | 整个进程的计费消息发送速率，公网设 384 |
 | ROOM_DAILY_MIB | 未限制 | 按 UTC 日累计计费消息，公网设 512 |
 | ROOM_BUDGET_FILE | 未设置 | 每次提前预留 1 MiB 并写入绝对路径，避免重启清零。文件只含日期与保留字节数 |
