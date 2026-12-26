@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Five Mountains 26 cockpit. No external typefaces, images or sponsor decals."""
 
-from math import cos, sin, tau
+from math import atan2, cos, sin, tau
 from types import SimpleNamespace
 
 from mathutils import Vector
@@ -22,83 +22,159 @@ def _strip(v, name, rings, mat, bevel=0, smooth=True):
 
 
 def _halo(v, c, m):
-    # X, half span, Z, lateral and vertical section radii. The fairing widens
-    # into the bolted heels and tapers to a narrow visor above the eye line.
-    side = [
-        (-0.157, 0.211, 0.646, 0.045, 0.041),
-        (-0.121, 0.222, 0.68, 0.044, 0.034),
-        (-0.086, 0.23, 0.698, 0.038, 0.029),
-        (-0.032, 0.238, 0.715, 0.031, 0.024),
-        (0.059, 0.245, 0.738, 0.029, 0.022),
-        (0.17, 0.249, 0.767, 0.028, 0.022),
-        (0.278, 0.25, 0.794, 0.028, 0.022),
-        (0.356, 0.245, 0.812, 0.028, 0.022),
-        (0.425, 0.231, 0.83, 0.029, 0.023),
-        (0.479, 0.21, 0.842, 0.03, 0.023),
-        (0.53, 0.178, 0.852, 0.03, 0.023),
-        (0.57, 0.14, 0.859, 0.031, 0.024),
-        (0.598, 0.098, 0.864, 0.032, 0.024),
-        (0.616, 0.052, 0.867, 0.034, 0.025),
+    # The side elevation rises from the shoulders to the crown. The
+    # plan-view ellipse defines the sweep independently of this profile.
+    span = 0.291
+
+    def height(x):
+        # Horizontal tangents at both ends, with most of the rise beside
+        # the driver. Apply the same profile to the stripes and flap.
+        t = max(0.0, min(1.0, (x + 0.055) / 0.752))
+        return 0.791 + 0.122 * t * t * (3 - 2 * t)
+
+    arc_steps, count = 48, 40
+    heel = [
+        (-0.087, 0.003, 0.003, 0.003),
+        (-0.084, 0.013, 0.011, 0.017),
+        (-0.078, 0.021, 0.017, 0.031),
+        (-0.067, 0.027, 0.021, 0.046),
+        (-0.051, 0.03, 0.025, 0.055),
+        (-0.018, 0.032, 0.027, 0.061),
+        (0.028, 0.032, 0.027, 0.062),
+        (0.057, 0.031, 0.027, 0.061),
+        (0.074, 0.03, 0.027, 0.056),
+        (0.085, 0.03, 0.027, 0.046),
+        (0.101, 0.029, 0.027, 0.036),
+        (0.122, 0.029, 0.027, 0.03),
+        (0.15, 0.029, 0.027, 0.027),
+        (0.207, 0.029, 0.027, 0.027),
+        (0.262, 0.029, 0.027, 0.027),
     ]
-    stations = (
-        side + [(0.622, 0, 0.868, 0.035, 0.026)] + [(x, -y, z, w, h) for x, y, z, w, h in reversed(side)]
+    mid = len(heel) + arc_steps
+
+    def surface(i, a):
+        side = 1 if i <= mid else -1
+        k = mid - abs(i - mid)
+        if k < len(heel):
+            x, radius, top, bottom = heel[k]
+            return Vector(
+                (x, side * (span + radius * cos(a)), height(x) + (top if sin(a) > 0 else bottom) * sin(a))
+            )
+        t = tau * (k - len(heel)) / (4 * arc_steps)
+        u, w = sin(t), cos(t)
+        # Widen towards the central spine, leaving a round inner aperture.
+        normal = Vector((span * u, side * 0.38 * w, 0)).normalized()
+        x = 0.296 + 0.38 * u + 0.021 * u**8
+        p = Vector((x, side * span * w, height(x)))
+        p.z += (0.027 + 0.006 * u**10) * sin(a)
+        return p + (0.029 + 0.047 * u**8) * cos(a) * normal
+
+    # Open a patch on the underside of the bow. Its boundary forms the
+    # first ring of the central pylon, sharing vertices with both branches.
+    lo, hi, back, front = mid - 14, mid + 14, 19, 38
+    verts, faces = [], []
+    indices = {}
+    for i in range(2 * mid + 1):
+        for j in range(count):
+            if lo < i < hi and back < j < front:
+                continue
+            indices[i, j] = len(verts)
+            verts.append(surface(i, tau * (j + 4) / count))
+    for i in range(2 * mid):
+        for j in range(count):
+            if lo <= i < hi and back <= j < front:
+                continue
+            k = (j + 1) % count
+            faces.append((indices[i, j], indices[i, k], indices[i + 1, k], indices[i + 1, j]))
+    faces.extend([tuple(reversed(range(count))), tuple(range(len(verts) - count, len(verts)))])
+
+    seam = (
+        [(lo, j) for j in range(back, front)]
+        + [(i, front) for i in range(lo, hi)]
+        + [(hi, j) for j in range(front, back, -1)]
+        + [(i, back) for i in range(hi, lo, -1)]
     )
-    rings, crown, lip = [], [], []
-    for i, (x, y, z, w, h) in enumerate(stations):
-        a = Vector(stations[max(i - 1, 0)][:3])
-        b = Vector(stations[min(i + 1, len(stations) - 1)][:3])
-        d = (b - a).normalized()
-        across = Vector((-d.y, d.x, 0)).normalized()
-        up = d.cross(across)
-        p = Vector((x, y, z))
-        rings.append([p + w * cos(j * tau / 40) * across + h * sin(j * tau / 40) * up for j in range(40)])
-        crown.append(p + 0.97 * h * up + 0.16 * w * across)
-        lip.append(p + 0.829 * h * up + 0.54 * w * across)
-    _strip(v, 'Halo · 碳纤维整流罩', rings, m.weave)
-    v.tube('Halo · 车队绿嵌线', crown, 0.0031, c.paint, n=10)
-    v.tube('Halo · 金色细线', lip, 0.00125, m.gold)
-    stem = [
-        (0.607, 0.864, 0.031, 0.032),
-        (0.635, 0.851, 0.03, 0.031),
-        (0.656, 0.833, 0.026, 0.025),
-        (0.675, 0.81, 0.024, 0.02),
-        (0.707, 0.768, 0.022, 0.015),
-        (0.747, 0.71, 0.024, 0.015),
-        (0.776, 0.679, 0.028, 0.017),
-        (0.799, 0.659, 0.037, 0.027),
-        (0.818, 0.631, 0.046, 0.041),
-    ]
-    rings = []
-    for x, z, w, h in stem:
-        rings.append(
-            [
-                (x + 0.814 * w * cos(j * tau / 36), h * sin(j * tau / 36), z + 0.58 * w * cos(j * tau / 36))
-                for j in range(36)
-            ]
+    last = [indices[k] for k in seam]
+
+    def extend(ring):
+        nonlocal last
+        new = list(range(len(verts), len(verts) + len(ring)))
+        verts.extend(ring)
+        for j in range(len(new)):
+            faces.append((last[j - 1], last[j], new[j], new[j - 1]))
+        last = new
+
+    # Fillet from the underside to the blade. A narrow waist opens out
+    # again at the front mounting plate. The rear edge clears the wheel.
+    angles = [atan2(mid - i, (j - 28.5) * 1.47) for i, j in seam]
+
+    def blade(x, z, length, width):
+        return [Vector((x + length * cos(a), width * sin(a), z)) for a in angles]
+
+    start = [verts[i] for i in last]
+    end = blade(0.863, 0.779, 0.051, 0.013)
+    for step in range(1, 17):
+        t = step / 16
+        b = 1 - t
+        ring = []
+        for p, q, a in zip(start, end, angles):
+            tangent = Vector((0.056 - 0.018 * cos(a), -0.084 * sin(a), -0.044 * cos(a) ** 2))
+            r = q + Vector((-0.043, 0.001 * sin(a), 0.055))
+            ring.append(b**3 * p + 3 * t * b**2 * (p + tangent) + 3 * t**2 * b * r + t**3 * q)
+        extend(ring)
+    for spec in [
+        (0.882, 0.754, 0.05, 0.012),
+        (0.905, 0.724, 0.049, 0.012),
+        (0.922, 0.7, 0.049, 0.013),
+        (0.932, 0.684, 0.051, 0.015),
+        (0.94, 0.672, 0.055, 0.021),
+        (0.944, 0.666, 0.059, 0.031),
+        (0.947, 0.658, 0.064, 0.043),
+        (0.947, 0.644, 0.064, 0.043),
+    ]:
+        extend(blade(*spec))
+    faces.append(tuple(last))
+    # Relax the junction only. Keep both rising rails, mounting pads
+    # and the top profile at their design coordinates.
+    joined = {indices[k] for k in seam}
+    neighbours = [set() for _ in verts]
+    for face in faces:
+        for j, a in enumerate(face):
+            b = face[j - 1]
+            neighbours[a].add(b)
+            neighbours[b].add(a)
+    for _ in range(4):
+        joined.update(set().union(*(neighbours[j] for j in joined)))
+    for _ in range(6):
+        updated = verts.copy()
+        for j in joined:
+            near = neighbours[j]
+            centre = sum((verts[k] for k in sorted(near)), Vector()) / len(near)
+            updated[j] = verts[j].lerp(centre, 0.5)
+        verts = updated
+    skin = v.mat('Halo · 缎面碳纤维', '262A2D', 0.36, 0.29)
+    v.mesh('Halo · 一体式碳纤维整流罩', verts, faces, skin, smooth=True)
+    v.box('Halo · 中柱底板', (0.947, 0, 0.652), (0.14, 0.1, 0.019), m.weave, 0.009, (0, -0.08, 0))
+    # The slim secondary profile sits clear of the load-bearing bow.
+    foil = []
+    for i in range(mid - 28, mid + 29):
+        p = surface(i, tau / 4)
+        p.z += 0.011
+        chord = 0.024 - 0.015 * ((i - mid) / 28) ** 4
+        foil.append(
+            [p + Vector((chord * cos(tau * j / 16), 0, 0.003 * sin(tau * j / 16))) for j in range(16)]
         )
-    _strip(v, 'Halo · 钛合金中柱', rings, m.titanium)
-    v.tube('Halo · 中柱碳纤前缘', [(x + 0.8 * w, 0, z + 0.55 * w) for x, z, w, h in stem], 0.006, m.weave)
-    v.box('Halo · 中柱底板', (0.813, 0, 0.639), (0.131, 0.105, 0.024), m.weave, 0.011, (0, -0.13, 0))
+    _strip(v, 'Halo · 上沿翼片', foil, m.weave)
     for s in (-1, 1):
-        v.box(
-            'Halo · 后支座',
-            (-0.126, 0.225 * s, 0.663),
-            (0.159, 0.102, 0.054),
-            m.titanium,
-            0.022,
-            (0, -0.16, 0),
-        )
-        v.box(
-            'Halo · 脚座包边',
-            (-0.118, 0.228 * s, 0.685),
-            (0.132, 0.103, 0.013),
-            m.weave,
-            0.006,
-            (0, -0.16, 0),
-        )
-        for x, y, z in [(-0.166, 0.263, 0.683), (-0.076, 0.265, 0.698), (0.839, 0.037, 0.654)]:
-            v.rod('Halo · 钛螺钉', (x, y * s, z - 0.004), (x, y * s, z + 0.003), 0.0058, c.silver, 12)
-            v.rod('Halo · 内六角', (x, y * s, z + 0.002), (x, y * s, z + 0.0034), 0.0028, c.black, 6)
+        for di in (7, 23):
+            p = surface(mid + di * s, tau / 4)
+            v.box('Halo · 翼片支脚', p + Vector((0, 0, 0.004)), (0.019, 0.004, 0.015), m.weave, 0.0015)
+        # Carry the engine-cover pinstripes around the outside of the bow.
+        for angle, radius, stop, mat in [(0.46, 0.0016, 17, c.gold), (0.25, 0.001, 22, c.ivory)]:
+            trace = [surface(mid + s * d, angle) for d in range(stop, mid - 4)]
+            v.tube('Halo · 车队饰线', trace, radius, mat, n=8)
+        v.rod('Halo · 钛螺钉', (0.976, 0.037 * s, 0.659), (0.976, 0.037 * s, 0.666), 0.0058, c.silver, 12)
+        v.rod('Halo · 内六角', (0.976, 0.037 * s, 0.665), (0.976, 0.037 * s, 0.667), 0.0028, c.black, 6)
         # Inboard padding returns to the painted shoulder rail.
         v.tube(
             '头枕侧缘压线',

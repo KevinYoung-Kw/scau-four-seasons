@@ -6,6 +6,8 @@ const special = new Map(Object.entries({
   f76Maple:'delivery', f76Cloud:'nqi', f76Plum:'uqi', f76Arrow:'formula',
   f76Furrow:'tractor', f76Orchard:'tricycle', f76Post:'courier'
 }))
+// Local --rides builds replace the asset, keeping the same driving rig.
+for (const profile of [...special.values()]) special.set('ws' + profile.replaceAll('-', ''), profile)
 export function driverProfile(e) {
   const spec = e.ride
   if (!spec) return

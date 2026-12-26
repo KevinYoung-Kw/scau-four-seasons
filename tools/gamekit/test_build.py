@@ -371,6 +371,7 @@ class CampusRides(unittest.TestCase):
         spec = self.rows["formula"]
         ride = rides.entity(spec, rig, [])["ride"]
         self.assertEqual(ride["wheelbase"], 3.4)
+        self.assertEqual(ride["grip"][1:], rig["pivot"][1:])
         self.assertEqual(len(ride["cabin"]["steps"]), 3)
         self.assertEqual(len(ride["cabin"]["entry"]), 6)
         self.assertEqual(len(spec["cabin"]["entry"]), 2)
@@ -378,6 +379,17 @@ class CampusRides(unittest.TestCase):
         spec["cabin"]["steps"] = []
         with self.assertRaisesRegex(ValueError, "上车踏步"):
             rides.check(self.plan)
+
+    def test_steering_clearance(self):
+        rig = {"front": [0, .254, -1.2785], "rear": [-.475, .254, .8165],
+               "size": [1.185, 1.4, 3.065], "pivot": [0, .713, -1.179]}
+        car = rides.entity(self.rows["tricycle"], rig, [])
+        car["ride"]["cabin"]["trike"] = {"front": {"width": .12, "offsetX": -.004}}
+        rides.protect_tyres(car)
+        length = car["body"]["size"][2]
+        self.assertGreater(length / 2, 1.2785 + (.254**2 + .064**2)**.5)
+        rides.protect_tyres(car)
+        self.assertEqual(car["body"]["size"][2], length)
 
     def test_invalid_spot(self):
         self.rows["nqi"]["spot"] = self.rows["uqi"]["spot"]

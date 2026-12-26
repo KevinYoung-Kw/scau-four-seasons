@@ -24,6 +24,11 @@ test('scau-rides / every vehicle binds the actual student, solves both sides and
   try{
     for(const e of fleet)assert(driverProfile(e),e.id)
     for(const [key,e] of types){
+      const profile=driverProfile(e)!
+      if(key.startsWith('f76')){
+        const asset='ws'+profile.replaceAll('-','')
+        assert.equal(driverProfile({...e,view:{...e.view!,asset}}),profile,asset)
+      }
       // Keep the sample vehicle clear of the lane's default side wall.
       const world=driveLane(e,{degrees:0,dir:1,fixture:{
         id:'test.block',name:'end',p:[0,1,-20],body:{mode:'fixed',shape:'box',size:[6,2,.2]}}})
@@ -43,6 +48,15 @@ test('scau-rides / every vehicle binds the actual student, solves both sides and
             const count=rig.pose({...sample,side,stage:ride?1:.6,inBasket:false,mode:ride?'ride':'transfer'},
               ride?undefined:{kind,progress:.6,remaining:66,reversing:false})
             assert(count>0,key+' '+kind)
+            if(ride&&key.startsWith('f76')){
+              const bone=(name:string)=>skin.skeleton.getBoneByName(name)!.matrixWorld
+              const point=(name:string)=>new T.Vector3().setFromMatrixPosition(bone(name))
+              for(const side of ['L','R']){
+                const axis=new T.Vector3(0,-1,0).transformDirection(bone('wrist'+side))
+                const forearm=point('wrist'+side).sub(point('elbow'+side)).normalize()
+                assert(axis.dot(forearm)>.999,key+' wrist '+side)
+              }
+            }
             for(const bone of skin.skeleton.bones)assert(bone.matrixWorld.elements.every(Number.isFinite),key+' '+bone.name)
             rig.restore()
             for(const [i,b] of skin.skeleton.bones.entries())assert(b.matrixWorld.equals(before[i]),key+' '+b.name)
