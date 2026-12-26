@@ -1205,6 +1205,43 @@
       "note": "保留双向花岗岩外阶、门架、首层展厅及接待台。基于两侧落差在原石阶端头收边、补阶。将重叠的游戏树实例移至外阶侧面。接待组收窄让出过道，移出贴墙的候坐凳并从上板定位六个座席。"
     },
     {
+      "id": "taishan-northfield",
+      "name": "泰山 · 东区运动场北侧",
+      "area": "taishan",
+      "codes": [
+        "TS-013"
+      ],
+      "collection": "泰山 · 东区运动场北侧",
+      "asset": "northfield",
+      "owner": "district.northfield.ground",
+      "anchors": [
+        "district.northfield.fitness",
+        "district.northfield.court",
+        "district.northfield.board"
+      ],
+      "source": "Fnw-quqi / scau-four-seasons #59 @ 2394e27 + campus/fields.py",
+      "status": "installed",
+      "parcel": null,
+      "note": "三片球场共用红色面层，西南双扇门可通行。跑道外圈从北侧接入，树木复用四季植栽。",
+      "objects": 361,
+      "bytes": 21131,
+      "digest": "541342da2201f80b5c272183b8c77508d710a2eca2d7450d0e637ff26a561936",
+      "glbSHA256": "dc10a41546bbee9aa00d14548ab935640f921b659b303082367b86a2fd1c9fde",
+      "sha256": "9466307fb23e89a6a05e23d3a5d23285eddef046713297b480d5c9bc7dd4d48f",
+      "bounds": [
+        [
+          566.14551,
+          -0.17925,
+          230.21846
+        ],
+        [
+          668.99207,
+          8.41,
+          452.89364
+        ]
+      ]
+    },
+    {
       "id": "taishan-northgate",
       "name": "泰山宿舍北门",
       "area": "taishan",
