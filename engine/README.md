@@ -31,7 +31,7 @@ npm run dev
 | 物理与交通 | [碰撞与试车场](docs/physics.md) · [货斗与车顶](docs/baskets.md) · [紫荆小巴](docs/zijing-loop.md) |
 | 角色与活动 | [人物工坊](../game/README.md#调整校园人物) · [五人制足球](docs/football.md) · [羽毛球](docs/badminton-singles.md) · [星湖回响](docs/ripple.md) |
 | 成就与留影 | [添加成就](../game/FOOTPRINTS.md) · [内置条件](content/packs/campus.footprints.json) · [进度](src/systems/milestones.ts) · [留影](src/view/keepsakes.ts) · [浏览器验收](scripts/qa/footprints.mjs) |
-| 局域网联机 | [开房速查](docs/room-quickstart.md) · [多人玩法](docs/multiplayer.md) · [服务协议](docs/room-server.md) |
+| 五山同行 | [在线开房](docs/room-quickstart.md) · [多人玩法](docs/multiplayer.md) · [服务协议](docs/room-server.md) · [模组兼容检查](docs/room-packs.md) |
 | Agent 编辑 | [创作接口](src/authoring/) · [查来源、试改和撤销](../game/README.md#让-agent-查来源试改撤销) |
 
 ## 西北广场载具

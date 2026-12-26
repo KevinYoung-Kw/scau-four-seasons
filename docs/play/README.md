@@ -4,6 +4,8 @@
 
 第一次进校，可以在[五山照相馆](https://kevinyoung-kw.github.io/scau-wushan/play.html#admission)捏脸、拍一张纪念学生证，也可以选「直接进校」。想从自己住过的宿舍出发，点「全景地图」搜楼名。
 
+和朋友一起时，进校后按 **F2**，或打开手机里的「同行」，选择「创建好友房 → 邀请朋友」。对方扫码或打开邀请链接就能加入。官网试运行有两间四人房，人数多时可以按[开房指南](../../engine/docs/room-quickstart.md)用局域网开六人房。
+
 <p>
   <a href="https://kevinyoung-kw.github.io/scau-wushan/"><img src="home.jpg" alt="游戏首页的全景地图和进入游戏两个入口" width="49%"></a>
   <a href="https://kevinyoung-kw.github.io/scau-wushan/play.html#admission"><img src="portrait.jpg" alt="五山照相馆里编辑自己的形象、昵称和学生证" width="49%"></a>
