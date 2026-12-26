@@ -2,16 +2,16 @@
 // node --test tools/gamekit/test_bonds.mjs
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {pinStress} from '../../game/rides/track/mounts.mjs'
-import {Bonds} from '../../game/rides/track/bonds.mjs'
-import {sheetDrag,boxDrag} from '../../game/rides/track/aero.mjs'
-import {Cluster,freeFlight} from '../../game/rides/track/cluster.mjs'
-import {Cohesion,compound,inertiaOf} from '../../game/rides/track/cohesion.mjs'
-import {RigidContact} from '../../game/rides/track/tumble.mjs'
-import {Vehicle,dt,registerFleet,cars,crashStart} from '../../game/rides/track/vehicle.mjs'
-import {profile} from '../../game/rides/track/fleet.mjs'
-import {classify,fittings} from '../../game/rides/track/fixtures.mjs'
-import {Foil} from '../../game/rides/track/foil.mjs'
+import {pinStress} from '../../engine/src/physics/track/mounts.mjs'
+import {Bonds} from '../../engine/src/physics/track/bonds.mjs'
+import {sheetDrag,boxDrag} from '../../engine/src/physics/track/aero.mjs'
+import {Cluster,freeFlight} from '../../engine/src/physics/track/cluster.mjs'
+import {Cohesion,compound,inertiaOf} from '../../engine/src/physics/track/cohesion.mjs'
+import {RigidContact} from '../../engine/src/physics/track/tumble.mjs'
+import {Vehicle,dt,registerFleet,cars,crashStart} from '../../engine/src/physics/track/vehicle.mjs'
+import {profile} from '../../engine/src/physics/track/fleet.mjs'
+import {classify,fittings} from '../../engine/src/physics/track/fixtures.mjs'
+import {Foil} from '../../engine/src/physics/track/foil.mjs'
 
 const near=(a,b,tol=1e-9)=>assert.ok(Math.abs(a-b)<tol,`${a} != ${b}`)
 

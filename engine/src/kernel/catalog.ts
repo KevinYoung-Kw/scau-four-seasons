@@ -5,7 +5,7 @@
 import {neutral,portraitChoices,portraitRanges} from '../content/portrait'
 import type {WorldDef} from '../content/schema'
 import type {Origin} from './events'
-import {damageFaces,damageLevels} from '../systems/vehicleDamage'
+import {damageFaces,damageLevels} from '../physics/vehicleDamage'
 // Omit origins when producers have mixed or evolving sources. A cause
 // can have a different origin: e.g. an agent drops an item, physics
 // reports the impact and a rule emits a custom signal.

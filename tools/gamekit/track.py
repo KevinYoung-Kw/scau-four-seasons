@@ -53,7 +53,7 @@ def install(site):
     su7 = os.environ.get("WUSHAN_TRACK_SU7")
     dest = site.root / "track"
     dest.mkdir()
-    src = ROOT / "game/rides/track"
+    src = ROOT / "engine/src/physics/track"
     shutil.copyfile(regular(src, "index.html"), dest / "index.html")
     shutil.copyfile(regular(package, "LICENSE"), dest / "THREE-LICENSE.txt")
     shutil.copyfile(regular(ROOT, "LICENSE-MIT"), dest / "LICENSE-MIT.txt")
@@ -75,7 +75,7 @@ def install(site):
     if "formula" not in ids.values():
         raise ValueError("试车场需要五山 26 车队，请使用当前源码或带车队的运行版")
     parcel_truck(dest, vehicles, ids, models, os.environ.get('WUSHAN_PARCEL42'))
-    definitions = json.loads(regular(ROOT, "game/rides/track/mounts.json").read_text("utf8"))
+    definitions = json.loads(regular(ROOT, "engine/src/physics/track/mounts.json").read_text("utf8"))
     poses = json.loads(regular(ROOT, "game/rides/vehicles.json").read_text("utf8"))
     riders = {item["id"]: {key: item[key] for key in ("seat", "grip", "foot")}
               for item in poses["vehicles"] if item["category"] in ("电动两轮车", "配送电动车")}

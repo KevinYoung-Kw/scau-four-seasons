@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import type {Entity} from '../content/schema'
 import {HZ,type Vehicle} from '../kernel/protocol'
-import {damageLevel,peakDamage} from '../systems/vehicleDamage'
+import {damageLevel,peakDamage} from '../physics/vehicleDamage'
 
 const condition={minor:'轻损',moderate:'受损',heavy:'重损'}
 export function damageCaption(v:Pick<Vehicle,'damage'>){

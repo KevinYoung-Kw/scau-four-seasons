@@ -1,6 +1,6 @@
 # 五山物理引擎 · 试车场碰撞模块
 
-先用 [试玩页说明](../README.md#五山试车场) 复现碰撞。这里只记录怎样把同一个物理解算器接到另一台车、独立场地或批量试验中。数值来自游戏模型，所有材料、固定点、失效阈值和气动系数都需要用对应车型的数据标定。
+先用 [试玩页说明](../../../../game/rides/README.md#五山试车场) 复现碰撞。这里只记录怎样把同一个物理解算器接到另一台车、独立场地或批量试验中。数值来自游戏模型，所有材料、固定点、失效阈值和气动系数都需要用对应车型的数据标定。
 
 试车场使用独立模拟世界。固定试验可以让不同车型按同一速度进入测量区，便于横向比较。滚动起步速度不代表车辆在校园里能自行加速到该速度。用 `WUSHAN_TEST_TRACK=path/to/track node --test tools/gamekit/test_track_site.mjs` 可检查已装配站点的模型指纹、可导入模块和每款车的五种工况。与浏览器共用 [courseStart 与 Run](run.mjs)，覆盖压坎、转向、干地制动、湿地制动及偏置碰撞。
 
@@ -94,14 +94,14 @@ node tools/gamekit/impact_sweep.mjs path/to/track cases.json --standard
 node tools/gamekit/impact_sweep.mjs path/to/track
 ```
 
-[批量工具](../../../tools/gamekit/impact_sweep.mjs) 读取目录中的车型与可选二进制，运行当前源码树中的 JS，向标准输出写 JSON。只用已安装车型时可以直接给一个工况数组。命令行的 `overlap` 是 0.01 到 1 的小数，省略时偏撞和纵向双车默认为 0.5。正面、侧向、斜向和横向靶车由几何决定接触，省略重叠率。湿地用 `"wet":true`。不提供输入文件时，各车依次测试 50% 右偏、正面、24° 斜撞和 25% 右偏。两轮与小车 45 km/h，三轮与重型车 64 km/h，乘用车 80 km/h，方程式 110 km/h。
+[批量工具](../../../../tools/gamekit/impact_sweep.mjs) 读取目录中的车型与可选二进制，运行当前源码树中的 JS，向标准输出写 JSON。只用已安装车型时可以直接给一个工况数组。命令行的 `overlap` 是 0.01 到 1 的小数，省略时偏撞和纵向双车默认为 0.5。正面、侧向、斜向和横向靶车由几何决定接触，省略重叠率。湿地用 `"wet":true`。不提供输入文件时，各车依次测试 50% 右偏、正面、24° 斜撞和 25% 右偏。两轮与小车 45 km/h，三轮与重型车 64 km/h，乘用车 80 km/h，方程式 110 km/h。
 
 ### 描述车身
 
 - [fleet.mjs](fleet.mjs) 支持两轴、前后各一轮的 `single`、前一后二的 `trike`，以及 `car`、`heavy`、`cart`。目前不能自动推导铰接或多轴底盘。车辆 `width` 是**半宽**，`nose` 和 `tail` 为网格原点到两端的正距离。车型的 `speed` 用 m/s，工况的 `kmh` 用 km/h。
 - 轮位按前轴、后轴排列，同轴左右轮按左、右排列。每一项依次是名称、横向位置、半径、纵向 Z、胎面半宽。方向约定是车头在负 Z。导入时检查轴距、同轴误差、轮数和配置。相同批次有一项不合法，整批不会注册。
 - [material.mjs](material.mjs) 允许通过 `crash.front`、`rear`、`side` 分区调整刚度、剪切、参与质量、可压溃行程和密实化。这里的 `stroke` 是倍率。前轮受到壁障正面或棱角冲击时，接触会传递到轮架、前叉和车架。
-- [vehicle_catalog.py](../../../tools/gamekit/vehicle_catalog.py) 从可用的本地车模提取车身轮廓、轮位和支撑点。能可靠采样机盖的轿车会得到 15 × 11 个高度样本，参与上层结构传力。未识别出独立上盖的车型仍保留框架与外层结构。缺少质量等信息时使用估值。
+- [vehicle_catalog.py](../../../../tools/gamekit/vehicle_catalog.py) 从可用的本地车模提取车身轮廓、轮位和支撑点。能可靠采样机盖的轿车会得到 15 × 11 个高度样本，参与上层结构传力。未识别出独立上盖的车型仍保留框架与外层结构。缺少质量等信息时使用估值。
 
 ### 固定点、断裂与脱落
 
@@ -147,7 +147,7 @@ node tools/gamekit/impact_sweep.mjs path/to/track
 - 参照 IIHS [40% 偏置正碰](https://www.iihs.org/ratings/about-our-tests/moderate-overlap-front)、[25% 小重叠正碰](https://www.iihs.org/ratings/about-our-tests/small-overlap-front)和 [49 CFR 587 的可变形壁障](https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol7/xhtml/CFR-2025-title49-vol7-part587-subpartC.html) 设置试验几何。试验质量包含按规程装载的设备与假人，详见 [2.0 正碰规程](https://www.iihs.org/media/0e3c2eb2-f3ef-4340-9f1f-e8b041526d8b/9U5siw/Ratings/Protocols/current/Moderate_overlap_2.0_test_protocol.pdf#page=7)。
 - 两代台车数据分别取自 [IIHS 旧侧碰规程](https://www.iihs.org/media/ebc9bd1f-2ca4-4fb9-b96e-f4165f331943/BIlNxw/Ratings/Protocols/current/test_protocol_side.pdf#page=2) 和 [侧碰 2.0 规程](https://www.iihs.org/media/0027a26d-8dd2-4de4-affc-0eb98338c6ba/U2c89A/Ratings/Protocols/archive/test_protocol_side-2.0.pdf#page=5)。两轮车与假人分开建模的相关研究见 [ESV 27 两轮车碰撞研究](https://www-nrd.nhtsa.dot.gov/pdf/ESV/Proceedings/27/27ESV-000132.pdf)。
 
-- 直接编译的部分为 [Rigs of Rods Web 的普通梁本构](https://github.com/kareemn/rigs-of-rods-web/tree/5df1a5d2d2cf29844816be5ba79ad2726dbc95ce)。固定版本、许可证、编译和源码包见 [后端说明](../../../tools/gamekit/softbody/README.md)。
+- 直接编译的部分为 [Rigs of Rods Web 的普通梁本构](https://github.com/kareemn/rigs-of-rods-web/tree/5df1a5d2d2cf29844816be5ba79ad2726dbc95ce)。固定版本、许可证、编译和源码包见 [后端说明](../../../../tools/gamekit/softbody/README.md)。
 - 节点、弹塑性连接、接触面、显示网格和胎面分层参考了 BeamNG 公开的 [梁](https://documentation.beamng.com/modding/vehicle/sections/beams/)、[三角面](https://documentation.beamng.com/modding/vehicle/sections/triangles/)、[可变形网格](https://documentation.beamng.com/modding/vehicle/sections/flexbodies/) 与 [车轮](https://documentation.beamng.com/modding/vehicle/sections/wheels/) 文档。本站没有载入其游戏程序或车模。
 - 连接图和受力后分组参考 [NVIDIA Blast 的支撑块与连接](https://docs.omniverse.nvidia.com/kit/docs/blast-sdk/latest/docs/api/introduction.html) 和 [应力求解说明](https://nvidia-omniverse.github.io/PhysX/blast/docs/api/extensions/ext_stress.html)。没有引入 Blast SDK。
 - 翼段保形和旋转拟合参考 [Meshless Deformations Based on Shape Matching](https://doi.org/10.1145/1073204.1073216) 与 [RWTH 的旋转提取方法](https://vci.rwth-aachen.de/publication/0548/)。[XPBD](https://mmacklin.com/xpbd.pdf) 讨论了约束随步长和迭代次数变化的问题。本实现只对固定步长作回归检验。

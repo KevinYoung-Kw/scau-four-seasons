@@ -4,13 +4,13 @@
 // Writes JSON only to stdout. GLB-specific bindings are not instantiated.
 import {readFileSync} from 'node:fs'
 import {join} from 'node:path'
-import {cars,dt,impacts,registerFleet} from '../../game/rides/track/vehicle.mjs'
-import {installTrolley,trolleyIds} from '../../game/rides/track/sled.mjs'
-import {incoming} from '../../game/rides/track/mass.mjs'
-import {trial,approach} from '../../game/rides/track/trial.mjs'
-import {wheelShapes} from '../../game/rides/track/contact.mjs'
-import {SectionHistory} from '../../game/rides/track/signal.mjs'
-import {useTruss} from '../../game/rides/track/truss.mjs'
+import {cars,dt,impacts,registerFleet} from '../../engine/src/physics/track/vehicle.mjs'
+import {installTrolley,trolleyIds} from '../../engine/src/physics/track/sled.mjs'
+import {incoming} from '../../engine/src/physics/track/mass.mjs'
+import {trial,approach} from '../../engine/src/physics/track/trial.mjs'
+import {wheelShapes} from '../../engine/src/physics/track/contact.mjs'
+import {SectionHistory} from '../../engine/src/physics/track/signal.mjs'
+import {useTruss} from '../../engine/src/physics/track/truss.mjs'
 
 const args=process.argv.slice(2)
 const [folder,input,...extra]=args.filter(x=>x!=='--standard')

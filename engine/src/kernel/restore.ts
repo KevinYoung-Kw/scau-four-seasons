@@ -1,4 +1,4 @@
-import {validDamage} from '../systems/vehicleDamage'
+import {validDamage} from '../physics/vehicleDamage'
 import {validTraffic,reliefSlot} from '../systems/shuttleFoot'
 import {validService} from '../systems/shuttleService'
 import {gateTicks} from './vehicleShell'

@@ -57,9 +57,9 @@ def install(dest, source, zig=None):
                 out.write(source/name, "ror/"+name)
             for name in ("space.cpp", "strain.hpp", "build.py", "README.md"):
                 out.write(HERE/name, "tools/gamekit/softbody/"+name)
-            for file in sorted((PROJECT/"game/rides/track").iterdir()):
+            for file in sorted((PROJECT/"engine/src/physics/track").iterdir()):
                 if file.suffix in (".html", ".mjs", ".md", ".json"):
-                    out.write(file, "game/rides/track/"+file.name)
+                    out.write(file, "engine/src/physics/track/"+file.name)
             for name in ("LICENSE", "LICENSE-MIT", "tools/gamekit/track.py",
                          "engine/package.json", "engine/package-lock.json",
                          "engine/scripts/inspection/physics-track.mjs",

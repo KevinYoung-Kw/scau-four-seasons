@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import {rollingEfficiency} from './vehicleDamage'
+import {rollingEfficiency} from '../physics/vehicleDamage'
 import R from '@dimforge/rapier3d-compat'
 import type {Entity,Vec,Quat} from '../content/schema'
 import type {Physics} from '../kernel/physics'

@@ -44,6 +44,8 @@ python3 -I tools/gamekit/build.py --rides --serve
 
 ## 五山试车场
 
+[物理引擎入口](../../engine/docs/physics.md)汇总了校内碰撞、车损、维修事件和试车场的开发接口。
+
 这是五山物理引擎的可选实验模块。在同一批校园载具上对比压坎、连续转向、干湿路面制动和碰撞。实验只在 `/track/` 页面内运行，普通校园构建不会生成这个目录，也不会加载试验模型或改动驾驶与存档。
 
 在仓库根目录安装引擎依赖，启动带试车场的本机预览。
@@ -109,7 +111,7 @@ WUSHAN_TEST_TRACK=path/to/track node --test tools/gamekit/test_track_site.mjs
 node tools/gamekit/impact_sweep.mjs path/to/track
 ```
 
-测试时将 `WUSHAN_TEST_TRACK` 指向包含 `models.json` 的已装配目录，可测试装配后的车队。若构建时生成了空间梁模块，还可设置 `WUSHAN_TEST_SOLVER=truss` 测试该后端。[通用碰撞接口、试验方法与资料](track/VALIDATION.md) 给出了无需美术模型的新增车型示例和各读数的含义。
+测试时将 `WUSHAN_TEST_TRACK` 指向包含 `models.json` 的已装配目录，可测试装配后的车队。若构建时生成了空间梁模块，还可设置 `WUSHAN_TEST_SOLVER=truss` 测试该后端。[通用碰撞接口、试验方法与资料](../../engine/src/physics/track/VALIDATION.md) 给出了无需美术模型的新增车型示例和各读数的含义。
 
 试车场使用估算参数，未做实车标定。测试读数只适合比较仿真版本和工况，不能用于车辆评价或事故重建。
 

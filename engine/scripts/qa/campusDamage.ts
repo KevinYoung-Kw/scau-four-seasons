@@ -10,7 +10,7 @@ import {HZ} from '../../src/kernel/protocol'
 import {World} from '../../src/kernel/world'
 import {parkingPose} from '../../src/systems/chassis'
 import {vehicleBody} from '../../src/systems/riding'
-import {validDamage} from '../../src/systems/vehicleDamage'
+import {validDamage} from '../../src/physics/vehicleDamage'
 
 await ready()
 const w=new World(compile(loadSources('campus'),'campus'),true),p=w.physics

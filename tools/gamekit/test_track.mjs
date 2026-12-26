@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {tyreDepth,wheelShapes} from '../../game/rides/track/contact.mjs'
-import {groundSupport} from '../../game/rides/track/wing.mjs'
-import {Vehicle,dt,crashStart,impacts,testCourse} from '../../game/rides/track/vehicle.mjs'
+import {tyreDepth,wheelShapes} from '../../engine/src/physics/track/contact.mjs'
+import {groundSupport} from '../../engine/src/physics/track/wing.mjs'
+import {Vehicle,dt,crashStart,impacts,testCourse} from '../../engine/src/physics/track/vehicle.mjs'
 
 import {readFileSync} from 'node:fs'
 import {join} from 'node:path'
-import {useTruss} from '../../game/rides/track/truss.mjs'
+import {useTruss} from '../../engine/src/physics/track/truss.mjs'
 
 // Run this same regression suite, with identical inputs and tolerances,
 // against the optional installed solver on demand.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import {createResources} from '../../../engine/src/app/resources.ts'
+import {createResources} from '../../app/resources.ts'
 import {sledMesh} from './sled-view.mjs'
 import {mannequin} from './mannequin.mjs'
 import {sectors} from './belt.mjs'

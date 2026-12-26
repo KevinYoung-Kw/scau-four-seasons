@@ -16,7 +16,7 @@ await build({
   // Workers share fixed-step code with the window. Keep all three entry
   // points side by side so new URL('./runner.mjs', import.meta.url) also
   // works from a subdirectory and when the browser is offline on a LAN.
-  entryPoints:['main','runner','painter',...simulation].map(k=>'../game/rides/track/'+k+'.mjs'),
+  entryPoints:['main','runner','painter',...simulation].map(k=>'src/physics/track/'+k+'.mjs'),
   outdir:out, outExtension:{'.js':'.mjs'},bundle:true,splitting:true,
   // Split at source-module boundaries. A pose worker needs matrices and
   // transforms, never the WebGL renderer, glTF importer or shader library.
