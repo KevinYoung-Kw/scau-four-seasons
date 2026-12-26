@@ -12,12 +12,16 @@
 
 *Explore South China Agricultural University (SCAU) in Guangzhou. Play [in your browser](https://kevinyoung-kw.github.io/scau-wushan/play.html), build with [Wushan Engine](engine/) or reuse the [campus models](docs/REBUILD.md).*
 
-<details>
-<summary>看游戏实景 · 从华农牌坊出发</summary>
+## 从牌坊出发
 
-[![游历五山游戏实景，骑小蓝穿过华农牌坊](docs/play/gate.webp)](https://kevinyoung-kw.github.io/scau-wushan/play.html#campus.gate)
+<a href="docs/play/scenes/">
+  <picture>
+    <source media="(prefers-reduced-motion: no-preference)" type="image/avif" srcset="docs/play/scenes/ride.avif">
+    <img src="docs/play/scenes/gate.webp" width="100%" alt="网页实机短片，骑小蓝穿过华农牌坊，途经西园、惠泽亭和紫荆桥东">
+  </picture>
+</a>
 
-</details>
+[下载实机短片 · 21 秒 / 60 fps](https://github.com/KevinYoung-Kw/scau-wushan/raw/refs/heads/main/docs/play/scenes/wushan.mp4)　[看西园、宿舍和载具近景](docs/play/scenes/)　[从牌坊开始玩](https://kevinyoung-kw.github.io/scau-wushan/play.html#campus.gate)
 
 <a id="用模型做点好玩的"></a><a id="五号楼"></a><a id="五山作品展"></a>
 

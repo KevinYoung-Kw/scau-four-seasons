@@ -1,6 +1,6 @@
 # 游历五山 · 游玩指南
 
-[进入游戏](https://kevinyoung-kw.github.io/scau-wushan/play.html) · [地图选点](https://kevinyoung-kw.github.io/scau-wushan/explore.html) · [四季影集](https://kevinyoung-kw.github.io/scau-wushan/) · [联机指南](../../engine/docs/room-quickstart.md) · [项目首页](../../README.md)
+[进入游戏](https://kevinyoung-kw.github.io/scau-wushan/play.html) · [地图选点](https://kevinyoung-kw.github.io/scau-wushan/explore.html) · [四季影集](https://kevinyoung-kw.github.io/scau-wushan/) · [联机指南](../../engine/docs/room-quickstart.md) · [实机短片与模型](scenes/) · [项目首页](../../README.md)
 
 第一次进校，可以在[五山照相馆](https://kevinyoung-kw.github.io/scau-wushan/play.html#admission)捏脸、拍一张纪念学生证，也可以选「直接进校」。想从自己住过的宿舍出发，点「全景地图」搜楼名。
 
