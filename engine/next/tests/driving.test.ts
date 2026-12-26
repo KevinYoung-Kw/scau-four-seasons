@@ -11,6 +11,7 @@ import { bindCar } from '../src/carview'
 import test, { after } from 'node:test'
 import { fixture } from './fixture'
 import { Motor, spec, step } from '../src/drive'
+import { tune } from '../src/tyres'
 import { Ground, type Box } from '../src/ground'
 import { additions, h, site } from '../src/court'
 
@@ -27,6 +28,40 @@ function track(kind:Surface,boxes:Box[],fn:(g:Ground)=>void) {
     fn(ground)
   } finally { ground.world.free() }
 }
+
+test('Dampers respond to normal motion at each contact, not progress along a grade',t=>{
+  const samples:number[]=[]
+  for(const angle of [-.152,.152]){
+    const slope=Math.tan(angle)
+    const ramp:Box=['incline',0,-.1/Math.cos(angle),0,25,.2,44,[-angle,0,0]]
+    track('paved',[ramp],g=>{
+      for(const yaw of [0,.61,Math.PI,Math.PI*1.5]){
+        const c=new Motor(0,spec.radius*(1/Math.cos(angle)-1),0,yaw)
+        c.speed=8
+        c.side=.64
+        c.roll=-Math.sin(yaw)*slope
+        c.pitch=-Math.cos(yaw)*slope
+        c.vy=slope*(Math.cos(yaw)*c.speed-Math.sin(yaw)*c.side)
+        const {kg}=tune
+        for(const wheel of c.axles.patches)wheel.cast(g,c)
+        const before=c.vy,height=c.y
+        c.axles.solve(c,0,false,0,true,step/2)
+        samples.push(c.vy-before)
+        for(const wheel of c.axles.patches){
+          assert(wheel.contact)
+          assert(Math.abs(wheel.load/(kg*9.81*.25)-1)<.025,JSON.stringify({angle,yaw,load:wheel.load}))
+        }
+        assert(Math.abs(before-c.vy)<.002)
+        // A real bump must still unload/reload the suspension.
+        c.axles.rollRate=c.axles.pitchRate=0
+        c.y=height;c.vy=before+.23
+        c.axles.solve(c,0,false,0,true,step/2)
+        assert(c.axles.patches.every(p=>p.load<kg*9.81*.208),JSON.stringify(c.axles.patches.map(p=>p.load)))
+      }
+    })
+  }
+  t.diagnostic('change in vertical speed on steady grades (m/s) '+nums(samples))
+})
 
 class Run {
   peakImpact=0

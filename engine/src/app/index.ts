@@ -81,7 +81,7 @@ async function start(){
     // layer. Do not start input, network clocks or simulation between draws.
     view.frame(.018)
     status(97,'载入周边')
-    await coverOpening(cover=>Promise.all([openingView.prepareOpening(cover),view.wardrobe.cast?.settle()]))
+    await coverOpening(cover=>Promise.all([openingView.prepareOpening(cover),view.wardrobe.cast?.settle(),control&&view.warmApproach()]))
     status(99,'准备出发')
   }
   const input=new Controls(w,view)
@@ -232,9 +232,13 @@ async function start(){
   let then=performance.now(),sim=then,acc=0,paintedPhone=false,lastWidth=0,lastHeight=0,lastLift=-1,lastDisplay=-1,lastTap=-1
   // CPU WebGL can hold a compositor frame much longer than an input tick.
   // Catch up on the same fixed-step clock between animation callbacks.
-  function advance(){
-    const now=performance.now(),seconds=Math.min(.12,(now-sim)*.001)
-    sim=now
+  function advance(displayTime?:number){
+    const now=performance.now()
+    // Sample the display timeline. A long callback or delayed event must
+    // not turn two evenly spaced refreshes into one long and one short step.
+    const at=displayTime===undefined?now:Math.max(sim,displayTime)
+    const seconds=Math.min(.12,(at-sim)*.001)
+    sim=at
     if(hud.paused||document.hidden||view.journey.waiting||view.transit?.hold)return
     const tick=w.state.tick
     acc+=seconds
@@ -250,7 +254,7 @@ async function start(){
     then=t
     input.pollPad(dt)
     if(hud.editing){sim=t;requestAnimationFrame(frame);return}
-    advance()
+    advance(movement&&!view.software?t:undefined)
     room?.update()
     hud.update(dt)
     control?.overlays()

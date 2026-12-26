@@ -20,7 +20,7 @@ export async function stage(out,artifacts){
  }
  for(const file of ['joints.wasm','motions.bin','motions.json'])put(file,readFileSync('next/data/'+file))
  for(const file of ['car.glb','car-binding.json','car-NOTICE.txt'])put(file,readFileSync(models+file))
- put('apron.json',readFileSync(web+'apron.json'))
+ for(const file of ['apron.json','clearance.json'])put(file,readFileSync(web+file))
  copy(web+'fx/','fx/')
  copy(web+'licenses/','licenses/')
  copy('next/licenses/','licenses/')

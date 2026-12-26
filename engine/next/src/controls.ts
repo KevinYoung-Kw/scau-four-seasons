@@ -69,6 +69,18 @@ export class Controls{
  private describe(s:Game):MovementHUD{
    const p=s.p,hint=s.hint(),actions:MovementHUD['actions']=[]
    const car=s.onBoard
+   if(p.climb){
+     // Use the ordinary jump and crouch slots. E and Space share the
+     // same pull while hanging; they should not produce duplicate taps.
+     const t=p.climb,grip=t.kind==='ledge'&&(t.phase==='hang'||t.phase==='approach')
+     if(grip){
+       actions.push({id:'jump',key:'空格',icon:'jump',label:'攀上',context:false},
+         {id:'low',key:'N',icon:'down',label:t.phase==='hang'?'松手':'取消'})
+     }else if(!t.reversing&&!t.stopping&&t.phase!=='release'){
+       actions.push({id:'cancel',key:'X',icon:'down',label:'取消',context:false})
+     }
+     return {actions,active:true,act:this.act}
+   }
    const showUse=hint!=='招手'
    if(showUse)actions.push({id:'use',key:'E',icon:car?'leave':'ride',label:hint,context:hint!=='取消'&&(!s.ride||Math.abs(s.car.speed)<.2)})
    if(s.ride&&!s.trip){
@@ -83,8 +95,8 @@ export class Controls{
      if(choices.length>1)actions.push({id:'seat',key:'Y',icon:'switch',label:'换座'})
      if(s.nearDoor!==undefined)actions.push({id:'close',key:'X',icon:'door',label:'关门'})
      if(!s.shutting){
-       actions.push({id:'jump',key:'空格',icon:'jump',label:p.climb?'攀上':'跳跃',context:false})
-       actions.push({id:'low',key:'N',icon:'down',label:p.climb?'松手':p.low?'起身':'蹲下'})
+       actions.push({id:'jump',key:'空格',icon:'jump',label:'跳跃',context:false})
+       actions.push({id:'low',key:'N',icon:'down',label:p.low?'起身':'蹲下'})
        if(!showUse)actions.push({id:'wave',key:'B',icon:'hand',label:'招手'})
      }
    }

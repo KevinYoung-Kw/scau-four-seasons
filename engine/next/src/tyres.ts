@@ -16,6 +16,7 @@ export const tune={
 const id=rot(0),down={x:0,y:-1,z:0}
 export class Patch{
   contact=false;bottom=0;load=0;travel=0;slip=0;angle=0;rotation=0;mu=1;resistance=0
+  roadSpeed=0
   private ball:R.Ball
   constructor(readonly x:number,readonly z:number,readonly radius:number=spec.radius){this.ball=new R.Ball(radius)}
   project(ch:Chassis){
@@ -30,9 +31,27 @@ export class Patch{
     const sweep=g.world.castShape({...q,y:top},id,down,this.ball,.0001,1.4,false)
     // At an internal triangle edge a coarse sweep can report a false
     // normal. Cross-check the centre at the same surface before rejection.
-    const axis=g.floor(q.x,q.z,hub+.29,1.6)
+    const ray=g.world.castRayAndGetNormal(new R.Ray({...q,y:hub+.29},down),1.6,false)
+    const axis=ray?hub+.29-ray.timeOfImpact:-Infinity
     const profile=sweep&&sweep.normal1.y>.46?top-sweep.time_of_impact-this.radius:-Infinity
     this.bottom=profile>axis+.0017?profile:axis
+    // The damper measures relative motion along the contact normal.
+    // Rolling along a ramp does not extend the suspension. Accept the
+    // local tangent only if the spherical tread and centre ray agree on
+    // the same plane. A separate kerb or a steep side wall is a bump.
+    this.roadSpeed=0
+    if(ray&&ray.normal.y>.81&&ray.normal.y<.9999999){
+      const n=ray.normal
+      const plane=axis+this.radius*(1/n.y-1)
+      if(Math.abs(profile-plane)<.008){
+        // Exact standoff on a plane avoids millimetre jitter from the
+        // sweep tolerance on successive triangles of the same ramp.
+        this.bottom=plane
+        const x=ch.side+ch.omega*this.z,z=ch.speed-ch.omega*this.x
+        const cs=Math.cos(ch.yaw),sn=Math.sin(ch.yaw)
+        this.roadSpeed=-((cs*x+sn*z)*n.x+(cs*z-sn*x)*n.z)/n.y
+      }
+    }
     this.project(ch)
     const k=g.kind(q)
     this.mu=k==='grass'?.56:k==='water'?.31:1.06
@@ -81,7 +100,7 @@ export class Axles{
       t.angle=front?Math.atan2(spec.base*curvature,1-t.x*curvature):0
       if(!t.contact){t.load=t.slip=0;continue}
       count++
-      const suspensionSpeed=ch.vy+this.rollRate*t.x-this.pitchRate*t.z
+      const suspensionSpeed=ch.vy+this.rollRate*t.x-this.pitchRate*t.z-t.roadSpeed
       const compression=t.bottom-(ch.y+t.x*ch.roll-t.z*ch.pitch)
       const f=clamp(m*gravity*.25+tune.spring*compression-tune.damper*suspensionSpeed+
           Math.max(0,compression-.052)*145000,0,m*gravity*.92)

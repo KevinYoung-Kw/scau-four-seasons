@@ -6,7 +6,7 @@ import {rig} from './hardpoints'
 import {Doors} from './doors'
 import {DoorPush} from './handle'
 import {Motor,step as dt} from './drive'
-import {detect,stepTraverse,type Traverse} from './traversal'
+import {controlDescent,detect,stepTraverse,type Traverse} from './traversal'
 import {Ground,off,local,dist,clamp,delta,approach,type P,type XZ} from './ground'
 import {site,h,seats as furniture,waypoints} from './court'
 import {pace,steer,ease,type Dimensions} from './locomotion'
@@ -31,9 +31,11 @@ export class Person{
  dimensions?:Dimensions
  get scale(){return this.id?1-.033+(this.id*7%11)*.012:1}
  y=h;vx=0;vz=0;vy=0;speed=0;travel=0;turn=0;look=0
- crouch=0;low=false;grounded=true;air=0;wave=0;kick=0;carry=0;vault=0;sit=0
+ crouch=0;low=false;standPending=false;grounded=true;air=0;wave=0;kick=0;carry=0;vault=0;sit=0
  crouchPhase=0;windup=0
- pressing=0
+ pressing=0;falling=0;touch=0;departure=0;nextFoot=0
+ takeoff?:number
+ descent?:{floor:number,treadAxis?:number}
  canCatch=false
  stride=new Stride();pause=0;landing=0;prepare=0;edge=0;clock=0;request=0
  seat?:Seat;chairFrom?:P;up=false
@@ -212,7 +214,7 @@ export class Game{
      }
      this.trip={start:a.point(),end:door,progress:0,enter:true,angle:a.yaw,initial:this.doors.angle(this.seatIndex),keepOpen:this.doors.angle(this.seatIndex)>.001}
      this.car.door=this.doors.angle(this.seatIndex)
-     a.low=false;a.kick=0;a.wave=0;a.vx=a.vz=0
+     a.low=a.standPending=false;a.kick=0;a.wave=0;a.vx=a.vz=0
      return
    }
    if(rear)return
@@ -309,10 +311,12 @@ export class Game{
    if(t<=.235&&isFinite(ground))a.y=ground
    const d=dist(a,before)
    a.speed=d/dt
-   a.stride.advance(a,this.g,d,()=>this.footstep(a))
+   a.stride.advance(a,this.g,d,i=>this.footstep(a,i))
  }
- footstep(a:Person){
+ onFootfall?:(a:Person,i:number)=>void
+ footstep(a:Person,i:number){
    if(a.landing>.22)return
+   this.onFootfall?.(a,i)
    const k=this.g.kind(a)
    this.sound(a.crouch>.44?'crouch':a.stride.mode==='pivot'?'pivot':k==='grass'?'grass':a.speed>2.55?'run':'pavement',a.x,a.z,a.id?.25:.66)
  }
@@ -320,7 +324,7 @@ export class Game{
    if(!s.free||dist(a,s)>1.35||Math.abs(a.y-h)>.3||local(s,s.yaw,a).z<.06)return
    const q={...off(s,s.yaw,0,.66),y:h}
    if(!this.g.safe(q)||!this.g.clear({...a,y:a.y+.87},{...q,y:h+.87}))return
-   s.free=false;a.seat=s;a.up=false;a.chairFrom=a.point();a.low=false;a.kick=0
+   s.free=false;a.seat=s;a.up=false;a.chairFrom=a.point();a.low=a.standPending=false;a.kick=0
    this.event('seat.take',a.id)
  }
  chair(a:Person){
@@ -409,20 +413,22 @@ export class Game{
    a.low=b.act==='crouch'
  }
  jump(a:Person){
-   const route=a.grounded&&!a.carry?detect(this.g,a,Math.hypot(a.intent.vx,a.intent.vz)>.25):undefined
+   const route=a.grounded&&!a.carry?detect(this.g,a,Math.hypot(a.intent.vx,a.intent.vz)>.25,'jump'):undefined
    if(route)this.startTraverse(a,route)
    else if(a.grounded){a.windup=a.speed>1?pace.leap:pace.jump;a.prepare=.001}
    else this.liftOff(a)
-   a.low=false;a.request=0
+   a.low=a.standPending=false;a.request=0
  }
  private startTraverse(a:Person,route:Traverse){
    a.pressing=0;a.canCatch=false;a.prepare=a.windup=a.request=a.edge=0
+   a.touch=a.falling=a.departure=0;a.descent=undefined
    a.climb=route;a.vault=.001;a.vy=0;a.wave=0;a.landing=0;a.drop=a.pull=false
    if(a.grounded&&route.edge.y-route.from.y>.57)this.sound('jump',a.x,a.z,.58)
    this.event(route.kind==='mount'?'vault':route.kind+'.begin',a.id)
  }
  liftOff(a:Person){
-   a.canCatch=true
+   a.takeoff=a.y;a.canCatch=true
+   a.touch=a.falling=a.departure=a.landing=0
    a.prepare=0;a.vy=5.48;a.grounded=false;a.edge=0
    this.sound('jump',a.x,a.z,a.id?.38:.72)
    this.event('jump',a.id)
@@ -447,25 +453,34 @@ export class Game{
    const g=this.g
    a.wave=a.wave>0&&a.wave<1?a.wave+dt/pace.wave:0
    if(a.seat){this.chair(a);return}
-   if(a.crouch>.01&&!a.low&&!g.safe(a,1.59))a.low=true
+   // Keep the low shape while a beam obstructs the full capsule.
+   // Only an explicit stand request retries. A buffered jump expires.
+   if(a.crouch>.01&&(!a.low||a.standPending)){
+     a.low=a.standPending=!g.safe(a,1.59)
+   }else if(!a.crouch)a.standPending=false
    a.crouchPhase=approach(a.crouchPhase,a.low?1:0,dt/(a.low?pace.lower:pace.rise))
    a.crouch=ease(a.crouchPhase)
    const height=1.57-a.crouch*.32
    if(a.climb){
-     const {kind,phase,edge,from}=a.climb
-     const step=edge.y-from.y<=.57
+     const {kind,phase,edge,from,landing,tuck,lead:first}=a.climb
+     const last=a.vault
+     const step=!tuck&&edge.y-from.y<=.57
      const state=stepTraverse(g,a,a.drop,a.pull,Math.hypot(b.vx,b.vz)>.25)
-     if(phase==='approach'&&a.climb?.phase==='pull'){
-       if(step)this.footstep(a)
-       else this.sound('palm',a.x,a.z,.57)
+     if(step&&!landing&&a.climb){
+       const lead=kind==='mount'?.412:.761,follow=kind==='mount'?.854:.903
+       if(last<lead&&a.vault>=lead)this.footstep(a,first??0)
+       if(last<follow&&a.vault>=follow)this.footstep(a,first?0:1)
      }
+     if(!step&&!tuck&&phase==='approach'&&a.climb?.phase==='pull')this.sound('palm',a.x,a.z,.57)
+     if(state==='airborne'){this.event('vault.clear',a.id);this.sound('cloth',a.x,a.z,.38)}
      if(phase==='hang'&&a.climb?.phase==='pull')this.sound('pull',a.x,a.z,.55)
+     if(state==='done'&&first!==undefined)a.nextFoot=1-first
+     if(state==='done'&&tuck){a.landing=pace.land;a.canCatch=false;a.takeoff=undefined}
      if(state==='done'&&a.speed>.1)a.stride.advance(a,g,a.speed*dt,()=>{})
      a.drop=a.pull=false
      if(state==='hang'&&phase!=='hang'||state==='drop'||state==='done'){
        this.event(kind+'.'+state,a.id)
-       if(step&&state==='done')this.footstep(a)
-       else this.sound(state==='hang'?'palm':state==='drop'?'cloth':'land',a.x,a.z,.54)
+       if(!step||state!=='done')this.sound(state==='hang'?'palm':state==='drop'?'cloth':'land',a.x,a.z,.54)
      }
      return
    }
@@ -476,12 +491,13 @@ export class Game{
    }
    if(!a.prepare&&a.request>0&&early&&!a.kick&&(!a.low||g.safe(a,1.58)))this.jump(a)
    if(a.climb)return
-   if(a.canCatch&&!a.grounded&&!a.carry&&!a.kick&&!a.low&&a.vy> -3.4&&this.tick%3===0&&Math.hypot(b.vx,b.vz)>.25){
-     const edge=detect(g,a,true)
-     if(edge?.kind==='ledge'){this.startTraverse(a,edge);return}
+   if(a.canCatch&&!a.grounded&&!a.carry&&!a.kick&&!a.low&&a.vy> -3.4&&this.tick%3===0){
+     const edge=detect(g,a,true,'jump')
+     if(edge){this.startTraverse(a,edge);return}
    }
    a.request-=dt;a.edge-=dt;a.pause-=dt
    steer(a,b,dt)
+   if(a.descent!==undefined)controlDescent(g,a)
    if(a.kick>0){
      if(a.kick<.12)a.clock=0
      a.kick+=dt/pace.kick
@@ -530,16 +546,28 @@ export class Game{
    a.vy-=dt*15.3
    const y=a.y+dt*a.vy
    if(a.vy<=0&&(y<=floor||prev&&y<floor+.225)){
-     if(!prev&&a.vy< -2.5){
+     if(!prev&&(a.vy< -2.5||a.canCatch&&a.vy<-.4)){
        this.sound('land',a.x,a.z,.6);a.landing=pace.land;this.event('land',a.id)
      }
-     a.y=floor;a.vy=0;a.grounded=true;a.canCatch=false
+     a.y=floor;a.vy=0;a.grounded=true;a.canCatch=false;a.takeoff=undefined;a.departure=0;a.descent=undefined
      if(this.tick%15===0&&g.safe(a,height))a.last=a.point()
    }else{
-     if(prev&&a.vy<0)a.edge=.095
+     if(prev&&a.vy<0){
+       a.edge=.095;a.departure=dt;a.touch=a.landing=0
+     }else if(a.departure)a.departure+=dt
+     if(a.departure)a.falling=smooth(a.departure/.18)
      a.y=y;a.grounded=false
    }
-   a.stride.advance(a,g,d,()=>this.footstep(a))
+   a.stride.advance(a,g,d,i=>this.footstep(a,i))
+   if(!a.grounded&&a.vy< -5.5)a.falling=Math.max(a.falling,smooth((-a.vy-5.5)/1.92))
+   if(a.falling||a.canCatch){
+     // Anticipate contact from actual time-to-ground, not the length of
+     // an animation. A long drop keeps the knees free until the last step.
+     const distance=Math.max(0,a.y-floor)
+     const until=(Math.sqrt(a.vy*a.vy+30.6*distance)+a.vy)/15.3
+     a.touch=a.grounded?1:1-smooth(until/.218)
+     if(a.grounded)a.falling=Math.max(0,a.falling-dt*3.72)
+   }else a.touch=0
    a.landing=Math.max(0,a.landing-dt)
    a.air=approach(a.air,+!a.grounded,dt*10)
    if(a.y<a.last.y-9&&!isFinite(floor)||!Number.isFinite(a.y)){
@@ -582,7 +610,10 @@ export class Game{
        if(k==='low')p.drop=true
        continue
      }
-     if(k==='low')p.low=!p.low
+     if(k==='low'){
+       if(p.standPending)p.standPending=false
+       else p.low=!p.low
+     }
      if(k==='jump'){if(p.seat)p.up=true;else p.request=.16}
      if(k==='kick'&&this.practice){
        if(this.ball.held)this.release(true)
@@ -595,7 +626,8 @@ export class Game{
    const wait=this.hinged&&!this.trip&&(control&&Math.abs(i.move)>.1||auto&&Math.abs(auto.move)>.1)&&this.secure()
    if(wait)c.drive(this.g,0,0,true,true)
    else if(auto)c.drive(this.g,auto.move,auto.left,auto.brake,true)
-   else c.drive(this.g,control?i.move:0,control?i.left:0,control&&i.brake,control)
+   else c.drive(this.g,control?i.move:0,control?i.left:0,control&&i.brake,control,
+     this.onBoard||this.shutting||this.guest.guest||this.chauffeur.driver?undefined:p)
    if(c.impact>2){this.sound('crash',c.x,c.z);this.event('car.hit')}
    if(c.grounded===c.wheels.length&&this.tick%24===0)this.lastCar={x:c.x,y:c.y,z:c.z,yaw:c.yaw}
    if(c.y<this.lastCar.y-10&&c.grounded===0){

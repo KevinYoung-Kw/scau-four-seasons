@@ -19,11 +19,33 @@ npm run preview:movement
 | 位置 | 操作 |
 | --- | --- |
 | 步行 | WASD 移动，Shift 跑，N 或 Ctrl 蹲走，空格跳，B 招手，拖动环顾，滚轮调整距离 |
-| 障碍物前 | 持续朝低矮台沿前进可迈上或跨过。迎向护栏按空格撑翻，面对高沿按空格抓住，再按空格撑上去，N 松手 |
+| 障碍物前 | 朝低台持续前进可迈上或跨过。按空格起跳或撑翻。抓住高沿后，按住前进可连续攀上，松开方向则悬挂，再按空格上去或按 N 松手 |
 | 车旁 | E 进入驾驶位，F 选乘客位。默认轿车从左右两侧各上对应后座，当前多排车辆可按 Y 选座 |
 | 车内 | WASD 驾驶，空格急刹，C 切换视角，B 鸣笛，G 开灯，E 离车 |
 | 留门 | 停稳后按 E 下车，同时按住方向键或推摇杆。车门留在原位。靠近后按 X 或点关门，也可从开门一侧再上车。轻按 E 则按常规关门 |
 | 其他 | M 地图，P 手机，V 声音，L 释放鼠标，X 中断动作 |
+
+## 在校园里试跳
+
+每次从新标签页打开。触屏沿用左侧摇杆和右侧跳跃，悬挂时用原位置的攀上或松手。
+
+| 地点 | 操作与预期 |
+| --- | --- |
+| [体育馆西侧低段](http://127.0.0.1:4187/worlds/campus/?movement=1#here_1212_-5028_180_0_600) | 按一次空格。手撑斜扶手，越过后落在楼梯上。 |
+| [同段楼梯高处](http://127.0.0.1:4187/worlds/campus/?movement=1#here_1225_-5028_180_0_600) | 按空格悬挂，两手随斜度一高一低。再按一次撑过，落脚避开台阶接缝。 |
+| [东区石墙前](http://127.0.0.1:4187/worlds/campus/?movement=1#here_7015_-4891_180_0_600) | 按空格抓住，按 N 松手。落地后按住 W 再跳，连续上到墙顶。 |
+| [东区助跑](http://127.0.0.1:4187/worlds/campus/?movement=1#here_7015_-4858_180_0_600) | Shift + W 起跑约两步再按空格。起跳时尚未够到墙，在空中抓沿，继续按住 W 拉起。 |
+| [华山围栏](http://127.0.0.1:4187/worlds/campus/?movement=1#here_-13341_3152_275_0_600) | 空格抓横杆，继续前推或再按空格，越过窄顶后下落。 |
+
+[路线判定](src/traversal.ts) 在起跳时和飞行途中分别测前方阻挡、接触角、两侧支撑、越顶净空和落点。能顺利飞过的跳跃保留原抛物线。接近最高点时若只差小腿的净空，会收腿通过。高墙要能抓到且有脚能蹬的面，狭窄墙顶要有可达的另一侧。够不到、顶上有雨棚、是单根立柱或对面没有落脚面，都可能只跳不抓。
+
+[几何读取](tools/clearance.ts) 使用仓库现有 GLB、WSP 和实体接触数据，在构建时提取扶手、护栏柱帽、指示牌、顶棚和场内柜台。沿用原素材授权。模型变动后重新运行 `npm run prepare:movement`。给新人物接动作时可复用[肢体尺寸](src/locomotion.ts)、[接触坐标](src/scramble.ts)和[骨架映射](src/body.ts)，应为新蒙皮重测手掌和鞋底。
+
+## 姿势与支撑
+
+- 蹲走的落脚跟随步幅，手臂给膝盖留出空间。低梁下按起身，走出后才会站直。再按一次可以取消。招手沿用原动作轨迹，降低连续摆腕频率。
+- 较宽的高墙顶可以搭膝。先用手掌稳定上身，再移到膝盖，另一脚站稳后才收回支撑腿。对侧有落点的窄栏走撑越分支。接触位置按目标骨架和当前墙沿求解。
+- [姿势测试](tests/posture.test.ts)检查原人物蒙皮的手指、膝和鞋底。[校园路径测试](tests/campus-crossings.test.ts)检查东区墙沿的承重手、膝支点和髋踝间距。[物理与素材来源](docs/sources.md)列出 Jolt 的使用范围与对照实现。
 
 ## 桥口复测
 
@@ -59,6 +81,10 @@ export BASE=http://127.0.0.1:4187/worlds/campus/
 node next/tools/campus.mjs desktop
 node next/tools/campus-touch.mjs
 node next/tools/campus-touch.mjs portrait
+node next/tools/touch-crossings.mjs
+node next/tools/cadence.mjs --check bridge walk run eyes drive cabin
+node --import tsx next/tools/obstacle-audit.ts
+node --import tsx next/tools/obstacle-audit.ts --jump
 node next/tools/idle.mjs --check
 node next/tools/bridge.mjs
 node next/tools/approach.mjs
@@ -66,4 +92,7 @@ node next/tools/parked.mjs all
 node next/tools/campus.mjs rear
 node next/tools/anatomy.mjs taishan release rail step
 node next/tools/record.mjs idle bridge planter drive rear ground rail taishan drop
+node next/tools/record.mjs runAgain sideEast runThrough runCourt stairs stairsSide terraces
 ```
+
+[显示采样](src/presentation.ts) 在 90 Hz 世界时钟和 60 Hz 动作时钟之间保留两个快照，按显示时刻插值。cadence 记录每次绘制的角色和镜头位移以及帧间隔。地图扫描只统计被实体挡住且有站位的采样点，六种接近方式分别计数。未选中路线的点包括不可攀登的物体。需要核查的是有合理支点却没有选中，或选中后没有安全到达的路线。

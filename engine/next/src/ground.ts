@@ -11,6 +11,7 @@ import {ContactLayers,layerFiles} from '../../src/content/contactLayers'
 
 export type P={x:number,y:number,z:number}
 export type XZ=Pick<P,'x'|'z'>
+export type Trim={boxes:Box[];fittings?:Record<string,Box[]>;panels:number[][];banisters?:number[][];rails?:[number,number,number,number,number][]}
 export type Box=[string,number,number,number,number,number,number,number|[number,number,number]]
 export const rot=(a:number)=>({x:0,y:Math.sin(a/2),z:0,w:Math.cos(a/2)})
 export const off=(p:XZ,yaw:number,x:number,z:number)=>({
@@ -36,18 +37,51 @@ export class Ground{
  readonly world=new R.World({x:0,y:-9.81,z:0})
  readonly tiles:ContactStream
  readonly names=new Map<number,string>()
+ readonly solids:Box[]
  generation=0
  readonly nav?:CampusPaths
- constructor(readonly data:SurfaceData,boxes:Box[],deck:number[][],navigation=true){
+ constructor(readonly data:SurfaceData,boxes:Box[],deck:number[][],navigation=true,private readonly trim?:Trim){
    const mount=(id:string,d:R.ColliderDesc)=>{
      const c=this.world.createCollider(d);this.names.set(c.handle,id);return c
    }
    this.tiles=new ContactStream(data,mount,(_,c)=>{this.names.delete(c.handle);this.world.removeCollider(c,false)})
-   for(const [id,x,y,z,w,h,l,a] of boxes)mount(id,R.ColliderDesc.cuboid(w/2,h/2,l/2).setTranslation(x,y,z).setRotation(typeof a==='number'?rot(a):new Quaternion().setFromEuler(new Euler(...a))))
+   // Surveyed trim shares physical contacts with the bridge. Keep it out of the separate east-side navigation bake.
+   const parts=new Map(Object.entries(trim?.fittings??{}))
+   this.solids=boxes.flatMap(b=>parts.get(b[0])??[b]).concat(trim?.boxes??[])
+   for(const [id,x,y,z,w,h,l,a] of this.solids)mount(id,R.ColliderDesc.cuboid(w/2,h/2,l/2).setTranslation(x,y,z).setRotation(typeof a==='number'?rot(a):new Quaternion().setFromEuler(new Euler(...a))))
+   if(trim?.panels.length){
+     const xyz=new Float32Array(trim.panels.flat())
+     mount('campus.overhangs',R.ColliderDesc.trimesh(xyz,Uint32Array.from({length:xyz.length/3},(_,i)=>i)))
+   }
    if(deck.length){
      if(navigation)this.nav=new CampusPaths(deck,boxes,data.trees)
      const xyz=new Float32Array(deck.flat())
      mount('east.apron',R.ColliderDesc.trimesh(xyz,Uint32Array.from({length:xyz.length/3},(_,i)=>i)))
+   }
+ }
+ // Resolve a visual crossbar only on its own signed physical barrier.
+ // The original body, cap depth, head clearance and landing stay intact.
+ handline(handle:number,edge:P,angle:number){
+   const name=this.names.get(handle)
+   if(!name)return
+   if(this.trim?.banisters&&/^grounds\.(east|west)-rail-(north|south)-/.test(name)){
+     for(const [x,y,bx,by,z,radius] of this.trim.banisters){
+       const a=local(edge,angle,{x,z}),b=local(edge,angle,{x:bx,z})
+       if(Math.min(a.x,b.x)>-.21||Math.max(a.x,b.x)<.21)continue
+       const slope=(b.z-a.z)/(b.x-a.x),forward=a.z-a.x*slope
+       const grade=(by-y)/(b.x-a.x),up=y-a.x*grade-edge.y
+       if(Math.abs(slope)<.027&&forward>0&&forward<.26&&up<=.02&&up>=-.33)
+         return {forward,slope,up,grade,radius}
+     }
+   }
+   if(!this.trim?.rails||!name.startsWith('surface.hsreal-barrier.'))return
+   for(const [x,z,bx,bz,y] of this.trim.rails){
+     const up=y-edge.y
+     if(up>.04||up<-.30)continue
+     const a=local(edge,angle,{x,z}),b=local(edge,angle,{x:bx,z:bz})
+     if(Math.min(a.x,b.x)>-.24||Math.max(a.x,b.x)<.24)continue
+     const slope=(b.z-a.z)/(b.x-a.x),forward=a.z-a.x*slope
+     if(Math.abs(slope)<.027&&forward>-.04&&forward<.33)return {forward,up,slope,grade:0,radius:.031}
    }
  }
  focus(points:XZ[]){

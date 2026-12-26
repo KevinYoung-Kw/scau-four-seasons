@@ -230,6 +230,33 @@ test('Cancel in flight stops after landing instead of reversing midair',()=>{
   })
 })
 
+test('Losing the rail or the exit after take-off releases the current flight without a rewind',()=>{
+  for(const change of ['rail','exit'])track([start,wall()],(g,a)=>{
+    a.intent.vz=a.vz=3.83
+    const t=detect(g,a,true)!
+    a.climb=t
+    while(a.vault<.515)assert.equal(stepTraverse(g,a,false,false,true),'active')
+    if(change==='rail'){
+      const handle=[...g.names.entries()].find(([,name])=>name==='obstacle')![0]
+      g.world.removeCollider(g.world.getCollider(handle),false)
+    }else{
+      const q=t.to
+      g.world.createCollider(R.ColliderDesc.cuboid(.23,.6,.12).setTranslation(q.x,q.y+.6,q.z))
+    }
+    g.world.step()
+    const p=a.point()
+    assert.equal(stepTraverse(g,a,false,false,true),'drop')
+    assert.equal(span(a,p),0)
+    assert.ok(!a.climb&&!a.grounded&&a.air===1&&a.vz>=0)
+    if(change==='rail')assert(a.vz>0)
+    const s=new Game(g,undefined,undefined,false)
+    s.p=a
+    for(let i=0;i<100&&!a.grounded;i++)s.step(blank())
+    assert(a.z>=p.z&&a.grounded&&!s.events.some(e=>e.name==='support.recover'))
+    assert(g.safe(a,1.58))
+  })
+})
+
 test('A dodge or retreat in front of a wall does not snap the player onto it',()=>{
   track([start,wall(1.94,1.28)],(g,a)=>{
     a.intent.vz=-1.49

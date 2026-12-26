@@ -10,8 +10,10 @@ export const seatHipY=.8248922228813171
 export const ankleY=.09575417637825012
 type Pair=[[number,number,number],[number,number,number]]
 export type PoseFrame = {
+  hold?:import('./scramble').ContactFrame,
+  falling?:number,touch?:number,departure?:number,
   shutting?:number,carDoor?:boolean,bars?:boolean,openMount?:boolean,mountFeet?:Pair,mountHands?:Pair,mountHold?:number,mountPlant?:number,
-  gait?:{phase:number,length:number,duty:number,speed:number,launch?:number,braking?:number,jog?:number,sprint?:number,direction?:number,pivot?:number}
+  gait?:{supportLag?:number,phase:number,length:number,duty:number,speed:number,launch?:number,braking?:number,jog?:number,sprint?:number,direction?:number,pivot?:number}
   sole?:(i:number,x:number,z:number)=>{x:number,z:number,height:number,yaw:number}
   time:number,dt:number,speed:number,travel:number,turn:number,
   crouch:number,air:number,vy:number,vault:number,sit:number,

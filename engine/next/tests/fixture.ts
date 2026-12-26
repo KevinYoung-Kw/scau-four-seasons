@@ -8,5 +8,5 @@ export async function fixture(boxes:Box[]=[]){
  await Promise.all([R.init(),initNav()])
  const {surface}=compileAtlas('content/campus/atlas.json')
  const get=(s:string)=>JSON.parse(readFileSync('local/v15/web/'+s+'.json','utf8'))
- return new Ground(surface,get('east').concat(boxes),get('apron'))
+ return new Ground(surface,get('east').concat(boxes),get('apron'),true,get('clearance'))
 }

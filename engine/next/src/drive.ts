@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MIT
 import R from '@dimforge/rapier3d-compat'
-import {Ground,rot,off,clamp,approach} from './ground'
+import {Ground,rot,off,clamp,approach,type XZ} from './ground'
 import {rig} from './hardpoints'
 import {RunningGear} from './fleet/gear'
 import type {Mount} from './fleet/schema'
 import {Axles} from './tyres'
+import {Parked,still} from './parked'
 import {spec} from './carview'
 export {spec}
 export const step=1/60
@@ -16,6 +17,9 @@ export class Motor{
   readonly shape:R.RoundCuboid
   readonly centre:number
   crank=0
+  private restTicks=0
+  private parked?:Parked
+  get sleeping(){return !!this.parked}
   get dims(){return this.mount??spec}
   constructor(public x:number,public y:number,public z:number,public yaw:number,readonly mount?:Mount){
     this.axles=mount?new RunningGear(mount):new Axles()
@@ -59,7 +63,15 @@ export class Motor{
       this.omega=0
     }
   }
-  drive(g:Ground,gas:number,left:number,brake:boolean,occupied:boolean){
+  drive(g:Ground,gas:number,left:number,brake:boolean,occupied:boolean,viewer?:XZ){
+    // No viewer means the caller needs a live car, including every boarding
+    // and interruption frame. The two radii prevent boundary chatter.
+    const idle=viewer&&!occupied&&!gas&&!left&&!brake&&!this.horn&&!this.door&&
+      (viewer.x-this.x)**2+(viewer.z-this.z)**2>(this.parked?18:24)**2
+    if(this.parked){
+      if(idle&&this.parked.unchanged(g,this))return
+      this.parked=undefined
+    }
     this.impact=0;this.kind=g.kind(this)
     this.brake=brake||gas*this.speed<-.18||!occupied&&Math.abs(this.speed)>.2
     const lock=rig.limits.lock, geometry=spec.base/(spec.base/Math.tan(lock)+spec.track/2)
@@ -80,6 +92,12 @@ export class Motor{
       this.wheels[i]=t.travel
       this.spin+=t.rotation/this.wheels.length
     })
+    if(idle&&still(this)){
+      if(++this.restTicks>=30){
+        this.parked=Parked.capture(g,this)
+        this.restTicks=0
+      }
+    }else this.restTicks=0
     if(this.mount?.pedals&&occupied&&gas>0&&this.speed>0)this.crank+=Math.min(9,this.speed*1.58)*step
   }
 }

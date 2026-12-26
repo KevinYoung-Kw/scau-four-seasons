@@ -21,6 +21,8 @@ import {Game,type Person} from './sim'
 import {supports,smooth} from './boarding'
 import {performer,fetchMotions} from './performance'
 import {seatHipY} from './pose'
+import {reportFootfall} from './footfalls'
+import {MotionPresentation} from './presentation'
 
 type Host={w:World,student:CampusBody,scene:T.Scene,renderer:T.WebGLRenderer,data:SurfaceData,boxes:Box[]}
 export async function createMovement(host:Host){
@@ -55,9 +57,13 @@ async function run(){
  const query=new URLSearchParams(location.search)
  const mount=catalog.find(m=>m.id!=='hn001'&&m.id===query.get('vehicle'))
  const wheels=vehicleView(mount)
- const [deck]=await Promise.all([json('apron.json'),initJoints()])
- const ground=new Ground(host.data,host.boxes,deck,false)
- const fresh=()=>new Game(ground,(k,x,z,v)=>audio.play(k,x,z,v),mount,false)
+ const [deck,extra]=await Promise.all([json('apron.json'),json('clearance.json'),initJoints()])
+ const ground=new Ground(host.data,host.boxes,deck,false,extra)
+ const fresh=()=>{
+   const game=new Game(ground,(k,x,z,v)=>audio.play(k,x,z,v),mount,false)
+   game.onFootfall=(a,i)=>reportFootfall(host.w,a,i)
+   return game
+ }
  let s=fresh()
  input.yaw=s.p.yaw
  const home=await wheels
@@ -80,6 +86,7 @@ async function run(){
      car=model;scene.add(car.root);resizeShadow()
    })
  }
+ const presentation=new MotionPresentation()
  let parking=initParking()
  const restart=()=>{
    parking.reset();car=home;s=fresh();parking=initParking();resizeShadow()
@@ -88,7 +95,7 @@ async function run(){
  const high=new T.SpotLight(0xfff8d6,0,28,.55,.48,1.6)
  scene.add(high,high.target)
  let frames=0,paused=false,ready=0
- const updateActor=(a:Person,dt:number)=>{
+ const updateActor=(s:Game,a:Person,dt:number)=>{
     const rear=s.rear,driving=s.onBoard
     const view=actors[a.id],shadow=shadows[a.id]
     const {anchor,pose}=view
@@ -122,7 +129,7 @@ async function run(){
       s.trip?supports(a,s.car,s.side,s.trip.progress,s.trip.end,rear,s.ride,s.trip.keepOpen):s.shutting?.pose()??{}
     pose({hold:contactFrame(a),time:s.time,dt,shape:a.id,grounded:a.grounded,prepare:a.prepare,
      transfer:driving?t:undefined,carDoor,bars:driving&&!!s.mount&&['bike','board','trike','cart'].includes(s.mount.kind),openMount:driving&&!!s.mount&&s.mount.kind!=='car',speed:walking?a.speed:0,travel:a.travel,turn:a.turn,
-     crouch:a.crouch,landing:a.landing,air:a.air,vy:a.vy,vault:a.vault,sit:a.sit,driving,passenger:rear,rear,side:s.side,steer:s.car.steer,
+     crouch:a.crouch,falling:a.falling,touch:a.touch,departure:a.departure,landing:a.landing,air:a.air,vy:a.vy,vault:a.vault,sit:a.sit,driving,passenger:rear,rear,side:s.side,steer:s.car.steer,
      kick:a.kick,carry:a.carry,wave:a.wave,look:a.look,feet,wheel:[spec.wheel[0]-spec.seat[0],seatHipY+spec.wheel[1]-spec.seat[1],spec.wheel[2]-spec.seat[2]],
      gait:!walking||a.kick||a.climb||!a.grounded?undefined:a.stride,
      sole:!walking||a.kick||a.climb||!a.grounded?undefined:(i,x,z)=>a.stride.solve(a,ground,i,x,z,anchor.scale.x),tail:input.tail,...leg})
@@ -140,15 +147,18 @@ async function run(){
       }
     }
  }
- const draw=(dt:number)=>{
-   const c=s.car
+ const draw=(dt:number,phase?:number)=>{
    input.ui(s,dt)
+   drawScene(phase===undefined?s:presentation.at(s,phase),dt)
+ }
+ const drawScene=(s:Game,dt:number)=>{
+   const c=s.car
    car.root.position.set(c.x,c.y,c.z);car.root.rotation.set(c.pitch,c.yaw,c.roll,'YXZ')
    car.draw(s,input.first&&s.ride)
    const beam=c.at(0,Math.min(.86,c.dims.height*.42),c.dims.length/2+.08),to=c.at(0,0,13)
    high.position.set(beam.x,beam.y,beam.z);high.target.position.set(to.x,to.y,to.z);high.intensity=c.lights?110:0
    carShadow.position.set(c.x,c.y+.024,c.z);carShadow.rotation.set(c.pitch*.4,c.yaw,c.roll*.4,'YXZ')
-   updateActor(s.p,dt)
+   updateActor(s,s.p,dt)
    camera.aspect=canvas.width/canvas.height
    cameraView(s,dt)
    audio.update({...s.p,transferring:!!s.trip,index:s.seatIndex,yaw:input.yaw,car:c,inside:s.ride&&(!s.mount||s.mount.kind==='car'||s.mount.kind==='bus'),indoor:s.p.z<546&&s.p.z>493||Math.abs(s.p.x-site.depot[0])<5})
@@ -159,6 +169,7 @@ async function run(){
    if(paused)return
    const i=input.input(s)
    parking.input(s,i)
+   presentation.remember(s)
    s.step(i)
    parking.sync()
  }
@@ -168,7 +179,7 @@ async function run(){
  if(new URLSearchParams(location.search).has('qa'))Object.assign((window as any).wushanNext,{
     game:()=>s,input,scene,camera,renderer,draw,stop:(v:boolean)=>{paused=v},actors,advance:(n:number)=>{for(let j=0;j<n;j++)s.step(input.input(s));draw(n/60)}
  })
- return {game:()=>s,camera,input,step,frame:(dt:number)=>{draw(dt);frames++},restart}
+ return {game:()=>s,camera,input,step,frame:(dt:number,phase?:number)=>{draw(dt,paused?undefined:phase);frames++},restart,settle:()=>presentation.reset()}
 }
 return run()
 }

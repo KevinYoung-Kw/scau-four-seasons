@@ -8,7 +8,7 @@ import type {Object3D} from 'three'
 // Units: seconds per complete left-right pair, metres per step.
 export const takes={
  walk:{cycle:58/60,step:.719},jog:{cycle:48/60,step:.973},
- run:{cycle:43/60,step:1.26},low:{cycle:74/60,step:.499}
+ run:{cycle:43/60,step:1.26},low:{cycle:70/60,step:.441}
 }
 const baseLeg=.731813
 export function dimensions(root:Object3D){

@@ -252,6 +252,9 @@ export class View{
   }
   // Start nearby performances behind the arrival screen. Club equipment
   // and the shared base skin need no external character assets.
+  warmApproach(){
+    return this.shared?.prepareApproach(mesh=>this.warmPrograms(mesh,false))
+  }
   warmCast(){
     // Start the shared depth probe behind the loading screen. Its first
     // in-view query can otherwise stall a flight into a lakeside district.
@@ -1333,7 +1336,7 @@ export class View{
     if(spot.z<-1||spot.z>1||Math.abs(spot.x)>.99||Math.abs(spot.y)>.99)return
     return {x:(spot.x+1)*50,y:(1-spot.y)*50,left:remaining(e,w.state)}
   }
-  movement?:(dt:number)=>void
+  movement?:(dt:number,fraction:number)=>void
   frame(dt:number,fraction=1){
     const w=this.w,s=this.presentation.at(fraction)
     const staging=this.journey.sample(w.actor.p,(at,cover)=>{
@@ -1366,7 +1369,7 @@ export class View{
     const pitchCamera=this.sharedRoom?.pitchCamera&&!staging&&!flight?.active&&!this.witness&&!this.orbit&&
       !s.actor.held&&!s.actor.device&&!s.actor.transition&&!s.actor.riding&&!this.phone&&!this.album.pending
     this.updatePose(dt,s,pitchCamera)
-    if(this.movement)this.movement(dt)
+    if(this.movement)this.movement(dt,fraction)
     else if(pitchCamera)this.landscape?.focus(s.actor.p,0)
     else this.updateCamera(dt,s)
     if(s.parcel&&!this.delivery)this.scene.add((this.delivery=new DeliveryView()).root)

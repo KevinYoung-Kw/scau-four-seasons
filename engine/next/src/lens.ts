@@ -3,6 +3,7 @@ import {Vector3,type PerspectiveCamera} from 'three'
 import R from '@dimforge/rapier3d-compat'
 import type {Controls} from './controls'
 import type {Game} from './sim'
+import {overTime,routeAhead} from './traversal'
 import type {Mount} from './fleet/schema'
 import {clamp,delta,rot} from './ground'
 
@@ -67,26 +68,31 @@ class Spring{
 }
 export function createLens(camera:PerspectiveCamera,input:Controls):(s:Game,dt:number)=>void{
   const shoulder=new Spring(),height=new Spring(),zoom=new Spring(),boom=new Spring()
-  const trackX=new Spring(),trackZ=new Spring()
+  const trackX=new Spring(),trackZ=new Spring(),overlook=new Spring(),lift=new Spring()
+  let crossing:{x:number,z:number,y:number,angle:number,floor:number,grade?:number}|undefined
   const lead=new Spring(),horizon=new Spring(),bank=new Spring(),tilt=new Spring(),glance=new Spring()
   const point=new Vector3(),arm=new Vector3(),pivot=new Vector3(),wish=new Vector3()
   const sphere=new R.Ball(.137),small=new R.Ball(.057)
+  const future=new Vector3(),raised=new Vector3(),clearance=new Vector3()
+  const cushion=new R.Ball(.278)
+  const sight=Array.from({length:4},()=>new Vector3())
+  const dodge=new Spring(),axis=new Vector3(0,1,0)
   const parked=new Vector3(),zero=new Vector3(),escape=new Vector3()
-  const limitOf=(s:Game,from:Vector3,v:Vector3,parking:boolean)=>{
-    const hit=s.g.world.castShape(from,still,v,sphere,.018,1,false)
+  const limitOf=(s:Game,from:Vector3,v:Vector3,parking:boolean,probe=sphere)=>{
+    const hit=s.g.world.castShape(from,still,v,probe,.018,1,false)
     let t=hit?clamp(hit.time_of_impact):1
     // The driven vehicle is swept manually by the motor, so it is absent
     // from world.castShape. While on foot it is still a camera obstacle.
     const c=s.car
     if(parking&&Math.abs(c.x-from.x)+Math.abs(c.z-from.z)<v.length()*1.42+c.dims.length+1){
       parked.set(c.x,c.y+c.centre,c.z)
-      const h=sphere.castShape(from,still,v,c.shape,parked,rot(c.yaw),zero,.018,t,false)
+      const h=probe.castShape(from,still,v,c.shape,parked,rot(c.yaw),zero,.018,t,false)
       if(h)t=clamp(h.time_of_impact,0,t)
     }
     return t
   }
   let previous:Game|undefined,wasFirst=false,closet=false,lastAspect=0,free=0
-  let lastX=0,lastY=0,lastZ=0
+  let lastX=0,lastY=0,lastZ=0,looked=-10,detour=false
   return (s,seconds)=>{
     const dt=clamp(seconds,0,2),p=s.p,c=s.car,m=s.mount,d=c.dims
     const close=input.closet&&!s.onBoard,first=input.first&&!close
@@ -95,6 +101,18 @@ export function createLens(camera:PerspectiveCamera,input:Controls):(s:Game,dt:n
     const reset=s!==previous||close!==closet||Math.hypot(p.x-lastX,p.y-lastY,p.z-lastZ)>4
     const switched=first!==wasFirst&&!reset
     const recent=s.time-input.lastLook<.97
+    if(reset||switched){dodge.set(0);detour=false}
+    const manual=s.time-input.lastLook<.24
+    const dragged=input.lastLook!==looked&&s.time-looked>.24&&recent
+    looked=input.lastLook
+    if(!first&&!close&&!s.onBoard&&Math.abs(dodge.value)>.001&&
+       (dragged||!manual&&detour&&p.grounded&&!p.climb&&p.speed<.04&&Math.hypot(p.intent.vx,p.intent.vz)<.04)){
+      // A post can separate two clear views. Hand the bearing the player
+      // actually sees to the next gesture or stride; never yaw a held run.
+      input.yaw+=dodge.value
+      dodge.set(0)
+      detour=false
+    }
     const wide=ease(camera.aspect,.67,1.46)
     let yaw=input.yaw,pitch=input.pitch
     // Keep the same sight line during a V cut. Cross a cabin wall only by
@@ -118,6 +136,24 @@ export function createLens(camera:PerspectiveCamera,input:Controls):(s:Game,dt:n
     }
     let near=.045
     const ledge=p.climb?.kind==='ledge',moving=ease(p.speed,.09,5.6)
+    const route=p.climb
+    if(reset||switched||s.onBoard||close){crossing=undefined;overlook.set(0);lift.set(0);dodge.set(0)}
+    if(route&&(route.landing||route.kind==='vault'&&route.edge.y-route.to.y>.82)&&route.phase==='approach'&&!crossing){
+      // Remember the actual far edge, not the direction of the orbit.
+      const back=route.cap??0
+      crossing={x:route.edge.x+Math.sin(route.angle)*Math.max(0,back),
+        z:route.edge.z+Math.cos(route.angle)*Math.max(0,back),
+        y:route.edge.y,angle:route.angle,grade:route.handline?.grade,floor:(route.landing??route.to).y}
+    }
+    if(crossing&&(s.onBoard||close||route?.reversing||p.y>crossing.y+.98)){
+      crossing=undefined
+    }
+    const passage=route?.over?overTime(p.vault):p.vault
+    const vault=route&&!route.tuck&&(route.over||route.kind==='vault')&&route.edge.y-route.from.y>.57?
+      ease(passage,route.airStart?0:.098,.308)*(1-ease(passage,route.landing?.6:.54,route.landing?.966:.899)):0
+    // At the crest the soles are tucked up and the torso is horizontal.
+    // The collision capsule has already risen, the eye has not.
+    const tuck=route?.tuck?.198*ease(passage,0,route.tuck.entry)*(1-ease(passage,route.tuck.exit-.11,1)):vault*.604
     if(first){
       // Smooth the height of the eye above steps and curbs, without head
       // bob or a periodic roll. Preserve horizontal control one-to-one.
@@ -126,7 +162,7 @@ export function createLens(camera:PerspectiveCamera,input:Controls):(s:Game,dt:n
       // priority. Glance down to the ball when carrying it in both hands.
       const climb=p.climb
       const hands=ledge&&climb?ease(Math.cos(yaw-climb.angle),.32,.94)*(1-ease(p.vault,.36,.57)):0
-      const head=p.y+1.444-.318*p.crouch-.052*p.prepare+.031*hands-.045*p.carry
+      const head=p.y+1.444-tuck-.318*p.crouch-.052*p.prepare+.031*hands-.045*p.carry
       const grip=climb&&hands?clamp(Math.atan2(head-climb.edge.y,Math.hypot(p.x-climb.edge.x,p.z-climb.edge.z)),-.48,.05):0
       const look=recent||s.onBoard?0:hands*(grip-pitch)+p.carry*clamp(.464-pitch,0,.404)
       if(switched||reset)glance.set(0)
@@ -172,7 +208,8 @@ export function createLens(camera:PerspectiveCamera,input:Controls):(s:Game,dt:n
       const climb=Number(!!p.climb)
       const sideSpeed=clamp((p.vx*cz-p.vz*sx)/5.82,-1,1)
       const kick=p.kick?Math.sin(Math.PI*clamp(p.kick)):0
-      const footY=.988-.249*p.crouch+.053*moving+.084*p.sit+.145*climb-.068*kick
+      const leaving=route?.landing?ease(passage,.565,.965):p.grounded?0:p.falling
+      const footY=.988-.235*leaving-.249*p.crouch+.053*moving+.084*p.sit+.09*climb-.068*kick-tuck
       const vehicleY=1.085+.46*Math.max(0,d.height-1.72)
       const aimY=close?p.y+1.38:mix(p.y+footY,c.y+vehicleY,attach)
       const aimX=mix(p.x,c.x,attach),aimZ=mix(p.z,c.z,attach)
@@ -200,6 +237,41 @@ export function createLens(camera:PerspectiveCamera,input:Controls):(s:Game,dt:n
       const radius=boom.to(distance,dt,switched?17:15)
       const side=shoulder.to(offset,dt,16),forward=lead.to(ahead,dt,17)
       pivot.set(aimX,y,aimZ)
+      let down=0
+      if(crossing){
+        const d=crossing,dx=Math.sin(d.angle),dz=Math.cos(d.angle)
+        const beyond=(p.x-d.x)*dx+(p.z-d.z)*dz
+        if(beyond>radius+2.12||beyond< -2.7||!route&&beyond<-.15||p.grounded&&!route&&p.y>=d.y-.12)crossing=undefined
+        else{
+          const back=Math.max(.0,dx*sx+dz*cz)
+          const short=route&&!route.landing
+          const progress=route?short?ease(passage,.243,.82):ease(passage,.6,1):1
+          if(p.grounded&&!route)d.floor=p.y
+          const drop=Math.max(0,d.y+.507-(d.floor+.959))
+          const minimum=short?.38:route||!p.grounded?1.32:0
+          const final=Math.atan2(drop*Math.sqrt(back),Math.max(.308,beyond,minimum))
+          // Anticipate the occluding surface before the boom intersects it.
+          // Preserve horizontal aim. Ease back once the runner is clear.
+          const depth=d.y-p.y
+          const factor=short?1:ease(depth,.219,Math.max(.65,Math.min(2.2,drop*.93)))
+          const goal=Math.min(.265,final*.29)*(1-factor)+final*factor
+          // A mouse drag changes the orbit continuously. Don't discard the
+          // supporting angle while the rail is still between lens and actor.
+          const clear=radius*back+.31
+          const fade=1-ease(beyond,clear,clear+1.72)
+          down=(Math.max(pitch,Math.min(1.31,goal))-pitch)*progress*fade
+          if(d.grade){
+            // The arm can strike the uphill part of a sloped rail while
+            // the centre of the character already clears the lower part.
+            const uphill=Math.max(0,Math.sin(d.angle-yaw)*d.grade)
+            const incline=Math.atan(.61+uphill)
+            const before=route?route.over?ease(p.vault,.371,.609):ease(passage,.055,.321):1
+            const away=1-ease(beyond,Math.max(.72,clear+.24),Math.max(.72,clear+.24)+1.63)
+            down=Math.max(down,(incline-pitch)*before*away)
+          }
+        }
+      }
+      pitch+=overlook.to(down,dt,34)
       const length=radius*Math.cos(pitch)
       // Only the camera end of the arm lags the runner. The sweep must
       // start from today's clear body position, even after a sharp turn.
@@ -208,10 +280,183 @@ export function createLens(camera:PerspectiveCamera,input:Controls):(s:Game,dt:n
       arm.set(cz*side+sx*(forward-length)+lagX,radius*Math.sin(pitch),-sx*side+cz*(forward-length)+lagZ)
       const norm=arm.length()
       const parking=!s.onBoard&&!close
-      const limit=norm*limitOf(s,pivot,arm,parking)
+      // A low barrier through the side of the boom is common when
+      // running beside a fence. Look over it without snapping into the
+      // character. Cast vertically first so ceilings still win.
+      let limit=norm*limitOf(s,pivot,arm,parking)
+      const lateral=ease(Math.abs(Math.sin(yaw-p.yaw)),.815,.95)
+      const room=mix(Math.min(2.3,norm*.77),Math.min(2.82,norm*.913),lateral)
+      const orbitBefore=reset?0:dodge.value
+      let need=0
+      let preview=norm
+      const lookOver=(at:Vector3,gap:number)=>{
+        if(gap>=room)return
+        if(need){
+          raised.copy(at);raised.y+=need
+          if(norm*limitOf(s,raised,arm,false)>=room)return
+        }
+        clearance.set(0,1.20,0)
+        const up=1.20*limitOf(s,at,clearance,false)
+        for(const dy of [.235,.48,.78,1.18]){
+          if(dy<=need||dy>up)continue
+          raised.copy(at);raised.y+=dy
+          // A hairline view above a wall can close as shoulder lag settles.
+          // Leave clearance for that motion before committing to a lift.
+          if(norm*limitOf(s,raised,arm,false)>=room&&
+             (dy<.7||norm*limitOf(s,raised,arm,false,cushion)>=room)){
+            need=dy
+            return
+          }
+        }
+      }
+      if(parking&&pitch<.87){
+        lookOver(pivot,limit)
+        if(!route&&p.speed>.3){
+          // Stop prediction at the first wall, e.g. approach a fence
+          // without projecting the pivot through it before the catch.
+          clearance.set(p.vx*(16/60),0,p.vz*(16/60))
+          const until=16*limitOf(s,pivot,clearance,false)
+          for(let n=4;n<=until;n+=4){
+            future.set(p.x+p.vx*n/60,y,p.z+p.vz*n/60)
+            const gap=norm*limitOf(s,future,arm,false)
+            if(gap>=room)continue
+            lookOver(future,gap)
+            future.y+=need
+            const open=need?norm*limitOf(s,future,arm,false):gap
+            preview=Math.min(preview,open+.0014*n*n)
+          }
+        }
+      }
+      if(Math.abs(orbitBefore)>.05&&parking){
+        wish.copy(arm).applyAxisAngle(axis,orbitBefore)
+        if(norm*limitOf(s,pivot,wish,parking)>=room)need=0
+      }
+      // When there is already a body-length of room the height spring
+      // can follow the climb. Reserve the rapid rise for tight spaces.
+      const response=need<=lift.value?11:route&&limit>1.67?15:29
+      let up=reset?lift.set(need):lift.to(need,dt,response)
+      if(up>.002){
+        clearance.set(0,up,0)
+        up*=limitOf(s,pivot,clearance,parking)
+        pivot.y+=up
+        limit=norm*limitOf(s,pivot,arm,parking)
+      }
+      // Predict where the boom will meet posts, even if there is still
+      // a full view now. Stay on the same side until the straight line
+      // opens again. Switching to a shorter angle through the trunk would
+      // force a one-frame zoom all the way into the character.
+      let tangent=0,probes=0
+      const old=orbitBefore
+      detour=false
+      if(parking&&!manual&&pitch<.87&&(Math.min(preview,limit)<Math.min(room,1.46+lateral*1.36)||Math.abs(old)>.003)){
+        if(route&&route.phase!=='hang'&&route.phase!=='release'){
+          for(let n=5;n<=20;n+=5){
+            const {p:q,u}=routeAhead(route,n)
+            if(crossing&&(route.over?overTime(u):u)>.7)break
+            sight[probes++].set(q.x,pivot.y+q.y-p.y,q.z)
+          }
+        }else if(!route&&p.speed>.3){
+          clearance.set(p.vx*.35,0,p.vz*.35)
+          const until=.35*limitOf(s,pivot,clearance,false)
+          for(let n=5;n<=20;n+=5){
+            const t=Math.min(n/60,until)
+            sight[probes++].set(p.x+p.vx*t,pivot.y,p.z+p.vz*t)
+            if(t===until)break
+          }
+        }
+        const safe=(angle:number)=>{
+          wish.copy(arm).applyAxisAngle(axis,angle)
+          let room=norm*limitOf(s,pivot,wish,parking,cushion)
+          for(let i=0;i<probes&&room>.56;i++)room=Math.min(room,norm*limitOf(s,sight[i],wish,false,cushion))
+          return room
+        }
+        const sign=old<0?-1:1
+        let barrier=0
+        // Two clear bearings do not imply that the arc between them
+        // is clear. Keep the current side until the pole is behind us.
+        if(Math.abs(old)>.071){
+          for(let a=Math.abs(old)-.064;a>0;a-=.109){
+            wish.copy(arm).applyAxisAngle(axis,sign*a)
+            if(norm*limitOf(s,pivot,wish,parking,cushion)<room){barrier=a+.064;break}
+          }
+        }
+        detour=barrier>0
+        const near=safe(0)
+        tangent=barrier?old:0
+        let best=barrier?safe(old)-.137*Math.abs(old):near-.48*Math.abs(old)
+        if(near<room||limit<room||barrier){
+          const locked=barrier>0||Math.abs(old)>.072&&limit<room
+          outer:for(const angle of [.157,.312,.492,.68,.90,1.14,1.39,1.67,1.935]){
+            for(const side of locked?[sign]:[sign,-sign]){
+              if(angle<barrier-.004)continue
+              const target=side*angle
+              const gap=safe(target),cost=angle*.137+Math.abs(target-old)*.306
+              const value=gap-cost
+              if(value>best){tangent=target;best=value}
+              if(gap>=norm-.035&&tangent===target)break outer
+            }
+          }
+        }
+      }
+      let orbit=reset?dodge.set(tangent):clamp(dodge.to(tangent,dt,tangent?20:9),old-4.4*dt,old+4.4*dt)
+      if(parking&&Math.abs(orbit)>.002){
+        // A grazing post can close the last few centimetres as shoulder
+        // lag settles. Slide the camera around that tangent within this
+        // frame's angular budget before considering a hard retraction.
+        wish.copy(arm).applyAxisAngle(axis,orbit)
+        let gap=norm*limitOf(s,pivot,wish,parking)
+        const target=Math.min(free-dt*6.3,norm-.011)
+        if(gap<target){
+          const sign=orbit<0?-1:1
+          outer:for(const off of [.018,.039,4.52*dt]){
+            for(const d of [sign,-sign]){
+              const trial=old+off*d
+              if(Math.abs(trial-old)>4.6*dt)continue
+              wish.copy(arm).applyAxisAngle(axis,trial)
+              const safe=norm*limitOf(s,pivot,wish,parking)
+              if(safe>gap){orbit=trial;gap=safe}
+              if(gap>=target)break outer
+            }
+          }
+        }
+      }
+      dodge.value=orbit
+      if(Math.abs(orbit)>.001){
+        yaw+=orbit
+        arm.applyAxisAngle(axis,orbit)
+        limit=norm*limitOf(s,pivot,arm,parking)
+      }
       // Retract at once, ease back out when a wall ends. A fixed-size
       // near-plane probe avoids popping around posts and tight doorways.
-      free=limit<free||reset?limit:mix(free,limit,rate(dt,12))
+      let wanted=Math.abs(orbit)>.045||tangent?limit:Math.min(limit,preview)
+      if(route&&route.phase!=='hang'&&route.phase!=='release'){
+        // A thin post may block the boom for only a few frames at the
+        // crest. Check future arm sweeps while we still have room to dolly.
+        for(let n=3;n<=18;n+=3){
+          const {p:q,u}=routeAhead(route,n)
+          const time=route.over?overTime(u):u
+          if(crossing&&time>.7&&!route.lateral)break
+          const folded=route.tuck?.198*ease(time,0,route.tuck.entry)*(1-ease(time,route.tuck.exit-.11,1)):
+            vault?ease(time,route.airStart?0:.098,.308)*(1-ease(time,route.landing?.6:.54,route.landing?.966:.899))*.604:0
+          future.set(q.x,pivot.y+q.y-p.y+tuck-folded,q.z)
+          const room=norm*limitOf(s,future,arm,parking)
+          wanted=Math.min(wanted,room+.0011*n*n)
+        }
+      }
+      if(p.descent?.treadAxis!==undefined){
+        // A stair landing may be under a gallery. The boom descends
+        // with the runner, so a horizontal projection misses its fascia.
+        const floor=p.descent.floor
+        for(let n=2;n<=14;n+=2){
+          const t=n/60
+          const dy=Math.max(floor-p.y,p.vy*t-7.65*t*t)
+          future.set(p.x+p.vx*t,pivot.y+dy,p.z+p.vz*t)
+          const gap=norm*limitOf(s,future,arm,parking)
+          wanted=Math.min(wanted,gap+.0016*n*n)
+          if(dy===floor-p.y)break
+        }
+      }
+      free=reset?limit:Math.min(limit,clamp(mix(free,wanted,rate(dt,wanted<free?25:12)),free-dt*8.4,free+dt*8.3))
       camera.position.copy(pivot).addScaledVector(arm,Math.max(.018,free)/norm)
       if(!close&&free<1.92&&attach<.45){
         // A wall immediately behind the player used to put the lens inside
@@ -230,6 +475,7 @@ export function createLens(camera:PerspectiveCamera,input:Controls):(s:Game,dt:n
         camera.position.addScaledVector(escape,t)
         if(free<.68)near+=.28*(1-ease(free,.18,.68))
       }
+      if(up>.002)pitch+=Math.atan2(Math.cos(pitch)*up,Math.max(.53,free)+Math.sin(pitch)*up)
       if(close)camera.lookAt(p.x+(camera.aspect>1.2?-.18*Math.cos(p.yaw):0),y,p.z+(camera.aspect>1.2?.18*Math.sin(p.yaw):0))
       else camera.rotation.set(-pitch,yaw+Math.PI,0,'YXZ')
     }

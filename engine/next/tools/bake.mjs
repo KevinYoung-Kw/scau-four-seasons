@@ -18,7 +18,7 @@ const sha=path=>createHash('sha256').update(read(path)).digest('hex')
 
 // The atlas assembly and the vehicle tools retain large working meshes.
 // Run in sequence so that each stage releases its entire heap on exit.
-for(const script of ['assets.ts','ground.ts','car.mjs','fleet/cars.mjs','fleet/bikes.mjs','fleet/work.mjs','fleet/shuttle.mjs']){
+for(const script of ['assets.ts','ground.ts','clearance.ts','car.mjs','fleet/cars.mjs','fleet/bikes.mjs','fleet/work.mjs','fleet/shuttle.mjs']){
   const args=script.endsWith('.ts')?['--import','tsx']:[]
   execFileSync(process.execPath,[...args,'next/tools/'+script],{cwd:root,stdio:'inherit'})
 }
@@ -26,7 +26,7 @@ for(const script of ['assets.ts','ground.ts','car.mjs','fleet/cars.mjs','fleet/b
 const car=json(local+'/rebind/car-binding.json')
 assert.equal(sha(car.source),car.sourceSHA256)
 assert.equal(sha(local+'/rebind/car.glb'),car.shellSHA256)
-for(const file of ['web/east.bin','web/east.json','web/apron.json','web/atlas.json','rebind/car-NOTICE.txt']){
+for(const file of ['web/east.bin','web/east.json','web/apron.json','web/clearance.json','web/atlas.json','rebind/car-NOTICE.txt']){
   assert(statSync(resolve(local,file)).size>0,file)
 }
 

@@ -50,6 +50,7 @@ import {bindTapActions,bindPhoneLook} from './tapActions'
 // the standard campus prompts. A hold always gets one matching release.
 export type MovementHUD={
   actions:{id:string,key:string,label:string,icon:Icon,hold?:boolean,touch?:boolean,context?:boolean,short?:string}[]
+  active?:boolean // keep ongoing movement actions reachable on touch
   speed?:number // signed metres per second
   vehicle?:string
   act:(id:string,down:boolean)=>void
@@ -1386,7 +1387,7 @@ export class HUD{
       // Boarding can outlast the idle fade. Keep actions reachable while
       // a boarding option, cancellation, or vehicle controls are present.
       const frame=this.movementFrame
-      const active=frame?frame.speed!==undefined||frame.actions.some(a=>a.id==='use'):
+      const active=frame?frame.active||frame.speed!==undefined||frame.actions.some(a=>a.id==='use'):
         w.state.training||w.state.football?.drill||w.state.football?.set||w.floorTransfer||
         w.courtPartner&&!this.showingSingles||w.state.badminton?.entry||w.state.badminton?.phase==='serve'
       if(active)this.presence.wake()

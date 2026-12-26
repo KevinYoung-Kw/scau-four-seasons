@@ -17,6 +17,11 @@ export class Stride{
   phase=.217;speed=0;previousYaw=NaN;length=.42;duty=.57;turn=0
   mode:'idle'|'walk'|'run'|'pivot'|'stop'|'crouch'|'air'='idle'
   feet=[free(),free()]
+  // Collisions change floor on the step boundary in one tick. Carry the
+  // old pelvis height into the new stance and release it through the knees
+  // while the feet continue to use the real support planes.
+  supportLag=0
+  private previousY=NaN
   private shift=.034
   private run=0
   private spread=.078
@@ -24,13 +29,17 @@ export class Stride{
   private progress=0
   private stop=0
   private next=1
-  reset(){for(const p of this.feet)p.locked=p.valid=p.prepared=false;this.speed=0;this.turn=0;this.progress=this.stop=this.launch=this.braking=this.pivot=this.direction=0}
+  reset(){this.previousY=NaN;this.supportLag=0;for(const p of this.feet)p.locked=p.valid=p.prepared=false;this.speed=0;this.turn=0;this.progress=this.stop=this.launch=this.braking=this.pivot=this.direction=0}
   advance(a:Person,g:Ground,walked:number,strike:(foot:number)=>void){
     const turn=isFinite(this.previousYaw)?delta(a.yaw-this.previousYaw):0
     this.previousYaw=a.yaw
     if(!a.grounded||a.seat||a.climb||a.kick||a.sit){
       this.reset();this.mode='air';return
     }
+    const dy=this.previousY-a.y
+    this.previousY=a.y
+    if(Math.abs(dy)>.036&&Math.abs(dy)<.304)this.supportLag=clamp(this.supportLag+dy,-.237,.131)
+    this.supportLag=approach(this.supportLag,0,dt*1.20)
     const speed=walked/dt
     const scale=a.scale*(a.dimensions?.strideScale??1)
     this.turn=approach(this.turn,Math.min(1,Math.abs(turn)*7),dt*8)
@@ -74,8 +83,8 @@ export class Stride{
     const lastShift=this.shift
     this.shift=.033*(1-run)
     this.phase+=lastShift-this.shift
-    this.spread=(.078+.063*a.crouch-.021*run)*scale
-    this.centre=(-.129-.045*a.crouch+.021*run)*scale
+    this.spread=(.078+.034*a.crouch-.021*run)*scale
+    this.centre=(-.129-.007*a.crouch+.021*run)*scale
     if(first){
       // Start with one real support. The other shoe departs from its idle
       // placement instead of teleporting into the middle of a swing.
@@ -121,7 +130,7 @@ export class Stride{
       point.z+=extra*(1-Math.exp(-((Math.max(0,extra-.038)/.123)**2)))
       // The previous anchor can be much farther behind after braking.
       // Shed it progressively as the heel lifts.
-      point.z+=(-.46*scale-point.z)*smooth((flight-.067)/.236)
+      point.z+=((-.46+.138*a.crouch)*scale-point.z)*smooth((flight-.067)/.236)
     }
     const relativeYaw=saved?delta(p.yaw-a.yaw):0
     // Blend back into the captured swing only after lifting off, then
@@ -167,6 +176,13 @@ export class Stride{
       const toe=off(q,a.yaw+yaw,0,s*scale)
       const y=g.floor(toe.x,toe.z,a.y+.225,.53)
       if(y>ground)ground=y
+    }
+    // A swinging foot is already clear of its previous patch. Let it
+    // follow the rising pelvis before its toe reaches the vertical face
+    // instead of inheriting the entire change in floor on a single tick.
+    if(!p.locked&&!this.stop&&ground<a.y&&isFinite(ground)){
+      const sweep=smooth(flight/.29)*(1-smooth((flight-.68)/.29))
+      ground+=Math.max(0,a.y+Math.min(0,this.supportLag)-ground)*sweep
     }
     return {x,z,yaw,locked:p.locked,pitch,guide,clearance,load:heading,
       height:isFinite(ground)?clamp((ground-a.y)/scale,-.17,.2):0}

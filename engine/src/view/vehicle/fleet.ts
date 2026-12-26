@@ -172,6 +172,27 @@ export class FleetViews<T extends Binding>{
     if(bays.size)this.resting=new RestingBikes(new ParkedViews(scene,w,source,details,accessory),
       bays,details,limit<=4?14:21)
   }
+  // Borrow one instance of each nearby two-wheeler while the arrival
+  // screen is up. Reuse the real materials and the regular pool. No live
+  // binding, second chassis or new parked row survives the warm-up.
+  prepareApproach(compile:(mesh:T.Object3D)=>Promise<unknown>){
+    const p=this.w.actor.p
+    const near=this.w.rides.filter(e=>(this.all.has(e.id)||this.bays.has(e.id))&&
+      e.view?.asset&&!e.ride?.cabin&&!e.ride?.cart&&dist(e.p,p)<95)
+      .sort((a,b)=>dist(a.p,p)-dist(b.p,p))
+    const seen=new Set([...this.active.values()].map(b=>b.e.view?.asset))
+    const programs:Promise<unknown>[]=[]
+    for(const e of near){
+      const asset=e.view!.asset!
+      if(seen.has(asset)||this.pools.get(asset)?.length)continue
+      seen.add(asset)
+      const b=this.mount(e)
+      this.release(e.id,b)
+      programs.push(compile(b.mesh))
+      if(programs.length>=(this.limit<=4?2:4))break
+    }
+    return Promise.all(programs)
+  }
   private attach(e:Entity){
     const asset=e.view!.asset!,pool=this.pools.get(asset)
     const b=pool?.pop()??this.mount(e)

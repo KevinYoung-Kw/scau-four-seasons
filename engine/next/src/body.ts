@@ -12,6 +12,7 @@ import {playerHeight} from '../../src/systems/playerPortrait'
 import {masked} from '../../src/systems/persona'
 import type {PoseFrame} from './pose'
 import {rig} from './hardpoints'
+import {greeting} from './posture'
 import controls from '../data/controls.json'
 
 export type CampusBody={body:ArrayBuffer,atelier?:Cage}
@@ -46,7 +47,8 @@ export function campusSkin(model:Group,data:CampusBody,id:number){
  // pattern as the fitting room. Actor scale is already applied to the root.
  if(!id){
    base.height=playerHeight
-   base.shoulderSlope=.56
+   base.shoulderSlope=-.32
+   base.shoulders=.13
    base.posture=.20
  }
  base.style=styles[id%styles.length]
@@ -112,7 +114,11 @@ export function campusSkin(model:Group,data:CampusBody,id:number){
      // clavicles and the original wrist endpoint at grips and ledges.
      const load=Math.min(1,Math.max(f.carry,f.sit,f.reachWeight??0,f.closeWeight??0,
        f.driving?(f.transfer??1)*7:0,Math.min(f.vault,1-f.vault)*8))
-     delta.set(sign*.19,.195,.029).applyQuaternion(rig.thorax.quaternion)
+     // Use the receiving bind's actual acromion (1.365 - 1.154 m).
+     // Do not bake a lowered shoulder into every atelier portrait.
+     const narrow=1-fitted.bodyFrame
+     const hello=i?greeting(f.wave)*(1-load):0
+     delta.set(sign*(.192+.003*narrow),.211+.004*narrow+.015*hello,.029-.022*hello).applyQuaternion(rig.thorax.quaternion)
        .add(rig.thorax.position).sub(upper.position)
      upper.position.addScaledVector(delta,1-.20*load)
      fore.position.addScaledVector(delta,.74-.38*load)
@@ -158,14 +164,19 @@ export function campusSkin(model:Group,data:CampusBody,id:number){
      }
      bridge(rig[`elbow${k}`],upper,fore,fore)
      bridge(rig[`wrist${k}`],fore,palm,palm)
-     const grip=Math.min(1,Math.max(f.carry,f.passenger?0:f.driving?f.sit:0,f.vault>0?.36:0))
+     // Extend the pads on broad masonry. Preserve a hooked grip on
+     // thin rails, where the fingers have room below the top surface.
+     const flat=f.hold?.kind==='ledge'&&!f.hold.over?
+       Math.min(1,f.vault*5,Math.max(0,(.779-f.vault)*10))*(1-f.hold.release):0
+     const grip=Math.min(1,Math.max(f.carry,f.passenger?0:f.driving?f.sit:0,f.vault>0?.36*(1-flat):0))
      const finger=rig[`fingers${k}`],tips=rig[`tips${k}`]
      finger.position.set(0,-.081,0).applyQuaternion(palm.quaternion).add(palm.position)
-     finger.quaternion.copy(palm.quaternion).multiply(q.setFromAxisAngle(curl,.12+.68*grip-.139*touch))
+     const open=.12-.211*hello-.252*flat
+     finger.quaternion.copy(palm.quaternion).multiply(q.setFromAxisAngle(curl,open+.68*grip-.139*touch))
      tips.position.set(0,-.033,0).applyQuaternion(finger.quaternion).add(finger.position)
-     tips.quaternion.copy(finger.quaternion).multiply(q.setFromAxisAngle(curl,.12+.87*grip-.008*touch))
+     tips.quaternion.copy(finger.quaternion).multiply(q.setFromAxisAngle(curl,open+.87*grip-.008*touch))
      const thumb=touch?delta.set(-sign*.0017,.0047,0).multiplyScalar(touch).applyQuaternion(palm.quaternion):undefined
-     human.grip[i](grip,false,f.dt,palm.position,palm.quaternion,undefined,thumb)
+     human.grip[i](grip,false,f.dt,palm.position,palm.quaternion,undefined,thumb,0,undefined,0,(1-load)*(1-.74*hello))
      return touch
    }
  })

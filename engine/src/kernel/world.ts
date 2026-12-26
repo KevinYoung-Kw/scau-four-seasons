@@ -2335,19 +2335,31 @@ export class World{
   }
   private footsteps(step:Vec,speed:number,starting:boolean){
     const a=this.actor
-    if(!a.grounded||a.water?.swimming||speed<.075||this.travelled)return
+    if(this.movement||!a.grounded||a.water?.swimming||speed<.075||this.travelled)return
     const yaw=a.facing?.yaw??a.yaw
     const phase=starting?openingStride(step,yaw,a.facing?.course?.side):a.stride??.22
     const next=stride(phase,speed,step,yaw,crouchDepth(a))
     a.stride=next.phase
-    if(!next.foot)return
+    if(next.foot!=='left'&&next.foot!=='right')return
     const point=vadd(a.p,right(yaw),next.foot==='left'?-.094:.094)
-    const floor=this.physics.footprint(point,a.held)??this.physics.footprint(a.p,a.held)
+    this.shoeContact(next.foot,point,speed,dot(forward(yaw),step)*HZ,dot(right(yaw),step)*HZ,a.facing?.rate??0,a.p)
+  }
+  /** An external stride solver owns both the planted shoe and the cue.
+   * Keep the world fact and material lookup on the same physics tick. */
+  movementFootstep(foot:'left'|'right',point:Vec,velocity:Vec,yaw:number,turnRate:number){
+    if(!this.stepping||!this.movement||this.travelled||this.actor.water?.swimming||
+       this.movement.riding().phase==='riding')return
+    this.shoeContact(foot,point,Math.hypot(velocity[0],velocity[2]),dot(forward(yaw),velocity),
+      dot(right(yaw),velocity),turnRate)
+  }
+  private shoeContact(foot:'left'|'right',point:Vec,speed:number,longitudinal:number,lateral:number,turnRate:number,fallback?:Vec){
+    const a=this.actor
+    const floor=this.physics.footprint(point,a.held)??(fallback&&this.physics.footprint(fallback,a.held))
     if(!floor)return
     const at:Vec=[point[0],floor.y,point[2]]
     const depth=a.water?.depth??0
-    this.emit('actor.footstep','player',floor.id,{at,surface:this.surfaceAt(floor.id,at),foot:next.foot,speed,
-      longitudinal:dot(forward(yaw),step)*HZ,lateral:dot(right(yaw),step)*HZ,turnRate:a.facing?.rate??0,
+    this.emit('actor.footstep','player',floor.id,{at,surface:this.surfaceAt(floor.id,at),foot,speed,
+      longitudinal,lateral,turnRate,
       depth,...(a.water?{water:a.water.id}:{}),
       wet:depth>0?1:this.state.weather.covered?0:this.state.weather.rain})
   }
@@ -2909,7 +2921,9 @@ export class World{
       // Resolve once both participants have proposed their next pose. A
       // newly displaced vehicle never also consumes one of this tick's steps.
       if(this.collisions.length)this.trafficResponse()
-      const movement=step?HZ*Math.hypot(step[0],step[2]):0
+      // An external solver can advance zero or one times per world tick.
+      // Its velocity is already in metres per second.
+      const movement=this.movement?Math.hypot(a.v[0],a.v[2]):step?HZ*Math.hypot(step[0],step[2]):0
       const held=a.held?this.defs.get(a.held)!:null
       const heading=held?this.gripYaw(held):0
       const lift=s.collection?.lifting

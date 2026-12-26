@@ -69,7 +69,7 @@ export class RunningGear extends Axles {
      t.angle=front?Math.atan2(this.base*curvature,1-curvature*t.x):0
      if(!t.contact){t.load=t.slip=0;continue}
      const compress=t.bottom-c.y-t.x*c.roll+t.z*c.pitch
-     const velocity=c.vy+this.rollRate*t.x-this.pitchRate*t.z
+     const velocity=c.vy+this.rollRate*t.x-this.pitchRate*t.z-t.roadSpeed
      const f=t.load=m*fraction*clamp(9.81+rate*rate*compress-rate*1.59*velocity+Math.max(0,compress-.049)*291,0,45)
      down+=f;bank+=f*t.x;tip-=f*t.z
      grade+=(t.bottom-c.y)*t.z*fraction

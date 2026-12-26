@@ -7,7 +7,9 @@ import type {FootPlan} from './stride'
 import {dimensions,gaitAt,pace} from './locomotion'
 import {joints as constraints} from './anatomy'
 import {bytes,clamp} from './ground'
-import {makeHold,type ContactFrame} from './scramble'
+import {overTime} from './traversal'
+import {posture} from './posture'
+import {makeHold} from './scramble'
 import {makePose,type PoseFrame} from './pose'
 const V=(...a:[number,number,number]|[])=>new T.Vector3(...a)
 const Q=()=>new T.Quaternion()
@@ -63,7 +65,7 @@ export async function fetchMotions(){
  return decodeClips(JSON.parse(new TextDecoder().decode(await bytes('motions.bin'))))
 }
 type Bank=ReturnType<typeof decodeClips>
-type State=PoseFrame&{hold?:ContactFrame,prepare?:number,transfer?:number,grounded?:boolean,shape?:number}
+type State=PoseFrame&{prepare?:number,transfer?:number,grounded?:boolean,shape?:number}
 function player(bank:Bank){
  const body=new T.Group(),mixer=new T.AnimationMixer(body)
  const nodes:Record<string,T.Object3D>={}
@@ -98,6 +100,7 @@ export function performer(model:T.Group,bank:Bank){
  const bones:Record<string,T.Bone>={},turn:Record<string,T.Quaternion>={}
  model.traverse(o=>{if(o instanceof T.Bone){bones[o.name]=o;turn[o.name]=Q()}})
  const contact=makeHold(bones,turn)
+ const balance=posture(bones,turn,bank.wave)
  const anatomy=constraints(bones,dimensions(model))
  model.userData.joints=anatomy.stats
  const root=bones.hips
@@ -119,7 +122,7 @@ export function performer(model:T.Group,bank:Bank){
    knee.copy(bones[side+'LowerLeg'].position).applyQuaternion(turn[side+'UpperLeg']).add(start)
    foot.copy(bones[side+'Foot'].position).applyQuaternion(turn[side+'LowerLeg']).add(knee)
  }
- function solve(side:string){
+ function solve(side:string,low=0){
    const upper=turn[side+'UpperLeg'],lower=turn[side+'LowerLeg']
    const a=start.distanceTo(knee),b=foot.distanceTo(knee)
    dir.subVectors(target,start)
@@ -129,7 +132,7 @@ export function performer(model:T.Group,bank:Bank){
    pole.subVectors(knee,start)
    pole.addScaledVector(dir,-pole.dot(dir))
    const unstable=smooth(0,.06,pole.length())
-   u.set(side==='left'?.075:-.075,0,1);u.addScaledVector(dir,-u.dot(dir)).normalize()
+   u.set((side==='left'?1:-1)*(.075+.111*low),0,1);u.addScaledVector(dir,-u.dot(dir)).normalize()
    pole.normalize().lerp(u,1-.28*unstable).normalize()
    pole.multiplyScalar(Math.sqrt(Math.max(0,a*a-l*l))).addScaledVector(dir,l).add(start)
    corr.setFromUnitVectors(v.subVectors(knee,start).normalize(),u.subVectors(pole,start).normalize())
@@ -167,10 +170,20 @@ export function performer(model:T.Group,bank:Bank){
  const takeIn=joints.filter(n=>n==='hips'||/Leg|Foot|Toes/.test(n)).map(n=>({q:turn[n],saved:Q()}))
  const gatherArms=joints.filter(n=>/Arm|Hand|Shoulder|spine|chest|Chest|neck|head/.test(n)).map(n=>({q:turn[n],saved:Q()}))
  const gatherHip=V()
- let gathered=false
+ let gathered=false,airborneApproach=false
  function gather(f:State){
    if(!f.hold){
-     gathered=!!f.gait&&f.grounded!==false&&!f.driving&&!f.sit
+     if(f.departure&&f.grounded===false&&gathered){
+       // Leaving a kerb is a continuation of the last stride. There is
+       // no leap impulse, even when the surface falls away very quickly.
+       const k=1-smooth(0,.182,f.departure)
+       nodes.hips.position.lerp(gatherHip,k)
+       for(const j of takeIn)j.q.slerp(j.saved,k)
+       for(const j of gatherArms)j.q.slerp(j.saved,k)
+       if(k>0)return
+     }
+     airborneApproach=f.grounded===false&&!f.driving&&!f.sit
+     gathered=airborneApproach||!!f.gait&&f.grounded!==false&&!f.driving&&!f.sit
      if(gathered){
        gatherHip.copy(nodes.hips.position)
        for(const j of takeIn)j.saved.copy(j.q)
@@ -179,7 +192,19 @@ export function performer(model:T.Group,bank:Bank){
      return
    }
    if(!gathered)return
-   const duration=f.hold.kind==='mount'?.14:.109
+   if(airborneApproach){
+     if(!f.hold.airStart||f.hold.tuck){gathered=false;return}
+     // Inherit the jump in local hip space, then give the shoulders
+     // to the grip solver before the elbows start carrying weight.
+     const end=f.hold.kind==='ledge'?.213:.134
+     const legs=1-smooth(0,end,f.vault),arms=1-smooth(0,end*(f.hold.kind==='ledge'?.58:.87),f.vault)
+     nodes.hips.position.lerp(gatherHip,legs)
+     for(const j of takeIn)j.q.slerp(j.saved,legs)
+     for(const j of gatherArms)j.q.slerp(j.saved,arms)
+     gathered=legs>0
+     return
+   }
+   const duration=f.hold.kind==='mount'?.14:f.hold.kind==='vault'?.076:.109
    const gatherStep=f.hold.kind==='ledge'?0:1-smooth(.57,.77,f.hold.height)
    const k=1-smooth(0,duration+(.163-duration)*gatherStep,f.vault)
    if(!k){gathered=false;return}
@@ -200,15 +225,20 @@ export function performer(model:T.Group,bank:Bank){
    const move=smooth(.04,.91,speed),gait=f.gait
    const fast=gait?.jog??gaitAt(speed).jog,sprint=gait?.sprint??gaitAt(speed).run
    const airborne=smooth(.01,.86,f.air)
-   const active=(!f.hold||f.hold.release>0)&&f.grounded===false
+   const crossing=f.hold?.over?overTime(f.vault):f.vault
+   const tuck=f.hold?.tuck
+   const active=(!f.hold||!!tuck||f.hold.release>0||f.hold.fall&&crossing>.58)&&f.grounded===false
    const prepare=f.prepare??0
-   const vault=smooth(.001,.115,f.vault)*(1-smooth(.82,1,f.vault))*(1-smooth(.04,1,f.hold?.release??0))
+   const vault=tuck?0:smooth(.001,.115,f.vault)*(1-smooth(f.hold?.fall?.672:.82,1,crossing))*(1-smooth(.04,1,f.hold?.release??0))
    const land=1-clamp((f.landing??0)/pace.land)
    const recovering=(1-smooth(.28,1,land))*(1-vault)
    const takeoff=(active?1:smooth(0,.56,prepare))*(1-vault)*(1-recovering)
    const weight=1-vault-takeoff-recovering
    const low=clamp(f.crouch)
-   const rise=clamp((5.48-f.vy)/10.96)
+   const falling=f.hold?.fall?smooth(.62,1,crossing):0
+   const rise=tuck?clamp((5.48-tuck.vy*(1-smooth(0,tuck.entry,crossing))+
+      (f.hold?.fall?3.1:5.48)*smooth(tuck.entry,1,crossing))/10.96):
+      Math.max(f.departure?.79:0,clamp((5.48-f.vy+2.95*falling)/10.96),f.touch??0)
    const tired=(f.shape??0)%3===1?.39:0
    const descending=bank.lower&&low>0
    const lowerBlend=descending?smooth(0,.28,low)*(1-smooth(.63,1,low)*move):0
@@ -226,7 +256,9 @@ export function performer(model:T.Group,bank:Bank){
    const touch=smooth(.61,.995,rise)
    const frame=active?80+31*rise:prepare?58+22*prepare:111+30*land
    const jumpMotion=takeoff+recovering
-   const travel=jumpMotion*smooth(1,3.6,f.speed)
+   // Bring the split running stride under the pelvis before touchdown.
+   // Input can already be up when both feet reach the same small shelf.
+   const travel=takeoff*smooth(1,3.6,f.speed)*(active?1-smooth(.528,.99,rise):1)
    const jumpScale=jumpMotion>0?1-travel/jumpMotion:1
    const leapFrame=active?rise<.5?22+rise*24:34+(rise-.5)*32:prepare?12+10*prepare:50+9*land
    cue('leap',leapFrame/59,travel)
@@ -262,19 +294,49 @@ export function performer(model:T.Group,bank:Bank){
    if(wave>0){
      gesture.cue('wave',f.wave,1);gesture.sample()
      for(const name of ['rightShoulder','rightUpperArm','rightLowerArm','rightHand','chest','upperChest','neck','head','hips','spine','leftUpperArm','leftLowerArm','leftHand']){
-       const amount=name.startsWith('right')?1:name.startsWith('left')?.41*(1-move):.67-.32*move
+       const amount=name==='rightShoulder'?.57:name.startsWith('right')?.12:name.startsWith('left')?.41*(1-move):.67-.32*move
        turn[name].slerp(gesture.nodes[name].quaternion,wave*amount)
      }
      nodes.hips.position.x+=wave*(1-move)*gesture.nodes.hips.position.x
      nodes.hips.position.z+=.018*wave*(1-move)
    }
+   balance(nodes.hips.position,f,weight,move,phase)
    look+=(f.look-look)*(1-Math.exp(-dt*9))
    turn.head.premultiply(twist.setFromAxisAngle(v.set(0,1,0),look*.79))
    turn.neck.premultiply(twist.setFromAxisAngle(v,look*.42))
    // Project support at the actual ankle. A material point on the outsole
    // stays still while the heel or toe rolls around it.
-   const stance=1-Math.max(airborne,active?1:0,vault)
+   const drop=f.hold?.fall?smooth(tuck?.63:.445,tuck?.925:.703,crossing):f.falling??0
+   if(drop){
+     const ready=f.touch??0
+     const reach=drop*(1-ready)
+     const brace=drop*(f.grounded?1-land:smooth(.43,1,ready))
+     // Counterbalance the split stride with opposing arms. Keep momentum
+     // through the lip. Release each leg into the captured landing before
+     // the springs and grounded sole constraints take the load again.
+     const guide=(name:string,x:number,y:number,z:number,w:number)=>
+       turn[name].slerp(rot.setFromEuler(roll.set(x,y,z,'YXZ')),w)
+     for(const [i,s] of sides.entries()){
+       const sign=i?-1:1
+       guide(s+'UpperLeg',i?-.39:-1.09,0,sign*.056,reach*.91)
+       guide(s+'LowerLeg',i?.94:.40,0,sign*.035,reach*.92)
+       guide(s+'Foot',i?.61:.23,0,0,reach)
+       guide(s+'Toes',i?.61:.23,0,0,reach)
+       guide(s+'UpperArm',i?.01:.48,-sign*.14,sign*(.44+.236*reach),drop*.88)
+       guide(s+'LowerArm',i?-.73:-.18,0,sign*.59,drop*.86)
+       guide(s+'Hand',i?-.53:.22,0,sign*.4,drop*.88)
+     }
+     guide('spine',.24+.15*ready,.09,0,drop*.88)
+     guide('chest',.26+.17*ready,.12,0,drop*.86)
+     guide('upperChest',.288+.17*ready,.12,0,drop*.89)
+     guide('neck',.273+.046*ready,0,0,drop*.85)
+     guide('head',.254-.13*ready,0,0,drop*.85)
+     nodes.hips.position.y-=.177*reach+.046*brace
+   }
+   const stance=f.grounded&&drop?1:1-Math.max(airborne,active?1:0,vault)
    if(stance>0){
+     const support=(gait?.supportLag??0)*stance
+     nodes.hips.position.y+=support
      let room=Infinity
      for(const [i,s] of sides.entries()){
        fk(s)
@@ -302,7 +364,11 @@ export function performer(model:T.Group,bank:Bank){
        followHip[i]=free
        goal.y=floorY+rise+Math.max(0,foot.y+floor-floorY-rise)*free
        if(jumpMotion)goal.y+=(Math.max(floorY,foot.y+floor)-goal.y)*jumpMotion
-       if((plan?.locked||rest>0)&&rise<.004){
+       if(f.grounded&&drop){
+         goal.y+=(floorY-goal.y)*smooth(.0,.32,drop)
+         followHip[i]=0
+       }
+       if((plan?.locked||rest>0||f.grounded&&drop)&&rise<.004){
          const span=start.distanceTo(knee)+knee.distanceTo(foot)-.002
          const horizontal=(start.x-goal.x)**2+(start.z-goal.z)**2
          const reach=Math.sqrt(Math.max(0,span*span-horizontal))
@@ -315,21 +381,45 @@ export function performer(model:T.Group,bank:Bank){
      const beat=.5+.5*Math.cos(4*Math.PI*(phase+.022-.081*sprint))
      const ceiling=.804+.035*sprint-(.054+.038*sprint)*beat
      const load=move*(1-low)*(1-jumpMotion)
-     const lift=clamp(Math.min(room,(ceiling-nodes.hips.position.y)*load),-.146,.05)*stance
+     const lift=clamp(Math.min(room,(ceiling+support-nodes.hips.position.y)*load),-.146,.05)*stance
      nodes.hips.position.y+=lift
      for(const [i,s] of sides.entries()){
        fk(s)
        const goal=goals[i]
        goal.y=Math.max(goal.y+lift*followHip[i],ground[i])
        target.copy(foot).lerp(goal,stance)
-       if(target.distanceToSquared(foot)>.0000000001)solve(s)
+       if(target.distanceToSquared(foot)>.0000000001)solve(s,low)
      }
    }
-   if(f.hold&&gathered&&f.vault<.069){
+   if(f.hold&&gathered&&!airborneApproach&&f.vault<.069){
      const k=1-smooth(0,.069,f.vault)
      for(const j of gatherArms)j.q.slerp(j.saved,k)
    }
-   if(f.hold)contact(nodes.hips.position,f.hold,f.vault,f.time)
+   if(tuck&&f.hold){
+     // Retain the original airborne take and flex at the hips. The
+     // conservative capsule rises with the shoes, not the actor's head.
+     const u=f.vault,entry=tuck.entry,exit=tuck.exit
+     const settle=f.hold.fall?exit-.11:Math.min(.63,exit-.11)
+     const crop=smooth(0,entry+.045,u)*(1-smooth(settle,1,u))
+     const lead=Math.max(.16,entry)
+     const bend=smooth(0,lead,u)*(1-smooth(settle-.03,1,u))
+     nodes.hips.position.y-=.198*crop
+     for(const part of ['spine','chest','upperChest','neck','head']){
+       const gain=part==='head'?.055:part==='neck'?.152:.228
+       turn[part].premultiply(rot.setFromAxisAngle(v.set(1,0,0),gain*bend))
+     }
+     for(const [i,s] of sides.entries()){
+       const shoe=turn[s+'Foot']
+       const k=smooth(i?.073:0,entry+(i?.12:0),u)*(1-smooth(f.hold.fall?exit-(i?.01:.15):i?.648:.552,1,u))
+       const swing=rot.setFromEuler(roll.set(i?.48:.11,0,i?-.035:.035,'YXZ'))
+       shoe.slerp(swing,k)
+       turn[s+'Toes'].slerp(swing,k)
+       fk(s)
+       target.set(i?-.09:.09,(i?.138:.109)-sole(shoe),i?-.255:.092)
+       target.lerp(foot,1-k)
+       solve(s)
+     }
+   }else if(f.hold)contact(nodes.hips.position,f.hold,f.vault,f.time)
    gather(f)
    if(!f.driving&&!f.sit)anatomy.guide(turn,f.hold?.phase==='hang',!!f.hold)
    for(const s of sides){
@@ -358,6 +448,6 @@ export function performer(model:T.Group,bank:Bank){
      const preserve=f.carry&&/Arm|Hand|Shoulder|Elbow|Wrist/.test(n)?f.carry:0
      j.quaternion.slerp(rot,replace*(1-preserve))
    }
-   continuous(dt,!!f.hold&&f.vault>(f.hold.kind==='ledge'?.30:.19)&&!f.hold.release||f.driving&&locked>.97,f.hold?.kind==='ledge'&&f.hold.phase==='approach')
+   continuous(dt,!!f.hold&&!tuck&&f.vault>(f.hold.kind==='ledge'?.30:.19)&&!f.hold.release||f.driving&&locked>.97,f.hold?.kind==='ledge'&&f.hold.phase==='approach')
  }
 }

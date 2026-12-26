@@ -113,6 +113,11 @@ test('A low overhang prevents standing or jumping until the body clears the edge
     stillLow()
     east('low')
     stillLow()
+    assert.equal(p.standPending,true)
+    east('low') // cancel the request without forcing the body to stand
+    assert.equal(p.standPending,false)
+    stillLow()
+    east('low')
     east('jump')
     stillLow()
     // Hold both checks for the full rise time and jump preparation.
@@ -120,10 +125,11 @@ test('A low overhang prevents standing or jumping until the body clears the edge
       east()
       stillLow()
     }
-    untilFoot(s,'headroom restored',2/pace.low,()=>ground.safe(p,1.59)&&p.x-start.x>3.2,east)
-    assert.ok(p.low&&p.crouch>.99)
+    untilFoot(s,'headroom restored',2/pace.low,()=>ground.safe(p,1.59),east)
+    assert.ok(p.low&&p.standPending&&p.crouch>.99)
     const rise=s.tick
-    east('low')
+    east()
+    assert.ok(!p.low&&!p.standPending)
     untilFoot(s,'stand after overhang',pace.rise+.15,()=>p.crouch===0,east)
     checkTransition(s,rise,pace.rise)
     assert.equal(events(s,'jump').length,0)
