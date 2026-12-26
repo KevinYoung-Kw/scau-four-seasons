@@ -111,6 +111,7 @@ jobs:
           python3 -I tools/ci/test_review.py -v
           python3 -I tools/ci/test_districts.py -v
           python3 -I tools/ci/test_report.py -v
+          python3 -I tools/ci/test_engine_tests.py -v
           python3 -I tools/ci/test_launcher.py -v
           python3 -I tools/ci/test_terrain.py -v
           python3 -I tools/ci/test_skills.py -v
@@ -216,11 +217,24 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          fetch-depth: 2
           persist-credentials: false
       - name: 汇总本次运行
         env:
+          BASE: ${{ needs.check.outputs.base || github.event.pull_request.base.sha || github.event.before }}
           PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.offline_preview && github.ref == 'refs/heads/main' }}
           RESULTS: ${{ toJSON(needs) }}
           DRAFT: ${{ github.event.pull_request.draft || false }}
           AUTHOR_SHA: ${{ github.event.pull_request.head.sha }}
-        run: python3 -I tools/ci/report.py
+        run: |
+          set -euo pipefail
+          if [ -n "$BASE" ]; then
+            if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+              git fetch --no-tags --depth=1 origin "$BASE" || true
+            fi
+            if git cat-file blob "$BASE:tools/ci/report.py" > "$RUNNER_TEMP/report.py" 2>/dev/null; then
+              exec python3 -I "$RUNNER_TEMP/report.py"
+            fi
+          fi
+          echo '::warning::无法读取可信基线的 tools/ci/report.py，使用本次提交的脚本生成摘要。'
+          exec python3 -I tools/ci/report.py
