@@ -34,7 +34,7 @@
 | [体育馆四楼](https://kevinyoung-kw.github.io/scau-wushan/play.html#sport.bird.4) | 在场边找阿澄按 **E** 约[羽毛球](../../engine/docs/badminton-singles.md)。**J** 发长球，**R** 发短球，**K** 扣杀。 |
 | [紫荆桥东引道](https://kevinyoung-kw.github.io/scau-wushan/play.html#district.eastapproach.gantry) | 从测速架往西上桥，沿藤廊到[西岸](https://kevinyoung-kw.github.io/scau-wushan/play.html#campus.zijing)。往东穿过林荫道，就到[芷园南路口](https://kevinyoung-kw.github.io/scau-wushan/play.html#district.eastapproach.crossing)。 |
 | [东区运动场北侧](https://kevinyoung-kw.github.io/scau-wushan/play.html#district.northfield.court) | 从北篮球场沿着围网往南走，去看[大屏](https://kevinyoung-kw.github.io/scau-wushan/play.html#district.northfield.board)和[健身带](https://kevinyoung-kw.github.io/scau-wushan/play.html#district.northfield.fitness)。 |
-| [西北广场](https://kevinyoung-kw.github.io/scau-wushan/play.html#clean.start) | 骑上[清运车](../../engine/docs/collection.md)，按 **T** 接桶，**Y** 逐个松开。也可以从[地库入口](https://kevinyoung-kw.github.io/scau-wushan/play.html#arena.garage.entry)开下去找 D57 车位。 |
+| [西北广场](https://kevinyoung-kw.github.io/scau-wushan/play.html#clean.start) | 骑上[清运车](../../engine/docs/collection.md)，按 **T** 接桶，**Y** 逐个松开。联机时同伴空手靠近停稳的分类桶，按 **E** 进出，每桶蹲一人。也可以从[地库入口](https://kevinyoung-kw.github.io/scau-wushan/play.html#arena.garage.entry)开下去找 D57 车位。 |
 | [华山快递站](https://kevinyoung-kw.github.io/scau-wushan/play.html#huashan.driver) | 到蓝色厢式轻卡旁按 **E** 上车，或从[华山下院](https://kevinyoung-kw.github.io/scau-wushan/play.html#huashan.shedwalk)沿台阶走上校道。 |
 | [创客空间](https://kevinyoung-kw.github.io/scau-wushan/play.html#district.maker18.door) | 点手机顶部的天气卡片切到夜晚，试着从第一人称看展厅灯光。[同机位光影对照](https://kevinyoung-kw.github.io/scau-wushan/studies/) |
 

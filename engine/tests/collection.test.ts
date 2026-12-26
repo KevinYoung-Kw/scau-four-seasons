@@ -14,6 +14,12 @@ import {preParcel} from './fixtures/preGarage'
 import {plane} from '../src/kernel/math'
 import {bike,patrol,startCollection,fallenInReach} from '../src/systems/collection'
 import {driveLane,driver} from '../scripts/qa/cabin-lane'
+import {createAvatar,type AvatarFrame} from '../src/view/avatar'
+import {binPose} from '../src/view/vehicle/binPose'
+import {binFloorDepth,binHandle} from '../src/systems/binGeometry'
+import {TowView} from '../src/view/vehicle/tow'
+import {readCage} from '../src/view/atelier/cage'
+import {resolvePortrait} from '../src/content/portrait'
 
 await ready()
 const campus=compile(loadSources('campus'),'campus')
@@ -39,8 +45,8 @@ function clear(w:World){
     for(const other of ids.slice(i+1)){
       if(plane(p.p(id),p.p(other))>2.2)continue
       const b=p.object(other)
-      for(let j=0;j<b.numColliders();j++){
-        const hit=a.collider(0).contactCollider(b.collider(j),.001)
+      for(let k=0;k<a.numColliders();k++)for(let j=0;j<b.numColliders();j++){
+        const hit=a.collider(k).contactCollider(b.collider(j),.001)
         assert(!hit||hit.distance>=-.0001,`tick ${w.state.tick}: ${id} / ${other}: ${hit?.distance}`)
       }
     }
@@ -74,7 +80,7 @@ test('plaza: compact, collision-free train, saved links, one moving release and 
     assert.deepEqual(c.train,train.slice(0,-1))
     for(let i=0;i<43;i++){w.step();clear(w)}
     w.run({type:'move',forward:1,right:1})
-    for(let i=0;i<79;i++){w.step();clear(w)}
+    for(let i=0;i<126;i++){w.step();clear(w)}
     assert(w.state.vehicles[bike].speed>1)
     assert.deepEqual(c.train,train.slice(0,-1))
     assert(c.train.every(id=>Math.abs(c.bins[id].roll)>1.5))
@@ -99,8 +105,8 @@ test('plaza: compact, collision-free train, saved links, one moving release and 
     assert.equal(fallenInReach(w.state,w.physics),undefined)
     w.run({type:'look',yaw:1.266,pitch:-.3})
     w.run({type:'move',forward:1,right:0})
-    const approach=w.defs.get('clean.start')!.p[0]+33.05
-    for(let i=0;i<93&&w.actor.p[0]>approach;i++)w.step()
+    // Steering changes where the train stops. Leave room to roll the first bin upright.
+    for(let i=0;i<93&&plane(w.actor.p,w.position(parked.train[0]))>1.34;i++)w.step()
     w.run({type:'move',forward:0,right:0})
     w.advance(22)
     assert(fallenInReach(w.state,w.physics))
@@ -122,6 +128,183 @@ test('plaza: compact, collision-free train, saved links, one moving release and 
     w.run({type:'move',forward:1,right:0})
     for(let i=0;i<45;i++){w.step();clear(w)}
     assert.deepEqual(w.state.collection!.train,train.slice(0,-1))
+  }finally{w.dispose()}
+})
+test('eight bins tolerate sustained normal turns and a brief full deflection, but still overturn together',()=>{
+  const w=mount()
+  try{
+    w.advance(435)
+    const start=w.save(),train=start.state.collection!.train
+    assert.equal(train.length,8)
+    for(const right of [.7,1]){
+      w.load(start)
+      const c=w.state.collection!
+      w.run({type:'move',forward:1,right})
+      for(let i=0;i<155;i++){
+        w.step();clear(w)
+        if(i<42||right===.7)assert(!c.spill,'unexpected spill at '+i)
+      }
+      assert.deepEqual(c.train,train)
+      if(right===1)assert(train.every(id=>Math.abs(c.bins[id].roll)>1.5))
+      else{
+        assert(w.state.vehicles[bike].speed>7.9)
+        assert(train.every(id=>!c.bins[id].down&&Math.abs(c.bins[id].roll)<.3))
+      }
+    }
+    w.load(start)
+    w.run({type:'move',forward:1,right:1});w.advance(38)
+    w.run({type:'move',forward:1,right:0});w.advance(33)
+    assert(!w.state.collection!.spill)
+  }finally{w.dispose()}
+})
+test('releasing one stationary tail at a time leaves each loose bin upright',()=>{
+  const w=mount()
+  try{
+    w.advance(198)
+    w.run({type:'move',forward:0,right:0,brake:true});w.advance(128)
+    const c=w.state.collection!
+    assert.equal(c.train.length,3)
+    while(c.train.length){
+      const n:number=c.train.length
+      const id=c.train[n-1]
+      w.run({type:'unhook'})
+      for(let j=0;j<50;j++){w.step();clear(w)}
+      assert.equal(c.train.length,n-1)
+      assert.equal(c.bins[id].pitch,0)
+    }
+  }finally{w.dispose()}
+})
+test('the bin has an open mouth, solid walls and a floor. A saved game resumes on foot',()=>{
+  const w=new World(campus,true),id='clean.bin0',p=w.physics
+  try{
+    w.run({type:'debug.pose',p:[106.5,.114,472.35],yaw:Math.PI},'debug')
+    w.advance(8)
+    const [x,y,z]=w.position(id)
+    const wall=p.cast([x,y,z],[x+.48,y,z],.016,['player'])
+    assert(wall&&wall.distance>.21&&wall.distance<.3)
+    assert(!p.cast([x,y+1,z],[x,y-.24,z],.18,['player']))
+    const bottom=p.cast([x,y,z],[x,y-.58,z],.04,['player'])
+    assert(bottom&&bottom.distance>.39&&bottom.distance<.45)
+    const entry=w.actor.p.slice()
+    assert.equal(w.binRide.target(),id)
+    w.run({type:'use'});w.advance(12)
+    assert.equal(w.passengerSeat?.id,id)
+    assert.equal(p.occupiedBin,id)
+    w.run({type:'move',forward:1,right:1});w.advance(20)
+    assert.equal(plane(w.actor.p,w.position(id)),0)
+    assert(w.eye[1]>y+.535)
+    const saved=w.save()
+    assert.deepEqual(saved.state.actor.p,entry)
+    w.run({type:'use'});w.advance(6)
+    assert(!w.passengerSeat&&!p.occupiedBin)
+    assert(p.canStand(w.actor.p)&&plane(w.actor.p,w.position(id))>.7)
+    w.run({type:'use'});w.advance(3)
+    assert(w.binRide.seat)
+    w.load(saved)
+    assert(!w.passengerSeat&&!p.occupiedBin)
+    assert.deepEqual(w.actor.p,entry)
+    w.state.collection!.bins[id].down=1
+    assert(!w.binRide.target())
+  }finally{w.dispose()}
+})
+test('bin riders brace on the front crossbar, look ahead and shift weight without sliding their hands',()=>{
+  const avatar=createAvatar(Uint8Array.from(gunzipSync(readFileSync('public/models/player.bin.gz'))).buffer)
+  try{
+    const skin=avatar.root.getObjectByName('player-skin') as T.SkinnedMesh,v=new T.Vector3()
+    const f:AvatarFrame={dt:1/60,time:5,pitch:0,speed:0,strafe:0,vertical:0,grounded:true,action:'free',
+      charge:0,release:0,steer:0,carry:null,ride:null,held:null}
+    const {handL,handR,head}=avatar.rig
+    const standing={...f}
+    const pose=(x:number,z:number,pitch:number,roll:number,look=0)=>{
+      binPose(f,[x,0,z],{yaw:0,pitch,roll},look,'clean.bin0')
+      f.time+=f.dt
+      avatar.update(f)
+      // In world space the rider should still be looking along the road.
+      const forward=new T.Vector3(0,0,-1).applyQuaternion(head.quaternion).applyEuler(new T.Euler(pitch,0,roll,'YXZ'))
+      assert(forward.z<-.92&&Math.abs(forward.y)<.16,'gaze '+forward.toArray())
+      for(const side of ['L','R'] as const){
+        const elbow=avatar.rig[`elbow${side}`].position,wrist=avatar.rig[`hand${side}`].position
+        const forearm=v.subVectors(wrist,elbow)
+        const palm=avatar.rig[`fingers${side}`].position.clone().sub(wrist)
+        assert(forearm.angleTo(palm)<.35,'keep the wrist in line with the forearm')
+      }
+      return head.position.clone()
+    }
+    function clearance(){
+      avatar.root.updateMatrixWorld(true);skin.skeleton.update()
+      const contacts=[Infinity,Infinity,Infinity,Infinity]
+      for(let i=0;i<skin.geometry.attributes.position.count;i++){
+        skin.getVertexPosition(i,v)
+        const z=v.z-binHandle.z,x=Math.abs(v.x)
+        const gap=Math.hypot(v.y-binFloorDepth-binHandle.y,z)-binHandle.radius
+        if(x<.256&&gap<.012){
+          assert(gap>0,'crossbar penetration at '+v.toArray())
+          assert(x<binHandle.tieX-.03,'rope binding at '+v.toArray())
+          const k=Number(v.x>0)*2+Number(z>0)
+          contacts[k]=Math.min(contacts[k],gap)
+        }
+        if(v.y>.926)continue
+        const half=Math.min(.276,.259+.021*v.y)
+        assert(v.y>.005&&Math.abs(v.x)<half&&Math.abs(v.z)<half,'outside at '+v.toArray())
+      }
+      assert(contacts.every(d=>d<.004),'each hand must straddle the bar: '+contacts)
+    }
+    pose(0,0,0,0)
+    const left=handL.position.clone(),right=handR.position.clone()
+    for(const look of [0,-1,1]){
+      pose(0,0,0,0,look)
+      clearance()
+    }
+    const neutral=pose(0,0,-.72,0)
+    for(const [ax,az] of [[0,6],[0,-8],[7,0],[-7,0],[7,-8],[-7,6]]){
+      let at=neutral
+      for(let i=0;i<=42;i++){
+        const t=i*f.dt
+        at=pose(ax*t*t/2,az*t*t/2,-.72,Math.sign(ax)*.23)
+        assert(handL.position.distanceTo(left)<.001&&handR.position.distanceTo(right)<.001)
+      }
+      if(ax)assert((at.x-neutral.x)*Math.sign(ax)<-.035,'lean out of the turn')
+      if(az)assert((at.z-neutral.z)*Math.sign(az)<-.035,'shift against acceleration')
+      clearance()
+    }
+    const cage=readCage(Uint8Array.from(gunzipSync(readFileSync('public/models/atelier.bin.gz'))).buffer)
+    const palmLengths=()=>{
+      avatar.root.updateMatrixWorld(true)
+      return (['L','R'] as const).map(side=>avatar.rig[`hand${side}`].getWorldPosition(v)
+        .distanceTo(avatar.rig[`fingers${side}`].getWorldPosition(new T.Vector3())))
+    }
+    for(const bodyFrame of [0,.5,1]){
+      avatar.setPortrait(cage,resolvePortrait({model:'atelier',look:'ning',bodyFrame,height:176}),true)
+      for(let i=0;i<10;i++){standing.time+=standing.dt;avatar.update(standing)}
+      const free=palmLengths()
+      for(let i=0;i<10;i++)pose(0,0,-.72,0)
+      const held=palmLengths()
+      assert(held.every((d,i)=>Math.abs(d-free[i])<.001),'palm length changed on contact: '+free+' -> '+held)
+      clearance()
+    }
+  }finally{avatar.dispose()}
+})
+test('an oblique pickup keeps the near line and only spans both knots once clear of the hands',()=>{
+  const w=mount(),scene=new T.Scene(),tow=new TowView(scene,new ArrayBuffer(0),undefined,2)
+  try{
+    const ids=[bike,'clean.bin0','clean.bin1']
+    const bindings=new Map(ids.map(id=>[id,{e:w.defs.get(id)!,mesh:new T.Group()}]))
+    const c=w.state.collection!
+    c.owner=bike;c.train=ids.slice(1)
+    const ropes=scene.getObjectByName('Collection.Tethers') as T.InstancedMesh
+    bindings.get(bike)!.mesh.position.set(0,0,-1.65)
+    const tail=bindings.get(ids[2])!.mesh
+    for(const x of [-.8,.8,0]){
+      tail.position.set(x,-.1,.77)
+      tow.update(w.state,1/60,bindings)
+      assert.equal(ropes.count,x?18:24)
+      if(x){
+        const last=new T.Matrix4()
+        ropes.getMatrixAt(ropes.count-1,last)
+        const end=new T.Vector3(0,.5,0).applyMatrix4(last)
+        assert(Math.abs(end.x-(x-Math.sign(x)*binHandle.tieX))<.002)
+      }
+    }
   }finally{w.dispose()}
 })
 test('every distinct campus rig pulls and releases a physical bin at speed',()=>{

@@ -2,6 +2,8 @@ import {ArcadeView} from './rhythm/arcade'
 import {serviceRange} from '../systems/shuttleCall'
 import {services} from '../systems/shuttleLines'
 import {liftReachTicks,liftTicks} from '../systems/collection'
+import {binDrop} from '../systems/binRide'
+import {binPose} from './vehicle/binPose'
 import {RideDriver} from './vehicle/rideDriver'
 import {insideCabin,roofLift} from './vehicle/chase'
 import {TowView} from './vehicle/tow'
@@ -482,7 +484,8 @@ export class View{
     this.fitStudent(this.player,p)
   }
   private placeBinding(id:string,{mesh,e}:Binding,s:TravelState){
-    const p=this.w.physics,remote=this.w.guestFleet?.ids.has(id)
+    const p=this.w.physics,remote=this.w.guestFleet?.ids.has(id)||p.remoteBins.has(id)||p.occupiedBin===id||
+      e.view?.kind==='wheelieBin'&&this.w.binRide.shared?.occupied(id)
     const pos=remote?p.p(id):this.presentation.position(id,p.p(id)),v=s.vehicles[id]
     mesh.visible=id!==this.w.movement?.vehicle()&&!p.stored.has(id)&&(remote?dist(s.actor.p,pos)<(this.software?63:116):v?.service||v?.curb?.relief?plane(s.actor.p,pos)<serviceRange:
       dist(s.actor.p,pos)<(e.ride?(this.software?41:102):160))
@@ -515,11 +518,7 @@ export class View{
       if(!mesh.visible){if(b.shadow)b.shadow.visible=false;continue}
       const bin=s.collection?.bins[id]
       if(bin){
-        // The collision proxy includes the lid and handle. Lower the
-        // wheel contact by the surplus depth of that box when tipped.
-        const roll=Math.abs(bin.roll),pitch=Math.abs(bin.pitch)
-        const wheel=.117*Math.cos(pitch)+.126*Math.sin(pitch)-.101
-        mesh.position.y-=(wheel-.015*Math.cos(pitch))*Math.cos(roll)+.006*Math.sin(roll)
+        mesh.position.y-=binDrop(bin)
       }
       const vehicle=s.vehicles[id]
       const hail=vehicle?.service?.hail
@@ -559,7 +558,7 @@ export class View{
       if(this.movement)this.player.root.visible=this.shade.visible=false
       this.neighbours.update(s,dt,equipmentOffer(s,this.bindings),this.sharedRoom)
       this.shuttle.update(s,dt,this.bindings)
-      this.tow?.update(s,dt,this.bindings)
+      this.tow?.update(s,dt,this.bindings,this.sharedRoom?.rides?.bins?.trains)
       this.pitch.update(s)
       this.prev=[...a.p]
       return
@@ -696,7 +695,8 @@ export class View{
       held:onlineTray?{round:false,takeaway:true,id:'room.supper',mass:.78,halfWidth:.098,halfHeight:.092,halfDepth:.07}:held?{...{id:held.id,mass:held.body?.mass},takeaway:held.view?.kind==='takeaway',round:!size,halfWidth:size?size[0]/2:radius,
         halfHeight:size?size[1]/2:radius,halfDepth:size?size[2]/2:radius,
         turn:new T.Euler().setFromQuaternion(this.bindings.get(held.id)!.mesh.quaternion,'YXZ').y-angle}:null})
-    const guest=this.sharedRoom?.rides?.local(playerFrame)
+    const binId=w.binRide.seat?.id
+    const guest=binId?binPose(playerFrame,p.p(binId),s.collection!.bins[binId],a.yaw,binId):this.sharedRoom?.rides?.local(playerFrame)
     if(guest){
       root.position.fromArray(guest.p)
       root.rotation.set(guest.pitch,guest.yaw,guest.roll,'YXZ')
@@ -705,14 +705,14 @@ export class View{
     this.badminton.update(s.badminton,a,s.tick,dt,root,s.benchReturn)
     this.neighbours.update(s,dt,offer,this.sharedRoom)
     this.shuttle.update(s,dt,this.bindings,this.transit)
-    this.tow?.update(s,dt,this.bindings)
+    this.tow?.update(s,dt,this.bindings,this.sharedRoom?.rides?.bins?.trains)
     this.pitch.update(s)
     const rig=this.player.rig
     this.draw.follow(acquisition,s,this.bindings,root,rig)
     const centreX=carry?(size?rig.handL.position.x+rig.handR.position.x:carry[0])*.5:0
     this.cargoCentre.move(clamp(centreX,-.12,.12),23,dt)
     if(a.helmet&&!ride&&!cartBody&&!this.player.personalHelmet())this.player.rig.helmet.visible=true
-    if(!a.water?.swimming&&(!vehicle||pushing||contact<.7)){
+    if(!guest&&!a.water?.swimming&&(!vehicle||pushing||contact<.7)){
       this.contactShadow(this.shade,a.p,'player',1.12,.89,0,angle)
       if(this.player.soles.some(c=>c.valid))this.shade.material.opacity*=.72
     }else this.shade.visible=false
@@ -879,10 +879,12 @@ export class View{
     const lowPose=crouchDepth(a)
     const basket=vehicle?.cartSeat?cart:0
     const targetHeight=1.42-.55*lowPose+this.crouchRoom.lift-.258*basket-.28*dive+ride*(cabin?Math.max(.04,mount!.offset[1]-.91):.032)+sit*((seat?.height??0)+.686-1.42)
-    const guestSeat=w.guestFleet?.seat
+    const guestSeat=w.passengerSeat
     const shoulder=guestSeat?guestSeat.eye[1]-a.p[1]:targetHeight+(eyeHeight-1.604)*(t?.48*(1-phase):0)
     this.boomHeight+=(shoulder-this.boomHeight)*factor
-    const pivot=vadd(a.p,[0,this.boomHeight,0])
+    // The feet swing towards the next bin as the towing rope lifts the
+    // mouth. Start the chase sweep above the rim, clear of the next shell.
+    const pivot=w.binRide.seat?vadd(w.position(w.binRide.seat.id),[0,.77,0]):vadd(a.p,[0,this.boomHeight,0])
     // In a cabin, the headrest blocks a rearward eye. Borrow the collision-
     // checked exterior boom until release, preserving the chosen view.
     const cockpit=this.first&&!(rearView&&cabin)
@@ -1208,15 +1210,17 @@ export class View{
         // Start at the cushion, then let the same animated collar and wall
         // sweeps as the driver's view correct the eye. A rear rider peeks
         // past one shoulder instead of staring into the driver's helmet.
-        const bike=!w.defs.get(guestSeat.id)?.ride?.cabin
+        const bike=!w.binRide.seat&&!w.defs.get(guestSeat.id)?.ride?.cabin
         const look=wave(yaw-guestSeat.yaw),ahead=Math.max(0,Math.cos(look))
-        const anchor=vector(guestSeat.eye)
+        // A bin passenger holds the crossbar and keeps their eyes level as
+        // the shell tips. Follow the animated head through the weight shift.
+        const anchor=w.binRide.seat?this.player.rig.head.localToWorld(new T.Vector3(0,.079,-.097)):vector(guestSeat.eye)
         if(bike){
           const lean=.275*ahead*ahead-.161*Math.sin(look)
           anchor.add(vector([lean,.105+.023*ahead,.054-.088*Math.sin(look)**2])
             .applyQuaternion(this.player.root.quaternion))
         }
-        seatUp=up.clone().applyQuaternion(this.player.root.quaternion)
+        seatUp=w.binRide.seat?up:up.clone().applyQuaternion(this.player.root.quaternion)
         anchor.toArray(pos)
       }
       // The fitted jacket has a taller open collar than the base rig.

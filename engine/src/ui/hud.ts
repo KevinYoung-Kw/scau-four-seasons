@@ -3,7 +3,7 @@ import {refreshPrints} from './stampArt'
 import {StampMoments} from './stampMoments'
 import {Milestones} from '../systems/milestones'
 import {bindMilestones} from '../adapters/campusMilestones'
-import {bike as towBike,fallenInReach,tooClose} from '../systems/collection'
+import {bike as towBike,fallenInReach,tipLimit,tooClose} from '../systems/collection'
 import {Viewfinder,viewfinder} from './viewfinder'
 import {SportHud} from './sportHud'
 import {singlesFrame} from './singles'
@@ -334,7 +334,7 @@ export class HUD{
   get walkingPhone(){return this.controls.phoneWalk}
   private get passenger(){
     const seat=this.w.actor.seated
-    return !!this.w.guestFleet?.seat||!!seat&&!!this.w.state.vehicles[seat.host]?.service
+    return !!this.w.passengerSeat||!!seat&&!!this.w.state.vehicles[seat.host]?.service
   }
   get paused(){
     return this.editing||this.worldMap.open||this.phone.open&&!this.walkingPhone&&
@@ -342,7 +342,7 @@ export class HUD{
   }
   private onFoot(){
     const phase=this.w.movement?.riding().phase
-    if(phase==='riding'||phase==='transfer'||this.w.guestFleet?.seat)return false
+    if(phase==='riding'||phase==='transfer'||this.w.passengerSeat)return false
     const a=this.w.actor
     // A parcel or a tool stays held. reset() releases any charge/aim
     // gesture, so the handset cannot throw, fire or drop the item.
@@ -1053,7 +1053,8 @@ export class HUD{
     const panel=controlsNeeded?w.panelFocus():undefined,storage=controlsNeeded?w.storageFocus():undefined
     const loading=item&&controlsNeeded?w.loadingFocus():undefined
     const panelLabel=panel?(panel.open?'打开':'关上')+panel.name:''
-    const fallen=fallenInReach(w.state,w.physics)
+    const fallen=!w.binRide.seat&&fallenInReach(w.state,w.physics)
+    const bin=w.binRide.seat?.id??w.binRide.target()
     const nearbySeat=controlsNeeded?w.seatChoice()?.seat:undefined
     const canSit=!cabinet&&nearbySeat&&w.chooseSeat(focus,nearbySeat)
     const portable=canSit&&focus?.grip
@@ -1082,6 +1083,10 @@ export class HUD{
     }else if(fallen){
       label=tooClose(w.state,w.physics,fallen)?'退半步再扶正':w.state.collection!.train.includes(fallen)?'扶正整队':'扶正垃圾桶'
       commands=[['E',label]]
+    }else if(bin){
+      label=w.binRide.seat?'钻出垃圾桶':w.binRide.shared?.occupied(bin)?'桶里有人':'钻进垃圾桶'
+      symbol=w.binRide.seat?'up':'bench'
+      commands=[['E',label],['C','视角']]
     }else if(cabinet){
       label=cabinet.side?'右机 · 演奏':'左机 · 演奏';symbol='game';commands=[['E',label]]
     }else if(canSit){
@@ -1154,7 +1159,7 @@ export class HUD{
       cmd='room-ride';label=ride.text;key='F';symbol=ride.seated?'up':'bench'
       commands=[]
     }
-    const signal=!!ride||!!(cmd==='use'&&(hail&&symbol==='hand'||meeting&&canSit&&nearbySeat?.host===shuttleId))
+    const signal=!!ride||!!bin||!!(cmd==='use'&&(hail&&symbol==='hand'||meeting&&canSit&&nearbySeat?.host===shuttleId))
     c.interaction.classList.toggle('signal',signal||!!cabinet)
     // Arrival can outlast the touch idle timer. The actual interaction
     // must be tappable as soon as the driver stops or a parcel lands.
@@ -1260,12 +1265,15 @@ export class HUD{
       if(guided)output=speedometer(vehicle.speed,vehicleTitle(bike).name)
       const tow=w.state.collection
       if(tow&&(bike.id===towBike||tow.enabled||tow.train.length||tow.pending.length||tow.notice&&tow.notice.until>w.state.tick)){
-        const count=tow.train.length,warning=count>=3&&Math.abs(vehicle.speed)>4.6
+        const count=tow.train.length,warning=count>=3&&Math.abs(vehicle.speed)>4.4&&Math.abs(tow.load)>tipLimit(count)*.68
         const hint=tow.spill?'停车下车，靠近倒桶扶正':tow.notice&&tow.notice.until>w.state.tick?tow.notice.text:
           !count?(tow.enabled?'从桶旁骑过，自动挂绳':v.compact?'点接桶开启':'按 T 开启接桶'):vehicle.speed<-.04?'低速倒车 · 注意队尾':warning?'转弯减速 · 注意侧翻':
           v.compact?'点松尾桶逐个解开':'Y 松尾桶 · 每次一个'
         output+='<div class="tow'+(warning?' caution':'')+'"><b>'+(tow.enabled?'自动接桶':'接桶已关')+(count?' · '+count+' 桶':'')+'</b>　'+esc(hint)+'</div>'
       }
+    }else if(w.binRide.seat){
+      const notice=w.state.collection?.notice
+      output='<div class="tow"><b>桶内蹲坐</b>　'+esc(notice&&notice.until>w.state.tick?notice.text:v.compact?'点按钻出垃圾桶':'E 钻出 · C 切换视角')+'</div>'
     }else if(w.state.collection?.lifting){
       output='<div class="tow"><b>正在扶正</b></div>'
     }else if(fallen||w.state.collection?.spill){

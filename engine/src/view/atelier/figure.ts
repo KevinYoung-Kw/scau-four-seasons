@@ -8,7 +8,8 @@ import {ramp} from './surface'
 const shoulderInset=.031,elbowInset=.006
 // Shorten along the two forearm axes; both palms stay in scale with their
 // finger roots. frameRig samples exactly this map when it computes a bind.
-const shorten=.019/Math.hypot(.042,.2,.044)
+export const forearmTrim=.019
+const shorten=forearmTrim/Math.hypot(.042,.2,.044)
 const palmSize=.90
 const lerp=(a:number,b:number,t:number)=>a+(b-a)*t
 const square=(x:number)=>x*x

@@ -154,6 +154,11 @@ export class Physics{
     }
   }
   readonly wheelieBins=new Set<string>()
+  // A mirrored train keeps its real colliders, but only its driver can
+  // advance or reattach those bodies. Loose bins remain pushable.
+  readonly remoteBins=new Set<string>()
+  readonly movedBins=new Set<string>()
+  occupiedBin?:string
   readonly mutable:string[]=[]
   private queue=new R.EventQueue(true)
   private walk=this.world.createCharacterController(.012)
@@ -419,7 +424,7 @@ export class Physics{
     if(parts){
       const sections=parts.map(piece=>{
         const collider=this.world.createCollider(piece.setFriction(Math.max(contact.friction,.72))
-          .setRestitution(e.ride!.basket?.08:contact.restitution),obj)
+          .setRestitution(e.ride?.basket?.08:contact.restitution),obj)
         this.names.set(collider.handle,e.id)
         return collider
       })

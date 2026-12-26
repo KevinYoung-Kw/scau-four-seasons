@@ -8,6 +8,7 @@ import {Soccer} from './soccer'
 import {stops,venues,capacity,enrollment,invitationLine} from './venues'
 import {VehicleBook} from './vehicleBook'
 import {validVehicle} from './vehicles'
+import {isBin,validSamples} from './binBook'
 
 const names=['榕风','木棉','青禾','晚樱','知夏','照野']
 const num=(x:unknown,max:number)=>typeof x==='number'&&Number.isFinite(x)&&Math.abs(x)<=max
@@ -21,6 +22,8 @@ function intent(v:unknown):v is RoomInput {
       &&[s.look,s.hair,s.attire,s.dye].every(f=>f===undefined||typeof f==='string'&&/^[a-zA-Z0-9_.-]{1,30}$/.test(f))
       &&(s.height===undefined||num(s.height,220)&&Number(s.height)>120)
       &&(s.vehicle===undefined||s.mode==='ride'&&validVehicle(s.vehicle))
+      &&(s.bins===undefined||validSamples(s.bins))
+    case 'bin':return isBin(s.bin)
     case 'board':return [s.id,s.driver].every(x=>typeof x==='string'&&x.length>0&&x.length<=100)
     case 'alight':return true
     case 'glance':return num(s.turn,1.4)
@@ -205,7 +208,7 @@ export class RoomGame {
       case 'pose':
         if(!playing&&!this.fleet.passenger(id)){
           const old=this.fleet.get(id)
-          if(old&&old.id===v.vehicle?.id&&old.passengers.length){
+          if(old&&old.id===v.vehicle?.id&&(old.passengers.length||this.fleet.bins.list()?.some(b=>b.driver===id))){
             // A saved game or recovery can relocate a car between two
             // publishes. Keep the guests on their side of the jump. A
             // long gap (background tab or reconnect) gets real travel time.
@@ -214,7 +217,8 @@ export class RoomGame {
             if(dist(v.vehicle.p,old.p)>reach)this.fleet.release(id)
           }
           a.p=[...v.p];a.yaw=Math.atan2(Math.sin(v.yaw),Math.cos(v.yaw));a.mode=v.mode;a.speed=v.speed
-          this.fleet.drive(a,v.vehicle)
+          this.fleet.drive(a,v.vehicle,v.bins)
+          if(v.bins)this.fleet.bins.update(a,this.fleet.get(id),v.bins)
           if(this.fleet.get(id))this.lastDrive.set(id,this.tick)
           else this.lastDrive.delete(id)
           if(this.allow(id,'look',RATE*2)){
@@ -226,6 +230,10 @@ export class RoomGame {
           this.posed.add(id)
           if(o?.ready.includes(id)&&!this.atVenue(a,o))this.unready(id)
         }
+        break
+      case 'bin':
+        if(!playing&&!carrying&&this.posed.has(id)&&!this.fleet.passenger(id)&&!this.fleet.get(id)&&
+          this.allow(id,'board',RATE/5)&&this.fleet.bins.board(id,v.bin))this.unready(id)
         break
       case 'board':
         if(!playing&&this.posed.has(id)&&!this.missing.has(v.driver)&&this.allow(id,'board',RATE/5)){
@@ -317,7 +325,7 @@ export class RoomGame {
       const i=actors.findIndex(a=>a.id===p.holder)
       if(i>=0)actors[i]={...actors[i],parcel:p.offerUntil?'offer':'hold'}
     }
-    const vehicles=this.fleet.list()
-    return {tick:this.tick,actors,events:this.events,offer:this.offer,game:m?.game,host:this.previous?.host,parcel:this.parcel,missing:this.missing.size?[...this.missing]:undefined,...(vehicles?{vehicles}:{})}
+    const vehicles=this.fleet.list(),bins=this.fleet.bins.list()
+    return {tick:this.tick,actors,events:this.events,offer:this.offer,game:m?.game,host:this.previous?.host,parcel:this.parcel,missing:this.missing.size?[...this.missing]:undefined,...(vehicles?{vehicles}:{}),...(bins?{bins}:{})}
   }
 }

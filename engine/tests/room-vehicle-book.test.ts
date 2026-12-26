@@ -6,7 +6,7 @@ import type {Vec} from '../src/content/schema'
 import {validFrame} from '../src/online/link'
 import {RoomGame} from '../src/online/room'
 import {expandDelta} from '../src/online/stream'
-import {RATE,type RoomActor,type RoomFrame,type RoomInput,type VehiclePose} from '../src/online/types'
+import {RATE,type BinSample,type RoomActor,type RoomFrame,type RoomInput,type VehiclePose} from '../src/online/types'
 import {VehicleBook} from '../src/online/vehicleBook'
 import {seatsFor} from '../src/online/vehicleSeats'
 import {mountPoint,seatPoint} from '../src/online/vehicles'
@@ -44,6 +44,144 @@ function session(p=origin){
   }
   return {game,send,drive,board,actor,frame,run}
 }
+
+const bin=(index:number,x:number,order:number):BinSample=>[index,x,635,473300,-1571,order?-735:0,0,0,order]
+function tow(x:number,bins:BinSample[],speed=5){
+  return {...driving(vehicle('clean.mint',{p:[x,.65,473.3],yaw:-Math.PI/2,speed})),bins}
+}
+test('room / one person per bin before pickup, during a spill and after unhooking',()=>{
+  const {game,send,frame,actor,run}=session([106.5,.1,472.4])
+  send('p2',{op:'bin',bin:0});send('p3',{op:'bin',bin:0})
+  assert.equal(actor('p2').mode,'ride')
+  assert.equal(actor('p3').mode,'foot')
+  send('p3',foot([110.6,.1,472.4]));run(retryTicks)
+  send('p3',{op:'bin',bin:1})
+  send('p1',tow(112,[bin(0,110500,1),bin(1,109620,2)]))
+  assert.deepEqual(frame().bins!.map(b=>[b.driver,b.rider]),[['p1','p2'],['p1','p3']])
+  send('p2',foot(origin))
+  assert.deepEqual(actor('p2').p,[110.5,.635,473.3])
+  send('p2',{op:'glance',turn:.3})
+  assert(Math.abs(actor('p2').yaw+1.271)<.001)
+  const fallen=[bin(0,111500,1),bin(1,110620,2)]
+  for(const row of fallen){row[5]=0;row[6]=-1571;row[7]=-1}
+  send('p1',tow(113,fallen,0))
+  assert(frame().bins!.every(b=>b.rider&&b.driver&&b.pose[7]===-1))
+  send('p1',tow(113,[bin(0,111500,1),bin(1,110620,0)],0))
+  const tail=frame().bins![1]
+  assert.equal(tail.driver,undefined)
+  assert.equal(tail.rider,'p3')
+  game.suspend('p2');assert.equal(frame().bins![0].rider,'p2')
+  game.resume('p2');game.remove('p1')
+  assert(frame().bins!.every(b=>b.rider&&!b.driver&&!b.pose[8]))
+  send('p3',{op:'alight'});assert.equal(actor('p3').mode,'foot')
+  game.remove('p2')
+  assert(frame().bins!.every(b=>!b.rider))
+})
+test('room / dismount to recover a fallen train preserves ropes and people until remount or release',()=>{
+  for(const exit of ['remount','switch','load','leave','passenger','bin']){
+    const {game,send,frame,actor,run,drive,board}=session([106.5,.1,472.4])
+    send('p2',{op:'bin',bin:0})
+    const bins=[bin(0,106500,1),bin(1,105650,2),bin(2,104800,3)]
+    for(const row of bins){row[5]=0;row[6]=1571;row[7]=1}
+    send('p1',tow(108,bins,0))
+    const stream=new RoomStream()
+    const walk={op:'pose' as const,mode:'foot' as const,p:[107,.1,472.3] as Vec,yaw:0,speed:1,bins}
+    send('p1',walk)
+    const f=frame(),head=f.bins![0]
+    stream.prepare(f)!.commit()
+    run(3)
+    assert.equal(head.parked?.id,'clean.mint')
+    assert.equal(f.vehicles,undefined)
+    assert.deepEqual(f.bins!.map(b=>[b.driver,b.pose[8]]),[['p1',1],['p1',2],['p1',3]])
+    assert.equal(actor('p2').speed,0)
+    assert.equal(actor('p2').mode,'ride')
+    assert(!validFrame({...f,bins:[head,{...f.bins![1],parked:head.parked}]}))
+    assert(!validFrame({...f,bins:[{...head,parked:undefined}]}))
+    send('p4',tow(108,bins,0))
+    assert.equal(actor('p4').mode,'foot')
+    assert.equal(frame().bins![0].driver,'p1')
+    for(const row of bins){row[6]=0;row[7]=0}
+    send('p1',walk)
+    assert(frame().bins!.every(b=>b.driver==='p1'&&!b.pose[7]))
+    const righted=frame(),delta=stream.prepare(righted)!
+    assert.deepEqual(expandDelta(f,JSON.parse(delta.withBins!))?.bins,righted.bins)
+    if(exit==='remount')send('p1',tow(108,bins,0))
+    if(exit==='switch')drive('p1',vehicle(blue))
+    if(exit==='load')send('p1',foot(origin))
+    if(exit==='leave')game.remove('p1')
+    if(exit==='passenger'){
+      drive('p3',vehicle(blue,{p:walk.p}))
+      board('p1','p3')
+    }
+    if(exit==='bin'){
+      send('p1',{...walk,p:[116.8,.1,472.4]})
+      send('p1',{op:'bin',bin:3})
+    }
+    const after=frame().bins!
+    assert(!after.some(b=>b.parked))
+    assert.equal(after[0].rider,'p2')
+    assert.equal(after[0].driver,exit==='remount'?'p1':undefined,exit)
+  }
+})
+test('room / moving, occupied, far or untrusted bins cannot be claimed',()=>{
+  const {game,send,frame,actor,drive,run}=session()
+  send('p2',{op:'bin',bin:0})
+  assert.equal(actor('p2').mode,'foot')
+  const row=bin(0,106500,1)
+  send('p1',tow(108,[row],-3))
+  send('p3',foot([106.5,.1,472.4]))
+  send('p3',{op:'bin',bin:0});assert.equal(actor('p3').mode,'foot')
+  const other=vehicle(blue,{p:[106,.65,473.3]})
+  send('p4',{...driving(other),bins:[bin(0,106600,1)]})
+  assert.equal(frame().bins![0].driver,'p1')
+  drive('p4',other)
+  const prior=frame()
+  assert(!game.input('p3',{op:'bin',bin:99}))
+  assert(!game.input('p1',tow(108,[row,row])))
+  assert(!game.input('p1',tow(108,[bin(0,NaN,1)])))
+  assert(!game.input('p1',tow(108,[bin(0,106500,9)])))
+  assert.deepEqual(frame(),prior)
+  assert(!validFrame({...prior,bins:[{driver:'p1',pose:bin(0,106500,2)}]}))
+  assert(!validFrame({...prior,bins:[{driver:'p1',rider:'p1',pose:row}]}))
+  run(retryTicks)
+  send('p1',tow(108,[row],0))
+  send('p3',{op:'bin',bin:0})
+  assert.equal(actor('p3').mode,'ride')
+  run(RATE)
+  send('p1',tow(116,[bin(0,114500,1)],8))
+  assert.equal(frame().bins![0].driver,'p1')
+  assert.deepEqual(actor('p3').p,[114.5,.635,473.3])
+  send('p1',tow(508,[bin(0,506500,1)]))
+  assert.equal(frame().bins![0].driver,undefined)
+  assert.deepEqual(actor('p3').p,[114.5,.635,473.3])
+})
+test('room / bin order, occupant and millimetre motion survive full and incremental frames',()=>{
+  const {frame,run,send}=session([106.5,.1,472.4])
+  const stream=new RoomStream()
+  let received:RoomFrame|undefined
+  function publish(){
+    run(3)
+    const f=frame(),update=stream.prepare(f)!
+    const next=update.withBins?expandDelta(received,JSON.parse(update.withBins)):f
+    assert(validFrame(next))
+    assert.deepEqual(next.bins,f.bins)
+    if(update.packed){
+      const legacy=expandDelta({...received!,bins:undefined},JSON.parse(update.packed))
+      assert(validFrame(legacy))
+      assert(!legacy.bins)
+    }
+    received=next;update.commit()
+  }
+  publish()
+  send('p2',{op:'bin',bin:0});publish()
+  send('p1',tow(108,[bin(0,106500,1)]));publish()
+  for(let i=1;i<8;i++){
+    send('p1',tow(108+i*.24,[bin(0,106500+240*i,1)]))
+    publish()
+  }
+  send('p1',tow(110,[bin(0,108180,0)]));publish()
+  send('p2',{op:'alight'});publish()
+})
 
 test('room / malformed vehicles never replace a valid ride or inject driver and passenger identities',()=>{
   const {game,frame,board,drive,run}=session()

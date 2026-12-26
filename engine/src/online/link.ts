@@ -2,6 +2,7 @@
 import type {RoomFrame,RoomInput,LobbyAction,Topic} from './types'
 import {isLobby,isTopic} from './directory'
 import {validFleet} from './vehicles'
+import {validBins} from './binBook'
 import {courtProtocol,expandDelta,motion,vehicleMotion} from './stream'
 import {helloFields,packHint,type Rules} from './packs'
 import {validNick} from '../content/studentName'
@@ -53,6 +54,7 @@ export function validFrame(f:any):f is RoomFrame{
     !Array.isArray(o.extra)||o.extra.length>4||!['practice','together','versus','doubles'].includes(o.format)))return false
   if(f.parcel&&!short(f.parcel.holder)||f.missing!==undefined&&!Array.isArray(f.missing))return false
   if(new Set(f.actors.map((a:any)=>a?.id)).size!==f.actors.length||!validFleet(f.vehicles,f.actors,f.game?.players))return false
+  if(!validBins(f))return false
   return f.actors.every((a:any)=>a&&short(a.id)&&short(a.name,24)&&pos(a.p)&&Number.isFinite(a.yaw)&&Number.isFinite(a.speed)&&
     (a.look==null||short(a.look,30))&&(a.hair==null||short(a.hair,30))&&(a.attire==null||short(a.attire,30))&&
     (a.dye==null||short(a.dye,30))&&(a.height==null||Number.isFinite(a.height))&&
@@ -84,6 +86,8 @@ export class CampusLink{
   nickname=''
   supportsStudent=false
   private streamV2=false
+  private binStream=false
+  get sharedBins(){return this.sharedVehicles&&this.binStream}
   /** Wait for both ends to negotiate vehicle updates on this socket. */
   get sharedVehicles(){return this.state==='online'&&this.streamV2}
   private pendingName=false
@@ -151,6 +155,7 @@ export class CampusLink{
     try{ws=this.endpoint===sharedAddress ? new WebSocket(this.endpoint,courtProtocol) : new WebSocket(this.endpoint)}catch{return this.fail('无法连接，请检查房间地址或改用 wss://')}
     this.ws=ws
     this.streamV2=false
+    this.binStream=false
     this.sentPose=this.sentLook='';this.fullAt=-Infinity
     let base:RoomFrame|undefined
     const watch=()=>{
@@ -183,7 +188,8 @@ export class CampusLink{
         // A LAN host may not speak WebSocket subprotocols. Opt in only
         // after its welcome, before a name, pose or passenger input.
         if(msg.stream===2){
-          ws.send('{"type":"stream","v":2}')
+          this.binStream=msg.bins===true
+          ws.send(this.binStream?'{"type":"stream","v":2,"bins":true}':'{"type":"stream","v":2}')
           this.streamV2=true
         }
         // Older v2 services do not accept a name input. Wait for a positive
@@ -238,6 +244,10 @@ export class CampusLink{
     // a silent network break, even when the OS still reports 'online'.
     if(this.down||performance.now()-this.lastPacket>900)return false
     if(ws.bufferedAmount>49152&&(input.op==='pose'||input.op==='play'&&!input.key))return false
+    if(!this.sharedBins){
+      if(input.op==='bin')return false
+      if(input.op==='pose'&&input.bins)input={...input,bins:undefined}
+    }
     if(!this.sharedVehicles){
       if(input.op==='board'||input.op==='alight'||input.op==='glance')return false
       if(input.op==='pose'&&input.vehicle)input={...input,vehicle:undefined}
@@ -245,18 +255,20 @@ export class CampusLink{
     if(input.op==='pose'){
       const now=performance.now(),coords=motion(input),v=input.vehicle
       const chassis=v&&vehicleMotion(v)
-      const pose=[...coords,input.mode,...(chassis??[])].join('|')
+      const pose=[...coords,input.mode,...(chassis??[]),input.bins?.join(';')].join('|')
       // A new socket, switch of car, cart interaction or dismount needs
       // the complete identity. Wheel motion alone needs only nine numbers.
       const look=JSON.stringify([input.look,input.hair,input.attire,input.height,input.dye,v?.id,v?.cart])
       if(look===this.sentLook && now-this.fullAt<2200){
         if(this.sentPose===pose)return true
-        ws.send(JSON.stringify(chassis?['v',++this.seq,...coords,chassis]:['p',++this.seq,...coords,input.mode]))
-        this.sentPose=pose
-        return true
+        if(!input.bins){
+          ws.send(JSON.stringify(chassis?['v',++this.seq,...coords,chassis]:['p',++this.seq,...coords,input.mode]))
+          this.sentPose=pose
+          return true
+        }
       }
       this.sentLook=look;this.sentPose=pose;this.fullAt=now
-    }else if(input.op==='play'||input.op==='alight'||input.op==='board')this.sentPose=''
+    }else if(input.op==='play'||input.op==='alight'||input.op==='board'||input.op==='bin')this.sentPose=''
     ws.send(JSON.stringify({type:'input',seq:++this.seq,input}))
     return true
   }

@@ -5,6 +5,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import type {Entity,Vec} from '../../content/schema'
 import {delta} from '../../kernel/math'
 import {hitch,eyeHeight} from '../../systems/collection'
+import {binHandle} from '../../systems/binGeometry'
 
 // Batch each rigid part separately, keeping axle and fork pivots in metres.
 const tyre=0x23262a, chrome=0xbdc8c7, mint=0x95cead, cream=0xfff2d4, trim=0x205450
@@ -230,15 +231,49 @@ function label(green:boolean){
   }
   return new T.Mesh(new T.PlaneGeometry(.273,.32),labels.get(green))
 }
+// One continuous rounded rectangle from the foot, over the rolled lip and
+// down the inside. No cap across the mouth, even in the distant view.
+function shell(b:ReturnType<typeof part>,paint:number,rim:number){
+  const liner=0x24282a
+  const rings:T.Vector3[][]=[]
+  function ring(y:number,w:number,d:number,r:number,color:number){
+    const row:T.Vector3[]=[]
+    for(let corner=0;corner<4;corner++){
+      const x=corner===0||corner===3?w-r:r-w,z=corner<2?d-r:r-d
+      for(let i=0;i<=5;i++){
+        const a=(corner+i/5)*Math.PI/2
+        row.push(new T.Vector3(x+r*Math.cos(a),y,z+r*Math.sin(a)))
+      }
+    }
+    const prev=rings.at(-1)
+    rings.push(row)
+    if(!prev)return
+    const g=new T.BufferGeometry().setFromPoints([...prev,...row]),index:number[]=[]
+    const n=row.length
+    for(let i=0;i<n;i++){
+      const j=(i+1)%n
+      index.push(i,n+i,j,j,n+i,n+j)
+    }
+    g.setIndex(index);g.computeVertexNormals()
+    b.add(g,color,[0,0,0])
+  }
+  ring(-.477,.26,.265,.036,paint)
+  ring(-.451,.274,.279,.043,paint)
+  ring(.359,.291,.296,.047,paint)
+  ring(.376,.295,.3,.049,liner)
+  ring(.431,.298,.303,.051,liner)
+  ring(.438,.308,.311,.054,paint)
+  ring(.472,.308,.311,.054,rim)
+  ring(.481,.3,.304,.05,rim)
+  ring(.481,.285,.289,.038,rim)
+  ring(.471,.277,.282,.034,liner)
+  ring(.35,.276,.281,.034,liner)
+  ring(-.443,.259,.264,.032,liner)
+  b.box([0,-.458,0],[.526,.04,.536],liner,.016)
+}
 export function wheelieBin(green:boolean){
   const root=new T.Group(),b=part(),paint=green?0x14835e:0x45484e,rim=green?0x1e9b74:0x52565a
-  const g=new RoundedBoxGeometry(.55,.94,.56,2,.047),v=g.getAttribute('position')
-  for(let i=0;i<v.count;i++){
-    const s=.9+v.getY(i)*.198
-    v.setXYZ(i,v.getX(i)*s,v.getY(i),v.getZ(i)*s)
-  }
-  g.computeVertexNormals();b.add(g,paint,[0,-.008,0])
-  b.box([0,.394,0],[.563,.108,.578],0x202426,.022)
+  shell(b,paint,rim)
   // Rubber contact pads under the rim take up the space beside the handle.
   for(const side of [-1,1])for(const end of [-1,1]){
     b.box([side*.172,.451,end*.303],[.17,.067,.033],tyre,.009)
@@ -249,31 +284,29 @@ export function wheelieBin(green:boolean){
     b.box([side*.196,-.002,.278],[.081,.59,.076],paint,.017)
     b.box([side*.196,-.123,.311],[.079,.203,.018],tyre,.008)
   }
-  b.box([0,.443,0],[.578,.044,.59],rim,.018)
-  b.box([0,.479,0],[.581,.055,.6],paint,.022)
-  b.box([0,.51,0],[.428,.047,.421],rim,.022)
-  b.box([0,.486,.292],[.22,.044,.06],rim,.02)
-  b.box([0,-.427,.226],[.157,.103,.021],tyre,.008)
-  b.box([0,-.445,.248],[.126,.022,.055],chrome,.009)
-  b.rod([-.256,.514,-.291],[.256,.514,-.291],.018,tyre)
+  b.box([0,.452,.302],[.22,.044,.036],rim,.012)
+  b.box([0,-.427,.278],[.157,.103,.021],tyre,.008)
+  b.box([0,-.445,.292],[.126,.022,.052],chrome,.009)
+  const {y,z,radius,tieX}=binHandle
+  b.rod([-.256,y,z],[.256,y,z],radius,tyre)
   for(const side of [-1,1])for(let i=-2;i<=2;i++){
-    b.add(new T.TorusGeometry(.022,.005,6,14).rotateY(Math.PI/2),0xd99c4e,[side*.19+i*.01,.514,-.291])
+    b.add(new T.TorusGeometry(.022,.005,6,14).rotateY(Math.PI/2),0xd99c4e,[side*tieX+i*.01,y,z])
   }
   for(const s of [-1,1]){
-    b.rod([s*.226,.459,-.263],[s*.226,.514,-.291],.018,rim)
-    b.box([s*.245,.199,.251],[.02,.355,.025],paint,.008,.056)
-    b.rod([s*.217,-.419,-.196],[s*.306,-.419,-.196],.101,tyre)
+    b.rod([s*.226,.459,-.286],[s*.226,y,z],radius,rim)
+    b.box([s*.245,.199,.29],[.02,.355,.025],paint,.008,.021)
+    b.rod([s*.271,-.419,-.196],[s*.306,-.419,-.196],.101,tyre)
     b.rod([s*.302,-.419,-.196],[s*.311,-.419,-.196],.057,0x65696a)
     b.rod([s*.305,-.419,-.196],[s*.316,-.419,-.196],.021,chrome)
     b.box([s*.171,-.492,.163],[.074,.056,.094],paint,.016)
   }
   const body=b.mesh('Bin'),front=label(green)
-  front.position.set(0,.12,.264);front.rotation.x=.055
+  front.position.set(0,.12,.293);front.rotation.x=.021
   root.add(body,front)
   for(const s of [-1,1]){
     const side=label(green)
-    side.rotation.set(.054,s*Math.PI/2,0,'YXZ')
-    side.position.set(s*.258,.126,0);root.add(side)
+    side.rotation.set(.021,s*Math.PI/2,0,'YXZ')
+    side.position.set(s*.288,.126,0);root.add(side)
   }
   return root
 }

@@ -342,7 +342,7 @@ export class Controls{
   // active between shots, unless the player picks up a different item.
   get padSport(){
     const w=this.w,a=w.actor,s=w.state
-    if(a.riding||this.w.guestFleet?.seat||a.transition||a.loading||a.seated||a.water?.swimming||a.device)return
+    if(a.riding||this.w.passengerSeat||a.transition||a.loading||a.seated||a.water?.swimming||a.device)return
     if(this.onPitch())return 'football'
     if(s.badminton||a.racket)return 'badminton'
     const ball=a.held||(s.challenge&&w.challenge?.item)
