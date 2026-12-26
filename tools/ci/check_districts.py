@@ -37,7 +37,7 @@ FACADE_DEPENDENCIES = ("south", "center", "taishan", "qilin_south")
 # shop_test.py 不读它，故不能算已覆盖。
 NESTED_MANUAL = ("history/jiaosan", "huashan/dorm_12_13", "taishan/shop_super62",
                  "taishan/maker18", "taishan/eastpool", "taishan/express",
-                 "taishan/weststand", "taishan/northfield",
+                 "taishan/weststand", "taishan/northfield", "taishan/zijing_east",
                  "yanshan/hospital")
 NESTED_COVERED = ()
 
