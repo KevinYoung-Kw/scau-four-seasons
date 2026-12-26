@@ -46,7 +46,7 @@ export class RoomPanel{
   private get code(){return this.get<HTMLInputElement>('code')}
   private get field(){return this.get<HTMLInputElement>('address')}
   get visible(){return !this.get('glass').hidden}
-  constructor(private root:HTMLElement,private link:CampusLink,private close:()=>void,admission:{alias?:string}={}){
+  constructor(private root:HTMLElement,private link:CampusLink,private close:()=>void,admission:import('../ui/admission/print').StudentSource={}){
     this.student=new StudentCard(root,link,admission)
     this.reveal=keepArt(root)
     this.cursor=new RoomCursor(this.get('panel'))
@@ -75,6 +75,7 @@ export class RoomPanel{
   hide(){
     this.hall.show(false)
     this.share.clear()
+    if(this.page==='student')this.student.close()
     this.get('glass').hidden=true
     this.note('')
     if(!this.receipt)this.code.value=''
@@ -94,6 +95,7 @@ export class RoomPanel{
     if(!this.visible)return
     const old=this.page
     if(old==='share')this.share.clear()
+    if(old==='student')this.student.close()
     if(next==='student'){
       this.origin=route(old)
       this.student.open();key='roll'

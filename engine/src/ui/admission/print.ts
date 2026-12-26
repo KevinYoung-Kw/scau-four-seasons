@@ -1,17 +1,22 @@
 // SPDX-License-Identifier: MIT
 
-// Original university artwork, supplied only by the campus shell. Both the
-// editor and exported memento draw the same logo at its native aspect.
+export type StudentSource={
+  readonly alias?:string
+  rename?:(name:string)=>boolean
+  onRename?:(listener:(name:string)=>void)=>void
+  photograph?:()=>Promise<ImageData>
+}
+// Both the studio and the memento use the logo supplied by the campus shell.
 export function signature(){
   return document.querySelector<HTMLImageElement>('#campus-signature')
 }
 export const rollIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><g transform="rotate(14 12 12)"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path stroke-linecap="round" stroke-width="2.7" d="M8.4 8.4h.01m3.59 3.6h.01m3.59 3.6h.01M8.4 15.6h.01m7.19-7.2h.01"/></g></svg>'
 const serif='"Songti SC","STSong","Noto Serif CJK SC",serif'
 const sans='"PingFang SC","Microsoft Yahei",sans-serif'
-export function souvenir(sheet:HTMLCanvasElement,photo:HTMLCanvasElement,folio:string,alias:string){
+export function souvenir(sheet:HTMLCanvasElement,photo:HTMLCanvasElement,folio:string|undefined,alias:string){
   sheet.width=864;sheet.height=1140
-  const c=sheet.getContext('2d')!
-  const green='#104936',gold='#b89954',paper='#fbf9e9'
+  const c=sheet.getContext('2d',{willReadFrequently:true})!
+  const green='#104936',gold='#b89954',ivory='#fbf9e9'
   const text=(s:string,x:number,y:number,font:string,color=green,max=758)=>{
     c.font=font;c.textAlign='center';c.fillStyle=color;c.fillText(s,x,y,max)
   }
@@ -19,7 +24,7 @@ export function souvenir(sheet:HTMLCanvasElement,photo:HTMLCanvasElement,folio:s
   const sea=c.createLinearGradient(0,30,864,940)
   sea.addColorStop(0,'#175443');sea.addColorStop(.36,'#07452f');sea.addColorStop(1,'#083a2d')
   c.fillStyle=sea;c.fillRect(0,0,864,1140)
-  c.fillStyle=paper;c.fillRect(25,25,814,1090)
+  c.fillStyle=ivory;c.fillRect(25,25,814,1090)
   c.lineWidth=2;c.strokeStyle=gold;c.strokeRect(42,42,780,1056)
   c.lineWidth=1;c.strokeRect(50,50,764,1040)
   c.save();c.beginPath();c.rect(51,51,762,1038);c.clip()
@@ -48,9 +53,30 @@ export function souvenir(sheet:HTMLCanvasElement,photo:HTMLCanvasElement,folio:s
   text('游历五山',0,14,'bold 29px '+serif,red)
   text('游 戏 纪 念',0,45,'bold 18px '+sans,red)
   c.restore()
-  text(alias,432,969,'bold 53px '+serif,green,495)
-  text('角色编号   '+folio,432,1018,'26px '+sans)
+  text(folio?'角色编号   '+folio:'五山同行',432,1018,'26px '+sans)
   text('学 生 证     ·     仅 限 游 戏 内 展 示',432,1065,'500 21px '+sans,'#7d683c')
+  // Save the finished, nameless sheet once, including the actual exposure.
+  // Both screens print the name last. No second resampling or stamp overdraw.
+  const paper=c.getImageData(0,0,sheet.width,sheet.height)
+  signStudent(sheet,paper,alias)
+  return paper
+}
+export function signStudent(sheet:HTMLCanvasElement,paper:ImageData,alias:string){
+  const c=sheet.getContext('2d',{willReadFrequently:true})!
+  if(sheet.width!==paper.width||sheet.height!==paper.height){
+    sheet.width=paper.width;sheet.height=paper.height
+    c.putImageData(paper,0,0)
+  }
+  // The admission and room canvases inherit different CSS font rendering
+  // settings. Type on the same detached strip, restoring the original ink
+  // behind it each time, so the same name also gives an identical print.
+  const strip=document.createElement('canvas')
+  strip.width=704;strip.height=82
+  const ink=strip.getContext('2d',{willReadFrequently:true})!
+  ink.putImageData(paper,-80,-905)
+  ink.font='bold 53px '+serif;ink.textAlign='center';ink.fillStyle='#104936'
+  ink.fillText(alias,352,64,495)
+  c.putImageData(ink.getImageData(0,0,704,82),80,905)
   sheet.setAttribute('aria-label',alias+'的游历五山学生证，游戏纪念')
 }
 export function download(sheet:HTMLCanvasElement,id:string){

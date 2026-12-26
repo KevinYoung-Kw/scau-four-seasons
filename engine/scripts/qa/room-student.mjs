@@ -12,8 +12,17 @@ const script=await build({stdin:{contents:`
 import {buildDom} from './src/online/shell'
 import {RoomPanel} from './src/online/panel'
 import {CampusLink} from './src/online/link'
+import {localStudent,renameStudent} from './src/app/studentProfile'
 const root=buildDom(),link=new CampusLink('offline.sample')
-const panel=new RoomPanel(root,link,()=>panel.hide(),{alias:'阿榕'})
+// Empty exposure only tests layout. room-portrait.mjs compares the actual
+// admission photo and the game pass pixel-for-pixel in a full campus.
+if(!localStorage.getItem('wushan.student.1'))localStorage.setItem('wushan.student.1',JSON.stringify({alias:'阿榕'}))
+const student=localStudent()
+const panel=new RoomPanel(root,link,()=>panel.hide(),{
+  get alias(){return student.alias},
+  rename:name=>renameStudent(student,name),
+  onRename:listener=>{student.onRename=listener},
+  photograph:async()=>new ImageData(864,1140)})
 root.classList.toggle('touch',matchMedia('(pointer:coarse)').matches)
 panel.open()
 window.six=(count)=>{
@@ -57,10 +66,8 @@ try{
       const r=a.getBoundingClientRect()
       return r.left<-.5||r.right>innerWidth+.5||a.scrollWidth>a.clientWidth+1
     }).map(a=>a.id||a.dataset.wl||a.className)
-    for(const icon of document.querySelectorAll('.wl-pass svg')){
-      const r=icon.getBoundingClientRect()
-      if(r.width&&r.height<r.width*.2)overflow.push(icon.getAttribute('class'))
-    }
+    const sheet=document.querySelector('#wl-print')
+    if(!sheet.hidden&&(sheet.width!==864||sheet.height!==1140))overflow.push('bad print')
     return {overflow,scroll:el.scrollHeight-el.clientHeight}
   })
   const shot=async name=>{
@@ -71,7 +78,7 @@ try{
   }
   assert.equal(await p.evaluate(()=>document.activeElement?.dataset.wl),'create')
   const original=await p.locator('#wl-id-name').textContent()
-  assert.ok(original.includes('的')&&original!=='阿榕')
+  assert.equal(original,'阿榕')
   const entry=await check()
   await press('student')
   assert.ok(await sheet.isVisible())
@@ -83,14 +90,13 @@ try{
   assert.equal(await nick.inputValue(),options[0])
   await press('pick-2')
   assert.equal(await nick.inputValue(),options[2])
-  assert.equal(await p.locator('#wl-print').textContent(),options[2])
+  assert.ok((await p.locator('#wl-print').getAttribute('aria-label')).startsWith(options[2]))
   await nick.fill('早八的逃课小橘猫')
   const card=await check()
   await shot('student')
   await nick.fill('𠮷吉十个字也可以用吧')
   const longest=await check()
-  await press('use-print')
-  assert.equal(await nick.inputValue(),'阿榕')
+  assert.equal(await p.locator('[data-wl="use-print"]').count(),0)
   await press('back')
   assert.equal(await p.locator('#wl-id-name').textContent(),original)
   await press('student')
@@ -104,6 +110,7 @@ try{
   await nick.press('Enter')
   assert.equal(await sheet.isVisible(),false)
   assert.equal(await p.evaluate(()=>document.activeElement?.dataset.wl),'student')
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('wushan.student.1')).alias),'赶车的紫荆桥车神')
   await p.reload()
   assert.equal(await p.locator('#wl-id-name').textContent(),'赶车的紫荆桥车神')
   await press('enter')

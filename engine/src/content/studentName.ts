@@ -18,8 +18,8 @@ const endings=[
 export function nicknameIssue(raw:string) {
   if (!raw) return '写个昵称，或点骰子随机取名。'
   if (raw.length>maxNick*2 || Array.from(raw).length>maxNick) return '昵称最多 10 个字，缩短一点再试。'
-  if (!/^[\p{Script=Han}A-Za-z0-9 _·-]+$/u.test(raw) || !/[\p{Script=Han}A-Za-z0-9]/u.test(raw))
-    return '请用汉字、字母或数字，间隔可用空格、·、_ 或 -。'
+  if (/[<>\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(raw) || !/[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(raw))
+    return '请用文字、数字或表情取名，去掉尖括号和不可见字符。'
   return ''
 }
 export function cleanNick(raw:string){
@@ -48,19 +48,4 @@ export function availableNick(request:string,otherNames:Iterable<string>){
     const label=n===1?request:request+'·'+n
     if(!taken.has(label.toLowerCase()))return label
   }
-}
-
-const key='wushan.rooms.nickname.1'
-export function storeNick(value:string,storage?:Pick<Storage,'setItem'>){
-  if(!validNick(value))return false
-  try{(storage??localStorage).setItem(key,value);return true}catch{return false}
-}
-export function localNick(storage?:Pick<Storage,'getItem'|'setItem'>){
-  try{
-    const name=(storage??localStorage).getItem(key)
-    if(validNick(name))return name
-  }catch{/* Private browsing can play with an in-memory nickname. */}
-  const name=suggestions([])[0]
-  storeNick(name,storage)
-  return name
 }

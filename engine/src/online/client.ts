@@ -45,7 +45,7 @@ export class CampusRoom{
   private lastUI=0
   private star?:RoomActor
   private autoJoin=!!incoming()
-  constructor(private w:World,private view:View,private hud:HUD,private data:Assets,version:string,mods?:import('./packs').Rules,admission?:{alias?:string}){
+  constructor(private w:World,private view:View,private hud:HUD,private data:Assets,version:string,mods?:import('./packs').Rules,admission?:import('../ui/admission/print').StudentSource){
     this.link=new CampusLink('ws2.campus.'+version.replace(/[^\w.:-]/g,'-').slice(0,78),mods)
     this.pads=new MatchControls(this.get('move'),this.get('shots'),()=>this.controlling?this.star:undefined,value=>this.link.send(value))
     this.lounge=new RoomPanel(this.shell,this.link,()=>this.close(),admission)

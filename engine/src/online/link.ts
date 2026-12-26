@@ -3,7 +3,7 @@ import type {RoomFrame,RoomInput,LobbyAction,Topic} from './types'
 import {isLobby,isTopic} from './directory'
 import {courtProtocol,expandDelta,motion} from './stream'
 import {helloFields,packHint,type Rules} from './packs'
-import {validNick} from './names'
+import {validNick} from '../content/studentName'
 
 export const sharedAddress='wss://game.kw-aigc.cn/wushan/room'
 
@@ -82,9 +82,8 @@ export class CampusLink{
   supportsStudent=false
   chooseName(name:string){
     if(!validNick(name))return false
-    if(this.state==='online'&&this.supportsStudent&&!this.send({op:'student',name}))return false
     this.nickname=name
-    return true
+    return this.state!=='online'||!this.supportsStudent||this.send({op:'student',name})
   }
   /** For reviewed single-player activities. Installation alone has no effect.
    * Keep the reservation during retries. Never leave a room behind the player's back. */

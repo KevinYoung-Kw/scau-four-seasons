@@ -61,7 +61,8 @@ test('arrival / renewing keeps the original souvenir number, even across a versi
 test('arrival / a memento is local, legible and uses the unmodified school mark',()=>{
   assert.equal(nickname('阿榕  \n'), '阿榕')
   assert.equal(nickname('\u202e\t\u202c '),'五山同学')
-  assert.equal(nickname('123456789'),'12345678')
+  assert.equal(nickname('12345678901'),'1234567890')
+  assert.equal(nickname('校巴上的小鹿🦌'),'校巴上的小鹿🦌')
   assert.equal(portraitShutter().label,'studio')
   const file='content/campus/scau-logo-green.svg'
   const mark=readFileSync(file)

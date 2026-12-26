@@ -5,7 +5,8 @@ import {on,once} from 'node:events'
 import {setTimeout as wait} from 'node:timers/promises'
 import {WebSocket} from 'ws'
 import {startServer} from '../scripts/rooms/server'
-import {availableNick,cleanNick,localNick,storeNick,suggestions,validNick} from '../src/online/names'
+import {availableNick,cleanNick,suggestions,validNick} from '../src/content/studentName'
+import {localStudent,renameStudent} from '../src/app/studentProfile'
 import {RoomGame} from '../src/online/room'
 import {courtProtocol,expandDelta} from '../src/online/stream'
 import {validFrame} from '../src/online/link'
@@ -28,19 +29,45 @@ test('1024 campus nicknames and three distinct fresh choices per roll',()=>{
   const prior=suggestions([],()=>0)
   assert.ok(suggestions(prior,()=>0).every(x=>!prior.includes(x)))
 })
-test('nicknames are local, never default to offline identity, and keep working without storage',()=>{
-  const map=new Map([['wushan.student.1','{"alias":"不应自动公开"}']])
-  const storage={getItem:(k:string)=>map.get(k)??null,setItem:(k:string,v:string)=>{map.set(k,v)}}
-  const initial=localNick(storage)
-  assert.notEqual(initial,'不应自动公开')
-  assert.equal(localNick(storage),initial)
-  assert.equal(storeNick(cat,storage),true)
-  assert.equal(localNick(storage),cat)
-  assert.equal(map.get('wushan.student.1'),'{"alias":"不应自动公开"}')
-  assert.equal(map.size,2)
+const shelf='wushan.student.1',oldKey='wushan.rooms.nickname.1'
+function profileStore(){
+  const map=new Map<string,string>()
+  const storage={getItem:(k:string)=>map.get(k)??null,setItem:(k:string,v:string)=>{map.set(k,v)},removeItem:(k:string)=>map.delete(k)}
+  return {map,storage}
+}
+test('one confirmed character name for the photo studio and all rooms, even with preview settings',()=>{
+  const {map,storage}=profileStore()
+  const initial={alias:'小榕🌳',folio:'WS·000041',seen:true}
+  map.set(shelf,JSON.stringify(initial))
+  map.set(oldKey,cat)
+  const person=localStudent(storage)
+  assert.equal(person.alias,initial.alias)
+  assert.equal(map.has(oldKey),false)
+  const updates:string[]=[]
+  person.onRename=name=>updates.push(name)
+  assert.equal(renameStudent(person,'<x>',storage),false)
+  assert.equal(renameStudent(person,'小榕🌳',storage),true)
+  assert.equal(renameStudent(person,cat,storage),true)
+  assert.deepEqual(updates,[cat])
+  assert.equal(localStudent(storage).alias,cat)
+  assert.deepEqual(JSON.parse(map.get(shelf)!),{...initial,alias:cat})
+  assert.equal(map.size,1)
+})
+test('first visit keeps its suggested name, imports a sole preview name once, and survives blocked storage',()=>{
+  const {map,storage}=profileStore()
+  const first=localStudent(storage).alias
+  assert.ok(validNick(first)&&first.includes('的'))
+  assert.equal(localStudent(storage).alias,first)
+  map.clear();map.set(oldKey,cat)
+  assert.equal(localStudent(storage).alias,cat)
+  assert.equal(map.has(oldKey),false)
+  assert.equal(localStudent(storage).alias,cat)
   const blocked=()=>{throw Error('storage blocked')}
-  assert.ok(validNick(localNick({getItem:blocked,setItem:blocked})))
-  assert.equal(storeNick(cat,{setItem:blocked}),false)
+  const io={getItem:blocked,setItem:blocked,removeItem:blocked}
+  const person=localStudent(io)
+  assert.ok(validNick(person.alias))
+  assert.equal(renameStudent(person,cat,io),false)
+  assert.equal(person.alias,cat)
 })
 test('validation counts Han characters, not bytes. Control characters, active markup and empty names are rejected',()=>{
   assert.equal(cleanNick('　Ａ站  小雨　'),'A站 小雨')

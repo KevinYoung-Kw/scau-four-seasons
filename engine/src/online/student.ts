@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: MIT
-import {rollIcon} from '../ui/admission/print'
+import {rollIcon,signStudent,type StudentSource} from '../ui/admission/print'
 import {ico} from '../ui/icons'
 import {btn} from './labels'
 import type {CampusLink} from './link'
-import {cleanNick,localNick,maxNick,nicknameIssue,storeNick,suggestions,validNick} from './names'
-import {badgeIcon,campusPass} from './studentArt'
+import {cleanNick,maxNick,nicknameIssue,suggestions,validNick} from '../content/studentName'
+
+const badgeIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="15" rx="2"/><path d="M15 10h4m-4 4h3M5.5 16c.6-3.4 5.4-3.4 6 0"/><circle cx="8.5" cy="10.4" r="2"/></svg>'
+const campusPass='<div class="wl-pass-wrap"><canvas id="wl-print" class="wl-pass" role="img" aria-label="学生证" hidden></canvas>'+
+  '<span id="wl-develop" role="status"></span></div>'
 
 export const studentButton=btn('student',badgeIcon+'<span>学生证</span><strong id="wl-id-name"></strong>'+
   '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="m4 15-1 6 6-1L21 8l-5-5zM13 6l5 5"/></svg>','wl-badge')
 export const studentPage=campusPass+
-  '<div class="wl-student-edit"><div class="wl-name-label"><label for="wl-nick">联机昵称</label>'+
+  '<div class="wl-student-edit"><div class="wl-name-label"><label for="wl-nick">角色昵称</label>'+
     '<span id="wl-count">0 / 10</span></div>'+
     '<input id="wl-nick" autocomplete="off" autocapitalize="off" maxlength="32" enterkeyhint="done" spellcheck="false" placeholder="比如，早八的逃课小橘猫" aria-describedby="wl-nick-help wl-nick-error">'+
     '<p id="wl-nick-help">同房的朋友会看到这个名字。</p>'+
@@ -18,7 +21,7 @@ export const studentPage=campusPass+
       btn('roll',rollIcon+'换一批','wl-dice')+
       [0,1,2].map(i=>btn('pick-'+i,'','wl-pick')).join('')+
     '</div><span id="wl-picked" class="wl-sr" role="status"></span>'+
-    '<div class="wl-student-actions">'+btn('use-print','用照相馆昵称','wl-secondary')+
+    '<div class="wl-student-actions">'+
     btn('save-nick','保存昵称'+ico('check'),'wl-primary')+'</div></div>'
 
 export class StudentCard{
@@ -26,14 +29,16 @@ export class StudentCard{
   private action=(key:string)=>this.root.querySelector<HTMLButtonElement>('[data-wl="'+key+'"]')!
   private get input(){return this.get<HTMLInputElement>('nick')}
   private picks: string[]=[]
-  private personal=''
-  constructor(private root:HTMLElement,private link:CampusLink,private admission:{alias?:string}){
+  private print?:ImageData
+  private take=0
+  constructor(private root:HTMLElement,private link:CampusLink,private admission:StudentSource){
+    this.link.nickname=admission.alias??suggestions([])[0]
+    admission.onRename?.(name=>{this.link.chooseName(name)})
     this.input.addEventListener('input',()=>this.preview())
   }
   show(visible:boolean,actual?:string){
     this.action('student').hidden=!visible
     if(!visible)return
-    this.link.nickname ||= localNick()
     const name=actual||this.link.nickname
     const label=this.get('id-name')
     if(label.textContent!==name){
@@ -43,13 +48,38 @@ export class StudentCard{
   }
   open(){
     this.input.value=this.link.nickname
-    const value=cleanNick(this.admission.alias??'')
-    this.personal=validNick(value)?value:''
-    this.action('use-print').hidden=!this.personal
     this.get('nick-help').textContent=this.link.state==='online'&&!this.link.supportsStudent?
       '当前服务尚不支持改名。保存后在新版房间使用。':'同房的朋友会看到这个名字。'
     this.get('picked').textContent=''
+    this.print=undefined
+    this.get('print').hidden=true
+    this.get('develop').textContent='正在取出学生证…'
     this.shuffle(false)
+    const n=++this.take
+    const failed=()=>{
+      if(n===this.take)this.get('develop').textContent='暂时没取到证件照，重新打开学生证可再试。'
+    }
+    if(!this.admission.photograph){failed();return}
+    void this.admission.photograph().then(print=>{
+      if(n!==this.take)return
+      this.get<HTMLCanvasElement>('print').width=1
+      this.print=print
+      this.render()
+    }).catch(failed)
+  }
+  close(){
+    this.take++
+    this.print=undefined
+    const sheet=this.get<HTMLCanvasElement>('print')
+    sheet.hidden=true;sheet.width=sheet.height=1
+  }
+  private render(){
+    if(!this.print)return
+    const name=cleanNick(this.input.value)
+    const sheet=this.get<HTMLCanvasElement>('print')
+    signStudent(sheet,this.print,validNick(name)?name:this.link.nickname)
+    sheet.hidden=false
+    this.get('develop').textContent=''
   }
   private preview(){
     const value=cleanNick(this.input.value)
@@ -57,13 +87,7 @@ export class StudentCard{
     this.get('count').textContent=size+' / '+maxNick
     this.input.removeAttribute('aria-invalid')
     this.get('nick-error').textContent=''
-    const valid=validNick(value)
-    const text=this.get('print')
-    text.textContent=valid?value:'等你取名'
-    let seed=0
-    for(const c of text.textContent)seed=(seed*31+c.codePointAt(0)!)>>>0
-    this.get('pass').dataset.coat=value.includes('橘猫')?'0':String(seed%4)
-    text.classList.toggle('wl-long',size>8)
+    this.render()
     for(const [i,item] of this.picks.entries())this.action('pick-'+i).setAttribute('aria-pressed',String(item===value))
   }
   private use(name:string){
@@ -72,7 +96,7 @@ export class StudentCard{
     this.get('picked').textContent='当前昵称，'+name
   }
   private shuffle(select:boolean){
-    this.picks=suggestions([...this.picks,this.link.nickname,this.personal,cleanNick(this.input.value)])
+    this.picks=suggestions([...this.picks,this.link.nickname,cleanNick(this.input.value)])
     this.picks.forEach((name,i)=>{this.action('pick-'+i).textContent=name})
     if(select)this.use(this.picks[0])
     else this.preview()
@@ -84,13 +108,15 @@ export class StudentCard{
   }
   handle(key:string,saved:(note:string)=>void){
     if(key==='roll')this.shuffle(true)
-    else if(key==='use-print'&&this.personal)this.use(this.personal)
     else if(/^pick-[012]$/.test(key))this.use(this.picks[Number(key.at(-1))])
     else if(key==='save-nick'){
       const name=cleanNick(this.input.value),issue=nicknameIssue(name)
       if(issue)this.error(issue)
-      else if(!this.link.chooseName(name))this.error('暂时没连上房间，稍后再保存。')
-      else saved(storeNick(name)?'':'浏览器无法保存。这个昵称本次可用。')
+      else{
+        const kept=this.admission.rename?.(name)??true
+        if(this.link.nickname!==name)this.link.chooseName(name)
+        saved(kept?'':'浏览器无法保存。这个昵称本次可用。')
+      }
     }else return false
     return true
   }

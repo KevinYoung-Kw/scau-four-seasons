@@ -6,6 +6,7 @@ import {eventCatalog} from '../kernel/catalog'
 import {characterDirectory} from '../systems/characterDirectory'
 import {attachAtelier} from './atelier'
 import {attachAdmission,localStudent} from './admission'
+import {studentPrint} from './studentPrint'
 import {opening} from './admissionLook'
 import {createAuthoring} from '../authoring/session'
 import {ready} from '../kernel/physics'
@@ -87,7 +88,7 @@ async function start(){
   }
   const portraits=attachAtelier(w,data,hud,()=>!!playback)
   const admission=attachAdmission(w,data,hud,student,route,capture,()=>!!playback)
-  const room=w.def.id==='campus'&&!capture?new CampusRoom(w,view,hud,data,manifest.maps[mapId].version,manifest.maps[mapId].mods,student):undefined
+  const room=w.def.id==='campus'&&!capture?new CampusRoom(w,view,hud,data,manifest.maps[mapId].version,manifest.maps[mapId].mods,studentPrint(student,view)):undefined
   const audioReady=hud.sound.prepare(manifest.audio,resources.read)
   if(manifest.records&&w.rhythm.cabinets.length){
     hud.sound.library.records.attach(manifest.records,resources.read)

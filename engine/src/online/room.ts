@@ -3,7 +3,7 @@ import type {Vec} from '../content/schema'
 import {dist} from '../kernel/math'
 import {RATE,type MatchEngine,type RoomFrame,type RoomEvent,type Offer,type RoomActor,type RoomInput,type Parcel,type Say} from './types'
 import {ShuttleMatch} from './shuttles'
-import {availableNick,validNick} from './names'
+import {availableNick,validNick} from '../content/studentName'
 import {Soccer} from './soccer'
 import {stops,venues,capacity,enrollment,invitationLine} from './venues'
 
