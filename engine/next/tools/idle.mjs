@@ -88,6 +88,12 @@ try{
        if(key.startsWith('foot'))assert(joint.range<.3,name+' foot drift '+key)
      }
    }
+   // Read the fitted skin, not just the motion driver. The atelier can
+   // write manual sleeve matrices before a handover has been blended.
+   for(const key of ['handL','handR']){
+     assert(summary.walk[key].peak<83,'hand snapped at start of walk '+key)
+     for(const stage of ['stop','rise'])assert(summary[stage][key].peak<40,'hand snapped on '+stage+' '+key)
+   }
    assert(summary.idle.head.range>1&&summary.idle.hip.range>3,'Idle unexpectedly frozen')
    assert(frames.some(f=>f.mode==='walk')&&frames.some(f=>f.a[5]>.95),'No walk or crouch')
    for(const action of ['jump','land'])assert(result.events.some(e=>e.name===action),'Missing '+action)

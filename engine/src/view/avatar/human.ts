@@ -280,7 +280,7 @@ function pattern(data:ArrayBuffer){
   }}
 }
 
-export function makeHuman(data:ArrayBuffer){
+export function makeHuman(data:ArrayBuffer,beforeFit?:()=>void){
   let source=patterns.get(data)
   if(!source){source=pattern(data);patterns.set(data,source)}
   const base=source,{map,ready,nearCount,maskedCount,edge}=base
@@ -457,6 +457,9 @@ export function makeHuman(data:ArrayBuffer){
   return {root,rig,foldStrap,saddleHelmet,firstPerson,fitEye,sizes:target,ready,setModel,mountModel,personalHelmet,
     setOutfit,setComplexion,setMask,setLine:kit.setLine,setPortrait,
     posePortrait(time:number,left:number,right:number,gear:number){
+      // A fitted sleeve may own a manual matrix. Finalise the driver's
+      // pose before copying those joints, even on a frame without a face.
+      beforeFit?.()
       if(!portrait)return
       portrait.pose(time,left,right,-gaze.lookX*.302,gaze.lookY*.16,gaze.blink,gear)
       headView(nearView)

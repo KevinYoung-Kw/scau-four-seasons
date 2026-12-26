@@ -54,7 +54,7 @@ for(const id of ['blue','yellow'])test(id+' · take helmet from saddle, ride, st
    world.step()
    for(const side of [1,-1]){
      const s=student(m,side),c=s.car,a=s.p
-     const {skin,body,anchor,hands,soles}=await testSkin('player')
+     const {skin,body,anchor,hands,soles,pose:groundPose}=await testSkin('player')
      assert(skin)
      const motion=campusMotion(anchor,skin,g)
      const rig=skin.human.rig,shell=rig.helmet.children[0],pads=hands(),shoes=soles(.028)
@@ -79,7 +79,10 @@ for(const id of ['blue','yellow'])test(id+' · take helmet from saddle, ride, st
        const engaged=pose?pose.engaged:s.ride
        anchor.position.copy(a)
        anchor.rotation.set(0,a.yaw,0,'YXZ')
-       motion.draw(s,1/60,()=>assert.fail('Lost native body'))
+       motion.draw(s,1/60,()=>{
+         assert(!s.onBoard)
+         groundPose({...a,time:s.time,dt:1/60,driving:false,steer:0,feet:[0,0]})
+       })
        anchor.updateMatrixWorld(true)
        park(s)
        lens(s,1/60)
@@ -152,7 +155,7 @@ test('A scooter picks the clear pavement before stepping out, including coasting
  const m:Mount=JSON.parse(file('blue.json').toString())
  for(const side of [1,-1]){
    const s=student(m,side),a=s.p,c=s.car
-   const {skin,anchor}=await testSkin('player')
+   const {skin,anchor,pose}=await testSkin('player')
    assert(skin)
    const motion=campusMotion(anchor,skin,g)
    const feet=[skin.human.rig.footL,skin.human.rig.footR]
@@ -160,7 +163,7 @@ test('A scooter picks the clear pavement before stepping out, including coasting
    const frame=(use=false)=>{
      s.step({...blank(),actions:use?['use']:[]})
      anchor.position.copy(a);anchor.rotation.set(c.pitch*a.sit,a.yaw,c.roll*a.sit,'YXZ')
-     motion.draw(s,1/60,()=>{})
+     motion.draw(s,1/60,()=>pose({...a,time:s.time,dt:1/60,driving:false,steer:0,feet:[0,0]}))
      anchor.updateMatrixWorld(true)
      return Math.max(...feet.map((b,i)=>{
        const p=b.getWorldPosition(new Vector3()),step=p.distanceTo(last[i])
@@ -207,7 +210,7 @@ test('A second press reverses either phase. Rolling departure keeps the same hel
  for(const id of ['blue','yellow']){
    const m:Mount=JSON.parse(file(id+'.json').toString())
    const s=student(m,-1),a=s.p,c=s.car,home=a.point()
-   const {skin,anchor}=await testSkin('player')
+   const {skin,anchor,pose}=await testSkin('player')
    assert(skin)
    const motion=campusMotion(anchor,skin,g),root=new Group()
    const park=mountHelmet(root,m),hat=root.getObjectByName('SaddleHelmet')!
@@ -216,7 +219,7 @@ test('A second press reverses either phase. Rolling departure keeps the same hel
      anchor.position.copy(s.p)
      anchor.rotation.set(c.pitch*a.sit,a.yaw,c.roll*a.sit,'YXZ')
      park(s)
-     motion.draw(s,1/60,()=>{})
+     motion.draw(s,1/60,()=>pose({...a,time:s.time,dt:1/60,driving:false,steer:0,feet:[0,0]}))
      assert.equal(+hat.visible+ +skin.human.rig.helmet.visible,1,'helmet ownership')
    }
    const until=(fn:()=>boolean,max=240)=>{

@@ -105,6 +105,10 @@ export function campusMotion(anchor:Group,skin:Skin,g:Ground){
  // A borrowed helmet keeps its physical size on the saddle and in the hands.
  skin.human.rig.helmet.scale.setScalar(1/size)
  const splice=correction(skin),scooter=ridingFrame()
+ let changing=false,elapsedStep=0
+ // The atelier owns manual matrices for narrow frames. Commit the
+ // blended pose before that pass, once for either controller.
+ skin.fitting.before=()=>splice.apply(changing,elapsedStep)
  const motion={x:0,z:0,yaw:0,reset:true}
  let x=0,y=0,z=0,heading=0,cos=1,sin=0,previous:number|undefined
  let native:boolean|undefined
@@ -118,7 +122,10 @@ export function campusMotion(anchor:Group,skin:Skin,g:Ground){
    const a=s.p
    const riding=s.onBoard&&helmetBike(s.mount)
    const approaching=s.hinged&&!s.ride&&!!s.trip&&s.trip.progress<.174
-   const use=riding||approaching||!s.onBoard&&!s.shutting&&!a.seat&&!a.sit&&!a.climb&&a.grounded&&!a.kick&&!a.carry&&
+   // Let the campus controller complete its pair of braking steps, then
+   // return to the quieter fitted idle shared with crouching and gestures.
+   const walking=a.stride.mode!=='idle'&&a.stride.mode!=='air'
+   const use=riding||approaching||walking&&!s.onBoard&&!s.shutting&&!a.seat&&!a.sit&&!a.climb&&a.grounded&&!a.kick&&!a.carry&&
       !a.prepare&&(a.runout||!a.landing&&!a.air)&&!a.departure&&!a.falling&&!a.low&&!a.crouch&&!a.wave
    const wearHelmet=!!a.helmet&&(!s.onBoard||!!s.trip?.scooter?.equipped)
    const elapsed=previous===undefined?0:s.time-previous
@@ -127,6 +134,7 @@ export function campusMotion(anchor:Group,skin:Skin,g:Ground){
    const step=reset?Math.min(.05,dt):clamp(elapsed,0,.08)
    if(reset)splice.reset()
    else if(change)splice.save(a.runout&&use?.148:a.climb?.phase==='hang'?.062:a.prepare||a.climb ? .115 : .176)
+   changing=change;elapsedStep=step
    previous=s.time
    const dx=a.x-x,dz=a.z-z,angle=a.yaw+Math.PI
    ground.rise=reset||change?0:(a.y-y)/size
@@ -156,7 +164,6 @@ export function campusMotion(anchor:Group,skin:Skin,g:Ground){
      skin.human.rig.helmet.userData.inHand=false
      contacts()
    }
-   splice.apply(change,step)
    if(wearHelmet){
      const {head,helmet}=skin.human.rig
      helmet.position.copy(head.position);helmet.quaternion.copy(head.quaternion)

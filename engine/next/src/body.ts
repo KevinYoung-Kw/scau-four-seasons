@@ -39,7 +39,8 @@ const ratio=rig.limits.handwheelRatio
 const handles=rig.controls.grips.map(p=>new Vector3(...p).sub(new Vector3(...rig.controls.center)).applyQuaternion(frame))
 const wheelPlane=new Quaternion().setFromAxisAngle(new Vector3(1,0,0),Math.atan2(column.z,column.y))
 export function campusSkin(model:Group,data:CampusBody,id:number){
- const human=makeHuman(data.body)
+ const fitting:{before?:()=>void}={}
+ const human=makeHuman(data.body,()=>fitting.before?.())
  const rig:BodyRig=human.rig
  const base=basePortrait(looks[id%looks.length])
  // A resident's 164 cm preset lowers the face by ~90 mm on the player
@@ -220,7 +221,7 @@ export function campusSkin(model:Group,data:CampusBody,id:number){
      rig.helmet.visible=false
    }
  }
- return {human,customize,apply(f:PoseFrame){
+ return {human,fitting,customize,apply(f:PoseFrame){
    for(const j of links){
      j.updateMatrix()
      if(j===origin)j.matrixWorld.copy(j.matrix)
