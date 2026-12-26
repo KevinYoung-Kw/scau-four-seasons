@@ -13,10 +13,11 @@ export type LayerHost={
   world:World;scene:T.Scene;renderer:T.WebGLRenderer;sky:Sky;weather:Precipitation;compact:boolean;software:boolean
   partition:(mesh:T.Object3D)=>void
   regional?:RegionalSource
+  primeRegion?:(root:T.Group)=>Promise<unknown>
   prepareRegion?:(mesh:T.Object3D,asset:string)=>void
 }
 export type Layer={
-  stream?:Pick<Landscape,'prime'|'preloadLanding'|'prepareArrival'|'settle'|'metrics'|'setStockHidden'|'focus'|'lampAt'|'lintels'>
+  stream?:Pick<Landscape,'prime'|'preloadLanding'|'prepareArrival'|'prepareOpening'|'settle'|'metrics'|'setStockHidden'|'focus'|'lampAt'|'lintels'>
   showcase?:(entity:Entity,mesh:T.Object3D)=>void
   attach:(entity:Entity,mesh:T.Object3D)=>void
   chaseCeiling?:(pivot:Vec,goal:Vec)=>number|undefined

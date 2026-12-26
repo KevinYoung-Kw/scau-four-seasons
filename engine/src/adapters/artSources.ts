@@ -7,6 +7,7 @@ import {hash} from '../content/compiler'
 import {digest} from '../authoring/storage'
 import {surfaceFor} from '../content/surface'
 import {planGrove} from '../view/grounds/grovePlan'
+import {spanFaces,spanReserve} from '../view/grounds/terrainSpan'
 import {assembleApron} from '../view/aprons'
 import {plantingFor} from './sitePlantings'
 import {roadParcels} from '../view/roads'
@@ -53,6 +54,18 @@ function frontages(d:WorldDef){
     }
   }
   base.dispose()
+  const s=surfaceFor(d)!,span=s.layers?.relief?.spec.span
+  if(span){
+    const packet=Buffer.alloc(spanReserve(span.page,span)*40)
+    let offset=0
+    spanFaces(s,span,(a,b,c,colour)=>{
+      for(const p of [a,b,c])for(const coord of p)offset=packet.writeFloatLE(coord,offset)
+      packet.set(colour,offset)
+      offset+=4
+    })
+    if(offset!==packet.length)throw Error('Invalid span projection')
+    out.push(packet)
+  }
   return Buffer.concat(out)
 }
 export function flightInputs(d:WorldDef){

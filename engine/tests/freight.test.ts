@@ -40,27 +40,6 @@ function pickup(side:number,z:number,key='f76Orchard',extra:Entity[]=[]){
   return w
 }
 const cargoTrikes=['f76Orchard','hsCanopyTrike']
-for(const asset of cargoTrikes)test(asset+' / repair keeps the occupied vehicle and loose freight in place',()=>{
-  const w=pickup(-1,asset==='hsCanopyTrike'?-.34:-.52,asset)
-  try{
-    w.run({type:'ride',id:truck});w.advance(420)
-    assert.equal(w.actor.riding,truck)
-    assert.deepEqual(w.basketContents(truck),[id])
-    const parked=w.save()
-    parked.state.vehicles[truck].damage=[70,145,70,0,0,0,0,0,0,0,0,0]
-    w.load(parked)
-    const at=w.position(truck),freight=w.position(id)
-    const events=w.run({type:'repairRide',id:truck},'player')
-    assert.ok(events.some(e=>e.type==='vehicle.repaired'&&e.data?.previous===145))
-    assert.ok(!events.some(e=>e.type==='vehicle.recovered'||e.type==='basket.left'))
-    assert.equal(w.state.vehicles[truck].damage,undefined)
-    assert.equal(w.actor.riding,truck)
-    assert.ok(dist(at,w.position(truck))<.001)
-    assert.ok(dist(freight,w.position(id))<.01)
-    assert.ok(w.physics.object(id).isDynamic())
-    assert.deepEqual(w.basketContents(truck),[id])
-  }finally{w.dispose()}
-})
 for(const asset of cargoTrikes)test(asset+' carries supper from either side of the saddle, then boards and drives',()=>{
   for(const side of [-1,1]){
     const w=pickup(side,asset==='hsCanopyTrike'?-.34:-.52,asset)

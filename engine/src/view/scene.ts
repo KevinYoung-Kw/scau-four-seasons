@@ -1,5 +1,6 @@
 import {ArcadeView} from './rhythm/arcade'
 import {serviceRange} from '../systems/shuttleCall'
+import {services} from '../systems/shuttleLines'
 import {liftReachTicks,liftTicks} from '../systems/collection'
 import {RideDriver} from './vehicle/rideDriver'
 import {insideCabin,roofLift} from './vehicle/chase'
@@ -27,9 +28,10 @@ import {Journey} from './journey'
 import type {Transit} from './transit'
 import {frameHandset} from './handsetFrame'
 import {Presentation} from './presentation'
+import {profileDraws} from './drawProfile'
 import {mountLayer,type Layer} from './layers'
 import {createAvatar} from './avatar'
-import {studentPattern} from './playerPortrait'
+import {studentPattern,studentPrograms} from './playerPortrait'
 import {EquipmentDraw} from './equipmentDraw'
 import {equipmentOffer,OfferEye,receiveOffer} from './equipmentOffer'
 import {barShape} from './avatar/bars'
@@ -60,7 +62,6 @@ import {actorSample} from '../systems/actor'
 import {seated,transferSample} from '../systems/transfer'
 import {deskRest} from '../systems/chairStep'
 import {detailDriver} from './detail'
-import {damageBinding} from './vehicle/damage'
 import {FleetViews,parkedBikes} from './vehicle/fleet'
 import {VehicleDetails} from './vehicle/proximity'
 import {chassis} from './vehicle/models'
@@ -75,6 +76,7 @@ import {VertexLight} from './vertexLight'
 import {Partitions} from './partitions'
 import {Precipitation} from './precipitation'
 import {Finish} from './finish'
+import {cornerScale} from './projection'
 import {Sky} from './sky'
 import {createWater} from './water'
 import {BadmintonCamera} from './badmintonCamera'
@@ -89,7 +91,7 @@ import {baskets} from './basket'
 import {NearbyParts} from '../../scripts/inspection/huize/loader'
 
 declare const __VEHICLE_RIG__:boolean, __HAS_CAST__:boolean, __GLB__:boolean, __SPATIAL__:boolean
-type Binding={e:Entity;mesh:T.Object3D;damage?:ReturnType<typeof damageBinding>;cart?:ReturnType<typeof mountCart>;tool?:ReturnType<typeof bindTool>;shadow?:ReturnType<typeof contact>;front?:T.Object3D;rear?:T.Object3D;fork?:T.Object3D;axis?:T.Vector3;detail?:ReturnType<typeof detailDriver>;helmet?:T.Group;pedals?:{arm:T.Object3D;spindles:T.Object3D[]};stand?:ReturnType<typeof attachStand>;rig?:ReturnType<typeof mountRig>}
+type Binding={e:Entity;mesh:T.Object3D;cart?:ReturnType<typeof mountCart>;tool?:ReturnType<typeof bindTool>;shadow?:ReturnType<typeof contact>;front?:T.Object3D;rear?:T.Object3D;fork?:T.Object3D;axis?:T.Vector3;detail?:ReturnType<typeof detailDriver>;helmet?:T.Group;pedals?:{arm:T.Object3D;spindles:T.Object3D[]};stand?:ReturnType<typeof attachStand>;rig?:ReturnType<typeof mountRig>}
 const up=new T.Vector3(0,1,0)
 const vector=(p:Vec)=>new T.Vector3(...p)
 function prepare(group:T.Object3D){
@@ -229,28 +231,31 @@ export class View{
   // A fixed witness camera can be replayed against a new build or a new
   // assembly. Only exposed during capture. It never teleports the player.
   private witness?:{eye:Vec;target:Vec;fov:number}
-  // Compile only the nearby sport's material variants. No second scene or
-  // forced readback. Use the same colour target as the live world pass.
-  private warmEquipment(objects:T.Group){
+  // Use the real lights, colour space and program cache. No hidden scene
+  // draw, temporary framebuffer or per-program wait in the game loop.
+  private warmPrograms(objects:T.Object3D,textures=true){
     const renderer=this.renderer,previous=renderer.getRenderTarget()
-    const target=this.finish?new T.WebGLRenderTarget(1,1,{depthBuffer:false}):undefined
+    const face=renderer.getActiveCubeFace(),level=renderer.getActiveMipmapLevel()
     try{
-      if(target)renderer.setRenderTarget(target)
-      void renderer.compileAsync(objects,this.camera,this.scene).catch(()=>{/* First draw can still compile normally. */})
-      objects.traverse(node=>{
+      renderer.setRenderTarget(this.finish?.target??null)
+      const ready=renderer.compileAsync(objects,this.camera,this.scene).catch(()=>{/* First draw can still compile normally. */})
+      if(textures)objects.traverse(node=>{
         if(node instanceof T.Mesh||node instanceof T.Sprite){
           const map=node.material.map
           if(map instanceof T.Texture&&map.image)renderer.initTexture(map)
         }
       })
+      return ready
     }finally{
-      renderer.setRenderTarget(previous)
-      target?.dispose()
+      renderer.setRenderTarget(previous,face,level)
     }
   }
   // Start nearby performances behind the arrival screen. Club equipment
   // and the shared base skin need no external character assets.
   warmCast(){
+    // Start the shared depth probe behind the loading screen. Its first
+    // in-view query can otherwise stall a flight into a lakeside district.
+    if(this.water?.receiver)void this.warmPrograms(this.water.receiver,false)
     const cast=this.wardrobe.cast
     if(!cast&&!this.neighbours.atelier)return
     this.dressPlayer(this.w.state)
@@ -261,6 +266,7 @@ export class View{
       try{
         // Both quality levels use the same scene-linear material programs.
         if(this.finish)renderer.setRenderTarget(linear)
+        const student=studentPrograms(objects,this.player.rig)
         renderer.compile(objects,this.camera,this.scene)
         const tool=loan&&this.bindings.get(loan)?.mesh
         if(tool)renderer.compile(tool,this.camera,this.scene)
@@ -272,7 +278,7 @@ export class View{
         if(renderer.shadowMap.enabled)warmParticipantShadows(objects,map,this.scene,pass=>{
           renderer.setRenderTarget(linear)
           renderer.compile(pass,this.camera)
-        })
+        },student)
       }finally{
         renderer.setRenderTarget(previous);linear.dispose()
       }
@@ -317,7 +323,7 @@ export class View{
     this.scale=this.software?.72:1
     renderer.shadowMap.enabled=!this.software;renderer.shadowMap.type=T.PCFShadowMap
     renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.10
-    if(this.software)this.lowPower=new VertexLight()
+    if(this.software)this.lowPower=new VertexLight(!!w.def.atlas&&!!w.physics.stream)
     else if(!compact)this.finish=Finish.supported(gl)
     if(data.readVehicle)this.vehicleDetails=new VehicleDetails(data.readVehicle,compact||this.software)
     this.partitions=new Partitions(this.software,compact)
@@ -326,6 +332,7 @@ export class View{
     this.weather=new Precipitation(this.scene,w,compact||this.software)
     this.water=createWater(this.scene,w,this.sky,this.weather,compact,this.software)
     this.layer=mountLayer({world:w,renderer,weather:this.weather,scene:this.scene,sky:this.sky,compact,software:this.software,
+      primeRegion:objects=>this.warmPrograms(objects,false),
       regional:data.regional,prepareRegion:(group,asset)=>{prepare(group)
         if(!this.software)this.practicals.install(group,asset)
         this.lowPower?.add(group)},
@@ -365,7 +372,7 @@ export class View{
     }
     this.aim=baskets(w,this.scene)
     this.badminton=new BadmintonView(this.scene,data.body,compact,
-      this.w.singlesHost?.court?.center,this.w.singlesSeat,objects=>this.warmEquipment(objects))
+      this.w.singlesHost?.court?.center,this.w.singlesSeat,objects=>this.warmPrograms(objects))
     this.player=createAvatar(data.body)
     this.rideDriver=new RideDriver(this.scene,this.player.root)
     if(w.state.collection)this.tow=new TowView(this.scene,data.body,data.atelier,Object.keys(w.state.collection.bins).length)
@@ -374,6 +381,7 @@ export class View{
     this.wardrobe=new Wardrobe(this.player,data.body,cast,data.readBody)
     this.pitch=new PitchView(w,this.scene)
     this.neighbours=new Neighbours(w,this.scene,studentPattern(this.player),compact||this.software,data.atelier,this.wardrobe)
+    this.neighbours.warmSight=objects=>this.warmPrograms(objects,false)
     this.footing=new Footing(w)
     this.scene.add(this.player.root,this.shade)
     this.player.root.add(...this.shoeShades)
@@ -404,9 +412,6 @@ export class View{
     this.resize()
   }
   private attachRide(b:Binding,details:Assets['details']){
-    b.damage=damageBinding(b.mesh,b.e,()=>this.rigRide(b,details))
-  }
-  private rigRide(b:Binding,details:Assets['details']){
     const {e,mesh}=b,r=e.ride!,asset=e.view!.asset
     if(r.cart){b.cart=mountCart(mesh,r,contact());return}
     if(__VEHICLE_RIG__)b.rig=r.cabin?mountCoach(mesh,e.id,r):mountRig(mesh,e.id,r.grip)
@@ -466,6 +471,16 @@ export class View{
     this.wardrobe.sync(s.appearance??(p&&p.attire!=='authored'?{model:'human',outfit:p.attire,reel:false}:undefined))
     this.fitStudent(this.player,p)
   }
+  private placeBinding(id:string,{mesh,e}:Binding,s:TravelState){
+    const p=this.w.physics,pos=this.presentation.position(id,p.p(id)),v=s.vehicles[id]
+    mesh.visible=!p.stored.has(id)&&(v?.service||v?.curb?.relief?plane(s.actor.p,pos)<serviceRange:
+      dist(s.actor.p,pos)<(e.ride?(this.software?41:102):160))
+    if(mesh.visible){
+      mesh.position.fromArray(pos);mesh.quaternion.fromArray(this.presentation.rotation(id,p.q(id)))
+      if(e.view?.offset)mesh.position.add(vector(e.view.offset).applyQuaternion(mesh.quaternion))
+    }
+    return pos
+  }
   private updatePose(dt:number,s:TravelState){
     this.dressPlayer(s)
     const w=this.w,a=s.actor,p=w.physics
@@ -485,11 +500,8 @@ export class View{
     this.shared?.update(s,this.witness?.eye??this.camera.position.toArray())
     let hailAge:number|undefined
     for(const [id,b] of this.bindings){
-      const {mesh,e}=b,pos=this.presentation.position(id,p.p(id)),body=e.body!
-      mesh.visible=!p.stored.has(id)&&(s.vehicles[id]?.service||s.vehicles[id]?.curb?.relief?plane(a.p,pos)<serviceRange:dist(a.p,pos)<(e.ride?(this.software?41:102):160))
+      const {mesh,e}=b,pos=this.placeBinding(id,b,s),body=e.body!
       if(!mesh.visible){if(b.shadow)b.shadow.visible=false;continue}
-      mesh.position.fromArray(pos);mesh.quaternion.fromArray(this.presentation.rotation(id,p.q(id)))
-      if(e.view?.offset)mesh.position.add(vector(e.view.offset).applyQuaternion(mesh.quaternion))
       const bin=s.collection?.bins[id]
       if(bin){
         // The collision proxy includes the lid and handle. Lower the
@@ -503,7 +515,6 @@ export class View{
       if(hail&&!this.first&&!this.phone&&!a.held&&!a.seated&&!a.transition&&!a.riding)hailAge=(s.tick-hail.tick)/HZ
       b.tool?.(s)
       if(vehicle&&e.ride){
-        b.damage?.(vehicle)
         b.cart?.(vehicle,vehicleId===id?sample.stage:0)
         b.stand?.(a,id,!!(vehicle.coast||vehicle.fall))
         if(b.helmet)b.helmet.visible=!e.ride.deck&&a.helmet!==id&&(vehicleId!==id||!engage)
@@ -664,7 +675,7 @@ export class View{
         turn:new T.Euler().setFromQuaternion(this.bindings.get(held.id)!.mesh.quaternion,'YXZ').y-angle}:null}))
     this.badminton.update(s.badminton,a,s.tick,dt,root,s.benchReturn)
     this.neighbours.update(s,dt,offer,this.sharedRoom)
-    this.shuttle.update(s,dt,this.bindings)
+    this.shuttle.update(s,dt,this.bindings,this.transit)
     this.tow?.update(s,dt,this.bindings)
     this.pitch.update(s)
     const rig=this.player.rig
@@ -1249,7 +1260,9 @@ export class View{
       // Three normally descends through every hidden parking slot,
       // off-camera resident and inactive rig. Visible roots still update
       // their complete skeleton before any pass, including all bones.
-      if(auto&&this.w.actor.riding&&!this.water?.throughWater){
+      // Keep the same transform snapshot through reflections, both when
+      // driving and on foot. The underwater pass owns its own scene draw.
+      if(auto&&!this.water?.throughWater){
         this.scene.updateWorldMatrix(false,false)
         for(const child of this.scene.children)if(child.visible)child.updateMatrixWorld(true)
         this.scene.matrixWorldAutoUpdate=false
@@ -1286,17 +1299,29 @@ export class View{
   }
   frame(dt:number,fraction=1){
     const w=this.w,s=this.presentation.at(fraction)
-    const staging=this.journey.sample(w.actor.p,at=>this.landscape?.prepareArrival(at))
+    const staging=this.journey.sample(w.actor.p,(at,cover)=>this.landscape?.prepareArrival(at,cover))
     const canvas=this.renderer.domElement
     if(staging!==canvas.hasAttribute('aria-busy')){
       if(staging)canvas.setAttribute('aria-busy','true')
       else canvas.removeAttribute('aria-busy')
     }
     const flight=this.transit
-    if(flight?.advance(dt,staging)){
-      flight.draw(this.renderer,this.sky,this.camera)
-      this.drawFrame++
-      return
+    if(flight?.active){
+      const covered=flight.advance(dt,staging)
+      if(!covered&&flight.stagingCrew){
+        // Sample only the real destination's shuttle bindings once. The
+        // camera must not focus a new region or advance the journey here.
+        for(const id of services.keys()){
+          const bus=this.bindings.get(id)
+          if(bus)this.placeBinding(id,bus,s)
+        }
+        this.shuttle.update(s,0,this.bindings,flight)
+      }
+      if(covered||flight.stagingCrew){
+        flight.draw(this.renderer,this.sky,this.camera)
+        this.drawFrame++
+        return
+      }
     }
     this.updatePose(dt,s);this.updateCamera(dt,s)
     if(s.parcel&&!this.delivery)this.scene.add((this.delivery=new DeliveryView()).root)
@@ -1345,7 +1370,7 @@ export class View{
     // hands and cockpit views retain the original clipping plane.
     const cam=this.camera,tan=Math.tan(cam.fov*Math.PI/360)
     const near=this.looking?.035:(this.first||this.nearWall||this.orbit||this.witness) ? .055 :
-      Math.max(.055,Math.min(.122,.174/Math.hypot(1,tan,tan*cam.aspect*(1+Math.abs(cam.projectionMatrix.elements[8])))))
+      Math.max(.055,Math.min(.122,.174/cornerScale(cam)))
     if(Math.abs(cam.near-near)>.002){cam.near=near;cam.updateProjectionMatrix()}
     const eye=this.camera.position
     const interior=w.state.weather.covered?1:0
@@ -1413,29 +1438,7 @@ export class View{
   /** Opt-in only. Count actual draw submissions including instancing, then
    * synchronise the GPU when measuring a test frame, never during play. */
   profile(){
-    const rows:{node:string;material:string;triangles:number;draws:number;instances:number}[]=[]
-    const reset:(()=>void)[]=[]
-    let previous=0,calls=0
-    this.scene.traverseVisible(mesh=>{
-      if(!(mesh instanceof T.Mesh))return
-      const old=mesh.onAfterRender
-      mesh.onAfterRender=(...args)=>{
-        old.apply(mesh,args)
-        const info=this.renderer.info.render
-        rows.push({node:(mesh.name||mesh.parent?.name||'unnamed').slice(0,60),material:args[4].name||args[4].type,
-          instances:mesh instanceof T.InstancedMesh?mesh.count:1,triangles:info.triangles-previous,draws:info.calls-calls})
-        previous=info.triangles;calls=info.calls
-      }
-      reset.push(()=>{mesh.onAfterRender=old})
-    })
-    const gl=this.renderer.getContext(),pixel=new Uint8Array(4)
-    try{
-      const t0=performance.now()
-      this.renderScene()
-      const t1=performance.now()
-      gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)
-      return {cpu:t1-t0,total:performance.now()-t0,rows:rows.sort((a,b)=>b.triangles-a.triangles),metrics:this.metrics}
-    }finally{for(const fn of reset)fn()}
+    return {...profileDraws(this.renderer,this.scene,this.camera,()=>this.renderScene()),metrics:this.metrics}
   }
   get metrics(){
     const {render,memory}=this.renderer.info

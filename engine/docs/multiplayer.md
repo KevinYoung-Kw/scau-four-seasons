@@ -69,9 +69,20 @@ QA_MODE=journey npm run test:rooms:browser
 QA_MODE=conversation npm run test:rooms:browser
 QA_NARROW=1 npm run test:rooms:browser
 node scripts/qa/room-share.mjs
+node scripts/qa/room-student.mjs
+npm run test:rooms:crowd
+QA_TOUCH=1 npm run test:rooms:crowd
 ```
 
 常规用例验证私邀、手机入口、角色避让、双方击球、同一比分、双打、五人制传球、NPC 补位和接力。hall、files 和 stand 分别覆盖大厅管理、离线文件模式、比赛中加入与观战。journey 使用两个浏览器客户端和四个只占座位的协议客户端，检查满房、横竖屏、手柄、断线重连、终场与重赛。conversation 验证手机占用时延后邀请、双指边走边回答、横竖屏按钮边界、稍后回应和超时后从房间赴约。QA_NARROW 将常规触屏窗口改为 770 × 354。room-share 使用拦截的静态页面和虚拟邀请，不访问外部服务，检查二维码布局、手动复制和清理。浏览器用例在本机回环端口启动临时进程，依赖本机 Chrome 和 WebGL，产物默认写到 `local/shared-qa/`。可用 `QA_GAME` 指定解压后的目录，`QA_OUT` 分开保留测试，`QA_PORT` 避免端口冲突。
+
+### 复测多人入场和走动
+
+先用 `npm run rooms:pack` 生成待测包。上面的 crowd 测试在回环地址启动该包，一台浏览器观察五名协议客户端同时进房、跑到镜头外再返回。用 `QA_GAME` 指向另一版包，`QA_OUT` 分开保存结果。每次运行关闭其他高负载页面，保持视口和硬件一致。
+
+查看 `cadence.json` 的 `join`、`near`、`back` 和 `return`。各阶段的 `ms` 依次记录中位数、第 95 和第 99 百分位以及最长帧间隔。`over50` 记录超过 50 毫秒的帧数。触屏选项使用相同浏览器模拟手机视口，真机性能仍需单测。
+
+如果浏览器帧间隔平稳，同伴走路却一顿一顿，用 `ROOM_TRACE=1 node --import tsx --test tests/room-timeline.test.ts` 分开检查到包抖动和其他玩家触发的重复坐标。球和球员共用房间时钟，漫游时只在已收到的位置之间平滑步幅。输入、比分和任务均以房间的消息为准。
 
 ## 当前边界
 

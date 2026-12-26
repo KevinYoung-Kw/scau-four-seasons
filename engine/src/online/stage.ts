@@ -8,6 +8,7 @@ import {clamp} from '../kernel/math'
 import {PeerMotion,PeerView} from './peers'
 import type {RoomFrame,RoomActor} from './types'
 import {ExchangePose} from './exchange'
+import {RoomTimeline,roomDelayMs} from './timeline'
 import {court} from './venues'
 
 type Sample={t:number;p:Vec;v:Vec}
@@ -66,6 +67,7 @@ function release(root:T.Object3D){
   root.removeFromParent()
 }
 export class RoomStage{
+  private timeline=new RoomTimeline()
   private peers:PeerView
   private exchange=new ExchangePose()
   get exchangeYaw(){
@@ -129,17 +131,18 @@ export class RoomStage{
         this.citizen={id:e.actor,at:now,recipient:f.parcel?.holder}
       }
     }
+    const at=this.timeline.push(f.tick,now)
     const member=g?.players.includes(id)
     this.local=member?f.actors.find(a=>a.id===id):undefined
-    this.peers.push(this.exchange.sample(f,now).filter(a=>member||a.id!==id),now)
-    if(this.local)this.anchor.push(this.local,now)
+    this.peers.push(this.exchange.sample(f,at).filter(a=>member||a.id!==id),at)
+    if(this.local)this.anchor.push(this.local,at)
     if(g){
       if(!this.kit){this.kit=accessories();this.view.scene.add(this.kit.root)}
       const prev=this.f?.game
-      if(!prev||g.sport!==prev.sport||g.phase==='ready'&&prev.phase!=='ready'||now-(this.samples.at(-1)?.t??0)>700){
+      if(!prev||g.sport!==prev.sport||g.phase==='ready'&&prev.phase!=='ready'||at-(this.samples.at(-1)?.t??0)>700){
         this.samples=[];this.tracking=false
       }
-      this.samples.push({t:now,p:g.ball,v:g.velocity})
+      this.samples.push({t:at,p:g.ball,v:g.velocity})
       if(this.samples.length>14)this.samples.shift()
     }else{
       this.samples=[];this.tracking=false
@@ -161,7 +164,7 @@ export class RoomStage{
     if(k)k.root.visible=!!g
     if(g&&k){
       const bird=g.sport==='badminton',s=me?.team===1?-1:1
-      const b=this.interpolate(now-90,this.ball)
+      const b=this.interpolate(now-roomDelayMs,this.ball)
       const floor=bird?court[1]+.032:-2.844
       if(me||this.spectator){
         const [x,y,z]=me?this.anchor.sample(now).p:court
@@ -211,7 +214,7 @@ export class RoomStage{
       k.line.visible=bird&&g.phase==='live'
       if(k.line.visible){
         for(let i=0;i<7;i++){
-          const p=this.interpolate(now-90-i*12,this.tail)
+          const p=this.interpolate(now-roomDelayMs-i*12,this.tail)
           k.points.setXYZ(i,p.x,p.y,p.z)
         }
         k.points.needsUpdate=true

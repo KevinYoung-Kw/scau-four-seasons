@@ -8,6 +8,7 @@ import type {Vec} from '../src/content/schema'
 import {surfaceFor} from '../src/content/surface'
 import {WaterField} from '../src/content/water'
 import {mapGround} from '../src/adapters/mapGround'
+import {treePoint} from '../src/adapters/treeIdentity'
 import {pick} from '../src/view/pick'
 import {families,family} from '../src/view/botany/forms'
 
@@ -23,7 +24,11 @@ const treeID=([x,,z]:Vec)=>'ground.tree.'+Math.round(x*10)+'.'+Math.round(z*10)
 
 test('ground / unique decimetre roots survive page order and resolve to actual trunk triangles',()=>{
   const count=def.entities.length,keys=new Set<string>()
-  for(let i=0;i<trees.length;i+=6)keys.add(treeID(root(i)))
+  for(let i=0;i<trees.length;i+=6){
+    const point=root(i),key=treeID(point)
+    keys.add(key)
+    assert.deepEqual(treePoint(s,key),point,key)
+  }
   assert.equal(keys.size,s.shape.trees+s.saplings.length)
   const census=query({kind:'tree',limit:1})
   assert.equal(census.counts.surveyTrees,16537)
@@ -181,4 +186,38 @@ test('ground / no campus dependency, no out-of-bounds clamping or ambiguous loca
   assert.throws(()=>query({around:{center:'unknown.id',radius:2}}),/not-spatial/)
   assert.throws(()=>query({point:[0,0,0],xz:[0,0]}),/multiple-ground-locators/)
   assert.throws(()=>query({limit:1e9}))
+})
+
+test('ground / prior site addresses follow the live row across pages without duplicating a trunk',()=>{
+  let count=0,across=0
+  for(const site of s.layers!.cuts!.sites)for(const [row,ox,,oz] of site.trees??[]){
+    const p=root(6*row),old=treeID([ox/100,0,oz/100]),id=treeID(p)
+    const previous=query({kind:'tree',id:old}),current=query({kind:'tree',id})
+    assert.equal(previous.total,1,old)
+    assert.deepEqual(previous.items,current.items)
+    const item=previous.items[0]
+    // The middle address of a twice-moved trunk is the one that was
+    // published. All three coordinates still resolve to one live item.
+    const stable=row===15976?'ground.tree.-11033.-3800':id
+    if(row===15976){
+      assert.equal(old,'ground.tree.-11033.-3850')
+      assert.equal(id,'ground.tree.-11021.-3812')
+      assert.deepEqual(query({kind:'tree',id:stable}).items,current.items)
+    }
+    assert.equal(item.id,stable)
+    assert.equal((item.source as {row:number}).row,row)
+    assert.equal(item.collision!.id,'surface.trunk.'+Math.floor(p[0]/32)+'.'+Math.floor(p[2]/32))
+    if(id!==old)count++
+    if(s.cell(p[0],p[2])!==s.cell(ox/100,oz/100)){
+      const at=query({kind:'tree',around:{center:old,radius:.02}})
+      assert.equal(at.total,1)
+      assert.equal(at.items[0].id,stable)
+      assert.equal(at.items[0].distance,0)
+      across++
+    }
+  }
+  assert.ok(count>0&&across>0)
+  // The decimal address of this trunk rounds onto its neighbouring page.
+  const key=treeID(root(10805*6))
+  assert.equal(query({id:key}).total,1,key)
 })

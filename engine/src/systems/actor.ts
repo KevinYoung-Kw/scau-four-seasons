@@ -130,9 +130,6 @@ export function actorDecision(s:TravelState,intent:Intent|Cmd,ctx:ActorContext={
     case 'recoverRide':
       return v&&(typeof intent==='string'||intent.type==='recoverRide'&&intent.id===a.riding)
         ?allow('parking'):deny('not-riding','ride')
-    case 'repairRide':
-      if(!v||typeof intent!=='string'&&!(intent.type==='repairRide'&&intent.id===a.riding))return deny('not-riding','ride')
-      return v.damage?.some(Boolean)?allow():{ok:true,effect:'ignore',reason:'undamaged'}
     case 'grab':if(a.device)return allow('reach')
       return a.held||a.riding?busy():allow('reach')
     case 'load':

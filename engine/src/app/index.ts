@@ -6,6 +6,7 @@ import {eventCatalog} from '../kernel/catalog'
 import {characterDirectory} from '../systems/characterDirectory'
 import {attachAtelier} from './atelier'
 import {attachAdmission,localStudent} from './admission'
+import {studentPrint} from './studentPrint'
 import {opening} from './admissionLook'
 import {createAuthoring} from '../authoring/session'
 import {ready} from '../kernel/physics'
@@ -15,9 +16,9 @@ import {View} from '../view/scene'
 import {assets,resources,params,route,manifest,inflate,mapId} from './assets'
 import {Transit} from '../view/transit'
 import {attachScreen} from './display'
-import {status,handOver} from './arrival'
+import {status,handOver,coverOpening} from './arrival'
 import {personalStyle,keepStyle} from './wardrobe'
-import {Pacing,simulationDebt,yieldDriving} from './pacing'
+import {Pacing} from './pacing'
 import {pick} from '../view/pick'
 import {Controls} from './input'
 import {CampusRoom} from '../online/client'
@@ -68,8 +69,17 @@ async function start(){
   const compact=matchMedia('(pointer: coarse)').matches||innerWidth<700
   const view=new View(w,document.querySelector('canvas')!,data,compact)
   await Promise.all([view.player.ready,view.landscape?.prime(w.actor.p),view.warmCast()])
-  status(95,'准备出发')
+  status(95,'绘制街景')
   addEventListener('resize',()=>view.resize())
+  const openingView=!capture&&view.landscape
+  if(openingView){
+    // Resolve the real chase camera, lights and viewshed behind the boot
+    // layer. Do not start input, network clocks or simulation between draws.
+    view.frame(.018)
+    status(97,'载入周边')
+    await coverOpening(cover=>Promise.all([openingView.prepareOpening(cover),view.wardrobe.cast?.settle()]))
+    status(99,'准备出发')
+  }
   const input=new Controls(w,view)
   const hud=new HUD(w,view,input,capture,()=>!!playback)
   const plate=manifest.maps[mapId].overflight
@@ -87,7 +97,7 @@ async function start(){
   }
   const portraits=attachAtelier(w,data,hud,()=>!!playback)
   const admission=attachAdmission(w,data,hud,student,route,capture,()=>!!playback)
-  const room=w.def.id==='campus'&&!capture?new CampusRoom(w,view,hud,data,manifest.maps[mapId].version,manifest.maps[mapId].mods):undefined
+  const room=w.def.id==='campus'&&!capture?new CampusRoom(w,view,hud,data,manifest.maps[mapId].version,manifest.maps[mapId].mods,studentPrint(student,view)):undefined
   const audioReady=hud.sound.prepare(manifest.audio,resources.read)
   if(manifest.records&&w.rhythm.cabinets.length){
     hud.sound.library.records.attach(manifest.records,resources.read)
@@ -215,31 +225,26 @@ async function start(){
     command:(cmd:Cmd)=>w.request(cmd,'agent'),...(w.debug?{debug:(cmd:Cmd)=>w.request(cmd,'debug')}:{})
   }
   let then=performance.now(),sim=then,acc=0,paintedPhone=false,lastWidth=0,lastHeight=0,lastLift=-1,lastDisplay=-1,lastTap=-1
-  // Retain a bounded driving backlog across short compositor stalls.
-  let queued=false
-  function resumeTicks(){queued=false;advance()}
+  // CPU WebGL can hold a compositor frame much longer than an input tick.
+  // Catch up on the same fixed-step clock between animation callbacks.
   function advance(){
-    const now=performance.now(),seconds=Math.max(0,(now-sim)*.001)
+    const now=performance.now(),seconds=Math.min(.12,(now-sim)*.001)
     sim=now
-    if(hud.paused||hud.editing||document.hidden||view.journey.waiting||view.transit?.hold){acc=0;return}
-    const driving=!!w.actor.riding
-    acc=simulationDebt(acc,seconds,driving)
-    let steps=0
+    if(hud.paused||document.hidden||view.journey.waiting||view.transit?.hold)return
+    const tick=w.state.tick
+    acc+=seconds
     while(acc>=DT){
-      if(driving&&steps>=3&&yieldDriving(steps,performance.now()-now))break
       if(acc<2*DT)view.remember()
-      input.tick(DT);w.step();hud.afterStep();acc-=DT;steps++
-      if(hud.paused||hud.editing||view.journey.waiting||view.transit?.hold){acc=0;break}
-      if(driving&&!w.actor.riding){acc=Math.min(acc,DT);break}
+      input.tick(DT);w.step();hud.afterStep();acc-=DT
+      if(hud.paused||view.transit?.hold){acc=0;break}
     }
-    pacing.recordSim(performance.now()-now,steps)
-    if(acc>=DT&&!queued){queued=true;setTimeout(resumeTicks,0)}
+    pacing.recordSim(performance.now()-now,w.state.tick-tick)
   }
   function frame(t:number){
     const dt=Math.min(.12,Math.max(0,(t-then)*.001))
     then=t
     input.pollPad(dt)
-    if(hud.editing){acc=0;sim=performance.now();requestAnimationFrame(frame);return}
+    if(hud.editing){sim=t;requestAnimationFrame(frame);return}
     advance()
     room?.update()
     hud.update(dt)
@@ -249,7 +254,7 @@ async function start(){
     const tap=view.handsetTap?.phase??-1
     if(!hud.paused||view.journey.pending||!paintedPhone||view.handset!==lastLift||tap!==lastTap||
       view.player.display.revision!==lastDisplay||canvas.width!==lastWidth||canvas.height!==lastHeight){
-      paintedPhone=pacing.draw(t,dt,hud.paused,Math.min(1,acc/DT))&&hud.paused
+      paintedPhone=pacing.draw(t,dt,hud.paused,acc/DT)&&hud.paused
       hud.projectGuides()
       if(paintedPhone){lastLift=view.handset;lastTap=tap;lastDisplay=view.player.display.revision}
       lastWidth=canvas.width;lastHeight=canvas.height
@@ -257,8 +262,9 @@ async function start(){
     requestAnimationFrame(frame)
   }
   document.addEventListener('visibilitychange',()=>{sim=then=performance.now();acc=0})
+  if(capture)view.frame(.018);else pacing.draw(performance.now(),openingView?0:.018,false)
+  sim=then=performance.now()
   if(view.software&&!capture)setInterval(advance,24)
-  if(capture)view.frame(.018);else pacing.draw(performance.now(),.018,false)
   Object.assign(window,{wushan:api})
   if(route==='atelier')hud.onAtelier?.()
   else if(params.get('open')==='map')hud.enterMap()

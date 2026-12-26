@@ -43,7 +43,7 @@ import {AudioBus} from '../app/sound'
 import {RhythmControls} from './rhythm'
 import {dist,clamp} from '../kernel/math'
 import {manifest} from '../app/assets'
-import {damageCaption,vehicleTitle,titleFrame} from './rideTitle'
+import {vehicleTitle,titleFrame} from './rideTitle'
 import {bindTapActions,bindPhoneLook} from './tapActions'
 
 const hints=(pairs:string[][])=>pairs.map(([k,t])=>'<span><kbd>'+k+'</kbd>'+esc(t)+'</span>').join('')
@@ -82,9 +82,11 @@ function fileJson(name:string,data:unknown){
   download(name+'-'+Date.now()+'.json',url)
   setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
+// The comparison copy includes whole SVGs. Keep it out of the live DOM.
+const contents=new WeakMap<HTMLElement,string>()
 function setHTML(el:HTMLElement,html:string){
-  if(el.dataset.prev===html)return
-  el.dataset.prev=html;el.innerHTML=html
+  if(contents.get(el)===html)return
+  el.innerHTML=html;contents.set(el,html)
 }
 const icon=(id:Icon)=>ico(id)
 export class HUD{
@@ -715,9 +717,6 @@ export class HUD{
       case 'ride-reset':
         if(a.riding&&!a.transition)p.show('rideReset')
         break
-      case 'ride-repair':
-        if(p.page==='rideReset'&&a.riding===id&&!a.transition)send({type:'repairRide',id})
-        break
       case 'ride-reset-confirm':
         if(p.page==='rideReset'&&a.riding===id&&!a.transition){
           c.driver.cancel()
@@ -879,9 +878,6 @@ export class HUD{
         this.cache.score.classList.remove('show')
         this.atlas.update(true)
         break
-      case 'vehicle.repaired':
-        this.notice('车辆已修复','success')
-        break
       case 'vehicle.recovered':
         this.atlas.update(true)
         this.notice(d?.close?'车辆已移到附近':'车辆已回到原车位','garage')
@@ -939,13 +935,14 @@ export class HUD{
     const {view:v,cache:c,w}=this,d=w.actor.device,shot=v.album.lastCapture
     const age=performance.now()-shot
     const finder=!!(d&&d.kind==='camera'&&(v.looking||age<205))&&!this.paused
-    c.lens.hidden=!finder
+    c.lens.toggleAttribute('hidden',!finder)
     if(finder){
       c.lens.classList.toggle('exposing',age<138)
-      c.lens.querySelector('span')!.textContent=(w.state.devices?.[d!.id]?.zoom??1)+'×'
+      const label=c.lens.querySelector('span')!,zoom=(w.state.devices?.[d!.id]?.zoom??1)+'×'
+      if(label.textContent!==zoom)label.textContent=zoom
     }
     const bead=d?.kind==='blaster'&&d.raised&&!this.paused?v.bead():undefined
-    c.sight.hidden=!bead
+    c.sight.toggleAttribute('hidden',!bead)
     if(bead){
       c.sight.style.left=bead.x+'%';c.sight.style.top=bead.y+'%'
       c.sight.classList.toggle('empty',!bead.left)
@@ -1156,26 +1153,23 @@ export class HUD{
           else delete group.dataset[side]
         }
       }
-      c.stick.hidden=!!(a.seated||a.transition||a.righting)
+      c.stick.toggleAttribute('hidden',!!(a.seated||a.transition||a.righting))
     }
     if(!v.compact||padCourt)setHTML(c.keys,guided||showCart?hints(commands):'')
     c['mark-center'].classList.toggle('active',v.first&&!a.device&&!!holding)
-    c.hold.hidden=!holding
+    c.hold.toggleAttribute('hidden',!holding)
     if(holding){
       const shot=w.shot(a.charge,v.assist)!
       const sweet=shot.sweet,meter=c.hold
-      meter.querySelector('strong')!.textContent=shot.target?'绿区松开投篮':'松手投出'
+      const caption=meter.querySelector('strong')!,instruction=shot.target?'绿区松开投篮':'松手投出'
+      if(caption.textContent!==instruction)caption.textContent=instruction
       meter.querySelector('i')!.style.left=(a.charge*100).toFixed(2)+'%'
       const green=meter.querySelector('em')!
-      green.hidden=!shot.target;green.style.left=(sweet-.079)*100+'%'
+      green.toggleAttribute('hidden',!shot.target);green.style.left=(sweet-.079)*100+'%'
     }
     let output=''
     if(vehicle&&bike){
-      if(guided){
-        const wear=damageCaption(vehicle)
-        const dent=wear?'<small class="dent">'+wear+'</small>':''
-        output='<div class="speed"><b>'+Math.round(Math.abs(vehicle.speed)*3.6)+'</b><span>km/h<small>'+esc(vehicleTitle(bike).name)+'</small>'+dent+'</span></div>'
-      }
+      if(guided)output='<div class="speed"><b>'+Math.round(Math.abs(vehicle.speed)*3.6)+'</b><span>km/h<small>'+esc(vehicleTitle(bike).name)+'</small></span></div>'
       const tow=w.state.collection
       if(tow&&(bike.id===towBike||tow.enabled||tow.train.length||tow.pending.length||tow.notice&&tow.notice.until>w.state.tick)){
         const count=tow.train.length,warning=count>=3&&Math.abs(vehicle.speed)>4.6
@@ -1215,7 +1209,6 @@ export class HUD{
     if(guide&&this.showRoute){
       const atDoor=guide.transfer&&guide.distance<2.35
       const turn=atDoor?0:guide.turn
-      const arrow='<i style="transform:rotate('+turn+'rad)">'+ico(guide.reachable?'up':'info')+'</i>'
       const upcoming=guide.bend,blocker=guide.blocked?w.defs.get(guide.blocked)?.name:undefined
       const parking=guide.parking??d?.distance
       const text=guide.transfer&&atDoor?(a.riding?'下车后'+guide.transfer.label:guide.transfer.label):guide.arrived?'已抵达附近':!guide.reachable?guide.hint||(blocker||'道路')+'受阻 · 查看地图':
@@ -1225,23 +1218,20 @@ export class HUD{
         (Math.abs(guide.turn)<.38?'直行':Math.abs(guide.turn)>2.4?'向后转':guide.turn<0?'向左':'向右')
       const remaining=guide.reachable&&!guide.arrived&&!atDoor?distance(guide.distance):''
       const level=this.controls.driver.active?'自动驾驶':atDoor?undefined:guide.level
-      if(this.presence.guided){
-        setHTML(c.guide,'<button data-action="map">'+arrow+'<span><b>'+esc([guide.label,remaining].filter(Boolean).join(' · '))+'</b><small>'+esc([text,level].filter(Boolean).join(' · '))+'</small></span></button>'+btn(stop,'close',stopLabel))
-        return
-      }
-      // Leave only the decision in the current moment. Keep buttons stable
-      // between updates, or a tap on a moving route can lose its target.
-      if(!c.guide.querySelector('.bearing-info')||!c.guide.querySelector('[data-action='+stop+']')){
-        setHTML(c.guide,'<button class="bearing-info" data-action="map"><i></i><span><b></b><small></small></span></button>'+btn(stop,'close',stopLabel))
-      }
+      // In both modes the buttons survive a turn, a distance change and a
+      // reroute, so a pointer already down still releases on the same node.
+      const guided=this.presence.guided
+      setHTML(c.guide,'<button'+(guided?'':' class="bearing-info"')+' data-action="map"><i></i><span><b></b><small></small></span></button>'+btn(stop,'close',stopLabel))
       const icon=c.guide.querySelector('i')!
       setHTML(icon,ico(guide.reachable?'up':'info'))
-      icon.style.transform='rotate('+(guide.reachable?turn:0)+'rad)'
+      icon.style.transform='rotate('+(guided||guide.reachable?turn:0)+'rad)'
       const label=c.guide.querySelector('b')!,sub=c.guide.querySelector('small')!
-      const name=guide.transfer&&this.view.compact?guide.label.split(' · ')[0]:guide.label
+      const name=guided?[guide.label,remaining].filter(Boolean).join(' · '):
+        guide.transfer&&this.view.compact?guide.label.split(' · ')[0]:guide.label
       if(label.textContent!==name)label.textContent=name
       const decision=text==='直行'?'':text
-      const detail=[level||decision||(!remaining?'':task?'任务':''),(!decision.includes('米')&&remaining)].filter(Boolean).join('  ')
+      const detail=guided?[text,level].filter(Boolean).join(' · '):
+        [level||decision||(!remaining?'':task?'任务':''),(!decision.includes('米')&&remaining)].filter(Boolean).join('  ')
       if(sub.textContent!==detail)sub.textContent=detail
     }else setHTML(c.guide,'')
   }
@@ -1272,18 +1262,13 @@ export class HUD{
       // in real presentation frames should ever resize the backbuffer.
       if(!force&&!v.software&&!document.hidden&&this.phone.automatic){
         this.samples.push(dt)
-        // React within one second on a struggling phone. Leave the clock,
-        // collision contacts and manual resolution choice untouched.
-        const driving=!!a.riding
-        if(this.samples.length>=(driving?24:90)){
-          const q=this.samples.sort((a,b)=>a-b)[Math.floor(this.samples.length*.72)]
-          this.samples=[]
+        if(this.samples.length>=90){
+          const q=this.samples.sort((a,b)=>a-b)[64];this.samples=[]
           const t=performance.now()
           this.headroom=q<.018?this.headroom+1:0
-          const down=driving?q>.028:q>.026&&(v.scale>.77||q>.036)
-          if(t-this.lastQuality>(down?(driving?850:4200):12000)){
-            const drop=driving&&q>.036?.16:.08
-            const scale=down?Math.max(.68,v.scale-drop):this.headroom>=5?Math.min(1,v.scale+.08):v.scale
+          const down=q>.026&&(v.scale>.77||q>.036)
+          if(t-this.lastQuality>(down?4200:12000)){
+            const scale=down?Math.max(.68,v.scale-.08):this.headroom>=5?Math.min(1,v.scale+.08):v.scale
             if(v.scale!==scale){v.scale=scale;v.resize();this.lastQuality=t;this.headroom=0}
           }
         }
@@ -1320,21 +1305,24 @@ export class HUD{
     c.compass.style.transform='rotate('+(-a.yaw-Math.PI*.25)+'rad)'
     const show=this.presence.minimap&&!w.state.badminton
     const inset=show&&(!this.presence.guided||v.compact)
-    c.radar.hidden=!show
+    c.radar.toggleAttribute('hidden',!show)
     c.radar.classList.toggle('bearing',inset)
     c.play.classList.toggle('routing',this.showRoute)
     c.play.classList.toggle('no-minimap',!show)
     if(!show)this.lastMap=0
     else if(!this.lastMap||force||now-this.lastMap>=(inset?48:95)){
       const canvas=c.radar.querySelector('canvas')!
-      if(w.state.football?.players.length)this.football.radar(canvas,w.state.football)
-      else if(inset)this.locator.draw(canvas,now,this.showRoute)
-      else this.atlas.draw(canvas,'mini')
+      if(inset&&!w.state.football?.players.length)this.locator.draw(canvas,now,this.showRoute)
+      else{
+        this.locator.invalidate()
+        if(w.state.football?.players.length)this.football.radar(canvas,w.state.football)
+        else this.atlas.draw(canvas,'mini')
+      }
       this.lastMap=now
     }
     if(this.pointsUntil<w.state.tick)c.score.classList.remove('show')
     this.interaction();this.navigation()
-    c.diagnostic.hidden=!v.debug
+    c.diagnostic.toggleAttribute('hidden',!v.debug)
     if(v.debug){
       const stats=v.metrics,hit=w.explain()
       c.diagnostic.textContent=[

@@ -6,6 +6,7 @@ import {Openings,type OpeningSpec} from './openings'
 import type {DeckProfile} from './roads'
 import type {RoadEdges} from './roadEdges'
 import {roadContacts,type RoadArcade} from './roadArcade'
+import {Relief,walkDeck,vergeKind,type ReliefSpec} from './relief'
 import {Roadbed,type RoadbedSpec} from './roadbed'
 import {SiteFit,paintBytes,type SiteFitSpec} from './siteFit'
 import {SiteCuts,type SiteCut,type Renewal} from './siteCuts'
@@ -16,7 +17,7 @@ import {unpack,type Atlas,type FileRef,type ContactPage,type ContactRow} from '.
 
 type Sources=Pick<Atlas,'contact'|'geometry'|'textures'|'cover'|'navigation'|'finishes'|'layers'>&Partial<Pick<Atlas,'pages'>>
 type Header={schema:1;name:string;geometry:string;contact:string;supports:string[];pages:ContactRow[]
-  viaduct?:DeckProfile;fit?:SiteFitSpec;elevation?:ElevationSpec;placements?:SiteCut[];renewal?:Renewal;parentLayer?:string;roadbed?:RoadbedSpec
+  viaduct?:DeckProfile;relief?:ReliefSpec;fit?:SiteFitSpec;elevation?:ElevationSpec;placements?:SiteCut[];renewal?:Renewal;parentLayer?:string;roadbed?:RoadbedSpec
   openings?:OpeningSpec;models?:Record<string,string>;regions?:Record<string,AdditiveRegion['bounds']>
   // Uniform materials by page kind, or a trailing signed Finishes volume.
   materials?:Record<string,Surface>;finishBytes?:number}
@@ -46,7 +47,7 @@ function check(section:Section,sources:Sources){
   if(h.schema!==1||h.geometry!==sources.geometry.sha256||h.contact!==sources.contact.sha256)
     throw Error('Stale contact layer '+section.ref.path)
   if(typeof h.name!=='string'||!/^[a-z][a-z0-9]{0,31}$/.test(h.name)||
-    ['ground','trunk','cover'].includes(h.name)||!Array.isArray(h.pages)||(!h.pages.length&&!h.placements&&!h.roadbed&&!h.fit)||h.pages.length>40000||
+    ['ground','trunk','cover'].includes(h.name)||!Array.isArray(h.pages)||(!h.pages.length&&!h.placements&&!h.roadbed&&!h.fit&&!h.relief)||h.pages.length>40000||
     !Array.isArray(h.supports)||h.supports.length>h.pages.length)
     throw Error('Bad contact layer index')
   if(h.models!==undefined&&(!h.models||typeof h.models!=='object'||Array.isArray(h.models)||
@@ -73,7 +74,7 @@ function check(section:Section,sources:Sources){
   if(h.finishBytes!==undefined&&(h.elevation||!Number.isSafeInteger(h.finishBytes)||h.finishBytes<=4))
     throw Error('Invalid layer finish length')
   const texels=h.fit?paintBytes(h.fit):0
-  if((h.elevation?count*18>bytes.length:count*18+(h.finishBytes??0)+texels!==bytes.length)||new Set(h.supports).size!==h.supports.length||h.supports.some(k=>!kinds.has(k)))
+  if((h.elevation?count*18>bytes.length:count*18+(h.finishBytes??0)+texels+(h.relief?.bytes??0)!==bytes.length)||new Set(h.supports).size!==h.supports.length||h.supports.some(k=>!kinds.has(k)))
     throw Error('Incomplete contact layer '+h.name)
   return count*18
 }
@@ -93,6 +94,7 @@ export class ContactLayers{
   readonly viaduct?:DeckProfile
   readonly elevation?:Elevations
   readonly cuts?:SiteCuts
+  readonly relief?:Relief
   readonly fit?:SiteFit
   readonly roadbed?:Roadbed
   private readonly edges?:RoadEdges
@@ -113,6 +115,26 @@ export class ContactLayers{
         if(!header.viaduct||this.viaduct||!header.placements?.length||!header.supports.length||!sources.navigation)
           throw Error('Bridge routing needs one supported replacement')
         this.viaduct=header.viaduct
+      }
+      if(header.name==='relief'||header.relief!==undefined){
+        if(!header.relief||header.viaduct||this.relief||header.name!=='relief'||header.placements||header.roadbed||
+           header.fit||header.elevation||header.regions||header.openings||header.renewal||header.finishBytes||
+           header.pages.some(row=>(row[2]!==walkDeck&&!vergeKind(row[2]))||!header.supports.includes(row[2])))
+          throw Error('Invalid relief layer')
+        if(i!==refs.length-1)throw Error('Relief must be the final layer')
+        const parents=[sources.cover,sources.finishes,...refs.slice(0,i)]
+          .filter((v):v is FileRef=>!!v)
+        if(header.relief.terraces!==undefined&&header.relief.terraces?.geometry!==header.geometry)
+          throw Error('Unbound court geometry')
+        this.relief=new Relief(header.relief,section.ref,bytes.subarray(at),sources.navigation?.sha256,parents)
+        for(const part of header.relief.graded??[])if(header.models?.[part.asset]!==part.sha256)
+          throw Error('Unbound relief model')
+        for(const post of header.relief.posts??[]){
+          const source=this.origins.get(post.page)
+          if(!source||source.header.name!=='hsreal'||source.header.models?.[post.asset]!==post.sha256||
+             header.models?.[post.asset]!==post.sha256)throw Error('Unbound post model')
+        }
+        this.relief.checkSpan(sources.pages,header.pages)
       }
       if(header.fit!==undefined){
         if(header.name!=='sitefit'||this.fit||!sources.pages||!this.roadbed||header.placements||header.roadbed||

@@ -1,0 +1,149 @@
+/* SPDX-License-Identifier: MIT */
+/* The admission desk owns the print. This sheet only positions its canvas. */
+#wl-panel .wl-head{gap:clamp(9px,1.45vw,32px)}
+#wl-panel #wl-state{margin-inline-start:auto}
+#wl-panel .wl-badge{
+  min-height:44px;gap:.64em;padding-inline:.9em;color:var(--paper);
+  background:#081924e6;border-radius:5px;box-shadow:inset 0 0 0 1px #ffe2a051
+}
+#wl-panel .wl-badge svg{color:var(--accent)}
+#wl-panel .wl-badge svg:last-child{width:1em;height:1em}
+#wl-panel .wl-badge strong{
+  border-inline-start:1px solid var(--rule);padding-inline-start:.66em;line-height:1.1;
+  font-weight:550;font-size:.97em
+}
+#wl-panel .wl-badge span{color:var(--pale)}
+#wl-panel[data-page=student] .wl-shade{
+  background:linear-gradient(100deg,#061921ca,#0a1a24b0 37%,#071725ee 64%,#071625fa);
+}
+#wl-panel[data-page=student] #wl-duo{opacity:.34}
+#wl-panel .wl-page[data-sheet=student]{
+  width:min(100%,1300px);margin:auto;display:grid;grid-template-columns:1.12fr 1fr;
+  column-gap:clamp(24px,7vw,138px);align-items:center
+}
+.wl-pass-wrap{
+  width:min(95%,44vh,465px);justify-self:center;aspect-ratio:864/1140;min-width:0;
+  display:grid;place-items:center
+}
+#wl-panel .wl-pass{
+  width:100%;height:auto;aspect-ratio:864/1140;transform:rotate(-3deg);
+  box-shadow:0 2px 0 #6c7256,0 14px 30px #04182252,0 30px 75px #07151e63
+}
+#wl-develop{color:var(--paper);max-width:14em;text-align:center}
+#wl-develop:empty{display:none}
+.wl-student-edit{min-width:0;--rhythm:clamp(14px,3vh,38px)}
+.wl-name-label,.wl-student-actions{display:flex;align-items:center;justify-content:space-between;gap:.65em}
+#wl-panel .wl-name-label label{font-size:clamp(24px,2.25vw,39px);font-weight:720;margin:0}
+#wl-count{color:var(--quiet);font-size:1em}
+#wl-panel #wl-nick{margin-top:.65em;min-height:48px;height:clamp(48px,7vh,72px);background:#06141edb;
+  font-size:clamp(18px,1.5vw,24px);font-weight:560;box-shadow:inset 0 -2px var(--accent)}
+#wl-panel #wl-nick[aria-invalid=true]{box-shadow:inset 0 -2px #ffad9b}
+#wl-panel :is(#wl-nick-help,#wl-nick-error){margin-top:.56em;font-size:.95em;line-height:1.45}
+#wl-panel #wl-nick-error{color:#ffcfb5}
+#wl-panel #wl-nick-error:empty{margin:0}
+#wl-panel .wl-student-edit:has(#wl-nick-error:not(:empty)) #wl-nick-help{display:none}
+#wl-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em;margin-top:var(--rhythm)}
+#wl-panel #wl-picks button{
+  padding:.42em .3em;white-space:normal;min-height:clamp(44px,5.4vh,58px);font-size:clamp(14px,1.08vw,18px);
+  line-height:1.4;font-weight:520;word-break:break-all;background:#122b39
+}
+#wl-panel #wl-picks button.wl-dice{color:var(--pale);box-shadow:inset 0 0 0 1px #fcd79570}
+#wl-panel #wl-picks button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent)}
+#wl-panel #wl-picks button[aria-pressed=true]:before{content:"✓";margin-inline-end:-.24em;font-weight:700}
+.wl-student-actions{margin-top:var(--rhythm)}
+#wl-panel .wl-student-actions button{flex:1;min-height:clamp(46px,6.1vh,70px);font-size:1.06em;padding-inline:.58em}
+.wl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(hover:hover){
+  #wl-panel .wl-badge:enabled:hover,#wl-panel #wl-picks button:enabled:hover{background-color:#26465a}
+}
+@media(max-width:920px){
+  #wl-panel .wl-page[data-sheet=student]{grid-template-columns:minmax(0,1fr) minmax(310px,1fr);gap:3.8vw}
+  #wl-panel .wl-badge{font-size:14px}
+}
+@media(max-height:560px){
+  #wl-panel .wl-badge{min-height:36px}
+  .wl-student-edit{--rhythm:11px}
+  #wl-panel .wl-name-label label{font-size:20px}
+  #wl-panel #wl-nick{margin-top:5px;min-height:42px;height:43px;font-size:17px}
+  #wl-panel :is(#wl-nick-help,#wl-nick-error){margin-top:5px;font-size:13px}
+  #wl-picks{gap:6px}
+  #wl-panel #wl-picks button{font-size:13px;min-height:39px;padding:.3em .18em}
+  #wl-panel .wl-student-actions button{min-height:41px}
+  #wl-panel[data-page=student] .wl-pass-wrap{width:min(95%,49vh);justify-self:center}
+}
+@media(max-width:694px){
+  #wl-panel .wl-badge{padding-inline:.65em}
+  #wl-panel .wl-badge strong{display:none}
+}
+@media(max-width:479px),(orientation:portrait){
+  #wl-panel .wl-page[data-sheet=student]{width:min(100%,510px);grid-template-columns:minmax(0,1fr);row-gap:clamp(14px,4vh,32px)}
+  #wl-panel[data-page=student] .wl-pass-wrap{width:min(95%,clamp(128px,59vh - 275px,31vh));justify-self:center}
+  #wl-panel[data-page=student] .wl-shade{background:linear-gradient(#071c29bc,#061726f7 46%)}
+  #wl-panel .wl-head:has(.wl-badge:not([hidden])) .wl-mark{display:none}
+  #wl-panel .wl-head:has(.wl-badge:not([hidden])) #wl-state{margin:0}
+  #wl-panel #wl-picks button{font-size:14px}
+  #wl-panel .wl-student-actions button{font-size:1em}
+  #wl-panel .wl-pass{transform:rotate(-1.7deg)}
+}
+@media(max-height:360px) and (orientation:landscape){
+  #wl-panel[data-page=student]{--gy:4px;grid-template-rows:1fr auto}
+  #wl-panel[data-page=student] .wl-head{display:none}
+  #wl-panel .wl-badge{min-height:30px}
+  #wl-panel[data-page=student] .wl-student-edit{--rhythm:7px}
+  #wl-panel[data-page=student] .wl-pass-wrap{width:min(97%,52vh)}
+}
+@media(min-width:480px) and (max-width:625px) and (orientation:landscape){
+  #wl-panel .wl-page[data-sheet=student]{grid-template-columns:minmax(0,1fr) minmax(272px,60%);gap:3vw}
+  #wl-panel[data-page=student] .wl-pass-wrap{width:min(96%,47vh)}
+}
+@media(max-width:540px) and (max-height:725px){
+  #wl-panel[data-page=student]{--gy:4px;grid-template-rows:1fr auto}
+  #wl-panel[data-page=student] .wl-head{display:none}
+  #wl-panel[data-page=student] .wl-pass-wrap{width:min(90%,clamp(104px,65vh - 222px,28vh))}
+  #wl-panel[data-page=student] .wl-page[data-sheet=student]{gap:14px}
+  #wl-panel .wl-name-label label{font-size:20px}
+  #wl-panel #wl-nick{margin-top:4px;height:44px;min-height:44px}
+  #wl-panel .wl-foot{padding-top:0}
+  #wl-panel .wl-student-edit{--rhythm:10px}
+}
+@media(max-width:360px){
+  #wl-panel #wl-picks button{font-size:13px}
+  #wl-panel .wl-student-actions button{padding-inline:.35em}
+}
+/* A 12-character room label includes the duplicate suffix. Always wrap
+   inside its own row, including the dense six-seat landscape layout. */
+#wl-panel .wl-party,#wl-friends .wl-person{min-width:0}
+#wl-panel #wl-friends .wl-person{container-type:inline-size;gap:.46em;height:auto;min-height:clamp(38px,6vh,76px)}
+#wl-panel #wl-friends .wl-person strong{white-space:normal;overflow:visible;overflow-wrap:anywhere;text-wrap:balance;line-height:1.24}
+#wl-panel #wl-friends .wl-person small{flex:none}
+#wl-panel #wl-friends .wl-person .wl-owner{line-height:1}
+@container (max-width:310px){
+  #wl-friends .wl-person>svg{display:none}
+  #wl-panel #wl-friends .wl-person strong{font-size:14px;letter-spacing:0}
+  #wl-panel #wl-friends .wl-person small{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:560px){
+  #wl-panel .wl-page[data-sheet=room]{grid-template-columns:minmax(218px,32%) minmax(288px,34%)}
+  #wl-panel #wl-friends .wl-person{min-height:31px}
+  #wl-panel .wl-party:has(.wl-person:nth-child(5)) #wl-friends{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:9px}
+  #wl-panel .wl-party:has(.wl-person:nth-child(5)) #wl-friends .wl-person{
+    display:block;min-height:38px;align-content:center;line-height:1.15
+  }
+  #wl-panel .wl-party:has(.wl-person:nth-child(5)) #wl-friends .wl-person strong{display:inline;font-size:13px}
+  #wl-panel #wl-friends .wl-person .wl-owner svg{width:14px;height:14px}
+}
+@media(orientation:landscape) and (max-width:750px){
+  #wl-panel .wl-page[data-sheet=room]{grid-template-columns:minmax(0,43%) minmax(226px,44%);gap:.85em}
+  #wl-panel #wl-friends .wl-person{gap:.28em;min-height:27px}
+}
+@media(orientation:portrait){
+  #wl-panel .wl-party:has(.wl-person:nth-child(4)) #wl-friends{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+  #wl-panel .wl-party:has(.wl-person:nth-child(4)) #wl-friends .wl-person{min-height:39px;gap:.28em}
+}
+@container (max-width:185px){
+  #wl-panel #wl-friends .wl-person strong{font-size:13px}
+  #wl-panel #wl-friends .wl-person small:last-child{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #wushan-link #wl-panel button:enabled:active{transform:none}
+}

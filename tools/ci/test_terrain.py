@@ -67,10 +67,25 @@ class Terrain(unittest.TestCase):
             d = scope([("M", path)])
             self.assertTrue(d["source_change"] and d["art"] and d["ground_inputs"])
             self.assertFalse(d["asset_change"] or d["terrain"])
-        for name in ("botany", "map-shore", "map-threshold", "footpath-assembly", "garage-overhead"):
+        for name in ("botany", "map-shore", "map-threshold", "footpath-assembly", "garage-overhead",
+                     "tree-finishes", "survey-road-support", "shore-assembly", "west-street", "relief-restore", "tree-stands"):
             self.assertIn(name, qa["TESTS"])
             self.assertTrue(scope([("M", f"engine/tests/{name}.test.ts")])["terrain"])
         self.assertTrue(scope([("M", "engine/scripts/qa/path-driver.ts")])["terrain"])
+
+    def test_terrain_bakes_and_tree_addresses_trigger_the_installed_checks(self):
+        for path in ("engine/src/content/reliefAccess.ts", "engine/src/adapters/treeIdentity.ts",
+                     "engine/src/kernel/streetUpgrade.ts", "engine/scripts/inspection/library/tree-roots.ts",
+                     "engine/scripts/inspection/sitefit/grade_models.py", "engine/tests/test_flight_cache.py",
+                     "engine/scripts/inspection/library/tree-stands.ts",
+                     "tools/terrain_survey/west_course.json", "tools/terrain_survey/grade_surface.py",
+                     "tools/terrain_survey/test_street.py", "tools/terrain_survey/street_access.py"):
+            change = scope([("M", path)])
+            self.assertTrue(change["terrain"] and change["web"], path)
+            self.assertFalse(change["asset_change"], path)
+        for path in ("tools/terrain_survey/RELIEF.md", "tools/terrain_survey/tree_map/map.js",
+                     "tools/terrain_survey/tree_map.py"):
+            self.assertFalse(scope([("M", path)])["terrain"], path)
 
     def test_docs_game_and_skills(self):
         for path in ("engine/src/ui/avatar.ts", "engine/content/campus/README.md",

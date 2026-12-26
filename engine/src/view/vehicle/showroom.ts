@@ -17,6 +17,9 @@ export class Showroom{
   private observer?:ResizeObserver
   private yaw=-Math.PI*.63
   private pending=0
+  private preparing?:Promise<unknown>
+  private drawnWidth=0
+  private drawnHeight=0
   private size=new T.Vector3()
   private radius=1
   private height=.5
@@ -32,7 +35,10 @@ export class Showroom{
     this.scene.add(this.pivot,new T.HemisphereLight(0xfff9f4,0xb3cbd4,1.69))
     this.choose(id,still)
     if(still){this.paint();return}
-    this.observer=new ResizeObserver(()=>this.queue());this.observer.observe(canvas)
+    this.observer=new ResizeObserver(()=>{
+      if(canvas.clientWidth!==this.drawnWidth||canvas.clientHeight!==this.drawnHeight)this.queue()
+    })
+    this.observer.observe(canvas)
     let pointer:number|undefined,x=0,start=0
     canvas.onpointerdown=e=>{
       if(pointer!==undefined||e.button!==0)return
@@ -48,7 +54,6 @@ export class Showroom{
       if(e.code!=='ArrowLeft'&&e.code!=='ArrowRight')return
       e.preventDefault();this.yaw+=(e.code==='ArrowLeft'?-1:1)*Math.PI/8;this.queue()
     }
-    this.paint()
   }
   private key=''
   private empty(){
@@ -102,17 +107,27 @@ export class Showroom{
       }
     }
 
-    if(this.observer)this.queue()
+    // Only warm the chosen model. List thumbnails are consumed synchronously.
+    if(still)return
+    cancelAnimationFrame(this.pending);this.pending=0
+    const job=this.preparing=this.target.prepare(this.scene,this.cam)
+    const ready=()=>{
+      if(!this.observer||this.preparing!==job)return
+      this.preparing=undefined
+      this.paint()
+    }
+    void job.then(ready,ready)
   }
   private queue(){
-    if(this.pending)return
+    if(this.pending||this.preparing)return
     this.pending=requestAnimationFrame(()=>{this.pending=0;this.paint()})
   }
   private paint(){
     const {canvas:c,cam}=this
-    if(!c.clientWidth||!c.clientHeight||!c.isConnected)return
+    this.drawnWidth=c.clientWidth;this.drawnHeight=c.clientHeight
+    if(!this.drawnWidth||!this.drawnHeight||!c.isConnected)return
     this.pivot.rotation.y=this.yaw
-    cam.aspect=c.clientWidth/c.clientHeight
+    cam.aspect=this.drawnWidth/this.drawnHeight
     // Fit all corners after rotation, including the near bumper in the short
     // landscape viewport. Looking down on a long car needs more headroom.
     const tan=Math.tan(cam.fov*Math.PI/360)

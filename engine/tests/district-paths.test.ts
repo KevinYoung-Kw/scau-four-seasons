@@ -2,6 +2,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {surveyFaces} from '../scripts/campus/triangles'
+import {streetLeg} from '../scripts/qa/street-leg'
+import {surfaceFor} from '../src/content/surface'
 import {compile} from '../src/content/compiler'
 import {loadSources} from '../src/content/load'
 import type {Vec} from '../src/content/schema'
@@ -89,4 +91,37 @@ test('district paths / travel to the dry west approach of TS-007 and walk to its
       assert(a.grounded&&!a.water&&dist(a.p,goal)<.15)
     }
   }finally{w.dispose()}
+})
+
+test('district paths / turn on the north court paving without changing the signed walk or street length',()=>{
+  const w=new World(def),surface=surfaceFor(def)!
+  try{
+    w.advance(24)
+    for(const destination of ['district.northfield.court','district.northfield.fitness']){
+      const plan=w.space.navigation.to(destination)
+      assert(plan.reachable&&!plan.approach)
+      const access=def.paths.find(p=>p.destination===destination)?.points??[]
+      const original=structuredClone(plan.points)
+      const away=streetLeg(plan.points,access,surface)
+      assert.deepEqual(plan.points,original)
+      assert.deepEqual(away.slice(0,-1),original.slice(1-away.length).reverse())
+      const [x,y,z]=away.at(-1)!
+      assert(Math.abs(x-596.4367933684448)<.001&&Math.abs(z-273)<.001)
+      const paving=surface.levels(x,z).find(h=>h.id.startsWith('surface.northfield-paving.'))
+      assert(paving&&Math.abs(y-paving.y)<.001)
+      assert(Math.abs(y-.37)<.001)
+    }
+  }finally{w.dispose()}
+})
+
+test('district paths / a street cut stays on its level and never rewrites an exact waypoint',()=>{
+  const levels=()=>[{id:'surface.ground.0.0',y:0},{id:'surface.deck.0.0',y:3}]
+  assert.deepEqual(streetLeg([[0,0,0],[20,0,0]],[],{levels}),[[20,0,0],[8,0,0]])
+  assert.deepEqual(streetLeg([[0,3,0],[20,3,0]],[],{levels}),[[20,3,0],[8,3,0]])
+  const raised=()=>[{id:'surface.ground.0.0',y:0},{id:'surface.floor.0.0',y:.21}]
+  assert.deepEqual(streetLeg([[0,0,0],[8,0,0],[20,0,0]],[],{levels:raised}),[[20,0,0],[8,0,0]])
+  const slope=()=>[{id:'surface.ground.0.0',y:.001}]
+  assert.deepEqual(streetLeg([[0,0,0],[20,0,0]],[],{levels:slope}),[[20,0,0],[8,0,0]])
+  const high=()=>[{id:'surface.ground.0.0',y:0},{id:'surface.ledge.0.0',y:.235}]
+  assert.deepEqual(streetLeg([[0,0,0],[20,0,0]],[],{levels:high}),[[20,0,0],[8,0,0]])
 })

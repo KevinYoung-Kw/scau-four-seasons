@@ -17,6 +17,7 @@ export function roadSupport(s:SurfaceData,x:number,z:number){
     const deck=layers.find(q=>q.id.includes('deck')||q.id.includes('bridge'))
     return {y:upper,bed,id:deck?.id??'navigation.deck',water:false}
   }
-  const hit=gradeHit(layers,bed)
+  const span=s.layers?.relief?.spec.span
+  const hit=span&&layers.find(q=>q.id===span.key)||gradeHit(layers,bed)
   return {y:hit?.y??bed,bed,id:hit?.id,water:s.isWet(x,z)}
 }

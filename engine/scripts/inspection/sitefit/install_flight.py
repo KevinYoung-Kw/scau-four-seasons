@@ -3,6 +3,7 @@
 import argparse,gzip,struct,json,re
 from pathlib import Path
 from hashlib import sha256
+from flight_inputs import capture_inputs, raster_code
 
 def checked(cond,reason):
     if not cond:raise ValueError(reason)
@@ -26,8 +27,16 @@ def install(base,detail,target):
     atlas=read(target/'content/campus/atlas.json')
     a=read(base/'overflight.json')
     d=read(detail/'regions.json')
-    for key in ('geometry','source','contact','layers','models','box','projection'):
+    checked(a.get('code') == raster_code(), 'Rebake after changing the terrain rasterizer')
+    checked(a.get('inputs') == capture_inputs(base), 'Survey changed since baking')
+    for key in ('geometry','source','contact','layers','models','box','projection','code','inputs'):
         checked(a[key]==d['source'][key],'Independent releases '+key)
+    # The receipt maps layer paths to digests and loses their application order.
+    # Recheck the original ordered capture against the destination at install time.
+    survey=read(base/'scene/capture.json')
+    checked(survey['source']==a['source']==atlas['source'],'Changed atlas source')
+    checked(survey['layers']==atlas['layers'],'Changed layer order or content')
+    checked(survey.get('navigation')==(atlas.get('navigation') or {}).get('sha256'),'Changed navigation')
     for key in ('geometry','contact'):
         checked(a[key]==atlas[key]['sha256'],'Changed terrain '+key)
     checked(a['layers']=={r['path']:r['sha256']for r in atlas['layers']},'Changed layers')

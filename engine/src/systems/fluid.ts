@@ -45,20 +45,27 @@ export function splash(q:WaterSample,p:Vec,v:Vec):Splash{
  * height and approximate the fraction linearly. This is a centre-of-mass
  * buoyancy model with water-relative quadratic drag, not a fluid grid. */
 export function displacement(p:Physics,e:Entity){
-  const id=e.id,b=e.body!,o=p.object(id),pos=p.p(id)
+  const id=e.id,b=e.body!,pos=p.p(id)
   if(b.shape==='lathe')throw Error('fixed-body-has-no-displacement')
-  let r:number,volume:number
-  if(b.shape==='ball'){
-    r=b.radius;volume=4*Math.PI*r*r*r/3
-  }else{
-    const {x,y,z,w}=o.rotation(),[u,h,v]=b.size
+  let r:number,surface:WaterSample|undefined
+  if(b.shape==='ball')r=b.radius
+  else{
+    // Rotation only changes the sampled height. Reject dry columns before
+    // reading Rapier, then resolve stacked water layers at the actual base.
+    surface=p.water.at(pos[0],pos[2])
+    if(!surface)return
+    const {x,y,z,w}=p.object(id).rotation(),[u,h,v]=b.size
     r=Math.abs(x*y+z*w)*u+Math.abs(.5-x*x-z*z)*h+Math.abs(y*z-w*x)*v
-    volume=u*h*v
   }
-  const base:Vec=[pos[0],pos[1]-r,pos[2]]
-  const sample=p.water.at(base[0],base[2],base[1])
+  const bottom=pos[1]-r
+  if(surface&&bottom>surface.level)return
+  // Inside the upper layer it is already the highest valid sample. Below
+  // its nominal bed defer to WaterField for bed tolerance and lower layers.
+  const sample=surface&&bottom>=surface.level-surface.body.depth?surface:p.water.at(pos[0],pos[2],bottom)
   if(!sample)return
-  const h=clamp(sample.level-base[1],0,2*r)
+  const base:Vec=[pos[0],bottom,pos[2]]
+  const volume=b.shape==='ball'?4*Math.PI*r*r*r/3:b.size[0]*b.size[1]*b.size[2]
+  const h=clamp(sample.level-bottom,0,2*r)
   const displaced=b.shape==='ball'?Math.PI*h*h*(r-h/3):volume*h/(2*r)
   return {base,sample,volume,displaced}
 }

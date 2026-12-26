@@ -10,11 +10,20 @@ export class Turntable{
   constructor(private r:T.WebGLRenderer,private c:HTMLCanvasElement){
     this.surface.texture.colorSpace=T.SRGBColorSpace
   }
-  paint(scene:T.Scene,cam:T.Camera){
+  // The offscreen output colour space affects shader variants. Restore the
+  // world's target immediately, before any asynchronous compilation wait.
+  async prepare(scene:T.Scene,cam:T.Camera){
+    const {r,surface}=this,old=r.getRenderTarget()
+    try{
+      r.setRenderTarget(surface)
+      return r.compileAsync(scene,cam)
+    }finally{r.setRenderTarget(old)}
+  }
+  paint(scene:T.Scene,cam:T.Camera,fixed?:readonly [number,number]){
     const {r,c,surface:target}=this,ctx=c.getContext('2d')
-    if(!ctx||!c.isConnected||!c.clientWidth||!c.clientHeight)return
-    const ratio=Math.min(2,728/Math.max(c.clientWidth,c.clientHeight))
-    const w=Math.max(1,Math.round(c.clientWidth*ratio)),h=Math.max(1,Math.round(c.clientHeight*ratio))
+    if(!ctx||(!fixed&&(!c.isConnected||!c.clientWidth||!c.clientHeight)))return
+    const ratio=fixed?1:Math.min(2,728/Math.max(c.clientWidth,c.clientHeight))
+    const w=fixed?.[0]??Math.max(1,Math.round(c.clientWidth*ratio)),h=fixed?.[1]??Math.max(1,Math.round(c.clientHeight*ratio))
     if(!this.image||w!==c.width||h!==c.height){
       c.width=w;c.height=h;target.setSize(w,h)
       this.data=new Uint8Array(w*h*4);this.image=ctx.createImageData(w,h)

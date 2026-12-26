@@ -10,7 +10,7 @@ import {WebSocket} from 'ws'
 import {startServer} from '../scripts/rooms/server'
 import {Traffic,serviceLimits} from '../scripts/rooms/traffic'
 import {RoomStream} from '../scripts/rooms/stream'
-import {expandDelta} from '../src/online/stream'
+import {courtProtocol,expandDelta,fields} from '../src/online/stream'
 import {invitation,startingAddress} from '../src/online/labels'
 import {sharedAddress,endpoint,validFrame} from '../src/online/link'
 import type {RoomFrame} from '../src/online/types'
@@ -23,8 +23,8 @@ const timeout={timeout:6000}
 async function fixture(t:TestContext,compactOnly=true) {
   const server=await startServer({port:0,origins:[origin],maxRooms:1,compactOnly,kbps:768,resumeMs:2000})
   t.after(()=>server.close())
-  return async function open(start:unknown){
-    const ws=new WebSocket('ws://127.0.0.1:'+server.port+'/room',{origin})
+  return async function open(start:unknown,protocol?:string){
+    const ws=new WebSocket('ws://127.0.0.1:'+server.port+'/room',protocol?[protocol]:[],{origin})
     const messages=on(ws,'message')
     await once(ws,'open')
     const send=(msg:unknown)=>ws.send(JSON.stringify(msg))
@@ -130,6 +130,76 @@ test('stream has idle heartbeat, deterministic keyframe, atomic commit and expli
   assert.equal(s.prepare({...end,tick:903})?.delta,undefined)
   next.actors[0].attire='sky'
   assert.equal(s.prepare({...next,tick:36})?.delta,undefined)
+})
+
+test('court updates roll the event queue forward without replaying it or re-sending a team',()=>{
+  const events:RoomFrame['events']=Array.from({length:8},(_,id)=>({id,at:id*3,kind:'kick',text:'传球'+id}))
+  const base:RoomFrame={tick:30,actors:[{id:'p1',name:'青禾',p:[1,0,2],speed:0,yaw:0,mode:'football'}],events}
+  const original=structuredClone(base)
+  const stream=new RoomStream()
+  stream.prepare(base)!.commit()
+  const next=structuredClone(base)
+  next.tick=33
+  next.events.shift()
+  next.events.push({id:8,at:33,kind:'line',text:'这边！'})
+  Object.assign(next.actors[0],{action:'wave',actionId:1,speed:1})
+  const one=stream.prepare(next)!
+  assert.equal(one.delta,undefined)
+  assert.ok(!one.court!.includes('传球'))
+  assert.deepEqual(expandDelta(base,JSON.parse(one.court!)),next)
+  assert.deepEqual(base,original)
+  const current=structuredClone(next)
+  current.tick=36
+  delete current.actors[0].action
+  current.events=current.events.slice(3)
+  // The unsent tick must not become the new baseline.
+  const two=stream.prepare(current)!
+  assert.equal(two.base,30)
+  assert.deepEqual(expandDelta(base,JSON.parse(two.court!)),current)
+  two.commit()
+  const final={...current,tick:39,events:[]}
+  const last=stream.prepare(final)!
+  assert.deepEqual(expandDelta(current,JSON.parse(last.court!)),final)
+  assert.deepEqual(expandDelta(current,JSON.parse(last.delta!)),final)
+  const e=fields.indexOf('events')
+  for(const actions of [null,{},[[0,'run',0]],[[0,'kick',-1]],[[0,'wave',1],[0,'kick',2]],[[1,'wave',1]]])
+    assert.equal(expandDelta(base,['a',30,33,[],[],actions]),undefined)
+  for (const patch of [[],[-1],[9],[1.5],[0,...events]])
+    assert.equal(expandDelta(base,['a',30,33,[],[[e,patch]],[]]),undefined)
+  assert.deepEqual(base,original)
+})
+
+test('only readers that negotiated court updates get action patches in a mixed room',timeout,async t=>{
+  const open=await fixture(t)
+  const a=await open(hello,courtProtocol), b=await open({...hello,invite:a.reply.invite})
+  assert.equal(a.ws.protocol,courtProtocol)
+  assert.equal(b.ws.protocol,'')
+  a.send({type:'input',seq:1,input:{op:'pose',p:[100,0,450],yaw:0,speed:0,mode:'foot'}})
+  const waitFor=async(peer:typeof a,wave:boolean)=>{
+    let frame:RoomFrame|undefined
+    for(;;){
+      const msg=await peer.read()
+      frame=msg.type==='frame'?msg.frame:expandDelta(frame,msg)
+      assert.ok(validFrame(frame))
+      if(frame.actors.length===1 && !!frame.actors[0].action===wave)return {msg,frame}
+    }
+  }
+  const [left,right]=await Promise.all([waitFor(a,false),waitFor(b,false)])
+  assert.deepEqual(left.frame.actors,right.frame.actors)
+  a.send({type:'input',seq:2,input:{op:'wave'}})
+  async function gesture(peer:typeof a,frame:RoomFrame){
+    for(;;){
+      const msg=await peer.read()
+      const next=msg.type==='frame'?msg.frame:expandDelta(frame,msg)
+      assert.ok(validFrame(next))
+      if(next.actors[0].action==='wave')return {msg,next}
+      frame=next
+    }
+  }
+  const [fast,ordinary]=await Promise.all([gesture(a,left.frame),gesture(b,right.frame)])
+  assert.equal(fast.msg[0],'a')
+  assert.equal(ordinary.msg.type,'frame')
+  assert.deepEqual(fast.next,ordinary.next)
 })
 
 test('invalid deltas never mutate an older baseline',()=>{

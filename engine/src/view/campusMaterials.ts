@@ -11,6 +11,7 @@ import {room} from './lighting/room'
 import {fixtureShadows} from './fixtureShadows'
 import {firstWall} from './shellPlan'
 import {bayVertex,bayFinish} from './skylineBays'
+import {wallBand} from './sitePigments'
 import {backingCorner} from './surfaceLayers'
 import {latheVertex,latheStone,latheLighting} from './latheMaterial'
 import {exterior,wall} from './exterior'
@@ -247,7 +248,11 @@ ${latheLighting}
     }else if(k==1.&&panel.z<-.5){
 ${bayFinish}
     }else if(k==6.||k==70.||panel.z>.5){
+      if(k==11.){
+${wallBand}
+      }else{
 ${pane}
+      }
     }else if(k==4.||k==7.||k==8.||k==9.){
 ${meadow}
     }else{

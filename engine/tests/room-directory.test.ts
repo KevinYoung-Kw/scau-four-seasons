@@ -28,12 +28,19 @@ test('quick join prefers recruiting rooms, shows live play under its actual spor
   assert.deepEqual(chooseRooms(rows,'badminton'),[])
   assert.deepEqual(rows.filter(canJoin),[active,open,seeking,fresh])
 })
+test('both LAN entry points detect a silent seat within the client timeout without altering hosted rooms',()=>{
+  for(const mode of ['--files','--game']){
+    const probe=serverOptions([mode],{}).heartbeatMs!
+    assert.ok(probe>=3000&&probe*2<=8000)
+  }
+  assert.equal(serverOptions([],{}).heartbeatMs,undefined)
+})
 test('downloaded clients can select data-only hosting without exposing the HTML file',()=>{
-  assert.deepEqual(serverOptions(['--files'],{}),{host:'127.0.0.1',port:4188,origins:['null']})
+  assert.deepEqual(serverOptions(['--files'],{}),{host:'127.0.0.1',port:4188,origins:['null'],heartbeatMs:4000})
   assert.throws(()=>serverOptions(['--files','--game'],{}))
   assert.throws(()=>serverOptions(['--files'],{ROOM_HOST:'192.168.1.4'}))
   assert.throws(()=>serverOptions(['--files','--lan'],{ROOM_HOST:'0.0.0.0'},()=>({})))
   const options=serverOptions(['--files','--lan'],{ROOM_ORIGINS:'*'},()=>({
     wifi:[{family:'IPv4',address:'10.0.1.3',netmask:'255.255.255.0',mac:'',internal:false,cidr:null}]}))
-  assert.deepEqual(options,{host:'10.0.1.3',port:4188,origins:['null']})
+  assert.deepEqual(options,{host:'10.0.1.3',port:4188,origins:['null'],heartbeatMs:4000})
 })

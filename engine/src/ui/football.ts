@@ -86,7 +86,7 @@ export class FootballHud{
   frame(hidden:boolean,pad=false,carrier?:number){
     const s=this.w.state,m=s.football,t=s.tick
     const opacity=m?matchOverlay(m,t):0
-    this.veil.hidden=opacity<=0
+    this.veil.toggleAttribute('hidden',opacity<=0)
     if(opacity>0){
       this.veil.style.opacity=String(opacity)
       if(m?.phase==='gather'&&duration(m,t)>.28&&duration(m,t)<2.42){

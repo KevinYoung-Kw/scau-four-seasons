@@ -11,16 +11,29 @@ export class StreetCasters{
   readonly points=Array.from({length:joints.length+6},()=>new T.Vector3(0,-1000,0))
   private bikes:Bike[]=[]
   private body:T.Object3D[]=[]
+  private pose:T.Object3D[]=[]
   setAvatar(root:T.Object3D){
     const nodes=joints.map(id=>root.getObjectByName(id))
-    if(nodes.every(b=>!!b))this.body=nodes as T.Object3D[]
+    if(!nodes.every(b=>!!b))return
+    this.body=nodes as T.Object3D[]
+    // Refresh the shared spine and pelvis only once. Traversing the whole
+    // avatar here would also visit clothing and unrelated hand props.
+    const chain=new Set<T.Object3D>()
+    function include(node:T.Object3D){
+      if(chain.has(node))return
+      if(node!==root&&node.parent)include(node.parent)
+      chain.add(node)
+    }
+    this.body.forEach(include)
+    this.pose=[...chain]
   }
   vehicle(mesh:T.Object3D,s:NonNullable<Entity['ride']>){
     if(!s.frontHub||!s.rearHub)return
     this.bikes.push({mesh,anchors:[s.frontHub,s.rearHub,s.seat].map(p=>new T.Vector3(...p))})
   }
   update(eye:T.Vector3){
-    for(let i=0;i<this.body.length;i++)this.body[i].getWorldPosition(this.points[i])
+    for(let i=0;i<this.pose.length;i++)this.pose[i].updateWorldMatrix(i===0,false)
+    for(let i=0;i<this.body.length;i++)this.points[i].setFromMatrixPosition(this.body[i].matrixWorld)
     let a:Bike|undefined,b:Bike|undefined,first=24**2,second=first
     for(const item of this.bikes){
       if(!item.mesh.visible)continue

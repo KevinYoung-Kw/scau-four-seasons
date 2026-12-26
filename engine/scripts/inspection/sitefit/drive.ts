@@ -59,7 +59,15 @@ function run(route:Route,id:string){
       if(!fit){parking.push({k,reason:'stance'});continue}
       const block=vehicleClearance(p,e,fit.p,yaw,fit.pitch,0,true,fit.roll)
       parking.push({k,block,foot,actual:fit.p,pitch:fit.pitch,roll:fit.roll})
-      const stand=vadd(fit.p,toVehicle(entry,yaw,0))
+      // The road crown belongs to the axle. On a banked surface the
+      // sill and the ground under the driver's feet need their own Y.
+      const stand=vadd(fit.p,toVehicle(entry,yaw,fit.pitch,fit.roll))
+      const floor=roadSupport(s,stand[0],stand[2])
+      if(!floor.id||floor.water||Math.abs(floor.y-stand[1])>.395){
+        parking.push({k,reason:'door-floor',stand,ground:floor})
+        continue
+      }
+      stand[1]=floor.y+.013
       w.run({type:'debug.pose',p:stand,yaw:yaw-Math.PI/2,pitch:-.23},'debug')
       w.advance(12)
       w.run({type:'debug.place',p:vehicleBody(fit.p,e.ride,yaw,fit.pitch,fit.roll),id,yaw},'debug')

@@ -40,10 +40,21 @@ test('survey and planter trunks meet their own ground and block at shin height',
       assert.deepEqual(moves?.map(([id])=>id).sort((x,y)=>x-y),ids,owner)
     }
     assert.equal(relocated.size,sites.reduce((n,e)=>n+(e.trees?.length??0),0))
+    const road=s.layers!.relief!.spec.transplants!
+    assert.deepEqual(road.map(r=>[r.tree,r.asset,r.before,r.target]),[
+      [8533,'hsyard',[-112200,-140,-39750],[-112050,-39850]],
+      [15976,'hslane',[-110326,-248,-38005],[-110205,-38121]]
+    ])
     for(const site of sites)for(const [id,,,,x,y,z] of site.trees??[]){
       const landed=Array.from(a.subarray(id*6,id*6+3),n=>Math.round(100*n))
-      assert.deepEqual(landed,[x,y,z],site.asset+' / '+id)
+      const move=road.find(r=>r.tree===id)
+      if(move){
+        assert.equal(site.asset,move.asset)
+        assert.deepEqual([x,y,z],move.before)
+        assert.deepEqual(landed,[move.target[0],Math.round(s.height(a[id*6],a[id*6+2])*100),move.target[1]])
+      }else assert.deepEqual(landed,[x,y,z],site.asset+' / '+id)
     }
+    for(const {tree} of road)relocated.add(tree)
     assert.equal(s.shape.trees,16537)
     assert.equal(a.length,6*(s.shape.trees+sites.reduce((n,e)=>n+(e.saplings?.length??0),0)))
     for(const [i,source] of s.saplings.entries()){

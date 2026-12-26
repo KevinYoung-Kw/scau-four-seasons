@@ -11,10 +11,15 @@ self.onmessage=async event=>{
 }
 `
 
+// Check before allocating a Blob for small regional models.
+export function canInflateSite(bytes:number){
+  return bytes>=1048576&&typeof Worker!=='undefined'&&typeof URL.createObjectURL==='function'
+}
+
 /** Browser policies and file:// hosts may forbid workers. Keep the verified
  * compressed source available for the normal path, including on timeout. */
 export function siteInflate(payload:Blob,signal:AbortSignal){
-  if(payload.size<1048576||typeof Worker==='undefined'||!URL.createObjectURL)return
+  if(!canInflateSite(payload.size))return
   return new Promise<ArrayBuffer|undefined>((resolve,reject)=>{
     signal.throwIfAborted()
     let worker:Worker|undefined,url:string|undefined

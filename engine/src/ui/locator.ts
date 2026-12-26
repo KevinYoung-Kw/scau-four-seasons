@@ -14,16 +14,27 @@ export class Locator{
   private zoom=0
   private last=0
   private underground=false
+  private canvas?:HTMLCanvasElement
+  private vehicles:{x:number;y:number;fill:string}[]=[]
+  private drawn?:{width:number;height:number;x:number;z:number;theta:number;heading:number;
+    riding:boolean;scale:number;path:Atlas['path'];mission:boolean}
+  // The north-up map and match radar can paint into this same canvas.
+  invalidate=()=>{this.drawn=undefined}
   constructor(private atlas:Atlas){}
   draw(canvas:HTMLCanvasElement,now:number,guide:boolean){
     const w=this.atlas.w,a=w.actor,p=a.p,riding=a.riding?w.state.vehicles[a.riding]:undefined
     const width=canvas.clientWidth,height=canvas.clientHeight
     if(width<10||height<10)return
+    if(canvas!==this.canvas){
+      this.canvas?.removeEventListener('contextrestored',this.invalidate)
+      this.canvas=canvas;canvas.addEventListener('contextrestored',this.invalidate)
+      this.invalidate()
+    }
     const dpr=Math.min(2,Math.max(1.5,devicePixelRatio))
     if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr)){
       canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr)
+      this.invalidate()
     }
-    const pen=canvas.getContext('2d')!
     const speed=riding?Math.abs(riding.speed):0
     const under=!!this.atlas.paper?.underground
     const span=under?riding?76:54:this.atlas.viewport.small?24:riding?98+speed*9.5:86
@@ -40,16 +51,42 @@ export class Locator{
       this.centre=[...p];this.underground=under
       this.resolution=s*dpr
       this.atlas.inset(this.tile.getContext('2d')!,size,p[0],p[2],this.resolution)
+      this.invalidate()
     }
     const centre=this.centre!,size=this.tile.width*s/this.resolution
     const cx=width*.5,cy=height*.615,theta=a.yaw,c=Math.cos(theta),u=Math.sin(theta)
     const project=([x,,z]:Vec)=>[cx+((x-p[0])*c-(z-p[2])*u)*s,cy+((x-p[0])*u+(z-p[2])*c)*s] as const
+    const path=guide?this.atlas.path:undefined,mission=!!this.atlas.mission
+    const heading=riding?.yaw??a.facing?.yaw??theta,destination=guide?this.atlas.destination:undefined
+    // Sample positions even at rest. Another rider can enter the inset
+    // without the player moving. Include the stroke and AA fringe at edges.
+    const vehicles=this.vehicles
+    let count=0,changed=false
+    for(const e of personalFleet(w)){
+      if(e.id===a.riding||e.id===destination)continue
+      const q=w.position(e.id)
+      if(Math.abs(p[1]-q[1])>=3||Math.hypot(p[0]-q[0],p[2]-q[2])*s<=9)continue
+      const [x,y]=project(q)
+      if(x< -6||x>width+6||y< -6||y>height+6)continue
+      const fill=e.view?.asset==='yellow'?'#f9c44a':'#75ccff',old=vehicles[count]
+      if(!old||old.x!==x||old.y!==y||old.fill!==fill){
+        vehicles[count]={x,y,fill};changed=true
+      }
+      count++
+    }
+    if(vehicles.length!==count){vehicles.length=count;changed=true}
+    // RouteTracker replaces the polyline when replanning. No rounding or
+    // time gate: a subpixel move, a zoom step or a new path paints now.
+    const last=this.drawn
+    if(!changed&&last&&last.width===width&&last.height===height&&last.x===p[0]&&last.z===p[2]&&
+      last.theta===theta&&last.heading===heading&&last.riding===!!riding&&last.scale===s&&
+      last.path===path&&last.mission===mission)return
+    const pen=canvas.getContext('2d')!
     pen.setTransform(canvas.width/width,0,0,canvas.height/height,0,0)
     pen.save()
     pen.translate(cx,cy);pen.rotate(theta)
     pen.drawImage(this.tile,(centre[0]-p[0])*s-size/2,(centre[2]-p[2])*s-size/2,size,size)
     pen.restore()
-    const path=guide?this.atlas.path:undefined,mission=!!this.atlas.mission
     pen.lineJoin='round';pen.lineCap='round'
     if(path?.reachable&&path.points.length>1){
       pen.beginPath()
@@ -57,21 +94,16 @@ export class Locator{
       pen.strokeStyle=mission?'#4c3210ed':'#0f332cce';pen.lineWidth=6.2;pen.stroke()
       pen.strokeStyle=mission?'#ffd160':'#65ffd0';pen.lineWidth=3.1;pen.stroke()
     }
-    const marker=(q:Vec,r:number,fill:string)=>{
-      const [x,y]=project(q)
+    const marker=(x:number,y:number,r:number,fill:string)=>{
       pen.fillStyle=fill;pen.strokeStyle='#172721';pen.lineWidth=1.8
       pen.beginPath();pen.arc(x,y,r,0,Math.PI*2);pen.stroke();pen.fill()
     }
     // Keep the small inset clear. Numbered vehicles are searchable in the atlas.
-    for(const e of personalFleet(w))if(e.id!==a.riding&&(!guide||e.id!==this.atlas.destination)){
-      const q=w.position(e.id)
-      if(Math.abs(p[1]-q[1])<3&&Math.hypot(p[0]-q[0],p[2]-q[2])*s>9)
-        marker(q,3.5,e.view?.asset==='yellow'?'#f9c44a':'#75ccff')
-    }
-    if(path?.parking)marker(path.parking,4.5,'#f4b560')
+    for(const {x,y,fill} of vehicles)marker(x,y,3.5,fill)
+    if(path?.parking)marker(...project(path.parking),4.5,'#f4b560')
     if(path?.requested){
       const goal=path.arrival??path.requested
-      if(!mission)marker(goal,5,'#fff2b7')
+      if(!mission)marker(...project(goal),5,'#fff2b7')
       else{
         // A diamond identifies an assignment even with colour removed.
         const [x,y]=project(goal),dx=x-cx,dy=y-cy
@@ -102,7 +134,7 @@ export class Locator{
     const glow=pen.createRadialGradient(0,0,2,0,0,38)
     glow.addColorStop(0,'#ffffff99');glow.addColorStop(1,'#ffffff00')
     pen.fillStyle=glow;pen.beginPath();pen.moveTo(0,0);pen.arc(0,0,38,-2.18,-.96);pen.fill()
-    pen.rotate(theta-(riding?.yaw??a.facing?.yaw??a.yaw))
+    pen.rotate(theta-heading)
     pen.beginPath();pen.moveTo(0,-9);pen.lineTo(6.4,6.3);pen.lineTo(0,3.7);pen.lineTo(-6.4,6.3);pen.closePath()
     pen.strokeStyle='#122622';pen.lineWidth=2.4;pen.stroke();pen.fillStyle='white';pen.fill();pen.restore()
     const l=Math.min((width/2-10)/Math.abs(u),(c>0?cy-10:height-cy-10)/Math.abs(c))
@@ -110,5 +142,6 @@ export class Locator{
     pen.textAlign='center';pen.font='700 10px system-ui'
     pen.fillStyle='#0b1a1bc4';pen.beginPath();pen.arc(nx,ny,8,0,Math.PI*2);pen.fill()
     pen.fillStyle='#f7f9ee';pen.fillText('N',nx,ny+3.5)
+    this.drawn={width,height,x:p[0],z:p[2],theta,heading,riding:!!riding,scale:s,path,mission}
   }
 }

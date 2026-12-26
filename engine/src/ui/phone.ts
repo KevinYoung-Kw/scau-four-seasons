@@ -6,7 +6,6 @@ import {homeCourt} from '../systems/badmintonVenue'
 import {screenPoint,screenBox,orientationLabel} from '../app/display'
 import {measureText} from './attempt'
 import {Gear} from './gear'
-import {damageCaption} from './rideTitle'
 import {appTile as tile,loadMarks,projectPage,mark} from './appMarks'
 import type {RouteTracker} from './navigation'
 import {taskPage,taskShortcut,updateDistances} from './tasks'
@@ -222,13 +221,12 @@ export class Phone{
     if(page!=='garage'&&(page!=='rides'||this.page!=='garage'))this.directory.reset()
     this.page=page;this.view.phone=true
     const w=this.w
-    const title=page==='rideReset'&&w.actor.riding&&damageCaption(w.state.vehicles[w.actor.riding])?'维修与脱困':pages[page]
     const header='<div class="device-line" aria-hidden="true"><time>'+clock(w.state.hour)+'</time><i></i>'+
       '<span><svg viewBox="0 0 54 16"><path d="M1 13v-2h2v2zM5 13V9h2v4zM9 13V6h2v7zM13 13V3h2v10z" fill="currentColor" stroke="none"/>'+
       '<path d="M19 6q6-5 12 0m-10 3q4-4 8 0m-6 2q2-2 4 0" stroke-width="1.9" /><circle cx="25" cy="13" r=".9"/>'+
       '<rect x="34" y="4" width="17" height="9" rx="2"/><path d="M53 7v3"/><rect x="36" y="6" width="12" height="5" rx=".75" fill="currentColor"/></svg></span></div>'+
       '<div class="phone-head">'+(page==='home'?'':(page==='rides'||page==='seats'?btn('phone-back','less',this.shuttleSeats?'返回紫荆小巴':'返回紫荆出行'):page==='garage'&&this.fromList?
-        btn('phone-back','less','返回车辆列表'):page==='footprints'?btn('phone-back','less','返回'):btn(this.backPage==='home'?'home':'phone-back','less',this.backPage==='home'?'返回手机主页':'返回'+pages[this.backPage]))+'<b>'+title+'</b>')+
+        btn('phone-back','less','返回车辆列表'):page==='footprints'?btn('phone-back','less','返回'):btn(this.backPage==='home'?'home':'phone-back','less',this.backPage==='home'?'返回手机主页':'返回'+pages[this.backPage]))+'<b>'+pages[page]+'</b>')+
       '</div>'
     this.sampled=w.state.tick-12;this.lastWeather=''
     if(page==='home'||page==='missions')this.tracker.missions(true)
@@ -549,10 +547,8 @@ export class Phone{
     if(!vehicle)return row('dismiss','back','返回游戏')
     const tow=this.w.state.collection
     const tail=tow?.owner===id&&tow.train.length?'拖挂的桶会留在原地。':''
-    const damage=damageCaption(this.w.state.vehicles[vehicle.id])
     return cap(vehicle.name)+row('dismiss','back','保持原位','继续自己操控')+
-      (damage?row('ride-repair:'+id,'settings','原地修复',damage+' · 里程和载物不变'):'')+
-      row('ride-reset-confirm:'+id,'undo',damage?'仅移车脱困':'确认重置','移至附近空地或原车位。'+tail)
+      row('ride-reset-confirm:'+id,'undo','确认重置','你和车会移到附近空地，停不下时尝试原车位。'+tail)
   }
   private drivingTools(){
     const dest=this.tracker.destination
@@ -687,7 +683,7 @@ export class Phone{
       row('minimap','locate','小地图',view.compact?'':'Z',tag(this.minimap?'显示':'隐藏'))+
       row('interface','eye','界面提示','',tag(this.guided?'完整':'沉浸'))+
       row('help','keys','操作指南')+row('worlds','compass','选择世界')+
-      (this.w.actor.riding?row('ride-reset','undo',damageCaption(this.w.state.vehicles[this.w.actor.riding])?'维修与脱困':'重置车辆'):row('recover','undo','回到安全位置'))+
+      (this.w.actor.riding?row('ride-reset','undo','重置车辆'):row('recover','undo','回到安全位置'))+
       row('inspect','axes','查看碰撞和性能')
   }
 }

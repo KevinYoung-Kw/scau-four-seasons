@@ -36,7 +36,7 @@ export class RoomCursor{
   start(key?:string){
     this.direction=''
     const preferred=key?this.root.querySelector<HTMLElement>('[data-wl="'+key+'"]:enabled'):undefined
-    const first=preferred?.getClientRects().length?preferred:stops(this.root).find(el=>!el.matches('input'))
+    const first=preferred?.getClientRects().length?preferred:stops(this.root).find(el=>!el.matches('input,[data-wl="student"]'))
     first?.focus({preventScroll:true})
   }
   private step(key:string,back=false,pad=false){
@@ -67,7 +67,8 @@ export class RoomCursor{
     }else if(e.code==='Enter'||e.code==='NumpadEnter'){
       e.preventDefault()
       if(e.repeat)return
-      if(el.id==='wl-code')submit('join')
+      if(el.id==='wl-nick')submit('save-nick')
+      else if(el.id==='wl-code')submit('join')
       else if(el.id==='wl-address')submit('save-address')
       else if(this.root.contains(el))el.click()
       else this.start()

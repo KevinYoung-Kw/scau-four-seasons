@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 import type {RoomFrame,RoomInput,LobbyAction,Topic} from './types'
 import {isLobby,isTopic} from './directory'
-import {expandDelta,motion} from './stream'
+import {courtProtocol,expandDelta,motion} from './stream'
 import {helloFields,packHint,type Rules} from './packs'
+import {validNick} from '../content/studentName'
 
 export const sharedAddress='wss://game.kw-aigc.cn/wushan/room'
 
@@ -77,6 +78,13 @@ export class CampusLink{
   private listing?:string
   private make?:Topic
   private localOnly=false
+  nickname=''
+  supportsStudent=false
+  chooseName(name:string){
+    if(!validNick(name))return false
+    this.nickname=name
+    return this.state!=='online'||!this.supportsStudent||this.send({op:'student',name})
+  }
   /** For reviewed single-player activities. Installation alone has no effect.
    * Keep the reservation during retries. Never leave a room behind the player's back. */
   async withLocalActivity<T>(run:()=>Promise<T>):Promise<T> {
@@ -125,7 +133,8 @@ export class CampusLink{
     }
     this.state=this.resume?'retry':'dial';this.onChange()
     let ws:WebSocket
-    try{ws=new WebSocket(this.endpoint)}catch{return this.fail('无法连接，请检查房间地址或改用 wss://')}
+    // Custom hosts and LAN packages need no subprotocol support.
+    try{ws=this.endpoint===sharedAddress ? new WebSocket(this.endpoint,courtProtocol) : new WebSocket(this.endpoint)}catch{return this.fail('无法连接，请检查房间地址或改用 wss://')}
     this.ws=ws
     this.sentPose=this.sentLook='';this.fullAt=-Infinity
     let base:RoomFrame|undefined
@@ -155,7 +164,12 @@ export class CampusLink{
         if(this.invite&&msg.invite!==this.invite||this.id&&this.id!==msg.id)return this.fail('房间身份不一致')
         this.listing=this.make=undefined
         this.id=msg.id;this.invite=msg.invite;this.resume=msg.resume
-        this.attempt=this.until=0;this.state='online';watch();this.onChange();return
+        this.attempt=this.until=0;this.state='online';watch()
+        // Older v2 services do not accept a name input. Wait for a positive
+        // capability before sending it, ahead of the first pose.
+        this.supportsStudent=msg.student===true
+        if(this.supportsStudent&&validNick(this.nickname))this.send({op:'student',name:this.nickname})
+        this.onChange();return
       }
       if(this.state==='online'){
         const frame=msg?.type==='frame'?msg.frame:expandDelta(base,msg)
@@ -188,13 +202,14 @@ export class CampusLink{
     const old=this.ws;this.ws=undefined
     if(old?.readyState===WebSocket.OPEN)old.send('{"type":"bye"}')
     this.listing=this.make=undefined
+    this.supportsStudent=false
     old?.close();this.id=this.invite=this.resume=this.error=''
     this.seq=this.attempt=this.until=0;this.last=-1;this.down=false
   }
   leave(){
     this.clear();this.state='offline';this.onChange()
   }
-  send(input:RoomInput|LobbyAction){
+  send(input:RoomInput|LobbyAction|{op:'student',name:string}){
     const ws=this.ws
     if(this.state!=='online'||!ws||ws.readyState!==WebSocket.OPEN)return false
     // Never replay stale positions or button presses in a burst after

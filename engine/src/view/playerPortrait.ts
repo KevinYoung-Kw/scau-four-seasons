@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import {Bone,BufferAttribute,BufferGeometry,Matrix4,Quaternion,Skeleton,SkinnedMesh,Vector3,type Mesh} from 'three'
+import {Bone,BufferAttribute,BufferGeometry,Matrix4,Quaternion,Skeleton,SkinnedMesh,Vector3,Mesh,type Group} from 'three'
 import type {Portrait} from '../content/portrait'
 import type {BodyRig} from './avatar/identity'
 import {crownLiner} from './avatar/headwear'
@@ -7,8 +7,9 @@ import {eyeCut} from './avatar/retarget'
 import {bindHead} from './atelier/model'
 import {eyeLevel,proportion,ramp} from './atelier/surface'
 import {frameRig} from './atelier/frameRig'
-import {collarTravel,torso} from './atelier/torso'
+import {collarTravel,studentMorphCount,torso} from './atelier/torso'
 import type {Cage} from './atelier/cage'
+import type {HeadParts} from './atelier/shapesWire'
 
 /** Resident pools read their source lazily, sometimes long after the player
  * changed figure. Keep one unmounted source for both pools. All attributes,
@@ -20,6 +21,26 @@ export function studentPattern({rig}:{rig:BodyRig}){
   const hip=new Bone()
   source.add(hip)
   return {rig:{...rig,hip}}
+}
+
+/** A first-time visitor may skip admission and use the original uniform.
+ * Prime the fitted student variants used by the studio, shuttle and friends
+ * with the skin and porcelain materials already owned by campus. Include
+ * normal attributes: Three otherwise chooses flat shading and discards the
+ * morph-normal variant. No extra body is fitted,
+ * nothing is attached to the world and no preview is drawn. */
+export function studentPrograms(stage:Group,rig:BodyRig){
+  const lead=rig.hip.parent,face=stage.getObjectByName('atelier-face')
+  if(!(lead instanceof SkinnedMesh)||!(face instanceof SkinnedMesh))return
+  const empty=new BufferAttribute(new Float32Array(0),3)
+  const layout=()=>new BufferGeometry().setAttribute('position',empty).setAttribute('normal',empty)
+  const shirt=layout(),hair=layout()
+  shirt.morphAttributes.position=Array(studentMorphCount).fill(empty)
+  shirt.morphAttributes.normal=Array(studentMorphCount).fill(empty)
+  // The two live hair channels correspond to the helmet and the tucked cut.
+  hair.morphAttributes.position=[empty,empty]
+  stage.add(new SkinnedMesh(shirt,lead.material),new Mesh(hair,face.material))
+  return {shirt,hair}
 }
 
 // A studio mannequin scales its entire root. A playable body must still fit
@@ -75,17 +96,17 @@ function liner(hair:Mesh,centre:Vector3,size:Vector3){
 }
 
 const fields=Object.keys as (p:Portrait)=>(keyof Portrait)[]
-export function playerPortrait(skin:SkinnedMesh,rig:BodyRig,helmet:Mesh){
+export function playerPortrait(skin:SkinnedMesh,rig:BodyRig,helmet:Mesh,template?:BufferGeometry){
   const shell=helmet.position.clone(),size=helmet.scale.clone()
   const worn=shell.clone(),dome=size.clone()
   let gear=1
-  const rest=skin.geometry,cut=torso(rest,true),frame=frameRig(skin,true)
+  const rest=skin.geometry,cut=torso(rest,true,template),frame=frameRig(skin,true)
   let pattern:BufferGeometry|undefined
   let face:ReturnType<typeof bindHead>|undefined
   let gazeCut:ReturnType<typeof eyeCut>,hairCut:ReturnType<typeof eyeCut>
   let current:Portrait|undefined,source:Cage|undefined,detail=false
   return {
-    fit(cage:Cage,p:Portrait,fine:boolean){
+    fit(cage:Cage,p:Portrait,fine:boolean,parts?:HeadParts){
       // A wardrobe change writes a new save object, but should not restart
       // hair physics, allocate another body, or lose the current blink.
       if(current&&cage===source&&detail===fine&&
@@ -109,7 +130,7 @@ export function playerPortrait(skin:SkinnedMesh,rig:BodyRig,helmet:Mesh){
       const rise=Math.max(-.018,Math.min(collarTravel,lift-dimensions.lift))
       cut.fit(skin,p,rise)
       frame.fit(p.bodyFrame,rise,p)
-      face=bindHead(cage,p,rig,skin,fine,true,{...dimensions,ratio:scale,vertical:scale,lift},rise)
+      face=bindHead(cage,p,rig,skin,fine,true,{...dimensions,ratio:scale,vertical:scale,lift},rise,parts)
       // The mounting motion is calibrated against the stowed shell.
       // Size the liner while it clears the head. In the fitted frame the
       // lower visor sits above the eye and the chin strap below the jaw.

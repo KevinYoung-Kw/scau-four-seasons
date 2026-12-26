@@ -126,6 +126,28 @@ export function registerModel(asset:string,glb:GLTF,generated:boolean){
 }
 
 type Face={a:number;b:number;c:number}
+/** Match static index variants to the original primitive, before partitioning.
+ * Loader extras and mutable display names are not proof of its identity. */
+export function sourcePrimitive(mesh:T.Mesh){
+  const r=origins.get(mesh)
+  if(r&&r.index===mesh.geometry.index&&r.position===mesh.geometry.getAttribute('position'))return r.ref
+}
+
+// pick() keeps the face but wraps the intersection. Only a face obtained with
+// the original buffers can use the unfiltered GLB ordinal after restoring a draw.
+const sourceFaces=new WeakMap<Face,T.Mesh>()
+export function sourceRaycast(mesh:T.InstancedMesh):T.InstancedMesh['raycast']{
+  const {geometry,raycast}=mesh
+  return (ray,out)=>{
+    const display=mesh.geometry,start=out.length
+    mesh.geometry=geometry
+    try{raycast.call(mesh,ray,out)}finally{mesh.geometry=display}
+    for(let i=start;i<out.length;i++){
+      const face=out[i].face
+      if(face)sourceFaces.set(face,mesh)
+    }
+  }
+}
 function originalTriangle(index:T.BufferAttribute|null,{a,b,c}:Face){
   if(!index)return a%3===0&&b===a+1&&c===a+2?a/3:undefined
   // Only inspect a changed buffer, only on an explicit pick. A partition
@@ -156,7 +178,7 @@ export function modelHit(def:WorldDef,mesh:T.Mesh,hit:{face:Face;faceIndex?:numb
     new T.Matrix4().fromArray((component?.source??mesh).instanceMatrix.array,(component?.ordinal??hit.instanceId!)*16)).toArray():undefined
   const {sha256,path}=asset
   const binding=original.binding??adapters.get(root)?.({...ref,ordinal,position,sha256})
-  const changed=index!==mesh.geometry.index
+  const changed=index!==mesh.geometry.index&&sourceFaces.get(hit.face)!==mesh
   const custom=overlay||component||tier?.kind==='detail'||!tier&&original.position!==mesh.geometry.getAttribute('position')
   const child=custom&&!overlay&&!instanced&&children.get(mesh)
   let parent:number|undefined

@@ -116,23 +116,21 @@ function resident(row:Resident,source:SkinnedMesh,geometry:BufferGeometry,portra
       return changed
     },
     leave(){root.removeFromParent()},
-    pose(speech:number|undefined,...frame:Parameters<typeof animate>){
-      const greeting=frame[6]
-      frame[8]=portrait.active?root.scale.y:undefined
-      frame[10]=portrait.shape?.build
+    pose(speech:number|undefined,x:number,y:number,z:number,yaw:number,time:number,dt:number,
+      greeting:number,reset:boolean,motion?:ResidentMotion){
       const welcome=row.outfit==='court',tempo=welcome?1.67:1
-      frame[6]=gesture.begin(welcome?'invite':'speak',frame[6]*tempo,frame[5]*tempo,frame[7])/tempo
-      animate(...frame)
-      gesture.pose(undefined,frame[7])
+      const reply=gesture.begin(welcome?'invite':'speak',greeting*tempo,dt*tempo,reset)/tempo
+      animate(x,y,z,yaw,time,dt,reply,reset,portrait.active?root.scale.y:undefined,motion,portrait.shape?.build)
+      gesture.pose(undefined,reset)
       for(const {bone,parent} of digits){
         bone.position.copy(parent.position);bone.quaternion.copy(parent.quaternion)
       }
-      portrait.pose(frame[4],speech,greeting)
+      portrait.pose(time,speech,greeting)
     },
     dispose(){
       portrait.dispose();root.removeFromParent()
       kit.dispose();skeleton.dispose()
-      cloth.material.dispose();cloth.depth.dispose();cloth.printed.dispose();cloth.fibreMap.dispose()
+      cloth.dispose()
       frames?.geometry.dispose();frames?.material.dispose()
       shade?.geometry.dispose();shade?.material.dispose()
     }
@@ -191,7 +189,7 @@ export class ResidentView{
       if(!reset&&!changed&&tick-slot.last<interval)continue
       const speech=talkingId===r.id?(tick-(spoken??slot.greeted))/HZ:undefined
       body.pose(speech,x,y,z,yaw,tick/HZ,reset?0:Math.min(.08,Math.max(dt,(tick-slot.last)/HZ)),
-        Math.min(gestureLength.speak,(tick-slot.greeted)/HZ),reset,undefined,m)
+        Math.min(gestureLength.speak,(tick-slot.greeted)/HZ),reset,m)
       slot.last=tick
     }
     this.talking=talkingId

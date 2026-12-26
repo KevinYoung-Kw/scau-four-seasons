@@ -22,7 +22,6 @@
     "agent": "tsx scripts/agent.ts",
     "smoke": "node scripts/smoke.mjs",
     "test:tether": "node scripts/qa/tether.mjs",
-    "test:physics": "tsx --test tests/vehicle-impulse.test.ts tests/vehicle-damage.test.ts tests/ride-recovery.test.ts tests/axle-contact.test.ts && tsx scripts/qa/traffic.ts && tsx scripts/qa/campusDamage.ts",
     "test:ride": "tsx scripts/qa/journey.ts fleet.blue && tsx scripts/qa/journey.ts fleet.yellow",
     "test:freedom": "tsx scripts/qa/freedom.ts",
     "test:radial": "tsx scripts/qa/radial.ts",
@@ -63,7 +62,8 @@
     "rooms:pack": "node scripts/build.mjs --map=campus --community && node scripts/rooms/package.mjs",
     "rooms:check": "tsx scripts/rooms/inspect.ts",
     "test:rooms:traffic": "tsx scripts/qa/room-traffic.ts",
-    "test:rooms:browser": "node scripts/qa/rooms.mjs"
+    "test:rooms:browser": "node scripts/qa/rooms.mjs",
+    "test:rooms:crowd": "node scripts/qa/room-crowd.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.19.3",

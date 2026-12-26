@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import {reflectionGuard} from '../lighting/receiver'
+import {rangeFog} from '../lighting/rangeFog'
 import {rainUniforms} from '../precipitation'
 
 export const waterVertex=/* glsl */`
@@ -22,13 +23,13 @@ void main(){
 
 // Positions and propagation lengths are all in metres. A reflection
 // remains coupled to the reflecting plane even when the viewer looks down.
-export const waterFragment=rainUniforms+/* glsl */`
+export const waterFragment=rainUniforms+rangeFog+/* glsl */`
 #include <common>
 #include <shadowmap_pars_fragment>
 varying vec3 surface;
 uniform sampler2D waveMap,bedMap,reflectionMap;
 uniform vec3 sunDir,lightColor,zenith;
-uniform float lightPower,day,cloud,veil,depth,carved;
+uniform float lightPower,day,cloud,depth,carved;
 uniform vec4 bedUV;
 uniform vec2 flow;
 uniform mat4 reflectionProjection;
@@ -47,7 +48,7 @@ float shadow(float d){
   #endif
   return 1.;
 }
-vec3 mirrored(vec3 ray,vec2 gradient,float distanceToEye,float roughness){
+vec3 mirrored(vec3 ray,float distanceToEye,float roughness){
   vec3 reflected=mix(skyTint,zenith,sqrt(clamp(ray.y,0.,1.)));
   if(reflectionEnabled<.5)return reflected;
   vec4 project=reflectionProjection*vec4(surface,1.);
@@ -55,6 +56,7 @@ vec3 mirrored(vec3 ray,vec2 gradient,float distanceToEye,float roughness){
   vec2 uv=project.xy/project.w;
   vec2 edge=min(uv,1.-uv);
   float margin=min(edge.x,edge.y);
+  if(margin<=${reflectionGuard})return reflected;
   float coverage=smoothstep(.0,.084,margin)*smoothstep(${reflectionGuard},.028,margin);
   // Project the perturbed ray into the actual mirror camera. The offset
   // must rotate with the viewer, especially when treading water at eye level.
@@ -66,6 +68,11 @@ vec3 mirrored(vec3 ray,vec2 gradient,float distanceToEye,float roughness){
   vec2 border=reflectionTexel*4.;
   vec3 hit=textureLod(reflectionMap,clamp(uv+offset,border,1.-border),mip).rgb;
   return mix(reflected,hit,coverage);
+}
+void writeWater(vec3 water,float transmission,float fog){
+  gl_FragColor=vec4(mix(water,skyTint,clamp(fog,.0,1.)),1.-transmission*(1.-fog));
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
 }
 void main(){
   vec3 delta=cameraPosition-surface;
@@ -89,8 +96,8 @@ void main(){
     waves+=(capillary.xy*.087+chatter*.037)*(1.-smoothstep(.24,4.,d));
     small.z+=capillary.z*.33;
   }
-  float nearFall=1.-smoothstep(4.,20.,d);
-  float ripples=dropsOnWater(p)*nearFall;
+  float ripples=0.;
+  if(rainfall>0.&&d<20.)ripples=dropsOnWater(p)*(1.-smoothstep(4.,20.,d));
   waves=waves*weather+small.yx*ripples*.38;
   float spray=0.;
   if(wakeCount>0&&d<42.){
@@ -108,20 +115,28 @@ void main(){
     }
   }
   vec3 n=normalize(vec3(waves.x,1.,waves.y));
+  vec3 deep=vec3(.013,.083,.091);
+  // From below, the moving normal shapes the window into the sky. No
+  // reflection, sun glint, shore foam or bottom sample reaches this side.
+  if(eye.y<.0){
+    float windowLight=smoothstep(.62,.76,-dot(eye,n));
+    // The underwater medium handles its own path through the lake.
+    float fog=1.-exp(-d*d*veil.x*veil.x);
+    writeWater(mix(deep*.9,skyTint*.66,windowLight)*(.19+day*.81),.046+windowLight*.54,fog);
+    return;
+  }
   float mu=clamp(dot(eye,n),0.,1.);
   float shadowing=shadow(d);
   vec3 ray=reflect(-eye,n);
-  float fog=1.-exp(-d*d*veil*veil);
-  float shallow=carved>.5?texture2D(bedMap,(p-bedUV.xy)*bedUV.zw).r*6.375:depth;
+  float shallow=carved>.5?textureLod(bedMap,(p-bedUV.xy)*bedUV.zw,0.).r*6.375:depth;
   float shelf=exp(-max(.0,shallow+longWave.z*.062)*1.4);
   float edge=1.-smoothstep(.04,.25,shallow+midWave.z*.25);
-  vec3 deep=vec3(.013,.083,.091);
   vec3 mud=vec3(.135,.206,.161);
   vec3 diffuse=mix(deep,mud,shelf);
   float light=.13+day*(.42+.68*shadowing*(1.-cloud*.54));
   diffuse*=mix(vec3(.53,.75,1.35),lightColor,.64+.36*day)*light;
   float roughness=.09+.16*cloud+.16*rainfall+min(.29,spray);
-  vec3 sky=mirrored(ray,waves,d,roughness);
+  vec3 sky=mirrored(ray,d,roughness);
   float fresnel=mix(.059,.155,smoothstep(.0,3.7,d))+.811*pow(1.-mu,4.);
   vec3 water=mix(diffuse,sky*vec3(.83,.938,.919),fresnel);
   float alignment=max(0.,dot(sunDir,ray));
@@ -133,14 +148,7 @@ void main(){
   // Transmission fades with the optical path. The actor and real objects
   // below the surface remain visible through shallow water.
   float transmission=(.10+.446*shelf)*smoothstep(.01,.46,mu)*(1.-fresnel)*(1.-foam);
-  if(eye.y<.0){
-    float windowLight=smoothstep(.62,.76,-dot(eye,n));
-    water=mix(deep*.9,skyTint*.66,windowLight)*(.19+day*.81);
-    transmission=.046+windowLight*.54;
-  }
-  gl_FragColor=vec4(mix(water,skyTint,clamp(fog,.0,1.)),1.-transmission*(1.-fog));
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
+  writeWater(water,transmission,rangeFog(d));
 }`
 
 export const dropsVertex=/* glsl */`

@@ -8,7 +8,7 @@ export const gloss=/*glsl*/`
 layout(location=1) out highp vec4 localReflection;
 uniform sampler2D sceneColor;
 uniform vec3 vertical;
-vec2 projectPoint(vec3 p){return .5-.5*(p.xy/slope)/p.z;}
+vec2 projectPoint(vec3 p){return .5-.5*(principal+(p.xy/slope)/p.z);}
 vec4 roughReflection(vec2 centre,vec3 p,vec3 normal){
   float coat=texture2D(sceneColor,centre).a-1.;
   if(coat<.006||dot(normal,vertical)<.92||p.z< -26.)return vec4(0.);

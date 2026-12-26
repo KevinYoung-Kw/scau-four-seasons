@@ -93,6 +93,8 @@ const shapes:Shape[]=[
 // separate shoulder height channel so that the distance from jaw to collar
 // remains identical in both views. It is applied AFTER the garment shader.
 export const collarTravel=.055
+// Includes collar rise and the final frame field.
+export const studentMorphCount=shapes.length+2
 const collar:Shape={
   key:'collarRise',axis:1,
   offset:(x,y)=>collarTravel*ramp(y,1.128,1.469)*ramp(Math.abs(x),.282,.089)
@@ -128,12 +130,11 @@ export function bakeTorso(g:BufferGeometry,p:Fit,cut:Float32Array){
   }
 }
 
-/** One crop and one set of relative morphs per body pool. Only the
- * weights belong to a resident. No per-pose geometry allocations. */
-export function torso(source:BufferGeometry,playable=false){
-  const channels=playable?[...shapes,collar]:shapes
-  const geometry=prepareBody(source)
-  geometry.setDrawRange(0,neckline(geometry).count)
+// Identical, unedited clones of a decoded campus skin all use the same
+// rest-space fields. Geometry, draw ranges, joints, weight arrays and any
+// subsequent tailoring stay private. Never key by vertex count or model id.
+const fields=new WeakMap<BufferGeometry,ReturnType<typeof morphs>>()
+function morphs(geometry:BufferGeometry,channels:Shape[]){
   const pos=geometry.getAttribute('position'),normal=geometry.getAttribute('normal')
   const positions:BufferAttribute[]=[],normals:BufferAttribute[]=[]
   const n=new Vector3(),gradient=new Vector3(),a=new Vector3(),b=new Vector3()
@@ -168,9 +169,24 @@ export function torso(source:BufferGeometry,playable=false){
   const [body,bodyNormal]=frameMorph(geometry)
   positions.push(body)
   normals.push(bodyNormal)
+  return {positions,normals}
+}
+
+/** One crop per body. Only playable, known-identical templates share the
+ * read-only morph fields. Generic or imported meshes always compute theirs. */
+export function torso(source:BufferGeometry,playable=false,pattern?:BufferGeometry){
+  const channels=playable?[...shapes,collar]:shapes
+  const geometry=prepareBody(source)
+  geometry.setDrawRange(0,neckline(geometry).count)
+  const key=playable?pattern:undefined
+  let shared=key&&fields.get(key)
+  if(!shared){
+    shared=morphs(geometry,channels)
+    if(key)fields.set(key,shared)
+  }
   geometry.morphTargetsRelative=true
-  geometry.morphAttributes.position=positions
-  geometry.morphAttributes.normal=normals
+  geometry.morphAttributes.position=shared.positions.slice()
+  geometry.morphAttributes.normal=shared.normals.slice()
   let disposed=false
   return {
     geometry,

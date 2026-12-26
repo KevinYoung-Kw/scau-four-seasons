@@ -32,7 +32,7 @@ function fixation(time:number){
   const rest=(start:number,duration:number)=>clamp(Math.min(v-start,start+duration-v)/.09,0,1)
   return .82*rest(2.49,.81)-.67*rest(7.18,1.33)
 }
-function lights(scene:Scene,front:number){
+export function lights(scene:Scene,front:number){
   const sun=new DirectionalLight(0xffefd9,1.94)
   sun.position.set(-1.4*front,1.46,1.65*front)
   const rim=new DirectionalLight(0xffe2bd,2.9)
@@ -40,6 +40,27 @@ function lights(scene:Scene,front:number){
   const fill=new HemisphereLight(0xf6f9ff,0xffe9db,1.78)
   scene.add(sun,rim,fill)
   return {sun,rim,fill}
+}
+
+// The room pass uses the same rig, lights and fixed print lens as the desk.
+export function studioLight({sun,rim,fill}:ReturnType<typeof lights>,clay=false,mode=0){
+  sun.color.setHex(clay?0xfafafa:mode===1?0xc2dfff:0xffedda)
+  rim.color.setHex(clay?0xffffff:mode===1?0xaccfff:0xffdbab)
+  fill.color.setHex(clay?0xffffff:mode===1?0xe4efff:0xf8faff)
+  fill.groundColor.setHex(clay?0xfcfcff:mode===1?0xf6dccd:0xffe9da)
+  sun.intensity=clay?2.46:mode===1?1.54:1.93
+  fill.intensity=clay?1.23:mode===1?1.58:1.88
+  rim.intensity=clay?2.4:mode===1?3.6:2.85
+  sun.position.set(clay?.83:1.44,1.62,-1.91)
+}
+export function portraitLens(centre:Vector3,ratio:number,aspect:number){
+  const point=centre.clone()
+  const lens=new PerspectiveCamera(18,aspect,.008,25)
+  point.y-=.029*ratio
+  lens.position.copy(point)
+  lens.position.z-=.575*ratio/(2*Math.tan(lens.fov*rad/2))
+  lens.lookAt(point)
+  return lens
 }
 
 /** The desk uses the world skeleton and meshes. The only scene-specific
@@ -51,7 +72,7 @@ export function studio(canvas:HTMLCanvasElement,player:ArrayBuffer,cage:Cage,
   const renderer=new WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'})
   renderer.setClearColor(0x000000,0)
   const camera=new PerspectiveCamera(18,1,.008,25),scene=new Scene()
-  const {sun,rim,fill}=lights(scene,-1)
+  const lamps=lights(scene,-1)
   const body=createAvatar(player.slice(0))
   scene.add(body.root)
   const rigCheck=fixtures(body.root,body.rig)
@@ -157,17 +178,6 @@ export function studio(canvas:HTMLCanvasElement,player:ArrayBuffer,cage:Cage,
     }
     dirty=true
   }
-  function light(){
-    const c=view.clay
-    sun.color.setHex(c?0xfafafa:view.light===1?0xc2dfff:0xffedda)
-    rim.color.setHex(c?0xffffff:view.light===1?0xaccfff:0xffdbab)
-    fill.color.setHex(c?0xffffff:view.light===1?0xe4efff:0xf8faff)
-    fill.groundColor.setHex(c?0xfcfcff:view.light===1?0xf6dccd:0xffe9da)
-    sun.intensity=c?2.46:view.light===1?1.54:1.93
-    fill.intensity=c?1.23:view.light===1?1.58:1.88
-    rim.intensity=c?2.4:view.light===1?3.6:2.85
-    sun.position.set(c?.83:1.44,1.62,-1.91)
-  }
   function render(now:number){
     if(!alive||!ready)return
     ticket=requestAnimationFrame(render)
@@ -241,7 +251,7 @@ export function studio(canvas:HTMLCanvasElement,player:ArrayBuffer,cage:Cage,
     else model.pose(x,y,blink,speech,chat?.54:view.clay?0:.123,time)
     model.hair.visible=view.hair
     model.sculpt(view.clay)
-    light()
+    studioLight(lamps,view.clay,view.light)
     body.rig.head.getWorldPosition(point)
     const {framing}=view,h=subject.height*.01,ratio=proportion(subject).ratio*subject.build*subject.headSize
     const full=framing==='whole',half=framing==='bust',neck=framing==='neck'
@@ -283,13 +293,7 @@ export function studio(canvas:HTMLCanvasElement,player:ArrayBuffer,cage:Cage,
       try{
         const ctx=sheet.getContext('2d')
         if(ctx&&!renderer.getContext().isContextLost()){
-          const lens=camera.clone()
-          lens.aspect=sheet.width/sheet.height;lens.updateProjectionMatrix()
-          body.rig.head.getWorldPosition(point)
-          point.y-=.029*ratio
-          lens.position.copy(point)
-          lens.position.z-=.575*ratio/(2*Math.tan(lens.fov*rad/2))
-          lens.lookAt(point)
+          const lens=portraitLens(body.rig.head.getWorldPosition(point),ratio,sheet.width/sheet.height)
           renderer.setSize(sheet.width,sheet.height,false)
           renderer.render(scene,lens)
           ctx.clearRect(0,0,sheet.width,sheet.height)

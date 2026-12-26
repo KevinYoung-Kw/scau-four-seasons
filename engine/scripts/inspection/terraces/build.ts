@@ -72,7 +72,10 @@ export function terraceVariant(root:string,trial?:{bytes:Buffer;proof:{ref:FileR
   const installed=meta.layers?.find(r=>r.path===layerPath)
   if(!trial&&!installed)return cached
   if(trial&&installed?.sha256===trial.proof.ref.sha256)return cached
-  const refs=meta.layers?.filter(r=>r.path!==layerPath)??[]
+  // Removing or replacing the terrace invalidates the derived relief.
+  // Keep the live manifest intact and rebuild only the source variant.
+  const derived=surface.layers?.relief?.file.path
+  const refs=meta.layers?.filter(r=>r.path!==layerPath&&r.path!==derived)??[]
   const data=refs.map(r=>gunzipSync(readSpatialAsset(r,root),{maxOutputLength:maxLayerBytes}))
   if(trial){
     if(digest(trial.bytes)!==trial.proof.ref.sha256)throw Error('terrace-digest')

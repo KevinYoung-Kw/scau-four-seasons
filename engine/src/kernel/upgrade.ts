@@ -4,18 +4,22 @@ import type {World} from './world'
 import type {Save,Vehicle} from './protocol'
 import {playerSensorPoint} from './zones'
 import {HEIGHT,RADIUS,rest} from './protocol'
+import {clearChangedFoot} from './streetUpgrade'
+import {looseRadius} from '../content/basket'
+import {shallowKerb,shoreId} from '../content/relief'
 import {validateSave} from './restore'
 import {bike,patrol} from '../systems/collection'
 import {upgradeDialogue} from './dialogueUpgrade'
 import {refitBridge} from './bridgeUpgrade'
 import {actorHeight} from '../systems/stance'
+import {isLoose} from '../systems/dribble'
 import {validCommunity,atPost} from '../systems/community/restore'
 import {chassisCenter,pilot} from '../systems/cabin'
 import {parkingPose} from '../systems/chassis'
 import {cabinTransfer,cartSeatTransfer,passengerFrame,planTransfer,transferSample} from '../systems/transfer'
 import {relocateBasket} from '../systems/basket'
 import {vehicleBody,vehicleClearance,vehicleFoot,vehicleQ} from '../systems/riding'
-import type {CastUpdate,GroundChange,Refit,Resurfacing,RetiredOffer,RetiredRoom,Vec} from '../content/schema'
+import type {CastUpdate,CheckpointUpgrade,GroundChange,Refit,RetiredOffer,RetiredRoom,Vec} from '../content/schema'
 import {delta,dist,forward,inBox,plane,rot,vadd,wave,xyz,yawQ,zero} from './math'
 
 /** Trace the SAME walk surface from a recorded recent foothold to feet
@@ -48,11 +52,59 @@ export class VehicleRestoreError extends Error{
   }
 }
 
+// The uphill contact of a round foot can sit above its centre ray. Only
+// accept the named surface, allowing a shared kerb/shore edge on the bank.
+function roundSole(w:World,[x,,z]:Vec,floor:number,face:string,ignore:string[]){
+  const top=floor+3*RADIUS
+  const hit=w.physics.cast([x,top,z],[x,floor,z],RADIUS,ignore,true)
+  if(!hit||!(hit.id===face||shoreId(hit.id)&&shoreId(face)))return
+  const y=top-hit.distance-RADIUS+.013
+  if(y-floor<=RADIUS)return y
+}
+
+// A sleeping ball does not fall when a court is lowered. A rolling one
+// may be entirely below a raised patch before the first collision step.
+// Require the signed old ground contact and a clear, full-size sphere on
+// the new bed. Keep its spin, velocity, sleep state and horizontal position.
+function fitCourtBalls(w:World,data:Save){
+  const p=w.physics,s=p.stream!.data,relief=s.layers?.relief,a=data.state.actor
+  if(!relief?.spec.terraces)return
+  const moved=new Map<string,Vec>()
+  for(const id of p.dynamic){
+    const e=w.defs.get(id),r=looseRadius(e)
+    if(!r||r<=.002||!e?.grip||a.held===id||a.device?.offhand?.id===id)continue
+    const object=data.objects[id],[x,y,z]=object.p,dy=relief.at(x,z,'terraces')
+    if(!dy||Math.abs(object.v[1])>.05||s.isWet(x,z))continue
+    const grade=s.height(x,z),gap=y-r-(grade-dy)
+    if(gap<-.004||gap>.001)continue
+    const cargo=w.cargo(id)
+    if(cargo?.kind!=='item'||cargo.state!=='loose')continue
+    const ground:Vec=[x,grade,z]
+    p.ensure(ground)
+    const hit=p.support(ground,.04,.04,[id])
+    if(!hit?.id.startsWith('surface.ground.')||Math.abs(hit.y-grade)>.003||p.waterAt(ground))continue
+    const top=grade+2*r+.04,contact=p.cast([x,top,z],ground,r,[id],true)
+    if(!contact?.id.startsWith('surface.ground.'))throw Error('changed-support')
+    // Keep the solver's existing contact skin on level grass. A new
+    // incline can meet the edge of the ball above the centre ray.
+    object.p[1]=Math.max(y+dy,top-contact.distance-.0015)
+    moved.set(id,object.p)
+  }
+  if(moved.size)refreshZones(w,data.state,moved)
+  return moved
+}
+
 // An original slab may still be present, even with a complete hill on
 // top. Never infer that a roof or a passing bridge replaced the slab.
 // The compiler binds each approved face family to a signed contact layer.
-function resurfacing(w:World,data:Save,changes:Resurfacing[]){
+function resurfacing(w:World,data:Save,rule:CheckpointUpgrade){
+  const {resurfaced:changes=[],relief:terrain,bankOnly,terracesOnly}=rule
   const p=w.physics,archive=p.stream!.data,a=data.state.actor
+  const relief=terrain?archive.layers?.relief:undefined
+  const mode=terracesOnly?'terraces':bankOnly?'banks':'all'
+  if(terracesOnly&&(!relief?.spec.terraces||bankOnly))throw Error('invalid-checkpoint-terraces')
+  if(bankOnly&&!relief?.spec.restoreBank?.length)throw Error('invalid-checkpoint-bank')
+  if(terrain&&(!relief||terrain!==relief.file.sha256))throw Error('invalid-checkpoint-relief')
   const bases=changes.map(c=>{
     const e=w.defs.get(c.base)!,b=e.body!
     if(b.shape!=='box')throw Error('invalid-checkpoint-grade')
@@ -80,7 +132,44 @@ function resurfacing(w:World,data:Save,changes:Resurfacing[]){
       }
       return dy
     }
-    return 0
+    // The dry apron at a repaired bend replaces a bank, not a second
+    // storey. Verify the old column independently of the packed new top.
+    // A coarse wet grid cell can include dry grass, so query actual water.
+    if(!terracesOnly&&relief?.spec.graded?.length&&archive.pages.get(archive.cell(x,z))?.some(r=>shoreId(r.key))){
+      const next=archive.levels(x,z).at(-1)
+      if(next&&shoreId(next.id)&&!p.waterAt(q)){
+        const column=archive.levels(x,z,1.76,true)
+        const previous=column.at(-1),tol=vehicle ? .18 : .08
+        const bank=(id:string)=>id.startsWith('surface.ground.')||id.startsWith('surface.roadbed-edge.')||
+          id.startsWith('surface.quay.')||shallowKerb(id,next.id,next.y-(previous?.y??-Infinity))
+        if(previous&&bank(previous.id)&&Math.abs(y-previous.y)<=tol&&
+            !column.some(r=>!bank(r.id)&&Math.abs(r.y-y)<tol)){
+          const dy=next.y-previous.y
+          if(dy<=.009)return 0
+          const point:Vec=[x,next.y,z]
+          p.ensure(point)
+          const top=p.support(point,.09,.12,['player',vehicle??'',a.held??'',a.device?.offhand?.id??''])
+          if(dy<=3&&top&&shoreId(top.id)&&Math.abs(top.y-next.y)<.012)return dy
+          if(vehicle)throw new VehicleRestoreError(vehicle,'changed-vehicle-support',top?.id)
+          throw Error('changed-support')
+        }
+      }
+    }
+    // Lift only a foot that was on the unamended bed. A roof, planter,
+    // road deck or water level in the same column is a different support.
+    const dy=relief?.at(x,z,mode)
+    if(!dy||archive.isWet(x,z))return 0
+    const grade=archive.height(x,z),old=grade-dy,tol=vehicle ? .18 : .08
+    if(Math.abs(y-old)>tol)return 0
+    const column=archive.levels(x,z)
+    if(!column.some(r=>r.id.startsWith('surface.ground.'))||
+        column.some(r=>!r.id.startsWith('surface.ground.')&&Math.abs(r.y-y)<tol))return 0
+    const at:Vec=[x,grade,z]
+    p.ensure(at)
+    const top=p.support(at,.09,.12,['player',vehicle??'',a.held??'',a.device?.offhand?.id??''])
+    if(top?.id.startsWith('surface.ground.')&&Math.abs(top.y-grade)<.012)return dy
+    if(vehicle)throw new VehicleRestoreError(vehicle,'changed-vehicle-support',top?.id)
+    throw Error('changed-support')
   }
   const t=a.transition
   if(t){
@@ -133,21 +222,75 @@ function resurfacing(w:World,data:Save,changes:Resurfacing[]){
     }
     moved.push(id)
   }
-  const dy=a.riding?0:lift(a.p)
+  let fittedSole:Vec|undefined
+  const dy=a.riding||relief&&(!a.grounded||a.water||a.flight||a.tether||a.seated)?0:lift(a.p)
   const held=[a.held,a.device?.offhand?.id].filter((id):id is string=>!!id)
   if(dy){
+    const onBed=relief&&dy===relief.at(a.p[0],a.p[2],mode)
+    const top=!onBed&&relief&&isLoose(a.dribble)?archive.levels(a.p[0],a.p[2]).at(-1):undefined
+    const onKerb=top&&shoreId(top.id)&&Math.abs(top.y-a.p[1]-dy)<.08
     if(!a.grounded||a.water||a.flight||a.tether||t||a.seated||a.righting||a.reach||
-       a.dribble&&a.dribble.mode!=='hold')throw Error('changed-support')
+       isLoose(a.dribble)&&!onBed&&!onKerb)throw Error('changed-support')
     a.p[1]+=dy
-    for(const id of held)data.objects[id].p[1]+=dy
+    // A centre ray alone puts the uphill side of a round foot inside
+    // a newly graded slope. Sweep the actual sole at this exact XZ.
+    const ignore=['player',...held]
+    const blocked=relief&&p.standBlocker(a.p,ignore)
+    if(blocked&&(blocked.startsWith('surface.ground.')||shoreId(blocked))){
+      const floor=p.support(a.p,.08,.12,ignore)
+      const [x,,z]=a.p
+      if(floor&&(floor.id.startsWith('surface.ground.')||shoreId(floor.id))){
+        const y=roundSole(w,a.p,floor.y,blocked,ignore)
+        if(y!==undefined&&y>a.p[1]){
+          const pose:Vec=[x,y,z]
+          if(!p.standBlocker(pose,ignore)&&!p.waterAt(pose))fittedSole=pose
+        }
+      }
+    }
+    const sole=fittedSole?fittedSole[1]-a.p[1]:0
+    a.p[1]+=sole
+    for(const id of held){
+      const point=data.objects[id].p
+      // Auto mode is also set for an ordinary carry. During the free
+      // part of a bounce preserve clearance at the ball's own column,
+      // keeping velocity, bounce phase and event ancestry untouched.
+      if(relief&&id===a.held&&isLoose(a.dribble)){
+        const [x,,z]=point
+        let offset=relief.at(x,z,mode)
+        if(onKerb){
+          // A shallow apron may have replaced ground or paving at the
+          // ball, independently of the player's support. Verify both
+          // columns and the old one through the same signed lift.
+          const before=archive.levels(x,z,1.76,true).at(-1)
+          const after=archive.levels(x,z).at(-1)
+          if(!before||!after||!shoreId(after.id)||
+             before.id.startsWith('surface.ground.')&&offset)throw Error('changed-support')
+          offset=lift([x,before.y,z])
+          if(Math.abs(after.y-before.y-offset)>.01)throw Error('changed-support')
+        }else if(offset&&lift([x,archive.height(x,z)-offset,z])!==offset)throw Error('changed-support')
+        if(Math.abs(offset-dy)>.1)throw Error('changed-support')
+        point[1]+=offset
+      }else point[1]+=dy+sole
+    }
   }
   for(const mark of [data.state.lastSafe,a.returnPoint]){
-    if(mark)mark.p[1]+=lift(mark.p)
+    if(mark){
+      mark.p[1]+=lift(mark.p)
+      if(fittedSole&&plane(mark.p,fittedSole)<.001&&Math.abs(mark.p[1]-fittedSole[1])<=RADIUS)mark.p[1]=fittedSole[1]
+    }
   }
-  if(!dy&&!moved.length)return
+  const clear=relief&&!terracesOnly&&fitStreet(w,data,held)
+  if(clear)fittedSole=clear
+  const balls=relief&&fitCourtBalls(w,data)
+  if(!dy&&!moved.length&&!clear&&!balls?.size)return
   // Validate against all final poses in the isolated world, including
   // other vehicles, held objects and fixtures on the new surface.
   w.load(data)
+  if(balls)for(const [id,at] of balls){
+    const r=looseRadius(w.defs.get(id))!
+    p.ensure(at)
+    if(p.blocked(at,new R.Ball(r-.002),[id]))throw Error('changed-clearance '+id)
+  }
   for(const id of moved){
     const e=w.defs.get(id)!,v=data.state.vehicles[id]
     const q=vehicleFoot(data.objects[id].p,e.ride!,v.yaw,v.pitch,v.roll)
@@ -155,7 +298,7 @@ function resurfacing(w:World,data:Save,changes:Resurfacing[]){
     const hit=vehicleClearance(p,e,q,v.yaw,v.pitch,v.steer,id===a.riding,v.roll,e.ride?.cart?w.basketContents(id):[],!!v.cartSeat)
     if(hit)throw new VehicleRestoreError(id,'changed-vehicle-clearance',hit)
   }
-  if(dy){
+  if(dy||clear){
     const skip=['player',...held]
     if(p.standBlocker(a.p,skip))throw Error('changed-clearance')
     for(const id of held){
@@ -163,6 +306,7 @@ function resurfacing(w:World,data:Save,changes:Resurfacing[]){
       if(p.blocked(o.p,p.object(id).collider(0).shape,skip,o.q))throw Error('changed-clearance')
     }
   }
+  return fittedSole
 }
 
 export type RestoreOptions={recover:'parking';vehicle?:string}
@@ -501,18 +645,48 @@ export function upgrade(sandbox:World,input:Save,options?:RestoreOptions):Save{
   }
   for(const id of rule.parked??[])yieldNewBay(sandbox,data,id)
   const backup=options?.recover==='parking'?structuredClone(data):undefined
-  try{return verifyRestore(sandbox,data,rule.resurfaced,rule.onGroundChange)}
+  try{return verifyRestore(sandbox,data,rule)}
   catch(error){
     if(!backup||!(error instanceof VehicleRestoreError)||options?.vehicle!==undefined&&options.vehicle!==error.vehicle)
       throw error
     sandbox.load(backup)
     parkForRestore(sandbox,backup,error.vehicle)
-    return verifyRestore(sandbox,backup,rule.resurfaced,rule.onGroundChange)
+    return verifyRestore(sandbox,backup,rule)
   }
 }
 
 function groundAt(ground:GroundChange[],p:Vec){
   return ground.find(({bounds:[lo,hi]})=>p.every((v,i)=>v>=lo[i]&&v<=hi[i]))
+}
+
+// The finished survey already has the shore but predates a post refit.
+// For it, require the signed parcel as well as the exact changed fixture.
+function fitStreet(w:World,data:Save,held:string[],ground?:GroundChange[]){
+  const a=data.state.actor
+  function clear(marker?:Vec){
+    const foot=marker??a.p,c=ground&&groundAt(ground,foot)
+    if(ground&&!c||c&&!('kind' in c))return
+    const at=clearChangedFoot(w,data,marker?[]:held,marker,c?.layer)
+    if(at&&c&&(!groundAt([c],at)||Math.abs(at[1]-foot[1])>c.maxShift))return
+    return at
+  }
+  const at=clear()
+  for(const mark of [data.state.lastSafe,a.returnPoint]){
+    if(!mark)continue
+    if(at&&dist(mark.p,a.p)<.05)mark.p=[...at]
+    else mark.p=clear(mark.p)??mark.p
+  }
+  if(!at)return
+  const offset=delta(at,a.p)
+  const subjects=new Map<string,Vec>([['player',playerSensorPoint(at)]])
+  for(const id of held){
+    const object=data.objects[id]
+    object.p=vadd(object.p,offset)
+    subjects.set(id,object.p)
+  }
+  a.p=at;a.v=zero();a.motion=rest()
+  refreshZones(w,data.state,subjects)
+  return at
 }
 
 type Regrade=NonNullable<Extract<GroundChange,{fallback:unknown}>['regrade']>
@@ -636,19 +810,25 @@ function parcelFooting(w:World,data:Save,g:Extract<GroundChange,{floors:string[]
   }
 }
 
-function verifyRestore(sandbox:World,data:Save,changes?:Resurfacing[],ground?:GroundChange[]){
+function verifyRestore(sandbox:World,data:Save,rule:CheckpointUpgrade){
+  const {onGroundChange:ground,relief:terrain,terracesOnly}=rule
+  if(!terrain&&(rule.bankOnly||terracesOnly))throw Error('invalid-checkpoint-mode')
   if(ground?.some(c=>'layer' in c?c.refitTyres:c.regrade))regradeVehicles(sandbox,data,ground)
-  if(changes)resurfacing(sandbox,data,changes)
+  let fitted=rule.resurfaced||terrain?resurfacing(sandbox,data,rule):undefined
   const a=data.state.actor,p=sandbox.physics
+  const held=[a.held,a.device?.offhand?.id].filter((v):v is string=>!!v)
+  if((!terrain||terracesOnly)&&ground&&p.stream?.data.layers?.relief){
+    const at=fitStreet(sandbox,data,held,ground)
+    if(at){fitted=at;sandbox.load(data)}
+  }
   if(!ground||!a.grounded||a.riding||a.seated||a.transition||a.tether||a.flight||a.water||a.stance||
-      a.loading||a.righting||a.reach||a.dribble&&a.dribble.mode!=='hold')return verifyPose(sandbox,data)
+      a.loading||a.righting||a.reach||a.dribble&&a.dribble.mode!=='hold')return verifyPose(sandbox,data,fitted)
   // Match the original location before a floor correction can change Y.
   const change=groundAt(ground,a.p)
-  if(!change)return verifyPose(sandbox,data)
-  const held=[a.held,a.device?.offhand?.id].filter((v):v is string=>!!v)
+  if(!change)return verifyPose(sandbox,data,fitted)
   const ignore=['player',...held]
   const standing=()=>{
-    const restored=verifyPose(sandbox,data)
+    const restored=verifyPose(sandbox,data,fitted)
     // A saved pose tolerates small differences at the sole and shoulders.
     // On rebuilt ground require the same space as an actual walking frame.
     const hit=p.standBlocker(a.p,ignore)
@@ -722,7 +902,7 @@ function verifyRestore(sandbox:World,data:Save,changes?:Resurfacing[],ground?:Gr
   }
 }
 
-function verifyPose(sandbox:World,data:Save){
+function verifyPose(sandbox:World,data:Save,fitted?:Vec){
   const p=sandbox.physics
   const a=sandbox.actor
   p.ensure(a.p)
@@ -735,7 +915,16 @@ function verifyPose(sandbox:World,data:Save){
   const trace=support&&(!floor||Math.abs(floor.y-a.p[1])>.29)
   const connected=trace?connectedFloor(sandbox,ignore):undefined
   if(support&&connected===undefined&&(!floor&&!p.footprint(a.p,a.held)||floor&&Math.abs(floor.y-a.p[1])>.29))throw Error('changed-support')
-  let lift=connected!==undefined?connected-a.p[1]:support&&floor?floor.y+.015-a.p[1]:0
+  let onSlope=support&&fitted&&dist(fitted,a.p)<.0001
+  // A previous survey can already have fitted this sole. Re-projecting
+  // it onto the centre ray would put the capsule inside the same slope.
+  const relief=p.stream?.data.layers?.relief
+  if(!onSlope&&support&&!a.water&&relief&&floor&&a.p[1]-floor.y>.04&&a.p[1]-floor.y<=RADIUS&&
+     (shoreId(floor.id)||floor.id.startsWith('surface.ground.')&&relief.at(a.p[0],a.p[2]))){
+    const sole=roundSole(sandbox,a.p,floor.y,floor.id,ignore)
+    onSlope=sole!==undefined&&Math.abs(sole-a.p[1])<=.01&&!p.standBlocker(a.p,ignore)&&!p.waterAt(a.p)
+  }
+  let lift=connected!==undefined?connected-a.p[1]:support&&floor&&!onSlope?floor.y+.015-a.p[1]:0
   let foot=vadd(a.p,[0,lift,0])
   const height=walking?actorHeight(a):.94
   const lo=walking?.06:.81

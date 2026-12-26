@@ -55,7 +55,9 @@ export class SiteBudget{
   private uploads=0
   private largest=0
   private bytes=0
-  constructor(private scene:T.Scene,private jobs:WorkQueue,private limit:number){}
+  private programFrames=0
+  constructor(private scene:T.Scene,private jobs:WorkQueue,private limit:number,
+    private prime?:(root:T.Group)=>Promise<unknown>){}
   private resume=()=>{
     const waiting=this.release
     this.release=undefined
@@ -68,14 +70,35 @@ export class SiteBudget{
   }
   // Explicit drains (initial placement, captures and travel) must also
   // complete when there is no rendering loop to advance the frame gate.
-  drain<T>(task:Promise<T>){
+  drain<T>(task:Promise<T>,cover?:AbortSignal){
+    if(cover?.aborted)return task
+    // The cover can close before a slow request returns. Restore the live
+    // upload limit immediately, without discarding a still useful download.
+    let active=true
+    const restore=()=>{
+      if(!active)return
+      active=false
+      this.draining--
+      cover?.removeEventListener('abort',restore)
+    }
+    cover?.addEventListener('abort',restore)
     this.draining++
     this.resume()
-    return task.finally(()=>{this.draining--})
+    return task.finally(restore)
   }
   private wait(){return new Promise<void>(resolve=>{this.release=resolve})}
   async prepare(root:T.Group,work:Generator<void,void>,signal:AbortSignal){
     if(!this.eye||this.draining)return this.jobs.run(work,signal)
+    signal.throwIfAborted()
+    // GL programs can be linked while the CPU partitions the mesh and
+    // Three uploads its attributes. Keep the previous building drawn
+    // through this interval. No queries or readbacks on the hot path.
+    const started=performance.now()
+    let linked=!this.prime
+    if(this.prime){
+      const done=()=>{linked=true}
+      try{this.prime(root).then(done,done)}catch{done()}
+    }
     signal.addEventListener('abort',this.resume)
     try{
       for(;;){
@@ -118,12 +141,18 @@ export class SiteBudget{
           for(const [g,attributes] of saved)g.attributes=attributes
         }
       }
+      // A lost context or a driver that never signals must not hold the
+      // stream indefinitely. Explicit arrival/capture drains never wait.
+      while(!linked&&!this.draining&&!signal.aborted&&performance.now()-started<1200){
+        this.programFrames++
+        await this.wait()
+      }
       signal.throwIfAborted()
     }finally{
       signal.removeEventListener('abort',this.resume)
       if(signal.aborted)work.return()
     }
   }
-  get metrics(){return {slices:this.slices,peakMs:this.peak,uploads:this.uploads,
+  get metrics(){return {slices:this.slices,programFrames:this.programFrames,peakMs:this.peak,uploads:this.uploads,
     bytes:this.bytes,peakBytes:this.largest,limit:this.limit}}
 }

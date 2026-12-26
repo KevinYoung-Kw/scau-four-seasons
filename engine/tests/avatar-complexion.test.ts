@@ -14,9 +14,36 @@ function compile(material:Material){
 function kit(){
   const map=new Texture(),cloth=outfit(map)
   return {...cloth,dispose(){
-    map.dispose();cloth.material.dispose();cloth.depth.dispose();cloth.fibreMap.dispose();cloth.printed.dispose()
+    cloth.dispose();map.dispose()
   }}
 }
+
+test('outfits share only immutable images and release them with the last wearer',()=>{
+  const source=new Texture(),other=new Texture()
+  const a=outfit(source),b=outfit(source),c=outfit(other)
+  const x=compile(a.material).uniforms,y=compile(b.material).uniforms
+  assert.notEqual(x.printed,y.printed)
+  assert.equal(x.printed.value,y.printed.value)
+  assert.equal(a.fibreMap,b.fibreMap)
+  assert.notEqual(a.fibreMap,c.fibreMap)
+  assert.notEqual(a.strain,b.strain)
+  assert.notEqual(a.material,b.material)
+  assert.notEqual(a.depth,b.depth)
+  let ink=0,grain=0,albedo=0
+  ;(x.printed.value as Texture).addEventListener('dispose',()=>ink++)
+  a.fibreMap.addEventListener('dispose',()=>grain++)
+  source.addEventListener('dispose',()=>albedo++)
+  a.setOutfit('court')
+  assert.notDeepEqual(x.layers.value,y.layers.value)
+  a.dispose();a.dispose();c.dispose()
+  assert.deepEqual([ink,grain,albedo],[0,0,0])
+  b.setOutfit('pine')
+  b.dispose();b.dispose()
+  assert.deepEqual([ink,grain,albedo],[1,1,0])
+  const fresh=outfit(source)
+  assert.notEqual(fresh.fibreMap,b.fibreMap)
+  fresh.dispose();source.dispose();other.dispose()
+})
 
 test('complexion / independent portraits preserve the sRGB midtone through every outfit and reset',()=>{
   const first=kit(),second=kit()

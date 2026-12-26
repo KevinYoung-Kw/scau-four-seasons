@@ -118,7 +118,7 @@ python3 -I tools/gamekit/build.py --source --out _site --serve 4287
 
 先看[引擎能力和复用示例](../docs/REUSE.md)，沿用现有实体 ID，跨包声明依赖。需要新动作或事件时，可以直接改同仓的 [TypeScript 源码](../engine/src/)并附上[测试](../engine/tests/)，也可以查重后[提交接口需求](https://github.com/KevinYoung-Kw/scau-wushan/issues/new?template=engine.yml)。
 
-- [校园载具试玩](rides/)用 `--rides` 将 11 款车集中到西北广场，方便试骑和核对握点。测试车损、碰撞和回放用[独立试车场](rides/README.md#五山试车场)。
+- [校园载具试玩](rides/)用 `--rides` 将 11 款车集中到西北广场，方便试骑和核对握点。
 - [华山路网和建筑](roads/)附有落位图和实拍。包含 `campus.hsroads` 的版本已内置地形和碰撞，`--original-roads` 只在更早的版本上能看到重建前的道路。
 
 ## 调整校园人物
@@ -163,6 +163,8 @@ const draft = desk.preview('town.lin', {
 ```sh
 python3 -m http.server 4287 --bind 127.0.0.1
 ```
+
+**核对发布的地图。** 在完整源码根目录运行 `python3 -IB tools/gamekit/campus_release.py _site`，可将 `_site` 换成待发布的 Pages 工作树。工具读取 `play.html` 选择的地图，核对已装配地点、出发点、模型摘要、地面层顺序与航拍分区。保留给旧版的同名模型不算入本次装配。从源码建站和更新官网版本索引时也会运行这项检查。
 
 ## 让 Agent 查来源、试改、撤销
 

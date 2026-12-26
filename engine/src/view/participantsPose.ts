@@ -7,6 +7,7 @@ import type {HandStory} from './handStories'
 import {courtPose} from './courtPose'
 import {Pedestrian} from './pedestrian'
 import {dialogue} from './residentsDialogue'
+import {limbJoints} from './residentsPose'
 import {sampleAim,type Aim} from './avatar/aim'
 import {crouchLift,roomToRise} from './avatar/crouch'
 import type {fitHands} from './avatar/grip'
@@ -21,9 +22,7 @@ import type {heldToy} from './participantsToy'
 import {lacing} from './participantsLace'
 import {offerPalm} from './equipmentOffer'
 
-const sides=[-1,1] as const
 const down=new Vector3(0,-1,0),along=new Vector3(0,0,1)
-const key=(s:number)=>s<0?'L':'R'
 const mix=(a:number,b:number,u:number)=>a+(b-a)*u
 
 /** The gait and measured stride take are shared with the player. All
@@ -31,7 +30,7 @@ const mix=(a:number,b:number,u:number)=>a+(b-a)*u
 export function participantPose(rig:BodyRig,cloth:ReturnType<typeof outfit>,
   hands:ReturnType<typeof fitHands>['grip'],toolPose:ReturnType<typeof heldToy>,face?:(x:number,y:number,b:number)=>void){
   let gaze:Aim|undefined
-  const feet=new Pedestrian()
+  const feet=new Pedestrian(),sides=limbJoints(rig)
   let soles:SoleMotion[]|undefined,previousY=0
   const contacts:[number,number]=[0,0]
   const grips=[new ToolPalm(),new ToolPalm()],supply=new SupplyPalm(),metres=new Vector3()
@@ -166,12 +165,13 @@ export function participantPose(rig:BodyRig,cloth:ReturnType<typeof outfit>,
       previousY=p[1]
     }
     if(reset||!surface||row.toy)soles?.forEach(sole=>sole.clear())
-    if(seated<1)for(const side of sides){
-      const foot=rig[`foot${key(side)}`],a=foot.position
+    if(seated<1)for(const {side,foot} of sides){
+      const a=foot.position
       // The gait already rolled and planted each crouching shoe. Only a
       // reach for an object needs the extra short, wide stance here.
       const roll=gait.foot(side,a,size.ankle),angle=roll*(1-.48*reachStep)
-      a.y=soleHeight(size.ankle,angle)+Math.max(0,a.y-soleHeight(size.ankle,roll))*(1-.33*reachStep)
+      const sole=soleHeight(size.ankle,angle)
+      a.y=sole+Math.max(0,a.y-(angle===roll?sole:soleHeight(size.ankle,roll)))*(1-.33*reachStep)
       a.z-=.076*reachStep*walk;a.x+=side*.032*reachStep
       if(row.toy){
         const brace=(1-walk)*(.47+.53*liftArm)
@@ -187,7 +187,7 @@ export function participantPose(rig:BodyRig,cloth:ReturnType<typeof outfit>,
         const h=surface.height(a.x+Math.sin(heading)*toe,a.z+Math.cos(heading)*toe)
         if(h!==undefined){
           const step=clamp(h+.003+(row.bound?.height??0),-.145,.385)
-          const clearance=a.y-soleHeight(size.ankle,angle)
+          const clearance=a.y-sole
           a.y+=step-Math.min(.67*clearance,.47*Math.max(0,step-.085))
         }
       }
@@ -254,12 +254,11 @@ export function participantPose(rig:BodyRig,cloth:ReturnType<typeof outfit>,
     // Follow the toe as it passes under the belt. Keeping the wide
     // pickup pole through a running step bows the knees away from it.
     const track=mix(.123+.49*low-.32*duck-(.064+.07*walk)*sit,.021,seated)
-    for(const side of sides){
-      const k=key(side),thigh=rig[`thigh${k}`],foot=rig[`foot${k}`]
+    for(const {side,thigh,foot,shin,knee} of sides){
       thigh.position.set(side*.089,0,0).applyQuaternion(hip.quaternion).add(hip.position)
       pole.set(side*track,0,-1).applyAxisAngle(y.set(0,1,0),gait.bearing(side)*walk)
       tie?.knee(side,pole)
-      link(thigh,rig[`shin${k}`],rig[`knee${k}`],foot.position,size.thigh,size.shin)
+      link(thigh,shin,knee,foot.position,size.thigh,size.shin)
     }
     spine.position.copy(hip.position)
     head.rotation.set(gaze.pitch+.025*breath-.54*take-.11*struck,gaze.head+.135*twist,
@@ -285,10 +284,7 @@ export function participantPose(rig:BodyRig,cloth:ReturnType<typeof outfit>,
       centre[2]=dx*Math.sin(yaw)+dz*Math.cos(yaw)
     }
     turn.setFromAxisAngle(y.set(0,1,0),twist)
-    for(const side of sides){
-      const k=key(side),i=side<0?0:1
-      const arm=rig[`arm${k}`],b=rig[`sleeve${k}`],mid=rig[`elbow${k}`]
-      const socket=rig[`shoulder${k}`],hand=rig[`hand${k}`],wrist=rig[`wrist${k}`]
+    for(const {side,i,arm,sleeve:b,elbow:mid,shoulder:socket,hand,wrist,fingers,tips} of sides){
       const shoulder=arm.position,target=hand.position,pose=hand.quaternion
       shoulder.set(side*size.shoulder,size.spine-size.thorax+.013*stride.shoulder(side)+(story?.shrug??0),size.shoulderZ)
         .applyQuaternion(thorax.quaternion).add(thorax.position)
@@ -392,7 +388,6 @@ export function participantPose(rig:BodyRig,cloth:ReturnType<typeof outfit>,
       wrist.position.copy(target);wrist.scale.copy(b.scale)
       wrist.quaternion.slerpQuaternions(b.quaternion,
         orient(shaft.subVectors(target,b.position),right.set(1,0,0).applyQuaternion(pose)),.74)
-      const fingers=rig[`fingers${k}`],tips=rig[`tips${k}`]
       const wrap=socketFit?.shape==='trigger'
       fingers.position.set(0,-.081,0).applyQuaternion(pose).add(target)
       fingers.quaternion.multiplyQuaternions(pose,crease.setFromAxisAngle(along,-side*(wrap?.686:.951*curl)))
@@ -406,8 +401,7 @@ export function participantPose(rig:BodyRig,cloth:ReturnType<typeof outfit>,
     coach?.finish()
     // Update the separate finger bones on the fallback skin only after
     // the final wrist placement. Otherwise the digits stay at the hip.
-    for(const [i,k] of (['L','R'] as const).entries()){
-      const hand=rig[`hand${k}`]
+    for(const {i,hand} of sides){
       hands[i](wraps[i]?1:0,false,dt,hand.position,hand.quaternion,undefined,undefined,0,grips[i].button)
       story?.thumb(i)
     }

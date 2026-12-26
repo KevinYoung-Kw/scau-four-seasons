@@ -3,12 +3,23 @@
 Input: survey.ts fixed.json and capture.ts scene/ from the SAME build.
 No aerial photography, UI screenshots or separate decorative campus.
 """
-from pathlib import Path
-import argparse,ctypes as ct,hashlib,struct,gzip,json,subprocess,platform,os
-import numpy as np
+import argparse
+import ctypes as ct
+import gzip
+import hashlib
+import json
+import os
+import platform
+import struct
+import subprocess
 from io import BytesIO
-from PIL import Image,features
-from fixed import Model,read,require
+from pathlib import Path
+
+import numpy as np
+from fixed import Model, read, require
+from flight_inputs import capture_inputs, check_bake, intermediate, raster_code
+from grade_models import apply_grade, mounted_grades
+from PIL import Image, features
 from section import VISIBLE
 
 FACE=np.dtype([('p','<f4',(3,3)),('ink','u1',4)])
@@ -25,6 +36,8 @@ class Plate:
         cap=read(survey/'capture.json');h=self.h=cap['frame']
         x,z=h['x'],h['z']
         self.window=window
+        self.layers=cap.get('layers',[])
+        self.grades=None
         frame=[x,z,x+h['width'],z+h['height']]
         stride,rows=round(h['width']*scale),round(h['height']*scale)
         left=top=0
@@ -84,8 +97,16 @@ class Plate:
             self.lib.place(*self.spec,n,pointer(rows),pointer(uv),texture.shape[1],texture.shape[0],pointer(texture))
         self.total+=len(tri)
     def include(self,m):
+        if self.grades is None:self.grades=mounted_grades(self.layers,m.root)
+        edits=self.grades.get(m.key,{})
+        seen=set()
         textures={}
         for part in m.parts():
+            key=part.node.get('name')
+            if key in edits:
+                require(key not in seen,'Ambiguous graded primitive '+key)
+                apply_grade(part,edits[key],m.row['sha256'])
+                seen.add(key)
             lo,hi=part.boxes
             size=hi-lo
             eligible=(size[:,0]*size[:,2]>.052)&(size.max(1)>.24)
@@ -120,6 +141,7 @@ class Plate:
                 v=verts@A[ix].astype('f4').transpose(0,2,1)+b[ix,None,:].astype('f4')
                 p=v[:,faces,:].reshape(-1,3,3)
                 self.draw(p,np.tile(ink,(len(ix),1)),np.tile(st,(len(ix),1,1)) if st is not None else None,tex)
+        require(seen==set(edits),'Missing graded mesh '+m.key)
     def finish(self,job):
         self.lib.canopies(*self.spec,len(self.trees),pointer(self.trees))
         rgb=np.empty((self.height,self.width,3),dtype='u1')
@@ -146,12 +168,17 @@ def main():
     require(meta.get('projection') and source['layers']==meta['layers'],'Repeat a complete, rendered survey')
     require(assets['geometry']==meta['geometry'] and assets['contact']==meta['contact'],'Asset survey does not match WSP')
     require(assets['source']==meta['source'],'Mismatched source release')
-    signature=dict(schema=1,projection=meta['projection'],geometry=meta['geometry'],contact=meta['contact'],source=meta['source'],
-        box=meta['rect'],scale=args.scale,layers={r['path']:r['sha256'] for r in meta['layers']},
-        models={r['asset']:r['sha256'] for r in assets['files']})
+    signature = {
+        'schema': 1, 'projection': meta['projection'], 'geometry': meta['geometry'],
+        'contact': meta['contact'], 'source': meta['source'], 'box': meta['rect'], 'scale': args.scale,
+        'layers': {r['path']: r['sha256'] for r in meta['layers']},
+        'models': {r['asset']: r['sha256'] for r in assets['files']},
+        'code': raster_code(), 'inputs': capture_inputs(job),
+    }
     if args.reuse:
         stamp=job/'plate-source.json'
-        require(stamp.exists() and read(stamp)==signature,'Cannot reuse a different survey')
+        require(stamp.exists(), 'Missing aerial plate receipt')
+        check_bake(read(stamp),signature,job,detail=False)
         rgb=Image.open(job/'aerial.png');depth=Image.open(job/'height.png')
     else:
         plate=Plate(survey,job,args.scale)
@@ -160,14 +187,18 @@ def main():
             plate.include(Model(row,args.root))
         print('Submitted faces',plate.total,'Trees',len(plate.trees),flush=True)
         rgb,depth=plate.finish(job)
-        (job/'plate-source.json').write_text(json.dumps(signature,indent=2)+'\n')
+        stamp = {**signature, 'intermediate': intermediate(job,detail=False)}
+        (job/'plate-source.json').write_text(json.dumps(stamp,indent=2)+'\n')
     def block(image,quality):
         if features.check('webp'):return codec(image,'WEBP',quality=quality,method=3),'image/webp'
         return codec(image,'JPEG',quality=quality),'image/jpeg'
     colour,mime=block(rgb,83)
     altitude=codec(depth.resize((rgb.width//2,rgb.height//2),Image.Resampling.BILINEAR),'PNG',compress_level=6)
-    head=dict(schema=1,geometry=meta['geometry'],box=meta['rect'],mime=mime,
-        models=len(assets['files']),trees=meta['treeCount'],width=rgb.width,height=rgb.height,albedo=len(colour),heightBytes=len(altitude))
+    head = {
+        'schema': 1, 'geometry': meta['geometry'], 'box': meta['rect'], 'mime': mime,
+        'models': len(assets['files']), 'trees': meta['treeCount'], 'width': rgb.width, 'height': rgb.height,
+        'albedo': len(colour), 'heightBytes': len(altitude),
+    }
     require(rgb.size==depth.size and rgb.width%2==0 and rgb.height%2==0,'Expected matching even dimensions')
     raw=json.dumps(head,separators=(',',':')).encode()
     payload=gzip.compress(struct.pack('<I',len(raw))+raw+colour+altitude,mtime=0)

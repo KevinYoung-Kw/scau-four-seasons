@@ -45,7 +45,16 @@ export function basinBed(land:SurfaceData,floor:Int16Array,waveMap:T.Texture,day
     mesh.visible=near&&count>0
     if(!near)return
     if(!baked){
-      for(let i=0;i<depth.length;i++)depth[i]=Math.min(255,Math.max(0,Math.round((grid[i]-floor[i])*.4)))
+      // WaterField.channel only changes survey samples marked wet. Dry
+      // texels already start at zero, including whole bytes of dry land.
+      for(let byte=0;byte<land.wet.length;byte++){
+        const bits=land.wet[byte]
+        if(!bits)continue
+        for(let j=0;j<8;j++)if(bits&(1<<j)){
+          const i=byte*8+j
+          depth[i]=Math.min(255,Math.max(0,Math.round((grid[i]-floor[i])*.4)))
+        }
+      }
       info.needsUpdate=true;baked=true
     }
     const left=Math.round((eye.x-h.x)/(px*4))*4-span/2

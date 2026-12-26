@@ -8,6 +8,7 @@ import {btn,fill,place,row,startingAddress} from './labels'
 import {friends,presentGathering,parcelUI} from './layout'
 import {endpoint,readInvite,sharedAddress,type CampusLink} from './link'
 import {RoomShare} from './share'
+import {StudentCard} from './student'
 import {keepArt,type Page} from './shell'
 import {enrollment} from './venues'
 import type {Lobby,RoomFrame} from './types'
@@ -34,6 +35,7 @@ export class RoomPanel{
   private address=startingAddress(location)
   private reveal:()=>void
   private share:RoomShare
+  private student:StudentCard
   private receipt=false
   private hall:Hall
   readonly cursor:RoomCursor
@@ -44,7 +46,8 @@ export class RoomPanel{
   private get code(){return this.get<HTMLInputElement>('code')}
   private get field(){return this.get<HTMLInputElement>('address')}
   get visible(){return !this.get('glass').hidden}
-  constructor(private root:HTMLElement,private link:CampusLink,private close:()=>void){
+  constructor(private root:HTMLElement,private link:CampusLink,private close:()=>void,admission:import('../ui/admission/print').StudentSource={}){
+    this.student=new StudentCard(root,link,admission)
     this.reveal=keepArt(root)
     this.cursor=new RoomCursor(this.get('panel'))
     this.share=new RoomShare(root,link,s=>this.note(s))
@@ -72,6 +75,7 @@ export class RoomPanel{
   hide(){
     this.hall.show(false)
     this.share.clear()
+    if(this.page==='student')this.student.close()
     this.get('glass').hidden=true
     this.note('')
     if(!this.receipt)this.code.value=''
@@ -82,6 +86,7 @@ export class RoomPanel{
       case 'home':case 'room':this.close();break
       case 'share':case 'leave':case 'manage':this.change('room',this.page==='leave'?'leave':this.page);break
       case 'dial':this.link.leave();this.change(this.launch);break
+      case 'student':this.change(this.origin,'student');break
       case 'connection':this.change(this.origin);break
       default:this.change('home',this.page==='join'?'enter':'public')
     }
@@ -90,6 +95,11 @@ export class RoomPanel{
     if(!this.visible)return
     const old=this.page
     if(old==='share')this.share.clear()
+    if(old==='student')this.student.close()
+    if(next==='student'){
+      this.origin=route(old)
+      this.student.open();key='roll'
+    }
     if(next==='connection'){
       this.origin=route(old)
       this.get('start').hidden=!!this.address
@@ -101,9 +111,10 @@ export class RoomPanel{
       this.get('manual').hidden=this.receipt
       fill(this.get('received'),this.receipt?ico('ticket')+'<strong>收到一份好友邀请</strong>'+btn('edit','换一个','wl-text'):'')
       this.get('join-tip').textContent=this.receipt?'确认后进入朋友的房间，单人存档留在本机。':'请和朋友使用同一房间服务。'
-      key='join'
+      key??='join'
     }
     this.page=next
+    this.student.show(['home','join','public','room'].includes(next))
     if(!live(next))this.reveal()
     const panel=this.get('panel')
     if(next==='home'){
@@ -128,7 +139,7 @@ export class RoomPanel{
     this.label()
     this.get('content').scrollTop=0
     this.cursor.start(key)
-    if(next==='join'&&!this.receipt&&!this.root.matches('.touch,.pad'))this.code.focus({preventScroll:true})
+    if(next==='join'&&key!=='student'&&!this.receipt&&!this.root.matches('.touch,.pad'))this.code.focus({preventScroll:true})
   }
   private label(){
     const l=this.link
@@ -172,6 +183,11 @@ export class RoomPanel{
     if(key==='stay'){this.change('room');return true}
     if(key==='exit-room'&&this.page==='leave'){l.leave();this.close();return true}
     if(l.state==='retry'){this.note('正在恢复你的座位，请稍候。');return true}
+    if(key==='student'){this.change('student');return true}
+    if(this.page==='student')return this.student.handle(key,note=>{
+      this.change(this.origin,'student')
+      if(note)this.note(note)
+    })
     if(key==='settings'){this.settings();return true}
     if(key==='custom'){
       this.get('start').hidden=true;this.get('manual-service').hidden=false
@@ -245,9 +261,10 @@ export class RoomPanel{
     const manage=lobby?.owner===id?btn('manage',ico('adjust')+'管理','wl-text'):''
     fill(this.get('room-name'),'<div class="wl-kicker">'+mode+'</div><h2>'+esc(lobby?.title??'五山同行')+'</h2>'+
       '<div class="wl-meta"><span>同伴　'+users.length+' / '+(lobby?.capacity??6)+'</span>'+manage+'</div>')
-    const key=users.map(u=>u.id).join('.')+'-'+lobby?.owner+'-'+f.missing?.join('.')
+    const key=users.map(u=>u.id+':'+u.name).join('.')+'-'+lobby?.owner+'-'+f.missing?.join('.')
     const now=performance.now()
     if(!this.lastRoster||now-this.lastRoster>500||this.rosterKey!==key){
+      this.student.show(true,users.find(a=>a.id===id)?.name)
       fill(this.get('friends'),friends(f,id,p));this.lastRoster=now;this.rosterKey=key
     }
     const share=this.action('share')

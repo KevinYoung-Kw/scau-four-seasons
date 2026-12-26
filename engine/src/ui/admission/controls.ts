@@ -74,6 +74,6 @@ export function styleChange(p:Portrait,action:string,id:string):Portrait|undefin
   }
 }
 export const identity=(alias:string)=>'<div class="ad-name"><label for="ad-nick">昵称</label>'+
-  '<input id="ad-nick" autocomplete="off" name="schoolAlias" aria-label="角色昵称" placeholder="五山同学" maxlength="8" value="'+esc(alias)+'">'+
+  '<input id="ad-nick" autocomplete="off" name="schoolAlias" aria-label="角色昵称" placeholder="五山同学" maxlength="32" value="'+esc(alias)+'">'+
   '<button data-id="alias" aria-label="换个昵称" type="button">'+rollIcon+'</button></div>'+
   '<div class="ad-gender" role="group" aria-label="角色形象"></div>'

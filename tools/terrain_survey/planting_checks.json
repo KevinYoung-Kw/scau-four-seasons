@@ -1,0 +1,9 @@
+[
+  {
+    "place": "西园北侧步道",
+    "bounds": [-1127, 2.8, -540, -1093, 9, -521],
+    "asset": "hsnorth",
+    "node": "hsnorth-entries-mesh",
+    "sha256": "768872cad6f2168a3c095bf5e5baa945113d4461667a21bb51d4801f5de45675"
+  }
+]

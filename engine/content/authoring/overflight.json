@@ -5,10 +5,29 @@
     1600,
     832
   ],
-  "bytes": 2902474,
+  "bytes": 2902784,
+  "code": {
+    "fixed.py": "8bedfa39b2ab5252021d3a1326f1ce6863012c4f7ea00804a6490af64c97e5ae",
+    "flight_detail.py": "49f6734221e6e240447efb2a00eb7df7885b3c3eb47da0ec6806d22475cf82bf",
+    "flight_inputs.py": "33f17519a4960bbb5437e822e59cde2c24dc924a11f1b2027de66b46410e5908",
+    "grade_models.py": "fd3ad32d5d795ab56f5314eeca5efa0beb44629b28bee5d2a52790d028a1ebbc",
+    "overflight.cpp": "1aa628ad8f80749f2bdf3bdc8cb208fb0b254b1dd2db761da8f8f4365e5e4295",
+    "overflight.py": "ff9fe0f4194e52ad44e59be06d583642a40265ce15b41d0dcee25f48806c3d26",
+    "section.py": "acf990bb9f36b2226402c1d952bbbcaafba733c7d92aa2638ff64798d179fd65"
+  },
   "contact": "ace3d87bafe448da4038c346078cdb255c5dc60791b66d6b9aea1290c7592236",
   "geometry": "e74b7c7ef72a54c369af5f9863853078583037fc7ad347261bf22000b94cd5f2",
   "height": 2480,
+  "inputs": {
+    "fixed.json": "ec73b4215c19dc2d025e5c99d0763db5385313ecbd5497e123ea1bbc5c598d19",
+    "scene/capture.json": "9a6a362f2521adbdccc0b1c28b2fad77ea491ce51d85d762f5401d136edfdc87",
+    "scene/forest.f32": "c4e3095797eed815d862edd3a774b01b22cc65954f5a0fcb21f3cf068a6b49b8",
+    "scene/fronts.bin": "ecde4741091758b765c22858c2bd110d7b875d50331c97abbdbabda99a92d21a",
+    "scene/plantings.f32": "c9569a83eb2c7c0f53432b6289f222e47a76e1f25513916985563d5f1b0bd727",
+    "scene/survey.i16": "0f4e7ddaf974f5ae1963f6ff7f79815a74b70f15d68469bc745e07095a630413",
+    "scene/visible.bin": "902c9fb22c176615dbc6a85402a3ea20e2b6805eec2b1107c53efc7ca5b37615",
+    "scene/water.u8": "6713b01491d773d3ea392458a2f334c04191f943fd0c51bcc739b612b6741ac5"
+  },
   "layers": {
     "campus/architecture.bin.gz": "19979aec2c9156b0ce36dc73aca8dc8df4dea0b86f96cfb3fcbc1cc5c3878408",
     "campus/ascent.bin.gz": "93b164a63a869ebf8b4309fea223880696769fe100a4f11634ee266e33cdfd32",
@@ -31,6 +50,7 @@
     "campus/northfield.bin.gz": "325d09c32328cf77f862e8b1576c811364b6b06112adb71030700ee194595f80",
     "campus/qilin.bin.gz": "a7d90b35ba298ee2eb24e5e0208f0868800a3b141171ab95575b72856d3ee9d6",
     "campus/quay.bin.gz": "ea23831c00597f13b9d5863a30abaa1a3b068c158e4be8f1d183a36d8a574545",
+    "campus/relief.bin.gz": "b0d486cb35355c1092ed1b62959d1b60efabd9dbc340270402f479c321336cde",
     "campus/roadbed.bin.gz": "46633b73d81cdd4d757da15436ac94121c9bdfefed7e945c2d504689711d694b",
     "campus/sitefit.bin.gz": "f6a67b4a91fccc5acc2ced915ce5b1cd79476bbebdeea723078ceb825d15da5b",
     "campus/southwest.bin.gz": "1b9ab4addc5406e7df6f2ac6efb9f85102431e20e0e4aec2e7ff933a8bb19826",
@@ -130,7 +150,7 @@
     "zijingspan": "9d13e72d1e78883482de6ad5eb2b3ac508a12a295632de11a90342ac68d9e709"
   },
   "projection": {
-    "fronts": "e0e5750c441c1a6c4aa389aa29d943df5db9bfc84de3ab4040e55399121cfe12",
+    "fronts": "ecde4741091758b765c22858c2bd110d7b875d50331c97abbdbabda99a92d21a",
     "gate": "cf9b16e00fa51b2cb5b70433f7b16a151c04a75e077b81ff2335d1d846e9fa16",
     "paving": "1c94bee6c6ec3b3a1bd69432ca5873858aad98bcfc9de5c19605186def2912f6",
     "placements": "3c85472bd1b3ed8fbd2547a4ff35f6d345d9c26d5ccc27955c8d13ecf2b9ffaf",
@@ -140,7 +160,7 @@
   },
   "scale": 1.25,
   "schema": 1,
-  "sha256": "b5d813b478ec40f401bc9fe919b7830d57f1be5463315870bbeb428243af3955",
+  "sha256": "3febcd599a543083c57b2eec1acbb1b37b6d4a3a78c809d6aac628a3576fa93f",
   "source": "d6991615be2ba2b407329827e34f15ae2f6de513",
   "width": 4000
 }
