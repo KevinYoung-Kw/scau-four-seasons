@@ -9,7 +9,7 @@ python3 -I tools/gamekit/build.py --check --example
 python3 -I tools/gamekit/build.py --serve --example
 ```
 
-进入西北广场，打开手机的「广场小憩」→「找长椅坐下」。沿导航往南走约 5 米，靠近木长椅，在任一位置坐下再起身。每次坐下都会让 `plaza.rest.visits` 加一并发出 `custom.plaza.rest.checked`，起身完成活动。只想找地方休息时，点「只标记长椅」即可。
+进入西北广场，打开手机的「应用 → 广场小憩 → 找长椅坐下」。沿导航往南走约 5 米，靠近木长椅，在任一位置坐下再起身。每次坐下都会让 `plaza.rest.visits` 加一并发出 `custom.plaza.rest.checked`，起身完成活动。只想找地方休息时，点「只标记长椅」即可。
 
 ## 两位作者一起做飞索接力
 
@@ -20,11 +20,11 @@ python3 -I tools/gamekit/build.py --duet --check
 python3 -I tools/gamekit/build.py --duet --serve
 ```
 
-可用 [启林南 40 栋](http://127.0.0.1:4187/play.html#district.qilin40.entry) 试飞。在手机的设置里给当前人物戴上腕部飞索，回到手机桌面，打开「飞索接力」。选「左手试飞」，左手挂住高处，离地再松开落地。选「双索合拍」，让两根索同时挂稳后再松开落地。只交替换索不会通过双索判定。每次完成双索任务给 `air.duet.pairs` 加一，日常使用飞索不计次。任何一次双挂后落地都会更新个人最高升幅。想改示例时，把两个 JSON 复制到 `game/packs/`，再去掉 `--duet`，避免重复安装。
+可用 [启林南 40 栋](http://127.0.0.1:4187/play.html#district.qilin40.entry) 试飞。在手机「应用 → 能力装备」戴上腕部飞索，返回「应用」，打开「飞索接力」。选「左手试飞」，左手挂住高处，离地再松开落地。选「双索合拍」，让两根索同时挂稳后再松开落地。只交替换索不会通过双索判定。每次完成双索任务给 `air.duet.pairs` 加一，日常使用飞索不计次。任何一次双挂后落地都会更新个人最高升幅。想改示例时，把两个 JSON 复制到 `game/packs/`，再去掉 `--duet`，避免重复安装。
 
 ## 复用车筐和手里原来的球
 
-[顺路带球](../../game/examples/carry-home.json)只有事件、步骤和手机入口。运行 `python3 -I tools/gamekit/build.py --errand --serve`，在手机「球友会」启动。示例使用 `fleet.blue` 和 `sport.entryball`，依赖包是 `fleet` 和 `campus.sport`。
+[顺路带球](../../game/examples/carry-home.json)只有事件、步骤和手机入口。运行 `python3 -I tools/gamekit/build.py --errand --serve`，在手机「应用 → 球友会」启动。示例使用 `fleet.blue` 和 `sport.entryball`，依赖包是 `fleet` 和 `campus.sport`。
 
 发生一次事件后，步骤可以同时读取这一步物理更新完的关系。条件不成立时只保留当前目标，玩家仍然能移动、放下或重新取物。下列两个步骤分别避免空车计入和掉球误领。
 
@@ -56,7 +56,7 @@ python3 -I tools/gamekit/build.py --props --check
 python3 -I tools/gamekit/build.py --props --serve
 ```
 
-1. 在体育馆西北广场打开手机「广场试投」→「软球试投」。看向左前方的青柠软球，按 **G** 或点「搬动」。朝空处按住鼠标左键或「投出」，松开抛球。手机的「累计抛球」加一。平时直接抛球也计数。
+1. 在体育馆西北广场打开手机「应用 → 广场试投 → 软球试投」。看向左前方的青柠软球，按 **G** 或点「搬动」。朝空处按住鼠标左键或「投出」，松开抛球。手机的「累计抛球」加一。平时直接抛球也计数。
 2. 丢了球就用「找青柠软球」。拿起后走近小蓝车筐，看到「放入」再按 **G** 或点按钮。成功入筐会让 `observer.loaded` 加一，可以再取回。软球没有篮球的运球和进球判定。
 3. 选「找蓝木箱」，靠近后拿起再放下，`observer.releases` 加一。抛箱子和放下箱子是两个事件。木箱不进车筐。
 

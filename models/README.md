@@ -6,7 +6,7 @@
 
 ![五山 26、五辆电动两轮车、两辆电动滑板车和三辆校园作业车，按同一比例布置](../docs/ride/fleet.jpg)
 
-11 款原创网格均采用米制，车头朝局部 +X。每款模型有单独的集合、整车移动控制点、前轮转向和轮轴。建模用途为校园场景布置与近景展示。尚未接入网页驾驶、碰撞和召车系统。
+11 款原创网格均采用米制，车头朝局部 +X。每款模型有单独的集合、整车移动控制点、前轮转向和轮轴。这批车已分散停放在《游历五山》的校园里。可以用[载具试玩](../game/rides/)把它们集中到广场，或到[试车场](../engine/docs/physics.md#可选试车场)复测碰撞。
 
 ```sh
 python3 src/campus/build_models.py fleet --preview --glb
@@ -63,6 +63,6 @@ GLB 保留分组及 `kind` 自定义属性。深远的 `cargo` 组控制货箱�
 | [小黄 · 紫荆出行](xiaohuang/) | 黄色前泥瓦、黑色车筐、双脚撑 | [下载小黄](https://github.com/KevinYoung-Kw/scau-four-seasons/raw/refs/heads/main/models/xiaohuang/yellow.blend) |
 | [小蓝 · 哈啰出行](xiaolan/) | 蓝色车身、车筐里的头盔、侧撑 | [下载小蓝](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/ride-v1.0.0/blue.blend) |
 
-两份 R57 工程都可以直接用 Blender 打开，也可以通过「文件 → 追加 → Collection」把整辆车带入自己的场景。单位为米，车头朝 +X，+Z 向上。网页第一人称使用[小蓝的 R69 骑行网格](xiaolan/README.md#网页骑行模型--r69)。小黄目前是静态车模。
+两份 R57 工程都可以直接用 Blender 打开，也可以通过「文件 → 追加 → Collection」把整辆车带入自己的场景。单位为米，车头朝 +X，+Z 向上。网页第一人称使用[小蓝的 R69 骑行网格](xiaolan/README.md#网页骑行模型--r69)。游戏里的小蓝和小黄都能骑，按 **P** 打开「紫荆出行」可找车。
 
 车型称呼和运营方对应关系参考[南方网刊载的华农校方回应](https://news.southcn.com/node_54a44f01a2/83c41ff7e7.shtml)。外观按校园照片近似复原，尺寸为建模估计，品牌及校名标识归原权利人。

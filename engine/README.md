@@ -1,24 +1,10 @@
 # 五山引擎 · Wushan Engine
 
-[共建首页](../README.md) · [成就系统](../game/FOOTPRINTS.md) · [星湖回响音游机](docs/ripple.md) · [光影与建模验收](docs/visual-fieldwork.md) · [源代码](src/) · [事件目录](src/kernel/catalog.ts) · [物理与状态](src/kernel/world.ts) · [创作接口](src/authoring/) · [测试](tests/) · [许可与资产](LICENSING.md) · [校园美术库](docs/campus-art.md) · [地表装配](docs/map-assembly.md)
+《游历五山》用这套 TypeScript 引擎运行校园。Three.js 负责画面，Rapier 负责物理。人物、车辆、建筑和玩法共享同一个世界。
 
-这里是《游历五山》的可编译源代码。日常开发请从[共建仓的 `main` 分支](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/main/engine)开始。要复现高清传送与人物工坊 06 这一版，可[查看 2026-12-20 修订版源码](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/wushan-engine-20261220.1/engine)或[下载整仓 ZIP](https://github.com/KevinYoung-Kw/scau-four-seasons/archive/refs/tags/wushan-engine-20261220.1.zip)。
+[共建首页](../README.md) · [游玩指南](../docs/play/) · [源代码](src/) · [扩展玩法](../game/) · [测试](tests/) · [许可与资产](LICENSING.md)
 
-**五山足迹**　按 **P** 打开手机，点「五山足迹」查看成就。添加成就先看[内置条件](content/packs/campus.footprints.json)和[扩展示例](../game/FOOTPRINTS.md)。引擎负责[判定事件来源](src/systems/milestoneInput.ts)、[记录进度](src/systems/milestones.ts)、[解锁提示](src/ui/stampNotice.ts)和[留影](src/view/keepsakes.ts)。修改后可用[浏览器验收脚本](scripts/qa/footprints.mjs)复测。
-
-[五山同行 · 联机指南](docs/multiplayer.md)　用 `npm run rooms:pack` 打本地包。进入校园后按 **F2**，或在游戏手机打开「同行」。可以和朋友约羽毛球、踢五人制、观战，或找小宁接一份饭，一起送去体育馆。另见[开房速查](docs/room-quickstart.md)和[房间服务协议](docs/room-server.md)。
-
-[校园光影与建模](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/wushan-engine-20261221.3/engine)可以在[创客空间](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#district.maker18.door)按 **P**，点手机顶部的天气卡片切到夜晚。沿[宁荫湖](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#campus.ningyin)看夕阳，或在[光影对照页](https://kevinyoung-kw.github.io/scau-four-seasons/studies/)拖动分界线。新版本增加灯具遮光、树冠与花槽细节、随天色变化的窗面，并减少不可见水面的重复绘制。召车到身边后会保留正在跟随的路线。改灯具先看[灯光接入](docs/practical-lighting.md)，复查取景、外墙来源与性能请看[现场验收](docs/visual-fieldwork.md)。
-
-[羽毛球与小巴](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/wushan-engine-20261221.2/engine)可以从[四楼 4 号场](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#sport.bird.4)或[泰山九栋站](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#shuttle.taishan9)进入。按 **E** 约球，或按 **P** 打开「呼叫小八」。[羽毛球单打](docs/badminton-singles.md)讲解球友如何从长凳起身、走到场上和归座。[紫荆环线](docs/zijing-loop.md)说明拦车、选站、乘客上下车和调车条件。
-
-[六一球场、自动驾驶与电影跟拍](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/wushan-engine-20261220.5/engine)可从[球门前](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#liuyi.kickoff)体验。读[足球与对话接入](docs/football.md)、[货斗与车顶](docs/baskets.md)和[共建能力索引](../docs/REUSE.md)可找到玩法数据、输入、物理判定、事件和测试。
-
-上车后在地图上设导航，按 **I** 自动驾驶，按 **O** 打开或收起电影镜头。手机「紫荆出行」提供同样的操作。自动驾驶只产生常规转向、油门和刹车输入。遇到临时障碍、路线中断或最后一段需要步行，车辆会停车。手动操控可以随时接管。
-
-在[六一](docs/football.md)按 **1** 单练，再按 **2** 练点球、**3** 练任意球。按 **X**、**Esc** 或点「退出练习」可中断蓄力、助跑或回球。共建时可以在[在线美术库](https://kevinyoung-kw.github.io/scau-four-seasons/art/)查找来源，或[从源码导出](docs/campus-art.md)。宿舍和档案馆的接坡、地砖与可进入范围见[华山 12、13 栋](../docs/model-deviations/huashan-12-13.md)和[天河区国家档案馆](../docs/model-deviations/tianhe.md)。 [华山东片](../docs/model-deviations/huashan-east.md)记录了两座门厅、星湖桥、新学活和西看台的变化，入口在[地图选点](https://kevinyoung-kw.github.io/scau-four-seasons/explore.html#huashan.bridge)。
-
-在[人物工坊](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#atelier)可以预览不同体型、发型和换装。开场照相馆与工坊共用[身形参数](src/ui/admission/tuning.ts)。跨区旅行的[镜头轨迹](src/view/flightPath.ts)、[分区加载](src/view/flightPlate.ts)和[传送状态](src/view/transit.ts)各自独立。普通漫游无需加载航拍底图，远距离传送按需加载起点和终点附近的细节。
+## 本地运行
 
 安装 Node.js 22 或 24 后，在 `engine/` 目录执行以下命令。下文的 `npm` 命令均从这里运行。
 
@@ -34,6 +20,19 @@ npm run dev
 车辆碰撞、车损、维修和独立试车场归入[物理引擎](docs/physics.md)。在这里执行 `npm run test:physics` 可复测碰撞和不同车型的损伤。普通校园无需启动试车场。
 
 包清单中的 `private: true` 防止误发 npm。这个目录的 TypeScript 源码、工具和测试可以直接从公开仓库克隆。各类文件的使用条件见[代码与素材许可](LICENSING.md)。
+
+## 从哪里改
+
+先在[共用能力清单](../docs/REUSE.md)找相近玩法。要追踪一次交互，可以从[命令和事件](src/kernel/catalog.ts)查到[世界状态](src/kernel/world.ts)，再看[玩法逻辑](src/systems/)、[画面](src/view/)和[界面](src/ui/)。
+
+| 想改的内容 | 示例和接口 |
+| --- | --- |
+| 地图与光影 | [校园美术库](docs/campus-art.md) · [地表装配](docs/map-assembly.md) · [灯具](docs/practical-lighting.md) · [同机位验收](docs/visual-fieldwork.md) |
+| 物理与交通 | [碰撞与试车场](docs/physics.md) · [货斗与车顶](docs/baskets.md) · [紫荆小巴](docs/zijing-loop.md) |
+| 角色与活动 | [人物工坊](../game/README.md#调整校园人物) · [五人制足球](docs/football.md) · [羽毛球](docs/badminton-singles.md) · [星湖回响](docs/ripple.md) |
+| 成就与留影 | [添加成就](../game/FOOTPRINTS.md) · [内置条件](content/packs/campus.footprints.json) · [进度](src/systems/milestones.ts) · [留影](src/view/keepsakes.ts) · [浏览器验收](scripts/qa/footprints.mjs) |
+| 局域网联机 | [开房速查](docs/room-quickstart.md) · [多人玩法](docs/multiplayer.md) · [服务协议](docs/room-server.md) |
+| Agent 编辑 | [创作接口](src/authoring/) · [查来源、试改和撤销](../game/README.md#让-agent-查来源试改撤销) |
 
 ## 西北广场载具
 
@@ -51,7 +50,7 @@ npm run dev
 | 镜头 | 右摇杆环顾，按住右摇杆回看，视图键切换第一、第三人称 |
 | 交互 | Y 互动、上下车或坐下起身，B 取消。方向键 → 用于乘客座位等其他操作，↓ 搬起或放下。对话中用方向键或左摇杆选回答，A 确认，B 婉拒 |
 | 驾驶 | 左摇杆转向，RT 加速，LT 减速，停稳后继续按住倒车。RB 刹停，按左摇杆鸣笛。→ 自动驾驶，← 电影跟拍 |
-| 手机 | ↑ 打开，方向键或左摇杆选按钮，A 确认，B 返回。右摇杆上下滚动。可在「出行」里召车 |
+| 手机 | ↑ 打开，方向键或左摇杆选按钮，A 确认，B 返回。右摇杆上下滚动。可在「紫荆出行」里召车 |
 | 手机相机 | 右摇杆取景，A 或 RT 拍照，X 切换前后镜头，LB / RB 变焦，Y 打开相册，B 退出 |
 | 地图 | 菜单键开关，右摇杆平移，LB / RB 缩放，A 选中地图中心，X 开关地点列表，B 返回 |
 | 物品 | 持物时按住 RT 蓄力，松开投出，LB / RB 旋转。使用设备时 LT 瞄准、RT 使用。空手佩戴飞索时 LT 和 RT 分控左右手。 |
@@ -95,7 +94,7 @@ WUSHAN_URL=http://127.0.0.1:4287/play.html node scripts/qa/gamepad.mjs match
 
 [在线游玩](https://kevinyoung-kw.github.io/scau-four-seasons/play.html) · [选起点](https://kevinyoung-kw.github.io/scau-four-seasons/explore.html) · [公开玩法包](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/main/game)
 
-第一次接手引擎，先用[两柱小世界](docs/examples/dual-reels/README.md)验一遍人物、碰撞、双手输入、事件和成绩，再到校园换成真实楼檐。普通玩家在手机「场地活动」选双腕试飞即可。见[双腕飞索](docs/tether.md)。
+第一次接手引擎，先用[两柱小世界](docs/examples/dual-reels/README.md)验一遍人物、碰撞、双手输入、事件和成绩，再到校园换成真实楼檐。普通玩家在手机「活动」选双腕试飞即可。见[双腕飞索](docs/tether.md)。
 
 ## 人物和衣橱
 

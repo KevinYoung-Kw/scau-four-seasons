@@ -12,7 +12,7 @@ produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defenc
 
 ## 字体和标识
 
-打包字体的许可随附于 [Iansui](licenses/OFL-Iansui.txt)、[马善政](licenses/OFL-MaShanZheng.txt)、[Noto](licenses/OFL-Noto.txt) 和 [DejaVu](licenses/LICENSE_DEJAVU)。校名、校徽、品牌和车辆标识归各自权利人。脚本许可见[项目首页](../../../README.md#使用与商用)，不改变第三方资产的许可。
+打包字体的许可随附于 [Iansui](licenses/OFL-Iansui.txt)、[马善政](licenses/OFL-MaShanZheng.txt)、[Noto](licenses/OFL-Noto.txt) 和 [DejaVu](licenses/LICENSE_DEJAVU)。校名、校徽、品牌和车辆标识归各自权利人。脚本许可见[共建手册](../../../REFERENCE.md#使用与商用)，不改变第三方资产的许可。
 
 ## 天空、植被与表面材质
 

@@ -32,4 +32,4 @@ blender --factory-startup -b Wushan-parts/zijing/ZijingBridge.blend --python-exi
 
 建模坐标单位米，X 东、Y 北、Z 上。Three.js 坐标为 `(x, z - 6.13, -y)`。脚本导出的 GLB 已换为 Y 向上，在同版引擎地形中只对桥设 `position.y = -6.13`，勿叠加第二次旋转或贴到桥下地面。
 
-脚本按文件头许可。路网基础数据 © OpenStreetMap contributors，按 [ODbL 1.0](https://www.openstreetmap.org/copyright) 使用。另见[校园素材出处](../../../../engine/content/campus/CREDITS.md)及[项目授权说明](../../../../README.md#使用与商用)。
+脚本按文件头许可。路网基础数据 © OpenStreetMap contributors，按 [ODbL 1.0](https://www.openstreetmap.org/copyright) 使用。另见[校园素材出处](../../../../engine/content/campus/CREDITS.md)及[项目授权说明](../../../../REFERENCE.md#使用与商用)。
