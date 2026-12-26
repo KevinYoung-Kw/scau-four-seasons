@@ -45,6 +45,11 @@ def finish(name, colour):
         return TILES[colour]
     if name == 'TS_ZE_SF_Lamp_Lenses':
         return 'diffuser'
+    if (name.startswith(('TS_ZE_SF_Sign_', 'TS_ZE_SF_Gantry_Sign', 'TS_ZE_SF_Gantry_Bezel'))
+            and not name.endswith('_Poles')):
+        return 'sign'
+    if name == 'ZE_Sign_Zhiyuan_Gold':
+        return 'gilding'
     if colour == 'LedGreenGlow':
         return 'display'
     if colour in ('StainlessSteel', 'LampHousingSilver', 'GantryWhiteSteel', 'GoldSignZhiyuan'):
@@ -159,7 +164,7 @@ def bundle(batches, tree_names):
         # The three guardrail batches alone span 160 m. Keep these, decals,
         # and mineral details culled independently of the western gantry.
         cell = np.floor((t[:, :, 0].mean(1)-556)/76).astype(int).clip(0, 2)
-        if kind in ('display', 'diffuser', 'guide', 'brick', 'slope', 'reflector'):
+        if kind in ('display', 'diffuser', 'guide', 'brick', 'slope', 'reflector', 'sign', 'gilding'):
             cell[:] = 0
         for i in np.unique(cell):
             vertices, ix = corners(t[cell == i], kind)
@@ -171,7 +176,9 @@ def bundle(batches, tree_names):
 
     palette = sorted({k for _, k in groups})
     for kind in palette:
-        r, m = {'metal': (.44, .59), 'enamel': (.56, .13), 'display': (.55, .05), 'reflector': (.29, 0.)}.get(kind, (.87, 0.))
+        finish_kind = {'sign': 'enamel', 'gilding': 'metal'}.get(kind, kind)
+        r, m = {'metal': (.44, .59), 'enamel': (.56, .13), 'display': (.55, .05),
+                'reflector': (.29, 0.)}.get(finish_kind, (.87, 0.))
         pbr = dict(metallicFactor=m, roughnessFactor=r)
         if kind in TILES.values():
             pbr['baseColorTexture'] = dict(index=len(doc['textures']))
@@ -211,7 +218,14 @@ def bundle(batches, tree_names):
         ix = accessor(np.concatenate(idx).astype('<u2' if short else '<u4'), 5123 if short else 5125, 'SCALAR')
         prim = dict(attributes=attrs, material=palette.index(kind), indices=ix)
         i = len(doc['nodes'])
-        doc['nodes'].append(dict(name=node, mesh=i, extras=dict(sourceSpans=spans)))
+        extras = dict(sourceSpans=spans)
+        # A sign can lose individual strokes or a zebra crossing entire
+        # stripes when its small triangles cross a distance threshold.
+        if kind in ('sign', 'display', 'gilding'):
+            extras.update(siteZone='sign', keepGlyphs=True)
+        if kind in ('paint', 'slope'):
+            extras.update(keepSurface=True)
+        doc['nodes'].append(dict(name=node, mesh=i, extras=extras))
         doc['meshes'].append(dict(primitives=[prim]))
         doc['scenes'][0]['nodes'].append(i)
     doc['buffers'].append(dict(byteLength=len(blob)))

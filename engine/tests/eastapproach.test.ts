@@ -10,7 +10,9 @@ import {compile} from '../src/content/compiler'
 import {loadSources} from '../src/content/load'
 import {surfaceFor} from '../src/content/surface'
 import {humpHeight,nearHump,speedHumpsFor} from '../src/content/speedHumps'
-import {dist} from '../src/kernel/math'
+import {dist,look} from '../src/kernel/math'
+import {driver} from '../scripts/qa/path-driver'
+import {footSpace} from '../src/systems/transfer'
 import {World} from '../src/kernel/world'
 import {ready} from '../src/kernel/physics'
 import {modelLamps,type StreetLamp} from '../src/view/lighting/streetSources'
@@ -34,11 +36,24 @@ test('Zijing east / one streamed assembly retires only the previous paint and la
   assert.equal(mounts[0].sha256,cut.sha256)
 })
 
-test('Zijing east / street lighting follows the sixteen GLB lenses, excluding the camera strobes',async()=>{
+test('Zijing east / preserve lettering and road paint, illuminate only the sixteen GLB lenses',async()=>{
   const raw=gunzipSync(readFileSync('public/models/eastapproach.glb.gz'))
   const loader=new GLTFLoader().register(()=>({name:'no_browser_images',loadTexture:async()=>new T.Texture()}))
   const {scene}=await loader.parseAsync(Uint8Array.from(raw).buffer,'')
   scene.position.fromArray(campus.entities.find(e=>e.id===owner)!.p)
+  const preserved:string[]=[]
+  let cost=0
+  scene.traverse(o=>{
+    if(!(o instanceof T.Mesh)||!o.userData.keepSurface)return
+    preserved.push(o.name)
+    cost+=o.geometry.index.count/3
+  })
+  assert.deepEqual(preserved.sort(),['0_paint','0_slope','1_paint','2_paint'].map(n=>'eastapproach_'+n))
+  assert(cost<11000,'keep the full detail flag off the small furniture and railings')
+  for(const layer of ['sign','display','gilding']){
+    const hints=scene.getObjectByName('eastapproach_0_'+layer)!.userData
+    assert(hints.keepGlyphs&&hints.siteZone==='sign')
+  }
   const lights:StreetLamp[]=[]
   modelLamps(scene,l=>lights.push(l))
   assert.equal(new Set(lights.map(l=>l.ref)).size,16)
@@ -87,5 +102,38 @@ test('Zijing east / actual footways, planters, wall and gantry keep the carriage
     const over=cast(588.7,478,0,6)!
     assert(over.id.startsWith('surface.eastapproach-steel.'))
     assert(over.distance+.4>4.08&&over.distance+.4<4.36)
+  }finally{w.dispose()}
+})
+
+test('Zijing east / walk over the kerb and past the terrace return to the old pool stair',async()=>{
+  await ready()
+  const w=new World(campus,true)
+  try{
+    const nav=w.space.navigation
+    const start=[...w.actor.p] as typeof w.actor.p
+    for(const id of ['district.eastapproach.gantry','district.eastpool.deck']){
+      const link=nav.corridors.get(id)!
+      for(const mode of ['walk','ride'] as const){
+        const route=nav.to(id,start,mode)
+        assert.ok(route.reachable&&!route.approach&&route.via.includes(link.id),id)
+      }
+      const path=link.points
+      if(id==='district.eastpool.deck')assert.deepEqual(path[0],w.defs.get('district.eastpool.entry')!.p)
+      for(const points of [path,[...path].reverse()]){
+        w.run({type:'debug.pose',p:points[0],yaw:look(points[0],points[1])},'debug')
+        w.advance(15)
+        assert.ok(footSpace(w.physics,points[0]),id)
+        driver(w,'',(cmd,ticks)=>{
+          w.request(cmd,'agent')
+          for(let i=0;i<ticks;i++)for(const e of w.step()){
+            // Stair nosings in the old pool can briefly register a touch.
+            // The new return and kerb must not obstruct either direction.
+            if(e.type==='actor.blocked'&&e.target?.startsWith('surface.taishan-eastpool-'))continue
+            assert.ok(!['actor.blocked','actor.recovered','command.rejected'].includes(e.type),JSON.stringify(e))
+          }
+        }).walk(points)
+        assert.ok(w.actor.grounded&&dist(w.actor.p,points.at(-1)!)<.2,id)
+      }
+    }
   }finally{w.dispose()}
 })

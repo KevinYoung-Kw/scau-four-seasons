@@ -166,7 +166,8 @@ const beforeCollection='ae7e1ef8ded9b3d9149927a149bdac6c635b4e3b97140871200c51bf
 const beforeExpressPath='9255ffa0f23784923c453507cc04d23e40e7018678e90f57f2d385136f657044'
 // Ground-only upgrades start with the full Huashan fleet already in place.
 const beforeNorthField='0a202b9ef03bcd8531e41cf00b3526fd53b0c5d6b5ff106c5f8dcdf1969d4dc8'
-const alreadyParked=[beforeNorthField,'469da498af1f8ce138239bbc5286c9e916f636bab4904b0a9e991c17e8e78643',beforePoolJoin,beforeBankJoin,firstCabinet,secondCabinet,beforeCollection,
+const alreadyParked=[beforeNorthField,'909770c39132b360c3b230f53824b2b86be44b943013943b8ac4d5fb21f3b05f',
+  '469da498af1f8ce138239bbc5286c9e916f636bab4904b0a9e991c17e8e78643',beforePoolJoin,beforeBankJoin,firstCabinet,secondCabinet,beforeCollection,
   'd37a4f990f2dde9ae5c8d2ddcdae2910003609b5300c11158757f1272e948832',
   '08ae0e7bb4d69c74aa02e182ee4b05d0282e3169d08401b693166aa78b1dd780',
   '9ecb00f413ae424dcd1811a730c88291a233bb5ff346982ffdffa0f4c21c4307',

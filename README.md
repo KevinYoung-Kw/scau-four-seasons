@@ -11,7 +11,7 @@
 
 引擎、玩法和校园建模都在本仓库的 **[`main`](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/main)** 分支。请从这里 Fork，向同一个仓库提交 PR。[`gh-pages`](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/gh-pages) 存放网页发布文件。本项目由社区制作，非学校官方产品。
 
-## 源码试玩 · 东区运动场和载具物理
+## 源码试玩 · 紫荆桥东引道、东区运动场和载具物理
 
 在仓库根目录安装依赖，构建到一个新目录。
 
@@ -20,6 +20,7 @@ npm --prefix engine ci
 python3 -I tools/gamekit/build.py --source --track --out ./local-physics --serve 8765
 ```
 
+- [紫荆桥东引道](http://127.0.0.1:8765/play.html#district.eastapproach.gantry)从测速架起步，往芷园方向经过分隔花箱、两处减速丘，到[南侧斑马线](http://127.0.0.1:8765/play.html#district.eastapproach.crossing)。桥身沿用已有精修版。[查看装配与偏差](docs/model-deviations/zijing-bridge.md#东引道与芷园路口)。
 - [运动场北侧](http://127.0.0.1:8765/explore.html#district.northfield.fitness)可选健身带、北篮球场和大屏。穿过球场西南角的网门就能走回跑道。
 - [校园驾驶](http://127.0.0.1:8765/play.html#campus.js.north)中，每辆车分别记录碰撞和损伤。按 **P** 打开「紫荆出行」查看车况、维修当前车辆。
 - [载具试车场](http://127.0.0.1:8765/track/)可以切换车型、试驾、回看碰撞。只玩校园时可省略 `--track`。新增车型或调整碰撞行为，请看[载具物理指南](engine/docs/physics.md)。

@@ -114,6 +114,15 @@ class Bed:
                 x += .018
             if name.endswith('_SignRed'):
                 x += .006
+        elif name in ('ZE_North_Terrace_Coping', 'ZE_North_Terrace_Plinth', 'ZE_North_Terrace_Grass'):
+            # The surveyed east return projected into the existing pool
+            # entrance (681.43, 467.82) and its stair corridor at z=468.21.
+            # Shorten only that return, before deriving contacts or paint.
+            # Keep its overhang and the road-facing edge under the brick pier.
+            y += self.adjust(x, z)
+            edge = (x >= 681.4) & (x < 686.1) & (z < 472.01)
+            z[edge] = np.interp(z[edge], [466.50, 467.82, 468.86, 472.01],
+                                [469.12, 469.52, 469.84, 472.01])
         elif name.startswith('ZE_Sign_Zhiyuan_'):
             # Campus facade projects as far as z=465.08 at the contact.
             # Keep both mounts embedded and lift the lettering clear.

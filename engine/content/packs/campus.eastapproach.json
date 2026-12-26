@@ -3,6 +3,36 @@
   "id": "campus.eastapproach",
   "map": "campus",
   "title": "紫荆桥东引道 · 测速架至芷园",
+  "paths": [
+    {
+      "id": "walk.district.eastapproach.gantry",
+      "site": "district.eastapproach",
+      "destination": "district.eastapproach.gantry",
+      "walkOnly": true,
+      "points": [
+        [
+          602.0,
+          2.764,
+          476.0
+        ],
+        [
+          602.0,
+          2.736,
+          475.05
+        ],
+        [
+          602.0,
+          2.85,
+          474.5
+        ],
+        [
+          602.0,
+          2.85,
+          473.58
+        ]
+      ]
+    }
+  ],
   "requires": [
     "campus.zijing",
     "campus.taishan"

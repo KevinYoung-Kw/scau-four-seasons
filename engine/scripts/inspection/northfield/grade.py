@@ -4,6 +4,8 @@ import math
 
 # The scanned track top sits at .38 m in the signed WSP.
 DATUM = 6.095
+# TS-013: one support for the blue rubber, painted keys, lines and apron.
+DECK = .363
 
 
 class Survey:

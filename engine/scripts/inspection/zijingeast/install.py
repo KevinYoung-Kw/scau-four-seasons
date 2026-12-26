@@ -14,6 +14,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent), str(HERE.parent/'huashan'),
 
 import contact
 import legacy
+import overprint
 import plants
 import mesh
 from fit import place
@@ -37,13 +38,19 @@ def district(tops):
     entities = [dict(id=OWNER, name=TITLE, p=ORIGIN, view=dict(kind='model', asset=ASSET))]
     for code, name, x, z, aim, aliases in [
         ('gantry', '紫荆桥东引道 · 测速架', 602., 473.58, [588.64, 6.85, 477.96], ['紫荆桥东引道', '测速识别区']),
-        ('crossing', '芷园南侧 · 斑马线', 758.9, 472.82, [747., .41, 477.5], ['芷园南路口'])]:
+        ('crossing', '芷园南侧 · 斑马线', 758.9, 472.82, [747., .41, 477.5], ['芷园南路口', '芷园斑马线', '芷园南侧'])]:
         y = round(float(tops['walk'].sample(x, z, -99)), 3)
         if y < -10:
             raise ValueError('Recheck sidewalk at '+name)
         entities.append(dict(id='district.eastapproach.'+code, name=name, p=[x, y, z],
                              anchor=dict(travel=True, target=aim, aliases=aliases), tags=['district.taishan']))
-    return dict(schema=1, id='campus.eastapproach', map='campus', title=TITLE,
+    # The road grid stops just outside the raised kerb. Route the last
+    # 2.42 m on foot, sampling the same support as the landing.
+    gantry = next(e for e in entities if e['id'] == 'district.eastapproach.gantry')
+    x, y, _ = gantry['p']
+    walk = dict(id='walk.'+gantry['id'], site='district.eastapproach', destination=gantry['id'], walkOnly=True,
+                points=[[x, 2.764, 476.], [x, 2.736, 475.05], [x, y, 474.50], gantry['p']])
+    return dict(schema=1, id='campus.eastapproach', map='campus', title=TITLE, paths=[walk],
                 requires=['campus.zijing', 'campus.taishan'], models={ASSET:MODEL}, entities=entities)
 
 
@@ -73,6 +80,7 @@ def assemble(work, survey):
     bed, batches = place(survey, work)
     tops, header, raw = contact.build(bed, batches)
     moves, rows, names = plants.plant(work, bed, tops, survey)
+    overprint.finish(bed, batches)
     glb, ledger = mesh.bundle(batches, names)
     model = pinned(glb)
     sha = digest(model)

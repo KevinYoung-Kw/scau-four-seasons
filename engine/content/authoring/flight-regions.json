@@ -20,7 +20,7 @@
       "campus/community.bin.gz": "300dbe249c8968750a421750c4aa48b1206c2b2d4b2e18ba11a3d11cb1eabd99",
       "campus/districts.bin.gz": "c0a046f3e946ae7f4eb3e2738a9605532fd105d70ce36ac4c85a0d882ae3f001",
       "campus/dorm9.bin.gz": "51deccb13f6b41e13f60ce598ed7f8c25ae45c32d2755c494291dca24c1f8cdd",
-      "campus/eastapproach.bin.gz": "827f9878c7a9c63ea92e7c4a61b9716b82d9540b888bf28a95ccf9560bc94387",
+      "campus/eastapproach.bin.gz": "3671a47271171280e4fd5d94239121189ff5cd1061a128f9193b2b73d2ed6667",
       "campus/exteriors.bin.gz": "b817552fd29afc7e29fd0c153096f722e01cbfe2c2801fb090e1cc9ca1122983",
       "campus/garden.bin.gz": "8964e780804d65574f163134be872317c23c69725a1bd3e95523873778c96919",
       "campus/gates.bin.gz": "e2e444d6e696022bfcbf8ec8acacc7aea3347dee7812a937eec27cb9cc78b816",
@@ -32,7 +32,7 @@
       "campus/liuyi.bin.gz": "610c86e0e3efda00ff6b7b8fb18ff9b85f32152ae07a90561e42d6975ec25d4f",
       "campus/liuyiprops.bin.gz": "66a8120c60b5aaf55a5150f455761210660f2b4ef4c2e25782377adefe26a4c5",
       "campus/northbank.bin.gz": "bd209b53ced0be8be0df4e602ae9fd46168f3a549cc7c76b572e2846150818ad",
-      "campus/northfield.bin.gz": "6588b0638a6105cd8f8925740c54ffd9b3454221badc7e10238d361c80309d45",
+      "campus/northfield.bin.gz": "325d09c32328cf77f862e8b1576c811364b6b06112adb71030700ee194595f80",
       "campus/qilin.bin.gz": "a7d90b35ba298ee2eb24e5e0208f0868800a3b141171ab95575b72856d3ee9d6",
       "campus/quay.bin.gz": "ea23831c00597f13b9d5863a30abaa1a3b068c158e4be8f1d183a36d8a574545",
       "campus/roadbed.bin.gz": "46633b73d81cdd4d757da15436ac94121c9bdfefed7e945c2d504689711d694b",
@@ -52,7 +52,7 @@
       "dingying": "564f16188d2d0989f682822ef79a34a8161e1a90c4ad45adabdc6bf89a3285ff",
       "dorm9": "d828ac8dcda1a907fc8958ce16bbab712ad0f613e6fbacba06f868b0a48b2912",
       "dulei": "976077fb618ea5323bcfffd6c4114ac8b66833f1e56a5dff170bd20518a8d072",
-      "eastapproach": "3d75e049961274978de947706c28485bd00090db7dcc18b7ae86507e60b517b6",
+      "eastapproach": "cd9f40c1829aa73e97ac9cd0ccb89781734647a41075cbddf6e7743d0b3808a7",
       "eastlab": "691166d2421f93355c056e1486cab03186346dfc99afbb7b786cef9e89399196",
       "eastpool": "6d193f6f9592d3a948aa25d0e122cf349cefda70420d7013a1c884b3fd2695a2",
       "eastwall": "240de1fe1bff14e26d65ce99461435505617de9a3ee39b148aadf9e6cd3ac376",
@@ -106,7 +106,7 @@
       "liuyiprops": "61e8af09c89633e38478f47a53f997d94c0a76732ccc0ff9a138f82fb87053b7",
       "liuyistore": "aefc0ba28a3973526906475259306417b1c451bfcf73e14cba28badf87059b38",
       "maker18": "16d4ca4b1b83cd020c8ec310f91335e2b4a20bb8a8ae2f1c2bd5abc9a745b84d",
-      "northfield": "dc10a41546bbee9aa00d14548ab935640f921b659b303082367b86a2fd1c9fde",
+      "northfield": "ee75495b443154333242e98061965132914a5a17a279f0a08131b852d1c7fe39",
       "poyang": "f4d7abc9036b0907467238c182045994ff9d96095deb514d8a06b875e79c45ef",
       "qilin31": "4d7897fe6bd7e7f30d783bf1098b2b9ee9bab8cdfd14b318482e346be70aad03",
       "qilin32": "d20b63ac3eca54f04817e46366981e5537114bac5af7c7db4e801db9b45add5c",
@@ -246,7 +246,7 @@
         1016,
         660
       ],
-      "bytes": 785644,
+      "bytes": 785567,
       "file": "sector-656-352.bin.gz",
       "places": [
         "campus.avenue",
@@ -268,7 +268,7 @@
         "story.alley",
         "story.nine"
       ],
-      "sha256": "6267d29442bd4e7ea854f0b03d99c9365fb7a13909627fc535718bbd928efa9a"
+      "sha256": "e8af6afb36de00e3b1f2ff133a3257a4a63ea3673c319d471f14467773dfad48"
     },
     {
       "box": [
@@ -360,7 +360,7 @@
         844,
         588
       ],
-      "bytes": 690777,
+      "bytes": 690782,
       "file": "sector-500-296.bin.gz",
       "places": [
         "campus.cafe",
@@ -374,7 +374,7 @@
         "district.eastwall.entry",
         "district.eastwall.track"
       ],
-      "sha256": "770657775920a1c680f41158b1f47c48d4597ca2855541be9a2cfeb5f6d45677"
+      "sha256": "3c000c59c60ac61e64f2ebf7aef36c0d4f2814dc32fdec1903b61f805408dca4"
     },
     {
       "box": [
@@ -508,7 +508,7 @@
         744,
         464
       ],
-      "bytes": 592834,
+      "bytes": 593423,
       "file": "sector-464-156.bin.gz",
       "places": [
         "district.northfield.board",
@@ -517,7 +517,7 @@
         "district.weststand.field",
         "district.weststand.north"
       ],
-      "sha256": "7f8508b06d17891fb48f838e8360d9338a9cb8770d89c370c735ea118f54460f"
+      "sha256": "f40e14d13b8a851903994043e7f641fd7c85fb128765d10527da4698d00bc357"
     },
     {
       "box": [
@@ -829,13 +829,13 @@
         672,
         528
       ],
-      "bytes": 348021,
+      "bytes": 347971,
       "file": "sector-464-292.bin.gz",
       "places": [
         "district.weststand.aisle",
         "district.weststand.south"
       ],
-      "sha256": "b3d1dfede4c4fd8d6949d9b6acedddb520cf7ea358cff7e8376bde05e74d5a84"
+      "sha256": "0c3ee78c85baa891ffd7260a62ca8c2dffadd97f5e3ac466297a459ce82d1320"
     },
     {
       "box": [

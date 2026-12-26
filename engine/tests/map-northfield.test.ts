@@ -3,6 +3,8 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
+import * as T from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {Model} from '../scripts/inspection/library/glb'
 import {catalog} from '../scripts/inspection/library/catalog'
 import {searchLibrary} from '../src/adapters/mapLibrary'
@@ -29,7 +31,7 @@ test('TS-013 / 3 courts, actual exercise strip, permeable fence texture and 28 s
   assert.equal(cut.physical.flatMap(b=>b.drop).reduce((n,[,k])=>n+k,0),150)
   const glb=new Model(gunzipSync(readFileSync('public/models/northfield.glb.gz')))
   assert.equal(glb.g.meshes.length,10)
-  assert.equal(d.models.northfield.triangles,81074)
+  assert.equal(d.models.northfield.triangles,84363)
   const wire=glb.g.materials!.find(m=>m.name==='northfield_wire')
   assert.equal(wire?.alphaMode,'BLEND')
   const paint=wire?.pbrMetallicRoughness as {baseColorTexture?:{index:number}}
@@ -40,6 +42,33 @@ test('TS-013 / 3 courts, actual exercise strip, permeable fence texture and 28 s
     [618.5,234.81,'grate',.38],[648.9,271.85,'paving',.43]
   ]as const)assert.ok(s.levels(x,z).some(p=>p.id.startsWith('surface.northfield-'+kind+'.')&&Math.abs(h-p.y)<.012),
     JSON.stringify({x,z,kind,h,levels:s.levels(x,z)}))
+})
+
+test('TS-013 / court ink, gate and running strip each own one visible skin',async()=>{
+  const loader=new GLTFLoader().register(()=>({name:'offline',loadTexture:async()=>new T.Texture()}))
+  const bytes=gunzipSync(readFileSync('public/models/northfield.glb.gz'))
+  const {scene}=await loader.parseAsync(Uint8Array.from(bytes).buffer,'')
+  scene.position.fromArray(d.entities.find(row=>row.id===key+'ground')!.p)
+  scene.updateMatrixWorld(true)
+  assert.deepEqual(scene.children.filter(o=>o.userData.keepSurface).map(o=>o.name),['northfield_track'])
+  const down=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),0,.08)
+  // Cast straight through the seven former near-coplanar stacks, below
+  // people and equipment but above the buried concrete substrate.
+  for(const [x,z,kind]of [
+    [611.31,238.12,'track'],[632.76,249.40,'track'],[652.31,249.2,'track'],[621.14,241.74,'track'],
+    [602.15,272.72,'track'],[604.4,266.49,'brick'],[641.02,272.48,'brick']
+  ]as const){
+    down.ray.origin.set(x,.42,z)
+    const hits=down.intersectObject(scene,true)
+    assert.deepEqual(hits.map(h=>h.object.name),['northfield_'+kind],JSON.stringify({x,z}))
+    if(z<263){
+      assert.ok(Math.abs(hits[0].point.y-.363)<.0001)
+      assert.equal(s.levels(x,z).filter(r=>r.id.startsWith('surface.northfield-court-floor.')&&r.y>.34).length,1)
+    }
+  }
+  down.ray.origin.set(596.7,.42,272.03)
+  const drain=down.intersectObject(scene,true)
+  assert.ok(drain.length&&!drain.some(h=>h.object.name==='northfield_brick'))
 })
 
 test('TS-013 / model-library source queries find six supports, both ladder banks and four screen posts',()=>{

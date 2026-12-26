@@ -8,6 +8,7 @@ import numpy as np
 
 from finish import finish, material, texcoords
 from gzip_stamp import pinned
+from paving import rebuild
 from rebase import compact, digest
 
 ORIGIN = [618, 0, 265]
@@ -88,7 +89,10 @@ class Batches:
         slot = len(self.doc['meshes'])
         self.doc['materials'].append(material(kind, self))
         self.doc['meshes'].append(dict(primitives=[dict(attributes=attributes, indices=ix, material=slot)]))
-        self.doc['nodes'].append(dict(mesh=slot, name=node, extras=dict(sourceSpans=spans)))
+        meta = dict(sourceSpans=spans)
+        if kind == 'track':
+            meta['keepSurface'] = True
+        self.doc['nodes'].append(dict(mesh=slot, name=node, extras=meta))
         self.doc['scenes'][0]['nodes'].append(slot)
 
     def encode(self):
@@ -101,6 +105,7 @@ class Batches:
 
 
 def bake(export):
+    pavement = rebuild(export)
     palette, objects = [], []
     groups = defaultdict(list)
     for obj in export['objects']:
@@ -108,27 +113,31 @@ def bake(export):
         source = 'src/districts/taishan/northfield/build.py' if obj['part'] == 'equipment' else 'src/campus/fields.py'
         record = dict(id=SITE+'.'+digest(compact([source, obj['name']]))[:20],
                       name=obj['name'], mesh=obj['mesh'], role=role(obj), source=source,
-                      sha256=export['sources'][source], materials=[], draw=[], triangles=0,
-                      bounds=[p.min(0).tolist(), p.max(0).tolist()])
+                      sha256=export['sources'][source], materials=[], draw=[], triangles=0)
         objects.append(record)
+        bounds = []
         for part in obj['groups']:
             if not part['faces']:
                 continue
             if part['name'] not in palette:
                 palette.append(part['name'])
             record['materials'].append(palette.index(part['name']))
-            q = p[part['faces']]
+            q = pavement.get((obj['name'], part['name']))
+            if q is None:
+                q = p[part['faces']]
+            bounds.extend((q.min((0, 1)), q.max((0, 1))))
             n = np.cross(q[:, 1]-q[:, 0], q[:, 2]-q[:, 0])
             areas = np.linalg.norm(n, axis=1)
             if areas.min() < 1e-10:
                 raise ValueError('Degenerate triangle in '+obj['name'])
             n /= areas[:, None]
-            kind = finish(part['name'])
+            kind = 'track' if obj['part'] == 'court' else finish(part['name'])
             tint = part['colour'][:3]+[1.]
             if kind in ('track', 'brick', 'soil'):
                 tint[:3] = np.minimum(np.asarray(tint[:3])*1.165, 1.).tolist()
             uv = texcoords(kind, q, n, part.get('uv'))
             groups[kind].append((record, q, n, tint, uv))
+        record['bounds'] = [np.min(bounds, axis=0).tolist(), np.max(bounds, axis=0).tolist()]
     if len({r['id'] for r in objects}) != len(objects):
         raise ValueError('Duplicate source identity')
     view = Batches()

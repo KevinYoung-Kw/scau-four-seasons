@@ -5,7 +5,7 @@ import gzip
 
 import numpy as np
 
-from grade import Survey
+from grade import DECK, Survey
 from rebase import load, unpack
 from supports import pages
 
@@ -86,11 +86,13 @@ def surfaces(export):
                 continue
             tri = p[m['faces']]
             pigment = m['name'].split(' · ')[-1]
-            if part in ('court', 'continuous_red_apron', 'outer_ring'):
-                # The ink and the key are flush for gameplay; the concrete
-                # below the red apron closes the gap at the fence and gate.
-                if pigment == '线漆' or part == 'court' and pigment != '泰山场蓝':
-                    continue
+            if part == 'court':
+                continue
+            if part in ('continuous_red_apron', 'outer_ring'):
+                # The apron spans all three courts. One support avoids
+                # hidden layers and leaves the concrete sill at the gate.
+                if pigment == '泰山场红':
+                    tri[:, :, 1] = DECK
                 key = 'rim-strip' if part == 'outer_ring' else 'court-floor'
                 groups[key].extend(upper(tri))
             elif part == 'basketball_racks':
