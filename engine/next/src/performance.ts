@@ -14,6 +14,40 @@ const Q=()=>new T.Quaternion()
 const smooth=(a:number,b:number,x:number)=>{const u=clamp((x-a)/(b-a));return u*u*(3-2*u)}
 const sides=['left','right']
 type Cooked=Record<string,{duration:number,tracks:{name:string,values:number[]}[]}>
+// The captured rest loop reverses at peak speed halfway through. Fit its
+// slow periodic components once at load time. Equal phase and tangent at
+// the seam keep a weight shift smooth even on a skipped simulation tick.
+function settle(clip:T.AnimationClip,period:number){
+ const n=clip.tracks[0].times.length-1
+ if(n<5)return
+ const c=Float64Array.from({length:n},(_,i)=>Math.cos(2*Math.PI*i/n))
+ const s=Float64Array.from({length:n},(_,i)=>Math.sin(2*Math.PI*i/n))
+ const q=Q()
+ for(const track of clip.tracks){
+   const a=track.values,size=track.getValueSize()
+   if(size===4){
+     const base=Q().fromArray(a)
+     for(let i=4;i<n*4;i+=4)if(q.fromArray(a,i).dot(base)<0)
+       for(let j=i;j<i+4;j++)a[j]=-a[j]
+   }
+   // Retain the measured centre and the two slowest harmonics. Reduce
+   // horizontal hip sway without suppressing chest and hand movement.
+   const gain=size===3?.59:.86
+   for(let j=0;j<size;j++){
+     let mean=0,x=0,y=0,u=0,v=0
+     for(let i=0;i<n;i++){
+       const p=a[i*size+j]
+       mean+=p;x+=p*c[i];y+=p*s[i];u+=p*c[2*i%n];v+=p*s[2*i%n]
+     }
+     for(let i=0;i<=n;i++)a[i*size+j]=(mean+2*gain*(x*c[i%n]+y*s[i%n]+.42*(u*c[2*i%n]+v*s[2*i%n])))/n
+   }
+   for(let i=0;i<=n;i++){
+     track.times[i]=i*period/n
+     if(size===4)q.fromArray(a,i*4).normalize().toArray(a,i*4)
+   }
+ }
+ clip.duration=period
+}
 export function decodeClips(cooked:Cooked){
  const bank:Record<string,T.AnimationClip>={}
  for(const [name,{duration,tracks}] of Object.entries(cooked)){
@@ -21,6 +55,7 @@ export function decodeClips(cooked:Cooked){
    const times=Float32Array.from({length:frames},(_,i)=>i*duration/(frames-1))
    bank[name]=new T.AnimationClip(name,duration,tracks.map(({name,values},i)=>
     i?new T.QuaternionKeyframeTrack(name,times,values):new T.VectorKeyframeTrack(name,times,values)))
+   if(name==='rest'||name==='idle')settle(bank[name],name==='rest'?4.15:5.64)
  }
  return bank
 }
@@ -144,7 +179,9 @@ export function performer(model:T.Group,bank:Bank){
      return
    }
    if(!gathered)return
-   const k=1-smooth(0,f.hold.kind==='mount'?.14:.109,f.vault)
+   const duration=f.hold.kind==='mount'?.14:.109
+   const gatherStep=f.hold.kind==='ledge'?0:1-smooth(.57,.77,f.hold.height)
+   const k=1-smooth(0,duration+(.163-duration)*gatherStep,f.vault)
    if(!k){gathered=false;return}
    nodes.hips.position.lerp(gatherHip,k)
    for(const j of takeIn)j.q.slerp(j.saved,k)

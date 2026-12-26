@@ -3,7 +3,7 @@ import {Euler,Quaternion,Vector3} from 'three'
 import {rig} from './hardpoints'
 import {seatHipY,ankleY} from './pose'
 import type {Motor} from './drive'
-import {clamp,local,delta,dist,off,type P} from './ground'
+import {clamp,local,delta,dist,off,type Ground,type P} from './ground'
 import type {Person} from './sim'
 import type {PoseFrame} from './pose'
 type V=[number,number,number]
@@ -16,12 +16,27 @@ const weight=(x:number,a:number,b:number,c:number,d:number)=>ramp(x,a,b)*(1-ramp
 // dismount point. The progress clock slows for distance, steering and steps.
 export const aperture=(t:number,keepOpen=false)=>(keepOpen?1:ramp(t,.343,.515))*(1-ramp(t,.78,.955))
 export const approachEnd=.235
+const planted=.35
 export function doorStation(c:Motor,index:number){
  const m=c.mount
  if(!m)return stancePoint(c,index%2?-1:1,index>=2)
  const seat=m.seats[index],d=m.doors[seat.door!]
  const [x,,z]=d.handle
- return c.at(x+Math.sign(x)*.325,0,z-(seat.feet[0][1]>.55?.116:.205))
+ // The parcel cab is narrower than its load box. Stand outside the
+ // complete driving collider so releasing locomotion never ejects a walker.
+ const width=Math.max(Math.abs(x)+.325,m.width/2+.238)
+ return c.at(Math.sign(x)*width,0,z-(seat.feet[0][1]>.55?.116:.205))
+}
+// Used only on a walking dismount with the door left open. At .35 the
+// inner shoe is loaded and the outer heel has finished its return step.
+// Release in the sampled stance instead of snapping to the nominal exit.
+// If a kerb or obstacle intrudes, finish the ordinary route to the safe exit.
+export function canStepOff(g:Ground,c:Motor,a:Person,t:number){
+ if(t>planted||t<approachEnd||!a.grounded||a.sit>0||Math.abs(c.speed)>.4)return false
+ const q=local(c,c.yaw,a)
+ if(Math.abs(q.x)<(c.mount?c.mount.width/2+.209:1.222))return false
+ const y=g.floor(a.x,a.z,a.y+.19,.44)
+ return Math.abs(y-a.y)<.055&&g.safe({x:a.x,y,z:a.z})
 }
 function route(c:Motor,index:number,start:P,end:P,arrival:number,reverse:boolean){
  const from=reverse?end:start,station=doorStation(c,index)
@@ -100,7 +115,22 @@ export function closer(c:Motor,seat:number,openness:number,a:Person):{reach:V,re
 // The release landing is only a short sidestep beyond the door station.
 // Keep the inboard foot fixed until the outer shoe has touched down.
 // The renderer still samples normal gait for the spine and both arms.
-export function stepAway(frame:Partial<PoseFrame>,a:Person,c:Motor,index:number,side:number,t:number,landing:P){
+export function stepAway(frame:Partial<PoseFrame>,a:Person,c:Motor,index:number,side:number,t:number,landing:P,keepOpen=false){
+ // With no door to pull shut, relax the shoulder and blend the standing
+ // pose in during the return step. The measured boot targets and door
+ // angles still use physical time. Reversing here retraces the same pose.
+ if(keepOpen&&t<.5){
+   const u=clamp((t-planted)/(.5-planted))
+   frame.transfer=Math.min(t,mix(approachEnd,.5,u*u*(2-u)))
+   // The returning boot is still in flight. Drive both the standing
+   // pose and the vehicle pose from the very same pair of ankle targets.
+   const feet=frame.mountFeet
+   if(feet&&t>=approachEnd)frame.sole=i=>{
+     const [x,y,z]=feet[i],height=landing.y-a.y
+     const clearance=Math.max(0,y-ankleY-height)
+     return {x,z,height,clearance,yaw:i?-.054:.054,pitch:0,guide:1,load:1,locked:clearance<.001}
+   }
+ }
  if(t>.215)return
  const station=doorStation(c,index)
  if(dist(station,landing)>=.81)return
@@ -140,7 +170,7 @@ export function stagedFoot(c:Motor,index:number,t:number,landing:P,i:number,
  support.y=landing.y+ankleY
  const stepTo=(a:P,b:P,u:number,h:number):P=>({
    x:mix(a.x,b.x,u),z:mix(a.z,b.z,u),y:mix(a.y,b.y,u)+h*Math.sin(Math.PI*u)})
- const launch=lead?base:stepTo(base,support,ramp(t,.35,.455),.061)
+ const launch=lead?base:stepTo(base,support,ramp(t,planted,.455),.061)
  if(high){
    const point=lead?step:sill
    const over=lead?.582:.692
@@ -256,9 +286,9 @@ export function supports(a:Person,c:Motor,side:number,t:number,landing:P,rear=fa
  const inverse=new Quaternion().setFromEuler(new Euler(c.pitch*a.sit,a.yaw,c.roll*a.sit,'YXZ')).invert()
  const rel=(p:P):V=>new Vector3(p.x-a.x,p.y-a.y,p.z-a.z).applyQuaternion(inverse).toArray()
  const {index,sill,seat}=original(side,rear)
- if(reverse)stepAway(result,a,c,index,side,t,landing)
  const ankle=(i:number)=>rel(stagedFoot(c,index,t,landing,i,seat,sill))
  result.mountFeet=[ankle(0),ankle(1)]
+ if(reverse)stepAway(result,a,c,index,side,t,landing,keepOpen)
  result.mountPlant=weight(t,.231,.275,.963,.999)
  result.plant=result.mountFeet[side>0?0:1]
  result.plantWeight=weight(t,.301,.329,.636,.64)

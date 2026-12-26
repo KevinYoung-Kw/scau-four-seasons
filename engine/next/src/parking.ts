@@ -154,6 +154,7 @@ export class Parking{
      this.show(model)
      model=undefined
      s.interact(rear)
+     if(unit.entity&&s.trip)this.w.state.vehicles[unit.id].lastUsed=this.w.state.tick
    }catch(e){
      s.event('vehicle.loadError')
      console.error(e)
@@ -163,8 +164,15 @@ export class Parking{
    }
  }
  input(s:Game,i:Input){
-   if(i.actions.includes('cancel'))this.pending=undefined
+   if(i.actions.includes('cancel')){
+     this.pending=undefined
+     return
+   }
    const key=i.actions.find(k=>k==='use'||k==='rear')
+   if(this.pending&&key){
+     this.pending=undefined;i.actions=i.actions.filter(k=>k!==key)
+     return
+   }
    if(s.tick%6===0||key)this.scan(s)
    if(key&&this.candidate&&!this.pending){
      const {unit,driver,rear}=this.candidate

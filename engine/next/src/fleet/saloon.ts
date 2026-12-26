@@ -35,7 +35,6 @@ export function saloon(c:Motor,a:Person,t:number,index:number,start:P,landing:P,
 export function saloonSupports(a:Person,c:Motor,index:number,t:number,landing:P,reverse=false,keepOpen=false):Partial<PoseFrame>{
   const {seat,door,side,high,rear,rail,sill,inner,step}=opening(c,index)
   const result:Partial<PoseFrame>={transfer:t,rear,passenger:index!==0,side}
-  if(reverse)stepAway(result,a,c,index,side,t,landing)
   const bank=smooth((t-.48)/.33)
   const inverse=new Quaternion().setFromEuler(new Euler(c.pitch*bank,a.yaw,c.roll*bank,'YXZ')).invert()
   const rel=(p:P):Vec=>new Vector3(p.x-a.x,p.y-a.y,p.z-a.z).applyQuaternion(inverse).toArray()
@@ -60,6 +59,7 @@ export function saloonSupports(a:Person,c:Motor,index:number,t:number,landing:P,
   const ankle=(i:number)=>rel(stagedFoot(c,index,t,landing,i,seat,sill,high?step:undefined))
   result.mountPlant=ramp(t,.231,.275)
   result.mountFeet=[ankle(0),ankle(1)]
+  if(reverse)stepAway(result,a,c,index,side,t,landing,keepOpen)
   if(target.mountHands){
     result.wheel=rel(c.at(...c.mount!.steering.pivot))
     result.mountHands=target.mountHands

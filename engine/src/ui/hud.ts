@@ -46,6 +46,18 @@ import {manifest} from '../app/assets'
 import {vehicleTitle,titleFrame} from './rideTitle'
 import {bindTapActions,bindPhoneLook} from './tapActions'
 
+// Movement providers supply state, never markup. An absent frame restores
+// the standard campus prompts. A hold always gets one matching release.
+export type MovementHUD={
+  actions:{id:string,key:string,label:string,icon:Icon,hold?:boolean,touch?:boolean,context?:boolean,short?:string}[]
+  speed?:number // signed metres per second
+  vehicle?:string
+  act:(id:string,down:boolean)=>void
+}
+const movementPrefix='movement:'
+const touchSlots=['primary','minor','alt','rise','ball-action','ball-action swap']
+const touch=(id:string,i:Icon,text:string,cls='',hold=false)=>'<button data-'+(hold?'hold':'action')+'="'+esc(id)+'" class="'+cls+'" aria-label="'+esc(text)+'">'+touchFace(i,text)+'</button>'
+const speedometer=(speed:number,name:string)=>'<div class="speed"><b>'+Math.round(Math.abs(speed)*3.6)+'</b><span>km/h<small>'+esc(name)+'</small></span></div>'
 const hints=(pairs:string[][])=>pairs.map(([k,t])=>'<span><kbd>'+k+'</kbd>'+esc(t)+'</span>').join('')
 const reasons:Record<string,string>={
   'use-passenger-side':'走到小巴右侧踏步旁乘坐','unknown-stop':'这班车暂不接客','no-reservation':'行程已结束','hail-missed':'小巴已驶过，可以在手机上选站叫车',
@@ -90,6 +102,9 @@ function setHTML(el:HTMLElement,html:string){
 }
 const icon=(id:Icon)=>ico(id)
 export class HUD{
+  movement?:()=>MovementHUD|undefined
+  private movementFrame?:MovementHUD
+  private releaseMovement=(_actions?:MovementHUD['actions'])=>{}
   phone:Phone
   readonly worldMap:WorldMap
   atlas:Atlas
@@ -183,7 +198,7 @@ export class HUD{
     controls.onPadStart=()=>{
       this.root.classList.add('using-pad')
       this.inputHints()
-      if(!this.introducedPad&&!this.editing&&controls.active&&!controls.padSport&&!controls.replying()&&
+      if(!this.movementFrame&&!this.introducedPad&&!this.editing&&controls.active&&!controls.padSport&&!controls.replying()&&
         !this.w.football.context()?.available&&!this.w.courtPartner&&!this.photo){
         this.notice('手柄 · Y 互动　↑ 手机　菜单键 地图　视图键 切换视角','game',3600)
         this.introducedPad=true
@@ -324,6 +339,8 @@ export class HUD{
       (!this.passenger||this.phone.page==='saves')
   }
   private onFoot(){
+    const phase=this.w.movement?.riding().phase
+    if(phase==='riding'||phase==='transfer')return false
     const a=this.w.actor
     // A parcel or a tool stays held. reset() releases any charge/aim
     // gesture, so the handset cannot throw, fire or drop the item.
@@ -379,13 +396,42 @@ export class HUD{
     // Each button owns its own pointer. Keep capture on the stable pad:
     // a throw replaces the buttons, but must not release a diving finger.
     const pad=this.cache['touch-buttons'],owners=new Map<string,number>()
+    // Keep the callback which received the press. A new frame or a new
+    // component replacing the action must not strand a held brake.
+    const held=new Map<string,()=>void>()
+    const release=(key:string)=>{
+      const up=held.get(key)
+      if(up){held.delete(key);owners.delete(key);up()}
+    }
+    this.releaseMovement=actions=>{
+      for(const key of held.keys()){
+        if(!actions?.some(a=>movementPrefix+a.id===key&&a.hold&&a.touch!==false))release(key)
+      }
+    }
     const sync=()=>{
       c.braking=owners.has('brake')
       c.stroke=Number(owners.has('surface'))-Number(owners.has('dive'))
     }
+    // Mobile browsers can synthesize a click on a replacement button
+    // after a hold ends (for example, a brake becoming a dismount).
+    let heldPrimary=false
+    pad.addEventListener('click',e=>{
+      if(heldPrimary&&e.detail>0)e.stopPropagation()
+    },true)
     pad.addEventListener('pointerdown',e=>{
+      if(e.isPrimary)heldPrimary=false
       const hold=(e.target as Element).closest<HTMLElement>('[data-hold]')?.dataset.hold
       if(!c.active||!hold||owners.has(hold)||hold==='shoot'&&this.view.holding)return
+      if(hold.startsWith(movementPrefix)){
+        const id=hold.slice(movementPrefix.length),frame=this.movement?.()
+        if(!frame?.actions.some(a=>a.id===id&&a.hold&&a.touch!==false))return
+        if(e.isPrimary)heldPrimary=true
+        pad.setPointerCapture(e.pointerId)
+        owners.set(hold,e.pointerId)
+        held.set(hold,()=>frame.act(id,false))
+        frame.act(id,true)
+        return
+      }
       pad.setPointerCapture(e.pointerId)
       owners.set(hold,e.pointerId);sync()
       if(hold==='tether')c.lineDown('touch')
@@ -397,6 +443,7 @@ export class HUD{
       if(e.pointerId===this.moveId)reset()
       for(const [hold,id] of owners){
         if(id!==e.pointerId)continue
+        if(held.has(hold)){release(hold);break}
         owners.delete(hold);sync()
         if(hold==='tether')c.lineUp('touch')
         if(hold==='tether-left')c.lineUp('touch-left')
@@ -412,6 +459,7 @@ export class HUD{
       if(owners.has('tether-left'))c.lineUp('touch-left')
       cancelTaps()
       if(owners.has('shoot'))c.endShot(true,'touch')
+      this.releaseMovement()
       owners.clear();sync();if(!keepWalk)reset()
     }
     window.addEventListener('blur',()=>this.releaseTouch())
@@ -555,6 +603,7 @@ export class HUD{
   }
   private priorShot?:{muted:boolean;first:boolean}
   private showInterface(muted:boolean){
+    if(muted)this.releaseMovement()
     this.muted=muted
     this.root.classList.toggle('unobstructed',muted)
     this.cache.play.hidden=muted
@@ -590,6 +639,11 @@ export class HUD{
         if(name==='phone'||name==='photo-roll')this.open(name==='phone'?'home':'album')
         else c.mouse.resume()
       }else this.finder.act(name,id)
+      return
+    }
+    if(action.startsWith(movementPrefix)){
+      const id=action.slice(movementPrefix.length),frame=this.movement?.()
+      if(c.active&&frame?.actions.some(a=>a.id===id&&!a.hold))frame.act(id,true)
       return
     }
     if(c.active&&this.community.action(name))return
@@ -948,7 +1002,34 @@ export class HUD{
       c.sight.classList.toggle('empty',!bead.left)
     }
   }
+  private movementInteraction(frame:MovementHUD){
+    const c=this.cache,compact=this.view.compact
+    const tip=compact?'':frame.actions.filter((a,i)=>!a.hold&&a.context!==false&&
+      (!i||a.context||a.id==='rear')).map(a=>btn(movementPrefix+a.id,a.icon,a.label,
+      '<strong>'+esc(a.label)+'</strong>'+(a.key?'<kbd>'+esc(a.key)+'</kbd>':''),'context')).join('')
+    c.interaction.classList.toggle('signal',!!tip)
+    setHTML(c.interaction,tip)
+    setHTML(c.keys,compact?'':hints(frame.actions.filter(a=>a.key).map(a=>[esc(a.key),a.label])))
+    setHTML(c.status,frame.speed!==undefined&&Number.isFinite(frame.speed)?speedometer(frame.speed,frame.vehicle??''):'')
+    setHTML(c.goal,'')
+    c.hold.hidden=true
+    c['mark-center'].classList.remove('active')
+    c.play.classList.remove('pad-court')
+    if(compact){
+      // Preserve the campus driving layout. The largest control brakes,
+      // even when the first keyboard prompt is the option to dismount.
+      const actions=frame.actions.filter(a=>a.touch!==false)
+      const brake=actions.findIndex(a=>a.hold&&a.id==='brake')
+      if(brake>0)actions.unshift(...actions.splice(brake,1))
+      actions.splice(touchSlots.length)
+      this.releaseMovement(actions)
+      setHTML(c['touch-buttons'],actions.map((a,i)=>
+        touch(movementPrefix+a.id,a.icon,a.short??a.label,touchSlots[i],a.hold)).join(''))
+      c.stick.hidden=false
+    }
+  }
   private interaction(){
+    if(this.movementFrame)return this.movementInteraction(this.movementFrame)
     const w=this.w,a=w.actor,c=this.cache,v=this.view
     const item=a.held?w.defs.get(a.held)!:null,bike=a.riding?w.defs.get(a.riding)!:null
     const guided=this.presence.guided||this.controls.usingPad
@@ -1097,7 +1178,6 @@ export class HUD{
     const tip=!(court||foot?.canAsk||foot?.training||w.state.football)&&(guided||cabinet||greeting||person&&cmd==='use'&&!item&&!canSit&&!focus)&&label&&!holding&&(this.controls.usingPad||!v.compact||!cmd)?btn(cmd,symbol,label,'<strong>'+esc(label)+'</strong>'+(key?'<kbd>'+esc(key)+'</kbd>':''),'context'):''
     setHTML(c.interaction,tip)
     if(v.compact){
-      const touch=(id:string,i:Icon,text:string,cls='',hold=false)=>'<button data-'+(hold?'hold':'action')+'="'+esc(id)+'" class="'+cls+'" aria-label="'+esc(text)+'">'+touchFace(i,text)+'</button>'
       const swim=a.water?.swimming
       const rise=swim?touch('surface','up','上浮','minor',true):touch('jump','jump','跳跃','minor')
       const main=floor&&!greeting?touch(cmd,symbol,label,'primary'):a.loading?touch('cancel','close','取消','primary'):loading?touch('use','garage',label,'primary'):a.tether&&!a.grounded?touch('transfer','send',a.tether.other?'脱离':'接索','primary'):a.righting?touch('cancel','close','松手','primary'):a.transition?touch('cancel','close','取消','primary'):a.seated?touch('use','up',label,'primary'):canSit?touch('use','hand',label,'primary'):vehicle?touch('brake','brake','刹车','primary',true):item?touch('shoot',shooting?'ball':'send',shooting?'投篮':'投出','primary',true):
@@ -1169,7 +1249,7 @@ export class HUD{
     }
     let output=''
     if(vehicle&&bike){
-      if(guided)output='<div class="speed"><b>'+Math.round(Math.abs(vehicle.speed)*3.6)+'</b><span>km/h<small>'+esc(vehicleTitle(bike).name)+'</small></span></div>'
+      if(guided)output=speedometer(vehicle.speed,vehicleTitle(bike).name)
       const tow=w.state.collection
       if(tow&&(bike.id===towBike||tow.enabled||tow.train.length||tow.pending.length||tow.notice&&tow.notice.until>w.state.tick)){
         const count=tow.train.length,warning=count>=3&&Math.abs(vehicle.speed)>4.6
@@ -1240,6 +1320,7 @@ export class HUD{
     if(this.phone.page==='footprints')this.phone.albumAction('refresh')
   }
   projectGuides(){
+    if(this.movementFrame)return
     this.catchGuide.frame()
     if(!this.showingSingles)this.football.project(this.controls.practiceAim())
   }
@@ -1278,23 +1359,43 @@ export class HUD{
     this.rideLabel()
     if(v.first)c['mark-center'].style.top=v.reticle.toFixed(2)+'%'
     const now=performance.now()
+    // Match the existing 20 Hz prompt budget. Querying available seats can
+    // include scene collision tests, so do it only on actual HUD refreshes.
+    const refresh=force||now-this.lastUpdate>=50||v.holding||w.state.returnAt
+    if(refresh||!this.movement){
+      const frame=this.movement?.()
+      if(this.movementFrame&&!frame)this.releaseMovement()
+      if(frame&&!this.movementFrame){
+        this.football.suspend()
+        this.sport.frame(false,{})
+        this.controls.lineAim=undefined
+        c['line-aim'].hidden=true
+      }
+      this.movementFrame=frame
+    }
     // An open pitch has no menu to tap through. Keep the touch controls
     // available on a restart while the player considers a pass.
-    if(v.compact&&!this.phone.open&&(w.state.training||w.state.football?.drill||w.state.football?.set||
-      w.floorTransfer||w.courtPartner&&!this.showingSingles||w.state.badminton?.entry||w.state.badminton?.phase==='serve'))
-      this.presence.wake()
+    if(v.compact&&!this.phone.open){
+      // Boarding can outlast the idle fade. Keep actions reachable while
+      // a boarding option, cancellation, or vehicle controls are present.
+      const frame=this.movementFrame
+      const active=frame?frame.speed!==undefined||frame.actions.some(a=>a.id==='use'):
+        w.state.training||w.state.football?.drill||w.state.football?.set||w.floorTransfer||
+        w.courtPartner&&!this.showingSingles||w.state.badminton?.entry||w.state.badminton?.phase==='serve'
+      if(active)this.presence.wake()
+    }
     this.presence.frame()
     this.atlas.update()
     const hideSport=this.photo||this.muted||this.phone.open||this.worldMap.open
-    const singles=!!(w.state.badminton||w.courtPartner)
+    const singles=!this.movementFrame&&!!(w.state.badminton||w.courtPartner)
     if(singles&&!this.showingSingles)this.football.suspend()
     this.showingSingles=singles
     if(singles)singlesFrame(this.sport,w,v.compact,hideSport,this.controls.usingPad)
-    else this.football.frame(hideSport,this.controls.usingPad,this.controls.ballCarrier)
+    else if(!this.movementFrame)this.football.frame(hideSport,this.controls.usingPad,this.controls.ballCarrier)
     this.trail.update(this.presence.guided&&this.showRoute&&!this.photo&&!this.muted?this.atlas.path:undefined)
     if(this.photo||this.muted){this.trailVisible(false);return}
     if(this.walkingPhone)return
-    if(!force&&now-this.lastUpdate<50&&!v.holding&&!w.state.returnAt)return
+    if(!refresh)return
     this.lastUpdate=now
     const heading=c.place.querySelector('h2')!,subtitle=c.place.querySelector('small')!
     const {name,region}=w.locality.at(a.p)

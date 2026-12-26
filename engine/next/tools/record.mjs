@@ -21,9 +21,12 @@ const browser=await launch()
 let version
 async function capture(route){
  const onFoot=route==='ground'||route==='follow',rail=route==='rail'
+ const bridge=route==='bridge'||route==='planter'||route==='idle'
+ const link=new URL(base)
+ if(bridge)link.hash=route==='idle'?'here_5620_-4751_90_0_600':route==='planter'?'here_5570_-4769_0_0_600':'here_5620_-4751_270_0_600'
  const drive=route==='drive'||route==='rear'
  const ridge=route==='taishan'||route==='drop'
- assert(onFoot||rail||ridge||drive)
+ assert(onFoot||rail||ridge||drive||bridge)
  const tall=ridge||route==='ledge',page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1})
  const output=join(dest,route)
  const errors=[],inputs=[]
@@ -35,25 +38,35 @@ async function capture(route){
   return {key,ms:Math.round(performance.now()),tick:s.tick,at:s.p.point()}
  },key))
  const heading=async (angle,steps=1,ms=0,dy=0)=>{
+  if(await page.evaluate(()=>!!document.pointerLockElement)){
+    await k.press('Escape');await wait(()=>!document.pointerLockElement)
+  }
   const yaw=await page.evaluate(()=>wushanNext.input.yaw)
-  const dx=Math.atan2(Math.sin(yaw-angle),Math.cos(yaw-angle))/.0051
-  await m.move(640,348);await m.down()
+  const dx=Math.atan2(Math.sin(yaw-angle),Math.cos(yaw-angle))/.00345
+  const origin=dx<0?1080:200
+  await m.move(origin,348);await m.down({button:'middle'})
   for(let i=1;i<=steps;i++){
    const x=(1-Math.cos(i*Math.PI/steps))*.5
-   await m.move(640+x*dx,348+x*dy)
+   await m.move(origin+x*dx,348+x*dy)
    if(ms)await page.waitForTimeout(ms/steps)
   }
-  await m.up();await m.move(-3,-3)
-  const actual=await page.evaluate(()=>wushanNext.input.yaw)
+  await m.up({button:'middle'});await m.move(-3,-3)
+  await page.waitForTimeout(95);const actual=await page.evaluate(()=>wushanNext.input.yaw)
   assert(Math.abs(Math.atan2(Math.sin(actual-angle),Math.cos(actual-angle)))<.09,'Camera drag failed')
   await stamp('yaw '+angle.toFixed(2))
  }
  try{
-  await page.goto(base.href)
+  await page.goto(link.href)
   await wait(()=>!!window.wushanNext?.actors?.length)
   await m.move(-3,-3)
   await page.waitForTimeout(550)
-  if(ridge){
+  if(bridge){
+   if(route==='idle'){
+     await heading(-Math.PI/2,16,0,-63)
+     await m.move(629,355);await m.wheel(0,-360);await m.move(-3,-3)
+   }
+   await page.waitForTimeout(550)
+  }else if(ridge){
    // Use the existing shared-position command once, before capture.
    // The host validates the point on the original Taishan entry shell.
    await wait(()=>!!window.wushan?.command)
@@ -126,7 +139,19 @@ async function capture(route){
    return {ms:Math.round(performance.now()),tick:s.tick,at:s.p.point(),mimeType,width:canvas.width,height:canvas.height,
     engine:performance.getEntriesByType('resource').map(r=>new URL(r.name).pathname).find(p=>/\/engine\.[0-9a-f]+\.js$/.test(p))}
   })
-  if(drive){
+  if(bridge){
+   if(route==='idle'){
+     await page.waitForTimeout(3400)
+     await k.press('b');await stamp('B');await page.waitForTimeout(3600)
+   }else{
+     await page.waitForTimeout(520)
+     await k.down('w');await stamp('W down')
+     await wait(()=>wushanNext.game().p.vault>.24)
+     await k.up('w');await stamp('W up')
+     await wait(()=>!wushanNext.game().p.climb)
+     await page.waitForTimeout(800)
+   }
+  }else if(drive){
    const press=async key=>{await k.press(key);await stamp(key)}
    const rear=route==='rear'
    await press(rear?'f':'e')
@@ -136,13 +161,13 @@ async function capture(route){
      await heading(-Math.PI/2,24,520)
      await k.down('w');await stamp('W down')
      await wait(()=>wushanNext.game().car.speed>5)
-     await press('v')
+     await press('c')
      await page.waitForTimeout(1300)
      await k.up('w')
      await k.down('Space');await stamp('Brake')
      await wait(()=>Math.abs(wushanNext.game().car.speed)<.08)
      await k.up('Space')
-     await press('v')
+     await press('c')
      await heading(-2.72,26,650)
    }
    await press('e')
@@ -172,16 +197,16 @@ async function capture(route){
    await stop()
    await wait(()=>!wushanNext.game().p.landing)
    await page.waitForTimeout(220)
-   await k.press('c');await stamp('C')
+   await k.press('n');await stamp('N')
    await wait(()=>wushanNext.game().p.crouch>=.995)
    await k.down(side);await stamp(side+' down')
    await along(1.35)
    await stop()
    await page.waitForTimeout(250)
-   await k.press('c');await stamp('C')
+   await k.press('n');await stamp('N')
    await wait(()=>wushanNext.game().p.crouch<=.005)
    await page.waitForTimeout(230)
-   await k.press('h');await stamp('H')
+   await k.press('b');await stamp('B')
    await wait(()=>wushanNext.game().p.wave>.05)
    await wait(()=>!wushanNext.game().p.wave)
   }else{
@@ -198,7 +223,7 @@ async function capture(route){
     await wait(()=>wushanNext.game().p.climb?.phase==='hang')
     await heading(ridge?4.687678+.94:Math.PI+.68,26,720)
     await page.waitForTimeout(335)
-    if(route==='drop'){await k.press('c');await stamp('C')}
+    if(route==='drop'){await k.press('n');await stamp('N')}
     else{await k.press('Space');await stamp('Space')}
    }else await heading(Math.PI+(rail?.96:-.51),24,640)
    await wait(()=>{const p=wushanNext.game().p;return !p.climb&&p.grounded&&!p.landing})
@@ -208,11 +233,13 @@ async function capture(route){
   writeFileSync(output+'.webm',Buffer.from(data,'base64'))
   const events=end.events.map(e=>e.name)
   const duration=(end.ms-start.ms)/1000
-  const log={route,url:base.href,browser:browser.version(),start,end,inputs,errors,duration}
+  const log={route,url:link.href,browser:browser.version(),start,end,inputs,errors,duration}
   writeFileSync(output+'.json',JSON.stringify(log,null,2))
   console.log(route,start.engine,start.width,start.height,events,duration)
   assert.deepEqual(errors,[])
-  if(drive)assert(['car.enter','car.leave','door.leftOpen','door.close'].every(k=>events.includes(k)))
+  if(bridge){
+    if(route!=='idle')assert(events.includes(route==='bridge'?'mount.done':'vault.done'))
+  }else if(drive)assert(['car.enter','car.leave','door.leftOpen','door.close'].every(k=>events.includes(k)))
   else if(onFoot)assert(events.includes('jump')&&events.includes('land'))
   // On a 1.55 m ledge, release ends only a few centimetres above the
   // floor. This does not fire a high-impact landing event.

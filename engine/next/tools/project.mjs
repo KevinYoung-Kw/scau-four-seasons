@@ -35,7 +35,5 @@ export async function stage(out,artifacts){
  if(index.length!==28)throw Error('Incomplete vehicle set: '+index.length)
  copy(fleet+'licenses/','fleet/licenses/')
  put('fleet/index.json',JSON.stringify(index))
- const html=readFileSync('next/web/index.html','utf8').split('<body>')[1].split('<script')[0].replace('<canvas id="play"></canvas>','')
- const css=readFileSync('next/web/sky.css','utf8').replaceAll('.mobile ','.hud.mobile ').replace('html,body{',':host{').replace('background:#b8def0;','')
- put('movement.json',JSON.stringify({html,css}))
+ put('movement.json',JSON.stringify({controller:'campus',schema:1}))
 }

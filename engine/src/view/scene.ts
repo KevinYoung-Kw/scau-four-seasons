@@ -473,7 +473,7 @@ export class View{
   }
   private placeBinding(id:string,{mesh,e}:Binding,s:TravelState){
     const p=this.w.physics,pos=this.presentation.position(id,p.p(id)),v=s.vehicles[id]
-    mesh.visible=id!==this.w.movement?.vehicle?.()&&!p.stored.has(id)&&(v?.service||v?.curb?.relief?plane(s.actor.p,pos)<serviceRange:
+    mesh.visible=id!==this.w.movement?.vehicle()&&!p.stored.has(id)&&(v?.service||v?.curb?.relief?plane(s.actor.p,pos)<serviceRange:
       dist(s.actor.p,pos)<(e.ride?(this.software?41:102):160))
     if(mesh.visible){
       mesh.position.fromArray(pos);mesh.quaternion.fromArray(this.presentation.rotation(id,p.q(id)))

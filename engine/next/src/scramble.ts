@@ -84,9 +84,9 @@ export function makeHold(bones:Record<string,Bone>,w:Record<string,Quaternion>){
    const fold=ledge?pulse(t,.405,.626,.75,.958):pass?pulse(t,.01,.291,.545,.796):pulse(t,.03,.342,.532,.848)
    const impact=pass?pulse(t,.762,.918,.93,1):0
    const actualLean=Math.atan2(src.chest.z-src.root.z,src.chest.y-src.root.y)
-   const lean=.316*load+(ledge?.20*pulse(t,.546,.608,.683,.815):.025*fold)+mix(fold*(pass?1.36:1.114)+.107*hang+.352*impact+.039,clamp(actualLean,-.17,1.65),.314)
-   const twist=.057*fold+.453*(src.rightShoulder.z-src.leftShoulder.z)
-   const roll=-.46*(src.chest.x-src.root.x)
+   let lean=.316*load+(ledge?.20*pulse(t,.546,.608,.683,.815):.025*fold)+mix(fold*(pass?1.36:1.114)+.107*hang+.352*impact+.039,clamp(actualLean,-.17,1.65),.314)
+   let twist=.057*fold+.453*(src.rightShoulder.z-src.leftShoulder.z)
+   let roll=-.46*(src.chest.x-src.root.x)
    let z:number,y:number
    if(ledge){
      // Hang under the lip until a second input. The hands own the first
@@ -111,8 +111,34 @@ export function makeHold(bones:Record<string,Bone>,w:Record<string,Quaternion>){
      y=mix(startY,-.073,ramp(t,0,.13))+.295*ramp(t,.13,.463)
      y=mix(y,.814,ramp(t,.30,.899))
    }
-   root.lerp(point.set(edge.x+src.root.x*.55*k,edge.y+y,edge.z+z),k)
-   set('hips',.46*fold+.25*load,-twist*.4-.069*load,-.055*cross-.043*load,k)
+   // Keep low kerbs and planters in the feet. The first foot steps on
+   // a wide top, or clears the far lip of a narrow bed before landing.
+   const step=ledge?0:1-ramp(height,.57,.77)
+   const drive=pulse(t,.05,.285,.37,.705)-.81*pulse(t,.422,.716,.783,.984)
+   const push=pulse(t,.018,.142,.168,.333)
+   const settle=pass?pulse(t,.715,.802,.826,.981):pulse(t,.69,.805,.84,.985)
+   const run=f.run?1:0
+   const swingStep=drive*(pass?.84+.16*run:.72)
+   const crossStep=pass?ramp(t,.179,.86):ramp(t,.298,.884)
+   const ready=min(-.279,start-.074)
+   const approach=mix(ready,-.302,ramp(t,.018,.309))
+   if(step){
+     const goalZ=mix(approach,finish-.088,crossStep)+f.travel
+     // Compress on the takeoff foot, drive through the lead knee, then
+     // absorb the landing. All distances use the lip as the origin so a
+     // collision sweep raising the root does not drag the trailing shoe.
+     const vaultRise=.291+.44*(height-.38)+run*.048
+     const vaultY=.786-height+vaultRise*pulse(t,.136,.512,.515,.801)+(height-drop)*ramp(t,.48,.798)
+     const stepY=.789-height*(1-ramp(t,.358,.752))-.051*pulse(t,.199,.339,.393,.545)
+     y=mix(y,(pass?vaultY:stepY)-.064*push-(pass?.121:.034)*settle+.019*ramp(t,.823,.991),step)
+     z=mix(z,goalZ,step)
+     lean=mix(lean,.066+.215*push+(pass?.135+.087*run:.253)*pulse(t,.15,.353,.475,.77)+.143*settle,step)
+     twist=mix(twist,.169*swingStep,step)
+     roll=mix(roll,.048*swingStep,step)
+   }
+   const sideShift=mix(src.root.x*.55,-.033*drive,step)
+   root.lerp(point.set(edge.x+sideShift*k,edge.y+y,edge.z+z),k)
+   set('hips',mix(.46*fold+.25*load,.085*push,step),-twist*.4-.069*load,-.055*cross*(1-step)-.043*load,k)
    set('spine',lean*.86,twist*.6,roll*.5,k)
    set('chest',lean*.94,twist,roll,k)
    set('upperChest',lean,twist,roll,k)
@@ -123,7 +149,7 @@ export function makeHold(bones:Record<string,Bone>,w:Record<string,Quaternion>){
 
    for(const limb of sides){
      const {s:side,sign:s,i,clav,arm,elbow,wrist,thigh,shin,ankle:shoe,toe}=limb
-     set(clav,lean*.28,twist-.118*s*plant,s*(.248*hang+.416*load-.11*fold),k)
+     set(clav,lean*.28,twist-.118*s*plant*(1-step),s*(.248*hang+.416*load-.11*fold*(1-step)),k)
      from.copy(top);addJoint(from,clav);addJoint(from,arm)
      // A palm bears on the horizontal face. Roll about the outstretched
      // hand, so the index finger points forward and the thumb stays inside.
@@ -158,11 +184,20 @@ export function makeHold(bones:Record<string,Bone>,w:Record<string,Quaternion>){
      ref.subVectors(src[side+'Elbow'],src[side+'Shoulder']).multiplyScalar(3.73)
      pole.lerp(ref,.394).lerp(point.set(.22*s,-.417,-1),load)
      pole.x+=s*.379*(pass?cross:fold)
-     solve(arm,elbow,wrist,f.release?1:k,-1.12*hang*(1-free),(-1.39*plant-.779*hang-.128*(ledge?pulse(t,.04,.132,.23,.257):0))*(1-free))
+     if(step){
+       const swing=s*swingStep
+       const bend=abs(swing)+run*.32
+       end.lerp(point.set(from.x+s*(.074+.026*bend),from.y-.413+.174*bend,
+         from.z+.046-.266*swing+.063*settle),step)
+       pole.lerp(point.set(.263*s,-.48,-1),step)
+     }
+     solve(arm,elbow,wrist,f.release?1:k,-1.12*hang*(1-free),(-1.39*plant-.779*hang-.128*(ledge?pulse(t,.04,.132,.23,.257):0))*(1-free)*(1-step))
      q.setFromEuler(angle.set(-.242+1.032*swing-.6*impact,-s*.12,0,'YXZ'))
      rotation.setFromEuler(angle.set(-PI/2,0,s*PI/2,'ZXY'))
      rotation.premultiply(vRoll.setFromAxisAngle(axis,-.17))
-     w[wrist].slerp(q.slerp(rotation,plant*(1-free)),f.release?1:k)
+     q.slerp(rotation,plant*(1-free))
+     if(step)q.slerp(w[elbow],step)
+     w[wrist].slerp(q,f.release?1:k)
      if(f.release)w[wrist].slerp(w[elbow],ramp(f.release,.37,.956))
 
      // Keep the shoe on the near side of the wall until its entire sole
@@ -220,14 +255,44 @@ export function makeHold(bones:Record<string,Bone>,w:Record<string,Quaternion>){
        ay-=pass?.099*pulse(t,.126,.303,.319,.388):.094*pulse(t,.138,.38,.414,.49)
        az-=pass?.161*pulse(t,.105,.215,.291,.391):.142*pulse(t,.09,.271,.419,.584)
      }
+     if(step){
+       // Advance the leading (left) shoe first. Delay the trailing toe
+       // until it has cleared the front edge. On a step the lead foot
+       // stays planted on the top from touchdown to weight transfer.
+       const lift=pass?(i?ramp(t,.272,.498):ramp(t,.086,.288)):(i?ramp(t,.41,.665):ramp(t,.047,.272))
+       const land=pass?(i?ramp(t,.725,.903):ramp(t,.622,.761)):(i?ramp(t,.686,.854):ramp(t,.282,.412))
+       const move=pass?(i?ramp(t,.402,.842):ramp(t,.205,.718)):(i?ramp(t,.583,.847):ramp(t,.211,.418))
+       const swing=lift*(1-land)
+       const rest=i?-.076:-.14
+       // At a short approach, pivot around the ball of the rear shoe
+       // instead of sliding the ankle up to the planter. On a long
+       // approach take an extra short gathering step before pushing off.
+       const long=ramp(-start,.484,.845)
+       const close=ramp(t,.017,i?.192:.287)
+       const brace=mix(start+rest,-.443,long*close)
+       const toeOff=i?(pass?pulse(t,.157,.313,.322,.508):pulse(t,.314,.434,.47,.654)):0
+       const rear=mix(brace,-.347,i?lift:ramp(t,.076,.278))+.037*toeOff
+       const targetZ=finish+rest
+       const pitchStep=(i?.37:.14)*swing+.43*toeOff-.105*pulse(t,i?.771:.55,i?.832:.637,i?.848:.667,i?.918:.762)
+       const transfer=i?.060*toeOff+.058*long*sin(PI*close):0
+       const arc=pass?(i?.04*pulse(t,.412,.57,.573,.685)-.039*ramp(t,.598,.718):
+         .047*pulse(t,.253,.392,.407,.569)-.035*ramp(t,.446,.608)):0
+       const heightStep=mix(mix(ground+transfer,ankle+(i?.113:.093)+(pass?.026:0)+arc,lift),ankle-drop,land)
+       ay=mix(ay,heightStep,step)
+       az=mix(az,mix(rear,targetZ,move),step)
+       ax=mix(ax,s*(.081+.013*swing),step)
+       pitch=mix(pitch,pitchStep,step)
+       up=mix(up,swing,step)
+       spread=mix(spread,0,step)
+     }
      const through=pass?ramp(f.travel,0,.031):0
      if(through){
        // The extra forward stride cannot drag both shoes. The right
        // supports the first half, then follows through after toe-off.
-       const step=i?ramp(t,.925,1):ramp(t,.876,.963)
-       const swing=sin(PI*step)
-       az+=step*(f.strideEnd+(i?.094:-.028)*through)
-       ay+=(i?.083:.042)*swing*through
+       const transfer=i?ramp(t,.925-.027*step,1):ramp(t,.876,.963)
+       const swing=sin(PI*transfer)
+       az+=transfer*(f.strideEnd+(i?.094:-.028)*through*(1-step))
+       ay+=(i?.083-.042*step:.042)*swing*through
        pitch+=.18*swing*through
      }
      end.set(edge.x+ax,edge.y+ay,edge.z+az)
@@ -235,10 +300,13 @@ export function makeHold(bones:Record<string,Bone>,w:Record<string,Quaternion>){
      const lateral=clamp(.034+abs(bend.x)*.238,.054,.103)
      pole.set(lateral*s,end.z-from.z,from.y-end.y)
      pole.lerp(point.set(.195*s,.04,1),load)
-     const legWeight=mix(k,1,through)
+     // Do not blend planted shoes back to the free clip in the last
+     // three frames. Its ankle offsets differ from the stride's stance.
+     const planted=step*ramp(t,.831,.901)
+     const legWeight=mix(k,1,max(planted,through))
      solve(thigh,shin,shoe,legWeight,-.745*up,.94*up+.353*spread)
-     set(shoe,pitch,0,0,legWeight)
-     set(toe,pitch,0,0,legWeight)
+     set(shoe,pitch,s*.054*planted,0,legWeight)
+     set(toe,pitch,s*.054*planted,0,legWeight)
      // A clip blend interpolates angles, which can arc the shoe below
      // its support plane. Preserve the existing bend on that last step.
      if(k<1){

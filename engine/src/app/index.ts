@@ -69,9 +69,10 @@ async function start(){
   attachScreen()
   const compact=matchMedia('(pointer: coarse)').matches||innerWidth<700
   const layer=__MOVEMENT__&&movement?await import('../../next/src/project'):undefined
-  layer?.startAtCourtyard(w)
+  const atLink=route.startsWith('here_')
+  if(!atLink)layer?.startAtCourtyard(w)
   const view=new View(w,document.querySelector('canvas')!,data,compact)
-  const [control]=await Promise.all([layer?.connect(w,view,data),view.player.ready,view.landscape?.prime(w.actor.p),view.warmCast()])
+  const [control]=await Promise.all([layer?.connect(w,view,data,atLink),view.player.ready,view.landscape?.prime(w.actor.p),view.warmCast()])
   status(95,'绘制街景')
   addEventListener('resize',()=>view.resize())
   const openingView=!capture&&view.landscape
@@ -85,7 +86,7 @@ async function start(){
   }
   const input=new Controls(w,view)
   const hud=new HUD(w,view,input,capture,()=>!!playback)
-  control?.attach(hud)
+  control?.attach(hud,input)
   const plate=manifest.maps[mapId].overflight
   if(__SPATIAL__&&plate&&(!capture||params.has('flight'))){
     const canvas=view.renderer.domElement
@@ -247,7 +248,7 @@ async function start(){
   function frame(t:number){
     const dt=Math.min(.12,Math.max(0,(t-then)*.001))
     then=t
-    if(!movement)input.pollPad(dt)
+    input.pollPad(dt)
     if(hud.editing){sim=t;requestAnimationFrame(frame);return}
     advance()
     room?.update()

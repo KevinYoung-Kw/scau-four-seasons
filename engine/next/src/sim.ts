@@ -11,7 +11,7 @@ import {Ground,off,local,dist,clamp,delta,approach,type P,type XZ} from './groun
 import {site,h,seats as furniture,waypoints} from './court'
 import {pace,steer,ease,type Dimensions} from './locomotion'
 import {Stride} from './stride'
-import {boardingStep,board,aperture,stancePoint} from './boarding'
+import {canStepOff,boardingStep,board,aperture,stancePoint} from './boarding'
 import {Chauffeur} from './chauffeur'
 import {Passenger} from './passenger'
 import {Mind,type Intent} from './mind'
@@ -33,6 +33,8 @@ export class Person{
  y=h;vx=0;vz=0;vy=0;speed=0;travel=0;turn=0;look=0
  crouch=0;low=false;grounded=true;air=0;wave=0;kick=0;carry=0;vault=0;sit=0
  crouchPhase=0;windup=0
+ pressing=0
+ canCatch=false
  stride=new Stride();pause=0;landing=0;prepare=0;edge=0;clock=0;request=0
  seat?:Seat;chairFrom?:P;up=false
  climb?:Traverse
@@ -231,7 +233,7 @@ export class Game{
    if(salon&&!f.enter&&!bail&&walking&&previous>=.515)f.keepOpen=true
    f.progress=salon&&!bail?boardingStep(c,this.seatIndex,f.progress,f.start,f.end,f.angle,this.ride,f.enter,dt,f.keepOpen):
      clamp(f.progress+(f.enter?1:-1)*dt/(bail?.89:duration))
-   const t=f.progress
+   let t=f.progress
    const exit=this.exit(this.side,this.rear,this.chosen)
    if(!f.enter&&!exit&&this.ride&&!bail){
      f.enter=true;f.progress=previous;this.event('exit.recheck');return
@@ -262,6 +264,7 @@ export class Game{
    if(!this.mount||this.mount.seats[this.chosen].door!==undefined)this.doorSound(oldDoor,c.door,a)
    else if(oldSit<.65&&a.sit>=.65||oldSit>.65&&a.sit<=.65)this.sound(a.sit>oldSit?'mount':'stand',a.x,a.z)
    if(this.mount?.kind!=='bus')a.crouch=approach(a.crouch,0,.065)
+   if(salon&&this.ride&&!f.enter&&!bail&&f.keepOpen&&canStepOff(this.g,c,a,t))t=0
    if(t===0||t===1){
      this.trip=undefined;c.door=0
      if(f.keepOpen&&t===0)this.event('door.leftOpen')
@@ -407,15 +410,19 @@ export class Game{
  }
  jump(a:Person){
    const route=a.grounded&&!a.carry?detect(this.g,a,Math.hypot(a.intent.vx,a.intent.vz)>.25):undefined
-   if(route){
-     a.climb=route;a.vault=.001;a.vy=0;a.wave=0;a.landing=0;a.drop=a.pull=false
-     this.sound('jump',a.x,a.z,.58)
-     this.event(route.kind==='mount'?'vault':route.kind+'.begin',a.id)
-   }else if(a.grounded){a.windup=a.speed>1?pace.leap:pace.jump;a.prepare=.001}
+   if(route)this.startTraverse(a,route)
+   else if(a.grounded){a.windup=a.speed>1?pace.leap:pace.jump;a.prepare=.001}
    else this.liftOff(a)
    a.low=false;a.request=0
  }
+ private startTraverse(a:Person,route:Traverse){
+   a.pressing=0;a.canCatch=false;a.prepare=a.windup=a.request=a.edge=0
+   a.climb=route;a.vault=.001;a.vy=0;a.wave=0;a.landing=0;a.drop=a.pull=false
+   if(a.grounded&&route.edge.y-route.from.y>.57)this.sound('jump',a.x,a.z,.58)
+   this.event(route.kind==='mount'?'vault':route.kind+'.begin',a.id)
+ }
  liftOff(a:Person){
+   a.canCatch=true
    a.prepare=0;a.vy=5.48;a.grounded=false;a.edge=0
    this.sound('jump',a.x,a.z,a.id?.38:.72)
    this.event('jump',a.id)
@@ -445,15 +452,20 @@ export class Game{
    a.crouch=ease(a.crouchPhase)
    const height=1.57-a.crouch*.32
    if(a.climb){
-     const {kind,phase}=a.climb
+     const {kind,phase,edge,from}=a.climb
+     const step=edge.y-from.y<=.57
      const state=stepTraverse(g,a,a.drop,a.pull,Math.hypot(b.vx,b.vz)>.25)
-     if(phase==='approach'&&a.climb?.phase==='pull')this.sound('palm',a.x,a.z,.57)
+     if(phase==='approach'&&a.climb?.phase==='pull'){
+       if(step)this.footstep(a)
+       else this.sound('palm',a.x,a.z,.57)
+     }
      if(phase==='hang'&&a.climb?.phase==='pull')this.sound('pull',a.x,a.z,.55)
      if(state==='done'&&a.speed>.1)a.stride.advance(a,g,a.speed*dt,()=>{})
      a.drop=a.pull=false
      if(state==='hang'&&phase!=='hang'||state==='drop'||state==='done'){
        this.event(kind+'.'+state,a.id)
-       this.sound(state==='hang'?'palm':state==='drop'?'cloth':'land',a.x,a.z,.54)
+       if(step&&state==='done')this.footstep(a)
+       else this.sound(state==='hang'?'palm':state==='drop'?'cloth':'land',a.x,a.z,.54)
      }
      return
    }
@@ -464,6 +476,10 @@ export class Game{
    }
    if(!a.prepare&&a.request>0&&early&&!a.kick&&(!a.low||g.safe(a,1.58)))this.jump(a)
    if(a.climb)return
+   if(a.canCatch&&!a.grounded&&!a.carry&&!a.kick&&!a.low&&a.vy> -3.4&&this.tick%3===0&&Math.hypot(b.vx,b.vz)>.25){
+     const edge=detect(g,a,true)
+     if(edge?.kind==='ledge'){this.startTraverse(a,edge);return}
+   }
    a.request-=dt;a.edge-=dt;a.pause-=dt
    steer(a,b,dt)
    if(a.kick>0){
@@ -484,6 +500,26 @@ export class Game{
      }
    }
    const d=Math.hypot(x-a.x,z-a.z)
+   // Probe ahead of the lead foot, before the walking capsule stops.
+   // A low riser must intersect the intended path, with a clear landing
+   // beyond it. A glancing blow, a crouch or a released stick won't commit.
+   const effort=Math.hypot(b.vx,b.vz)
+   const forward=effort>1&&(b.vx*Math.sin(a.yaw)+b.vz*Math.cos(a.yaw))>effort*.87
+   if(!a.id&&forward&&a.grounded&&!a.kick&&!a.low&&!a.prepare&&!a.carry&&!a.landing){
+     const n=++a.pressing
+     if(n>=5&&n%3===2){
+       const look=.39+.036*Math.min(4,effort)
+       const dir={x:b.vx/effort,y:0,z:b.vz/effort}
+       const ray=new R.Ray({x:a.x,y:a.y+.273,z:a.z},dir)
+       if(g.world.castRay(ray,look,false)){
+         const step=detect(g,a,true)
+         if(step&&step.edge.y-a.y<=.46&&step.front<look+.02&&Math.abs(delta(step.angle-a.yaw))<.59){
+           this.startTraverse(a,step)
+           return
+         }
+       }
+     }
+   }else a.pressing=0
    a.speed=d/dt;a.travel+=d
    if(a.vy>0){
      const ceiling=g.world.castRay(new R.Ray({x:a.x,y:a.y+height-.08,z:a.z},{x:0,y:1,z:0}),a.vy*dt+.1,false)
@@ -497,7 +533,7 @@ export class Game{
      if(!prev&&a.vy< -2.5){
        this.sound('land',a.x,a.z,.6);a.landing=pace.land;this.event('land',a.id)
      }
-     a.y=floor;a.vy=0;a.grounded=true
+     a.y=floor;a.vy=0;a.grounded=true;a.canCatch=false
      if(this.tick%15===0&&g.safe(a,height))a.last=a.point()
    }else{
      if(prev&&a.vy<0)a.edge=.095

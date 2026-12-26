@@ -24,19 +24,33 @@ function dash(m?:Mount){
 // directions remain relative to the user's view, not to the actor's pelvis.
 export function followInput(input:Controls,s:Game,dt:number){
   if(!s.onBoard||s.time-input.lastLook<.97)return
-  const c=s.car,first=input.first,t=s.trip?.progress??1
-  const driver=!s.rear
-  if(!driver&&!s.trip&&(!first||input.lastLook>=0))return
+  const c=s.car
+  if(input.first){
+    // Keep a passenger's chosen angle relative to the cabin as it turns.
+    // Do not aim the passenger towards the dashboard or change their pitch.
+    if(s.ride&&!s.trip)input.yaw+=c.omega*Math.min(dt,.06)
+    if(s.rear)return
+    const seated=ease(s.trip?.progress??1,.34,.94)
+    input.yaw+=delta(c.yaw+s.riderYaw-input.yaw)*rate(dt,14*seated)
+    input.pitch+=rate(dt,8.5*seated)*(dash(s.mount).pitch-input.pitch)
+    return
+  }
+  // Boarding shifts the pivot and boom only. A parked driver, every
+  // passenger and both directions of a cancelled trip retain the orbit.
+  if(!s.ride||s.trip||s.rear)return
+  const moving=ease(Math.abs(c.speed),.36,2.35)
+  if(!moving)return
   const turn=Math.min(1,Math.abs(c.omega))
-  const lock=ease(t,first?.34:.59,.94)
-  const aim=c.yaw+(first?s.riderYaw:0)
-  const pitch=first?(driver?dash(s.mount).pitch:.11):.229
-  const yawRate=first?14:6.1+1.7*turn
-  // Follow the moving reference frame rather than chasing last frame's
-  // heading. Free look at a stop or in a turning vehicle stays responsive.
-  if(first&&s.ride&&!s.trip&&driver)input.yaw+=c.omega*Math.min(dt,.06)
-  input.yaw+=delta(aim-input.yaw)*rate(dt,yawRate*lock)
-  input.pitch+=rate(dt,(first?8.5:5.8)*lock)*(pitch-input.pitch)
+  const strength=moving*ease(s.time-input.lastLook,.97,1.42)
+  const step=Math.min(.1,Math.max(0,dt))*strength
+  // Limit the initial sweep even when looking back along the entire car.
+  // Once aligned, share its angular motion to avoid lag on tight corners.
+  const error=delta(c.yaw-input.yaw)
+  const carried=c.omega*step*(1-ease(Math.abs(error),.08,.74))
+  const correction=delta(error-carried)*rate(step,2.55+1.85*turn)
+  const limit=step*(1.72+1.28*turn)
+  input.yaw+=clamp(carried+correction,-limit,limit)
+  input.pitch+=rate(step,2.35)*(.229-input.pitch)
 }
 
 // Closed form critically damped scalar. No overshoot at 30 Hz, no extra

@@ -2,6 +2,7 @@
 import {Mesh,Texture,type Group} from 'three'
 import {carView} from '../carview'
 import {loadMount} from './render'
+import {helmetBike,inBasket,mountHelmet} from './helmet'
 import type {Game} from '../sim'
 import type {Mount} from './schema'
 
@@ -15,8 +16,10 @@ export async function vehicleView(m?:Mount){
    }}
  }
  const model=await loadMount(m),doors=m.doors.map(()=>0)
+ const helmet=helmetBike(m)?mountHelmet(model.root,m):undefined
  return {root:model.root,draw:(s:Game,first:boolean)=>{
    const c=s.car
+   helmet?.(inBasket.has(c)?1:s.trip?.progress??(s.ride?1:0),c.steer)
    doors.fill(0)
    for(const [i,seat] of m.seats.entries())if(seat.door!==undefined)doors[seat.door]=s.doors.angle(i)
    for(const [i,t] of [[s.seatIndex,c.door],[0,s.chauffeur.door],[1,s.guest.door]]){
