@@ -62,6 +62,7 @@ type Client = {
   seq: number
   compact?:boolean
   streamV2?:boolean
+  bins?:boolean
   appearance?:Record<string,unknown>
   vehicle?:Pick<VehiclePose,'id'|'cart'>
   received?:number
@@ -207,16 +208,17 @@ export async function startServer(options: ServerOptions = {}) {
     const frame=room.lobby.frame(room.game.frame()) as RoomFrame
     const compact=listeners.some(c=>c.compact) && Array.isArray(frame.actors)
     const stream=compact ? room.stream.prepare(frame,listeners.some(c=>c.compact && c.received===undefined)) : undefined
-    let full:string|undefined,legacy:string|undefined
+    let full:string|undefined,legacy:string|undefined,withoutBins:string|undefined
     const sends:[Client,string][]=[]
     let cost=0
     for(const player of listeners){
       if(compact && player.compact && !stream)continue
-      const delta=player.streamV2 ? stream?.packed :
+      const delta=player.bins?stream?.withBins:player.streamV2 ? stream?.packed :
         player.ws.protocol===courtProtocol ? stream?.court ?? stream?.delta : stream?.delta
       const data=player.compact && player.received===stream?.base && delta ||
-        (!player.streamV2 && frame.vehicles
-          ? legacy??=JSON.stringify({type:'frame',frame:{...frame,vehicles:undefined}})
+        (!player.streamV2 && (frame.vehicles||frame.bins)
+          ? legacy??=JSON.stringify({type:'frame',frame:{...frame,vehicles:undefined,bins:undefined}})
+          : !player.bins&&frame.bins ? withoutBins??=JSON.stringify({type:'frame',frame:{...frame,bins:undefined}})
           : full??=JSON.stringify({type:'frame',frame}))
       cost+=charge(data)
       sends.push([player,data])
@@ -317,7 +319,7 @@ export async function startServer(options: ServerOptions = {}) {
     // A short-lived traffic shortage must not destroy an existing reservation.
     const nextToken=token()
     const welcome=JSON.stringify({type: 'welcome', id: seat.id, invite:room.invite, resume: nextToken,
-      ...(client.compact && {stream:2}),
+      ...(client.compact && {stream:2,bins:true}),
       ...(client.compact && room.game.student && {student:true})})
     if(!traffic.take(charge(welcome)))return reject(client,traffic.exhausted()?'quota':'busy')
     clearTimeout(seat.expires)
@@ -353,8 +355,9 @@ export async function startServer(options: ServerOptions = {}) {
     }
     if (!msg || typeof msg !== 'object') return reject(client, 'invalid')
     if (!client.member) return hello(client, msg)
-    if (msg.type==='stream' && msg.v===2 && Object.keys(msg).length===2 && client.compact && !client.streamV2) {
+    if (msg.type==='stream' && msg.v===2 && Object.keys(msg).length===(msg.bins===true?3:2) && client.compact && !client.streamV2) {
       client.streamV2=true
+      client.bins=msg.bins===true
       // There may already be a legacy frame in flight. Start this reader
       // from a keyframe with the complete current vehicle roster.
       client.received=undefined
@@ -372,6 +375,8 @@ export async function startServer(options: ServerOptions = {}) {
     client.seq = seq
     const {room, seat} = client.member
     const command = msg.input
+    if(!client.bins&&command&&typeof command==='object'&&'op' in command&&
+      (command.op==='bin'||command.op==='pose'&&'bins' in command))return reject(client,'input')
     if(!client.streamV2 && command && typeof command==='object' && 'op' in command &&
       (command.op==='board'||command.op==='alight'||command.op==='glance'||command.op==='pose'&&'vehicle' in command))return reject(client,'input')
     if (command && typeof command==='object' && 'op' in command && command.op==='student') {

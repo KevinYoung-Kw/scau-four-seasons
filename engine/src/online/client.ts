@@ -106,7 +106,7 @@ export class CampusRoom{
     // exports and saved games. Observer access is read-only.
     const ride=this.stage?.rides
     return structuredClone({state:this.link.state,id:this.link.id,visible:this.panel,match:!!this.star,watching:this.watching,frame:this.frame,
-      sharedVehicles:this.link.sharedVehicles,passenger:ride?.passenger&&{...ride.passenger,p:this.w.actor.p,eye:this.w.eye},
+      sharedVehicles:this.link.sharedVehicles,sharedBins:this.link.sharedBins,passenger:ride?.passenger&&{...ride.passenger,p:this.w.actor.p,eye:this.w.eye},
       renderedVehicles:ride?.inspect()??[]})
   }
   private keyboard(e:KeyboardEvent){
@@ -283,9 +283,10 @@ export class CampusRoom{
     if(this.stage?.rides?.passenger)return
     const a=this.w.actor,u=this.w.state.playerPortrait
     const vehicle=this.link.sharedVehicles?drivenPose(this.w):undefined
+    const bins=this.stage?.rides?.bins?.samples(!!vehicle)
     this.link.send({op:'pose',p:a.p,yaw:a.facing?.yaw??a.yaw,
       look:u?.look,hair:u?.style,dye:u?.dye,height:u?.height,attire:this.w.state.appearance?.outfit??u?.attire,speed:Math.min(250,Math.hypot(a.v[0],a.v[2])),
-      mode:a.riding?'ride':a.seated?'sit':a.water?.swimming?'swim':'foot',...(vehicle?{vehicle}:{})})
+      mode:a.riding?'ride':a.seated?'sit':a.water?.swimming?'swim':'foot',...(vehicle?{vehicle}:{}),...(bins?{bins}:{})})
   }
   private gameplay(on:boolean,watching=false){
     if(this.active===on&&this.watching===watching)return

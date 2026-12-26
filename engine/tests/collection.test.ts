@@ -14,6 +14,8 @@ import {preParcel} from './fixtures/preGarage'
 import {plane} from '../src/kernel/math'
 import {bike,patrol,startCollection,fallenInReach} from '../src/systems/collection'
 import {driveLane,driver} from '../scripts/qa/cabin-lane'
+import {createAvatar,type AvatarFrame} from '../src/view/avatar'
+import {binPose} from '../src/view/vehicle/binPose'
 
 await ready()
 const campus=compile(loadSources('campus'),'campus')
@@ -39,8 +41,8 @@ function clear(w:World){
     for(const other of ids.slice(i+1)){
       if(plane(p.p(id),p.p(other))>2.2)continue
       const b=p.object(other)
-      for(let j=0;j<b.numColliders();j++){
-        const hit=a.collider(0).contactCollider(b.collider(j),.001)
+      for(let k=0;k<a.numColliders();k++)for(let j=0;j<b.numColliders();j++){
+        const hit=a.collider(k).contactCollider(b.collider(j),.001)
         assert(!hit||hit.distance>=-.0001,`tick ${w.state.tick}: ${id} / ${other}: ${hit?.distance}`)
       }
     }
@@ -74,7 +76,7 @@ test('plaza: compact, collision-free train, saved links, one moving release and 
     assert.deepEqual(c.train,train.slice(0,-1))
     for(let i=0;i<43;i++){w.step();clear(w)}
     w.run({type:'move',forward:1,right:1})
-    for(let i=0;i<79;i++){w.step();clear(w)}
+    for(let i=0;i<126;i++){w.step();clear(w)}
     assert(w.state.vehicles[bike].speed>1)
     assert.deepEqual(c.train,train.slice(0,-1))
     assert(c.train.every(id=>Math.abs(c.bins[id].roll)>1.5))
@@ -99,8 +101,8 @@ test('plaza: compact, collision-free train, saved links, one moving release and 
     assert.equal(fallenInReach(w.state,w.physics),undefined)
     w.run({type:'look',yaw:1.266,pitch:-.3})
     w.run({type:'move',forward:1,right:0})
-    const approach=w.defs.get('clean.start')!.p[0]+33.05
-    for(let i=0;i<93&&w.actor.p[0]>approach;i++)w.step()
+    // Steering changes where the train stops. Leave room to roll the first bin upright.
+    for(let i=0;i<93&&plane(w.actor.p,w.position(parked.train[0]))>1.34;i++)w.step()
     w.run({type:'move',forward:0,right:0})
     w.advance(22)
     assert(fallenInReach(w.state,w.physics))
@@ -123,6 +125,102 @@ test('plaza: compact, collision-free train, saved links, one moving release and 
     for(let i=0;i<45;i++){w.step();clear(w)}
     assert.deepEqual(w.state.collection!.train,train.slice(0,-1))
   }finally{w.dispose()}
+})
+test('eight bins tolerate sustained normal turns and a brief full deflection, but still overturn together',()=>{
+  const w=mount()
+  try{
+    w.advance(435)
+    const start=w.save(),train=start.state.collection!.train
+    assert.equal(train.length,8)
+    for(const right of [.7,1]){
+      w.load(start)
+      const c=w.state.collection!
+      w.run({type:'move',forward:1,right})
+      for(let i=0;i<155;i++){
+        w.step();clear(w)
+        if(i<42||right===.7)assert(!c.spill,'unexpected spill at '+i)
+      }
+      assert.deepEqual(c.train,train)
+      if(right===1)assert(train.every(id=>Math.abs(c.bins[id].roll)>1.5))
+      else{
+        assert(w.state.vehicles[bike].speed>7.9)
+        assert(train.every(id=>!c.bins[id].down&&Math.abs(c.bins[id].roll)<.3))
+      }
+    }
+    w.load(start)
+    w.run({type:'move',forward:1,right:1});w.advance(38)
+    w.run({type:'move',forward:1,right:0});w.advance(33)
+    assert(!w.state.collection!.spill)
+  }finally{w.dispose()}
+})
+test('releasing one stationary tail at a time leaves each loose bin upright',()=>{
+  const w=mount()
+  try{
+    w.advance(198)
+    w.run({type:'move',forward:0,right:0,brake:true});w.advance(128)
+    const c=w.state.collection!
+    assert.equal(c.train.length,3)
+    while(c.train.length){
+      const n:number=c.train.length
+      const id=c.train[n-1]
+      w.run({type:'unhook'})
+      for(let j=0;j<50;j++){w.step();clear(w)}
+      assert.equal(c.train.length,n-1)
+      assert.equal(c.bins[id].pitch,0)
+    }
+  }finally{w.dispose()}
+})
+test('the bin has an open mouth, solid walls and a floor. A saved game resumes on foot',()=>{
+  const w=new World(campus,true),id='clean.bin0',p=w.physics
+  try{
+    w.run({type:'debug.pose',p:[106.5,.114,472.35],yaw:Math.PI},'debug')
+    w.advance(8)
+    const [x,y,z]=w.position(id)
+    const wall=p.cast([x,y,z],[x+.48,y,z],.016,['player'])
+    assert(wall&&wall.distance>.21&&wall.distance<.3)
+    assert(!p.cast([x,y+1,z],[x,y-.24,z],.18,['player']))
+    const bottom=p.cast([x,y,z],[x,y-.58,z],.04,['player'])
+    assert(bottom&&bottom.distance>.39&&bottom.distance<.45)
+    const entry=w.actor.p.slice()
+    assert.equal(w.binRide.target(),id)
+    w.run({type:'use'});w.advance(12)
+    assert.equal(w.passengerSeat?.id,id)
+    assert.equal(p.occupiedBin,id)
+    w.run({type:'move',forward:1,right:1});w.advance(20)
+    assert.equal(plane(w.actor.p,w.position(id)),0)
+    assert(w.eye[1]>y+.535)
+    const saved=w.save()
+    assert.deepEqual(saved.state.actor.p,entry)
+    w.run({type:'use'});w.advance(6)
+    assert(!w.passengerSeat&&!p.occupiedBin)
+    assert(p.canStand(w.actor.p)&&plane(w.actor.p,w.position(id))>.7)
+    w.run({type:'use'});w.advance(3)
+    assert(w.binRide.seat)
+    w.load(saved)
+    assert(!w.passengerSeat&&!p.occupiedBin)
+    assert.deepEqual(w.actor.p,entry)
+    w.state.collection!.bins[id].down=1
+    assert(!w.binRide.target())
+  }finally{w.dispose()}
+})
+test('the tucked shoes, knees and elbows stay inside the tapered well while looking around',()=>{
+  const avatar=createAvatar(Uint8Array.from(gunzipSync(readFileSync('public/models/player.bin.gz'))).buffer)
+  try{
+    const skin=avatar.root.getObjectByName('player-skin') as T.SkinnedMesh,v=new T.Vector3()
+    const f:AvatarFrame={dt:1/60,time:5,pitch:0,speed:0,strafe:0,vertical:0,grounded:true,action:'free',
+      charge:0,release:0,steer:0,carry:null,ride:null,held:null}
+    for(const yaw of [0,-1,1]){
+      binPose(f,[0,0,0],{yaw:0,pitch:0,roll:0},yaw)
+      for(let i=0;i<8;i++)avatar.update(f)
+      avatar.root.updateMatrixWorld(true);skin.skeleton.update()
+      for(let i=0;i<skin.geometry.attributes.position.count;i++){
+        skin.getVertexPosition(i,v)
+        if(v.y>.926)continue
+        const half=Math.min(.276,.259+.021*v.y)
+        assert(v.y>.005&&Math.abs(v.x)<half&&Math.abs(v.z)<half,'outside at '+v.toArray())
+      }
+    }
+  }finally{avatar.dispose()}
 })
 test('every distinct campus rig pulls and releases a physical bin at speed',()=>{
   const bin=campus.entities.find(e=>e.id==='clean.bin0')!

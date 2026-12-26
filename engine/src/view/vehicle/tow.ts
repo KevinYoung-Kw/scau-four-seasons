@@ -18,8 +18,7 @@ export class TowView{
   private rider?:ReturnType<typeof createAvatar>
   private ropes:T.InstancedMesh
   private link=new T.Object3D()
-  private bracket?:ReturnType<typeof towBracket>
-  private host?:Entity
+  private brackets=new Map<string,ReturnType<typeof towBracket>>()
   constructor(private scene:T.Scene,private data:ArrayBuffer,private cage:Cage|undefined,count:number){
     this.ropes=new T.InstancedMesh(new T.CylinderGeometry(.011,.011,1,8),
       new T.MeshStandardMaterial({color:0xe2a655,roughness:.78}),segments*(2*count+3))
@@ -42,13 +41,13 @@ export class TowView{
       from=end
     }
   }
-  update(s:TravelState,dt:number,bindings:ReadonlyMap<string,Binding>){
+  update(s:TravelState,dt:number,bindings:ReadonlyMap<string,Binding>,remote?:ReadonlyMap<string,string[]>){
     const c=s.collection!
     this.ropes.count=0
-    if(this.bracket)this.bracket.mesh.visible=false
+    for(const bracket of this.brackets.values())bracket.mesh.visible=false
     for(const id of [bike,patrol]){
       const rail=bindings.get(id)?.mesh.getObjectByName('Collection.Rail')
-      if(rail)rail.visible=id===patrol?c.duty.length>0:c.owner===id&&c.train.length>0
+      if(rail)rail.visible=id===patrol?c.duty.length>0:c.owner===id&&c.train.length>0||!!remote?.get(id)?.length
     }
     const draw=(id:string,train:string[])=>{
       if(!train.length)return
@@ -57,19 +56,15 @@ export class TowView{
       const rack=b.e.view?.kind==='collectionBike'
       let eyeZ=.824
       if(!rack){
-        if(!this.bracket||this.host!==b.e){
-          if(this.bracket){
-            this.scene.remove(this.bracket.mesh)
-            this.bracket.mesh.geometry.dispose()
-            this.bracket.mesh.material.dispose()
-          }
-          this.host=b.e
-          this.bracket=towBracket(b.e)
-          this.scene.add(this.bracket.mesh)
+        let bracket=this.brackets.get(id)
+        if(!bracket){
+          bracket=towBracket(b.e)
+          this.brackets.set(id,bracket)
+          this.scene.add(bracket.mesh)
         }
         // Use the same interpolated root as both clamp seats and the pin.
         // A world-up post peels away when the vehicle pitches or rolls.
-        const {mesh,z}=this.bracket
+        const {mesh,z}=bracket
         mesh.visible=true
         mesh.position.copy(b.mesh.position)
         mesh.quaternion.copy(b.mesh.quaternion)
@@ -77,7 +72,7 @@ export class TowView{
       }
       for(const [i,key] of train.entries()){
         const bin=bindings.get(key)!
-        if(!bin.mesh.visible)break
+        if(!bin?.mesh.visible)break
         for(const side of [-1,1]){
           const eye=i?point(b,[side*.19,.446,.321]):point(b,[side*(rack ? .085 : .034),eyeHeight,eyeZ])
           this.rope(eye,point(bin,[side*.19,.529,-.303]))
@@ -86,7 +81,12 @@ export class TowView{
       }
     }
     if(c.owner)draw(c.owner,c.train)
+    if(remote)for(const [id,train] of remote)draw(id,train)
     draw(patrol,c.duty)
+    for(const [id,{mesh}] of this.brackets)if(!mesh.visible){
+      this.brackets.delete(id);mesh.removeFromParent()
+      mesh.geometry.dispose();mesh.material.dispose()
+    }
     this.ropes.visible=this.ropes.count>0
     if(this.ropes.visible)this.ropes.instanceMatrix.needsUpdate=true
     // The optional demo rider has no binding in the playable plaza.

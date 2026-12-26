@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import type {RoomFrame, RoomActor, RoomVehicle, VehiclePose} from './types'
+import type {RoomFrame, RoomActor, RoomVehicle, VehiclePose,BinSample} from './types'
 
 /** Ordered WebSocket stream. Indexes address the roster from the last keyframe.
  * Only visual coordinates are rounded. Authority and scores stay in the simulator. */
@@ -8,7 +8,7 @@ import type {RoomFrame, RoomActor, RoomVehicle, VehiclePose} from './types'
 export const courtProtocol = 'wushan.court.v1'
 const gestures = new Set(['kick','wave','smash','drop','clear'])
 // Append only. Indices 0..6 are also used by the original v2 readers.
-export const fields = ['lobby','offer','host','parcel','missing','events','game','vehicles'] as const
+export const fields = ['lobby','offer','host','parcel','missing','events','game','vehicles','bins'] as const
 const bounded = (n:unknown):n is number => Number.isSafeInteger(n) && Math.abs(n as number) < 1e8
 const unmm = (value:number) => value / 1000
 type Vec = [number,number,number]
@@ -169,7 +169,7 @@ export function expandDelta(base:RoomFrame|undefined, msg:unknown):RoomFrame|und
     if (i <= last || i >= fields.length) return
     last = i
     const k = fields[i]
-    if(k==='vehicles'&&!packed)return
+    if((k==='vehicles'||k==='bins')&&!packed)return
     if (court && k === 'events') {
       // The same ordered baseline as the poses. Retain a suffix of the old
       // event queue and append only events created since the last publish.
@@ -182,6 +182,21 @@ export function expandDelta(base:RoomFrame|undefined, msg:unknown):RoomFrame|und
         ?unpackOffsets([...base.game.ball,...base.game.velocity].map(mm),v[1]):v.slice(1)
       if(!state||state.length!==6||!state.every(bounded))return
       frame.game = {...base.game, time:v[0], ball:state.slice(0,3).map(unmm) as Vec, velocity:state.slice(3).map(unmm) as Vec}
+    } else if (k==='bins'&&Array.isArray(v)){
+      if(!Array.isArray(v[0]))frame.bins=v
+      else{
+        if(!base.bins||v.length>base.bins.length)return
+        frame.bins=base.bins.slice()
+        let prior=-1
+        for(const change of v){
+          if(!Array.isArray(change)||change.length!==2)return
+          const [n,code]=change
+          if(!Number.isInteger(n)||n<=prior||n>=base.bins.length)return
+          const b=base.bins[n],pose=unpackOffsets(b.pose,code)
+          if(!pose||pose[0]!==b.pose[0]||pose[8]!==b.pose[8])return
+          frame.bins[n]={...b,pose:pose as BinSample};prior=n
+        }
+      }
     } else if (k==='vehicles'&&Array.isArray(v)){
       const vehicles=vehicleChanges(base.vehicles,v)
       if(!vehicles)return
@@ -190,7 +205,7 @@ export function expandDelta(base:RoomFrame|undefined, msg:unknown):RoomFrame|und
       if (k === 'events') return
       delete frame[k]
     } else {
-      if (k==='vehicles'||(k === 'host' ? typeof v !== 'string' : k === 'events' || k === 'missing' ?
+      if (k==='vehicles'||k==='bins'||(k === 'host' ? typeof v !== 'string' : k === 'events' || k === 'missing' ?
           !Array.isArray(v) : typeof v !== 'object' || Array.isArray(v))) return
       Object.assign(frame,{[k]:v})
     }

@@ -148,7 +148,7 @@ export class RoomStage{
     // Older rooms send no chassis. Never make an unsupported rider hover.
     for(let i=0;i<people.length;i++){
       const a=people[i]
-      if(a.mode==='ride'&&!f.vehicles?.some(v=>v.driver===a.id||v.passengers.includes(a.id)))
+      if(a.mode==='ride'&&!f.bins?.some(b=>b.rider===a.id)&&!f.vehicles?.some(v=>v.driver===a.id||v.passengers.includes(a.id)))
         people[i]={...a,mode:'foot'}
     }
     this.peers.push(people,at,joining)

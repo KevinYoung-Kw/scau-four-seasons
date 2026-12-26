@@ -77,6 +77,7 @@ export interface AvatarFrame {
   side?:number
   /** Contact for a shared seat. Other riders and regular chairs keep their own grips. */
   passengerHands?:'waist'|'lap'
+  inBin?:boolean
   still?:number
   /** Absolute support points transformed into the current actor frame. */
   transfer?:{via:Point;dock:Point;stage:number;gear?:number;rolling?:number;equipped?:boolean}
@@ -450,6 +451,7 @@ export function createAvatar(playerData:ArrayBuffer){
     // feet. Keeping the heels flat would pull the thighs through the planks.
     const perch=seat?clamp((seat.height-.389)/.131):0
     if(f.basketSeat)basketPose.sample(f.basketSeat,stage,pelvis)
+    else if(f.inBin)pelvis.set(0,.563,.11)
     else if(seat)pelvis.lerp(v(0,seat.height+.101+.026*perch,.012-.085*perch),settle)
     pelvis.y-=.211*duck
     if(aisle&&seat?.desk?.brace)pelvis.z-=clearBack(stage)
@@ -607,6 +609,11 @@ export function createAvatar(playerData:ArrayBuffer){
           const toe=sizes.ankle*Math.cos(roll)-.216*Math.sin(roll)
           ankle.set(point.x+dock.x,toe+via.y*(1-point.plant)+dock.y*point.plant,point.z+dock.z)
           lift=point.lift
+        }else if(f.inBin){
+          // Fold both shins back under the hips, rather than extending
+          // the feet forward to the normal passenger footwell.
+          ankle.set(.099*s,sizes.ankle+.007,.195)
+          bearing=-s*.10
         }else if(seat){
           const step=ease((stage-(nearFoot?.437:.022))/(nearFoot?.407:.396))
           roll=seat.desk?.brace?0:-.28*clamp((seat.height-.423)/.10)*step
@@ -690,6 +697,7 @@ export function createAvatar(playerData:ArrayBuffer){
       // only the active side in on contact would twitch at every bounce.
       const stance=.146*low*(1-.44*walk-.24*duckStep)*(1-.75*handling.bounce.weight)
       const pole=v(s*(ride?.22-.128*(rolling?1-weight:landing):.092+.044*natural*(1-low)+.34*crouch+.07*charge+stance),0,-1)
+      if(f.inBin)pole.x=s*.225
       if(seat?.desk?.post)pole.x+=2.5*kneeOffset(seat.desk.post)*settle
       if(boarding instanceof SideEntry)boarding.knee(s,pole)
       else if(boarding)pole.applyQuaternion(q(0,boarding.knee(s),0))
@@ -737,7 +745,7 @@ export function createAvatar(playerData:ArrayBuffer){
       rig[`foot${k}`].position.copy(base)
     }
 
-    const landLean=-.158*brace-.12*duck+(seat?-.147*weight-(seat.desk?.228:.366)*shiftUp+.186*roundPost:car?car.lean:boarding?
+    const landLean=f.inBin?-.30:-.158*brace-.12*duck+(seat?-.147*weight-(seat.desk?.228:.366)*shiftUp+.186*roundPost:car?car.lean:boarding?
       -.045-.211*ease(stage/.2)+.034*boarding.settle:ride?
       ((ride.deck?-.095:-.222)-.016*Math.min(6,Math.abs(f.speed))+.009*(f.acceleration??0))*weight-(rolling?.143:ride.deck?.033:.303)*shiftUp
       +rider.lean-.702*bow-(rolling?.027*(1-weight):0):
@@ -1112,6 +1120,11 @@ export function createAvatar(playerData:ArrayBuffer){
         pole=v(.448*s,-1,.42)
       }else if(basket){
         basket.hand(s,wrist,aim,right,pole,pelvis,rig[`knee${k}`].position)
+      }else if(f.inBin){
+        wrist.set(s*.097,.908,-.116)
+        aim.set(-s*.74,.43,-.26).normalize()
+        right.set(.016,s,.07)
+        pole.set(-s*.06,-1,.18)
       }else if(seat&&f.passengerHands==='lap'){
         // In low cabins the knees sit well above the hips. Rest the hands
         // along each solved thigh, even when looking out a side window.

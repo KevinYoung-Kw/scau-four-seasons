@@ -24,6 +24,22 @@ export function tailShape(e:Entity,step:number){
  * share the same local frame, including in speculative sweeps. Construct
  * the shapes once: animation, warps and park/drive reuse their handles. */
 export function bodywork(e:Entity){
+  if(e.view?.kind==='wheelieBin'){
+    // Five convex panels, all about the axle body's original centre. Keep
+    // the outside towing envelope while leaving the mouth and well open.
+    const base:number[]=[]
+    for(const y of [-.535,-.455])for(const x of [-.32,.32])for(const z of [-.32,.32])base.push(x,y,z)
+    const panels=[R.ColliderDesc.convexHull(Float32Array.from(base))!]
+    for(const side of [-1,1])for(const across of [false,true]){
+      const points:number[]=[]
+      for(const y of [-.455,.535])for(const edge of [.32,y<0?.259:.277])for(const z of [-.32,.32]){
+        const x=side*edge
+        points.push(across?z:x,y,across?x:z)
+      }
+      panels.push(R.ColliderDesc.convexHull(Float32Array.from(points))!)
+    }
+    return panels
+  }
   const s=e.ride
   if(!s?.cabin||e.body?.shape!=='box'||!s.basket&&!s.cabin.deck)return
   const [w,h,l]=e.body.size,[cx,cy,cz]=s.offset

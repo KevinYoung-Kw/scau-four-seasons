@@ -81,7 +81,7 @@ function slingPitch(eye:number){
   return clamp(Math.atan2(.095,.933)-Math.acos(clamp((eye-drop-.101)/Math.hypot(.933,.095),-1,1)),-.79,-.64)
 }
 const towPitch=slingPitch(eyeHeight)
-function binHeight(pitch:number,roll:number){
+export function binHeight(pitch:number,roll:number){
   return (.536*Math.cos(roll)+.322*Math.abs(Math.sin(roll)))*Math.cos(pitch)-.322*Math.sin(pitch)
 }
 function moveBin(p:Physics,id:string,b:Bin,lead:Vec|undefined,lean:number,previous?:string,firstLength=1,angle=towPitch){
@@ -99,6 +99,8 @@ function moveBin(p:Physics,id:string,b:Bin,lead:Vec|undefined,lean:number,previo
   const q=vehicleQ(yaw,pitch,roll),turn=rot(q)
   const peer=previous?p.object(previous):undefined
   const ignore=previous?[id,previous]:[id]
+  // The passenger moves with the bin as it settles after a release.
+  if(p.occupiedBin===id)ignore.push('player')
   const height=binHeight(pitch,roll)
   const axis=forward(direction)
   // The preceding body has already reserved its next pose. Test against
@@ -113,6 +115,9 @@ function moveBin(p:Physics,id:string,b:Bin,lead:Vec|undefined,lean:number,previo
     return at
   }
   let at=candidate(distance)
+  // Unhooking at rest rotates the lower lip towards the bin in front.
+  // Let the free wheels roll back a few millimetres if the arc is blocked.
+  if(!at&&!lead&&!b.down&&b.pitch<0)at=candidate(-.012)??candidate(-.026)
   if(!at&&distance&&peer){
     // Only pull as far as the outside corners and changing pitch allow.
     let lo=0,hi=distance
@@ -148,7 +153,7 @@ export function reverseTrain(c:Collection,p:Physics,e:Entity,origin:Vec,startYaw
   // Extend only this step's contact set. A bumper never ties a rope or
   // takes ownership of a bin. Patrol equipment stays with its operator.
   function push(id:string){
-    if(!Object.hasOwn(c.bins,id)||c.duty.includes(id)||ignore.includes(id))return false
+    if(!Object.hasOwn(c.bins,id)||c.duty.includes(id)||ignore.includes(id)||p.remoteBins.has(id))return false
     moving.push(id);ignore.push(id)
     return true
   }
@@ -183,6 +188,7 @@ export function reverseTrain(c:Collection,p:Physics,e:Entity,origin:Vec,startYaw
     for(const {id,at,angle,floor} of steps){
       const b=c.bins[id]
       b.yaw=angle;b.floor=floor
+      if(!c.train.includes(id))p.movedBins.add(id)
       pose(p,id,at,angle,b.pitch,b.roll)
     }
     return null
@@ -212,7 +218,7 @@ function follow(s:TravelState,p:Physics,ids:string[],head:Vec,yaw:number,load:nu
     // behind the bumper until the axle has lined up with the bike.
     const bearing=i?0:wave(look(at,head)-yaw)
     const reach=i?0:(firstLength+.27*Math.abs(Math.sin(bearing)))/Math.max(.4,Math.cos(bearing))
-    const next=moveBin(p,id,b,lead,clamp(-load*(i+1)*.045,-.34,.34),i?prev:undefined,reach,angle)
+    const next=moveBin(p,id,b,lead,clamp(-load*(1+Math.min(i,7)*.36)*.013,-.30,.30),i?prev:undefined,reach,angle)
     if(!next&&gap>1.75){
       if(ids===c.train&&!c.spill)release(s,i,'obstacle',emit)
       break
@@ -228,7 +234,7 @@ export function fallenInReach(s:TravelState,p:Physics){
   const hand=vadd(a.p,[0,.86,0])
   let nearest:string|undefined,range=1.42
   for(const [id,b] of Object.entries(c.bins)){
-    if(!b.down||c.duty.includes(id))continue
+    if(!b.down||c.duty.includes(id)||p.remoteBins.has(id))continue
     if(c.train.includes(id)&&(!c.owner||Math.abs(s.vehicles[c.owner].speed)>.15||
       c.spill&&s.tick-c.spill.start<c.spill.count*8+42))continue
     const at=p.p(id),gap=plane(a.p,at)
@@ -256,7 +262,7 @@ export function liftBins(s:TravelState,p:Physics){
   s.actor.v=[0,0,0]
   return true
 }
-function advanceLift(s:TravelState,emit:Emit){
+function advanceLift(s:TravelState,p:Physics,emit:Emit){
   const c=s.collection!,lift=c.lifting!
   const age=s.tick-lift.start
   if(age>=liftTicks)delete c.lifting
@@ -264,6 +270,7 @@ function advanceLift(s:TravelState,emit:Emit){
   const id=lift.id,linked=c.train.includes(id)
   for(const key of linked?c.train:[id]){
     c.bins[key].down=0
+    p.movedBins.add(key)
     emit('tow.righted','player',key,{})
   }
   if(linked){
@@ -276,7 +283,7 @@ function advanceLift(s:TravelState,emit:Emit){
 function collect(s:TravelState,p:Physics,head:Vec,yaw:number,emit:Emit,width:number){
   const c=s.collection!,ahead=forward(yaw),host=c.owner!
   for(const [id,b] of Object.entries(c.bins)){
-    if(c.duty.includes(id)||c.train.includes(id))continue
+    if(c.duty.includes(id)||c.train.includes(id)||p.remoteBins.has(id))continue
     const point=p.p(id)
     if(Math.abs(head[1]-point[1])>.85||plane(head,point)>width/2+1.65||p.cast(head,point,.04,[host,id,'player']))continue
     if(b.down||Math.abs(b.roll)>.05)continue
@@ -286,7 +293,7 @@ function collect(s:TravelState,p:Physics,head:Vec,yaw:number,emit:Emit,width:num
   // No rope across the whole train and no teleporting through a wall.
   const last=c.train.at(-1),tail=last?p.p(last):head
   const axis=last?forward(c.bins[last].yaw):ahead
-  c.pending=c.pending.filter(id=>plane(head,p.p(id))<c.train.length*1.6+4)
+  c.pending=c.pending.filter(id=>!p.remoteBins.has(id)&&plane(head,p.p(id))<c.train.length*1.6+4)
   const index=c.pending.findIndex(id=>{
     const point=p.p(id)
     return dot(delta(tail,point),axis)>(last ? .3 : .95)&&plane(tail,point)<(last?2.2:2.45)&&
@@ -297,9 +304,12 @@ function collect(s:TravelState,p:Physics,head:Vec,yaw:number,emit:Emit,width:num
   c.train.push(id)
   emit('tow.attached',host,id,{count:c.train.length})
 }
+// A longer train sways more, but the tail cannot multiply a gentle
+// correction without limit. At eight bins the threshold is still 5.94 m/s².
+export const tipLimit=(count:number)=>6.9/(1+.032*clamp(count-3,0,5))
 export function advanceCollection(s:TravelState,p:Physics,emit:Emit,vehicle?:Entity){
   const c=s.collection!,v=vehicle&&s.vehicles[vehicle.id]
-  if(c.lifting)advanceLift(s,emit)
+  if(c.lifting)advanceLift(s,p,emit)
   if(!vehicle||c.owner&&vehicle.id!==c.owner)delete c.enabled
   if(!c.enabled&&c.pending.length)c.pending=[]
   // Keep the bridle on the parked vehicle through the whole recovery,
@@ -321,12 +331,13 @@ export function advanceCollection(s:TravelState,p:Physics,emit:Emit,vehicle?:Ent
     // so the first rope does not stretch by speed / HZ during acceleration.
     const head=vadd(vec(p.object(vehicle.id).nextTranslation()),toVehicle(hitch(vehicle),v.yaw,v.pitch,v.roll))
     if(c.enabled&&!c.spill&&v.speed>.2&&s.tick>=c.cooldown)collect(s,p,head,v.yaw,emit,vehicle.body.size[0])
-    // Lateral acceleration v * yaw rate with a short roll response.
-    // Longer trains amplify the load. Steering at rest cannot tip a bin.
-    const lateral=clamp(v.speed*wave(v.yaw-c.lastYaw)*HZ,-16,16)
-    c.load+=(lateral-c.load)*.075
+    // Keyboard steering goes straight to full deflection. Build roll over
+    // a sustained turn, then unload quickly when straightening or braking.
+    const lateral=clamp(v.speed*wave(v.yaw-c.lastYaw)*HZ,-10,10)
+    const easing=c.load*lateral<0||Math.abs(lateral)<Math.abs(c.load)
+    c.load+=(lateral-c.load)*(easing?.1:.024)
     const count=c.train.length
-    if(!c.spill&&count>=3&&Math.abs(c.load)*(1+.18*(count-3))>5.6&&s.tick>=c.cooldown){
+    if(!c.spill&&count>=3&&Math.abs(v.speed)>4.4&&Math.abs(c.load)>tipLimit(count)&&s.tick>=c.cooldown){
       c.spill={start:s.tick,side:-Math.sign(c.load),count}
       c.pending=[]
       notice(s,'连环翻桶！下车后靠近倒桶扶正')
@@ -349,7 +360,7 @@ export function advanceCollection(s:TravelState,p:Physics,emit:Emit,vehicle?:Ent
     c.lastYaw=v.yaw
   }
   for(const [id,b] of Object.entries(c.bins)){
-    if(c.train.includes(id)||c.duty.includes(id))continue
+    if(c.train.includes(id)||c.duty.includes(id)||p.remoteBins.has(id))continue
     // A pushed loose bin already owns this tick's translation. Resume
     // settling once the bumper moves away.
     if(v&&v.speed<0&&plane(p.p(id),vec(p.object(id).nextTranslation()))>.00001)continue
