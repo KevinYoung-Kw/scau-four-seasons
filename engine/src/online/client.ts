@@ -44,8 +44,8 @@ export class CampusRoom{
   private lastUI=0
   private star?:RoomActor
   private autoJoin=!!incoming()
-  constructor(private w:World,private view:View,private hud:HUD,private data:Assets,version:string){
-    this.link=new CampusLink('ws2.campus.'+version.replace(/[^\w.:-]/g,'-').slice(0,78))
+  constructor(private w:World,private view:View,private hud:HUD,private data:Assets,version:string,mods?:import('./packs').Rules){
+    this.link=new CampusLink('ws2.campus.'+version.replace(/[^\w.:-]/g,'-').slice(0,78),mods)
     this.pads=new MatchControls(this.get('move'),this.get('shots'),()=>this.controlling?this.star:undefined,value=>this.link.send(value))
     this.lounge=new RoomPanel(this.shell,this.link,()=>this.close())
     this.match=new MatchHUD(this.shell,this.pads,view.compact)
@@ -293,6 +293,7 @@ export class CampusRoom{
     if(f.game&&!this.frame?.game)this.previewUntil=now+7800
     if(o&&!this.frame?.offer&&o.host!==id&&o.format!=='practice')this.chime('invite',now)
     const former=this.frame?.lobby,wasControlling=this.controlling
+    const changedHold=!!this.frame?.missing?.length!==!!f.missing?.length
     this.frame=f
     if(former&&f.lobby?.owner===id&&former.owner!==id)this.message('你接任了房主，可在同行里管理房间。')
     this.star=f.game?.players.includes(id)?f.actors.find(a=>a.id===id):undefined
@@ -353,7 +354,9 @@ export class CampusRoom{
         }
       }
     }
-    if(now-this.lastUI>=80){this.sync();this.lastUI=now}
+    // A loss or return can arrive inside a UI throttle interval. The court
+    // must accept the first pad stroke even if the next idle frame is 400ms away.
+    if(changedHold||wasControlling!==this.controlling||now-this.lastUI>=80){this.sync();this.lastUI=now}
   }
   private sync(){
     const l=this.link,id=l.id,f=this.frame,linked=l.state==='online'||l.state==='retry'

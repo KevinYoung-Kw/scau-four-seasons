@@ -2,7 +2,7 @@
 import {renderSVG} from 'uqr'
 import {ico} from '../ui/icons'
 import {invitation} from './labels'
-import type {CampusLink} from './link'
+import {sharedAddress,type CampusLink} from './link'
 
 /** The token lives in memory. Do not use a QR service, save a link to disk
  * or leave readable tokens in the hidden UI after the invitation closes. */
@@ -19,6 +19,7 @@ export class RoomShare{
     this.get('share-name').textContent=self?'在另一个窗口加入':qr?'扫码加入房间':web?'分享邀请链接':'分享邀请码'
     this.get('share-help').textContent=self?
       '这个链接只在本机有效。要和朋友玩，请重开联机包，选「局域网发链接」，再用局域网网址开房。':
+      web&&this.link.endpoint===sharedAddress?'朋友可直接扫码或打开链接，在校园里点「加入房间」。':
       web?'让朋友连上同一网络，打开邀请后点「加入房间」。':
       '朋友打开自己的游戏，使用同一房间服务，在「加入好友房」里粘贴邀请码。'
     this.get('share-view').querySelector('button')!.innerHTML=ico('copy')+(web?'复制邀请链接':'复制邀请码')

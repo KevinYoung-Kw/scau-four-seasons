@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import type {Listing, Lobby, Topic} from './types'
+import {helloFields,type Rules} from './packs'
 
 export const topicNames:Record<Topic,string>={walk:'漫游',badminton:'羽毛球',football:'足球',parcel:'送餐'}
 export const topics=Object.keys(topicNames) as Topic[]
@@ -35,7 +36,7 @@ export function chooseRooms(list:Listing[],filter:Filter){
 }
 
 /** Discovery does not create a seat and cannot become a game connection. */
-export function queryRooms(url:string,world:string,signal:AbortSignal){
+export function queryRooms(url:string,world:string,signal:AbortSignal,mods:Rules=[]){
   return new Promise<Listing[]>((resolve,reject)=>{
     const unavailable='没连上大厅，请核对房间服务地址。'
     if(signal.aborted){reject(Error(unavailable));return}
@@ -53,7 +54,7 @@ export function queryRooms(url:string,world:string,signal:AbortSignal){
     const stop=()=>finish()
     const timer=window.setTimeout(stop,5200)
     signal.addEventListener('abort',stop,{once:true})
-    ws.onopen=()=>{if(!done)ws.send(JSON.stringify({type:'list',v:1,world}))}
+    ws.onopen=()=>{if(!done)ws.send(JSON.stringify({type:'list',...helloFields(world,mods)}))}
     ws.onmessage=e=>{
       if(done)return
       if(typeof e.data!=='string'||e.data.length>65536){stop();return}
@@ -61,7 +62,7 @@ export function queryRooms(url:string,world:string,signal:AbortSignal){
         const m=JSON.parse(e.data)
         if(m?.type==='list'){
           finish(parseListings(m.rooms),'大厅数据不兼容，请更新游戏包。')
-        }else finish(undefined,m?.code==='rate'?'刷新太快，请稍后再试。':'服务暂不支持公共大厅。')
+        }else finish(undefined,m?.code==='quota'?'今日联机流量已用完，可用局域网继续。':m?.code==='rate'?'刷新太快，请稍后再试。':'服务暂不支持公共大厅。')
       }catch{stop()}
     }
     ws.onerror=ws.onclose=stop

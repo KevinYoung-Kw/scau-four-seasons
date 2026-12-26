@@ -15,6 +15,7 @@ const dev=process.argv.includes('--dev')
 const only=process.argv.find(arg=>arg.startsWith('--map='))?.slice(6)
 if(only&&!/^[a-z][a-z0-9_.-]{0,63}$/i.test(only))throw Error('Invalid map id')
 const disabled=process.argv.filter(arg=>arg.startsWith('--without=')).flatMap(arg=>arg.slice(10).split(','))
+const {communityRules}=await import('./rooms/rules.ts')
 const sourced=loadSources(only)
 if((!only||only==='campus')&&process.argv.includes('--community')){
   const {communityInputs}=await import('../src/content/community.ts')
@@ -152,7 +153,8 @@ for(const map of maps){
   if(!dev)offline[path]=def
   const regions=map==='campus'&&def.atlas?.layers?.length&&!process.argv.includes('--eager-sites')?
     (await import('./campus/model-regions.ts')).modelRegions(def)?.filter(r=>r.asset!=='huize'||!fine):undefined
-  manifest.maps[map]={title:def.title,version:def.version,paths,details,path,surface,regions,...Object.keys(practicals).length&&{practicals},...Object.keys(presentation).length&&{presentation},
+  const mods=communityRules(sourced,map,disabled)
+  manifest.maps[map]={...mods.length&&{mods},title:def.title,version:def.version,paths,details,path,surface,regions,...Object.keys(practicals).length&&{practicals},...Object.keys(presentation).length&&{presentation},
     ...maps.length>1&&{portraits},...guestBodies&&{guestBodies},...vehicleDetails.length&&{vehicleDetails}}
   if(map==='campus'&&def.atlas?.cover){
     // Optional presentation only. Never put aerial art in the physics or save key.

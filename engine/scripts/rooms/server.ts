@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: MIT
 import { gamePage } from './game'
 import { allowance, isTopic, RoomLobby } from './lobby'
-import type { Listing } from '../../src/online/types'
+import type { Listing,RoomFrame } from '../../src/online/types'
+import {difference,validRules,type Difference,type Rules} from '../../src/online/packs'
+import {RoomStream} from './stream'
+import {Traffic,charge,type Limits} from './traffic'
 import { randomBytes } from 'node:crypto'
 import { createServer, type IncomingMessage } from 'node:http'
 import { WebSocket, WebSocketServer } from 'ws'
@@ -20,7 +23,7 @@ function supportsPause(game: RoomSimulation): game is Required<RoomSimulation> {
   return typeof game.suspend === 'function' && typeof game.resume === 'function'
 }
 
-export interface ServerOptions {
+export interface ServerOptions extends Limits {
   game?: boolean
   host?: string
   port?: number
@@ -35,6 +38,9 @@ export interface ServerOptions {
 type Room = {
   invite: string
   world: string
+  mods:Rules
+  stream:RoomStream
+  nextSend:number
   game: RoomSimulation
   lobby: RoomLobby
   seats: Set<Seat>
@@ -51,16 +57,19 @@ type Client = {
   ws: WebSocket
   member?: {room: Room, seat: Seat}
   seq: number
+  compact?:boolean
+  appearance?:Record<string,unknown>
+  received?:number
   tokens: number
   updated: number
   alive: boolean
 }
-type Fault = 'invalid' | 'version' | 'world' | 'invite' | 'resume' | 'active' | 'full'
+type Fault = Difference | 'pack_invalid' | 'quota' | 'invalid' | 'version' | 'world' | 'invite' | 'resume' | 'active' | 'full'
   | 'busy' | 'rate' | 'timeout' | 'input' | 'internal' | 'locked' | 'gone'
 const token = () => randomBytes(24).toString('base64url')
 const keyPattern = /^[A-Za-z0-9_-]{32}$/
 const loopback = new Set(['127.0.0.1', 'localhost', '::1', '[::1]', '::ffff:127.0.0.1'])
-const listKeys = ['type', 'v', 'world']
+const listKeys = ['type', 'v', 'world', 'mods']
 const helloKeys = [...listKeys, 'invite', 'resume', 'make', 'listing']
 const isOnline = (seat: Seat) => seat.player?.ws.readyState === WebSocket.OPEN
 const countOnline = (room: Room) => [...room.seats].filter(isOnline).length
@@ -84,6 +93,7 @@ function originFilter(host: string, origins?: string[]) {
 export async function startServer(options: ServerOptions = {}) {
   const {host = '127.0.0.1', port = 4188, maxRooms = 64, resumeMs = 30_000,
     helloMs = 5_000, heartbeatMs = 10_000} = options
+  const traffic=new Traffic(options)
   const page = options.game ? await gamePage() : undefined
   function pageHost(req: IncomingMessage) {
     const {localAddress, localPort} = req.socket
@@ -112,7 +122,8 @@ export async function startServer(options: ServerOptions = {}) {
   const rooms = new Map<string, Room>()
   const active = new Set<Room>()
   const clients = new Set<Client>()
-  const canList = allowance(128, 64)
+  const canList = options.kbps ? allowance(20, 6) : allowance(128, 64)
+  const canConnect = options.kbps ? allowance(30, 8) : undefined
   const canCreate = allowance(16, 2)
   let counter = 0
   let clock: NodeJS.Timeout | undefined
@@ -146,10 +157,10 @@ export async function startServer(options: ServerOptions = {}) {
     seat.expires = setTimeout(() => retire(room, seat), resumeMs)
     prune(room)
   }
-  function reject(client: Client, code: Fault) {
+  function reject(client: Client, code: Fault, pack?:string) {
     remove(client, false)
     if (client.ws.readyState === WebSocket.OPEN) {
-      client.ws.send(JSON.stringify({type: 'error', code}))
+      client.ws.send(JSON.stringify({type: 'error', code, pack}))
       client.ws.close(1008, code)
     }
   }
@@ -166,6 +177,45 @@ export async function startServer(options: ServerOptions = {}) {
     prune(room)
   }
 
+  function publish(room:Room,now:number) {
+    if (now < room.nextSend) return
+    const listeners:Client[]=[]
+    for (const {player} of room.seats) {
+      if (!player || player.ws.readyState!==WebSocket.OPEN) continue
+      if (player.ws.bufferedAmount>64*1024) {
+        // Resynchronise on the next writable frame. Never enqueue old poses.
+        player.received=undefined
+        continue
+      }
+      listeners.push(player)
+    }
+    if (!listeners.length) return
+    if (traffic.exhausted()) {
+      for (const player of listeners) reject(player,'quota')
+      return
+    }
+    const frame=room.lobby.frame(room.game.frame()) as RoomFrame
+    const compact=listeners.some(c=>c.compact) && Array.isArray(frame.actors)
+    const stream=compact ? room.stream.prepare(frame,listeners.some(c=>c.compact && c.received===undefined)) : undefined
+    let full:string|undefined
+    const sends:[Client,string][]=[]
+    let cost=0
+    for(const player of listeners){
+      if(compact && player.compact && !stream)continue
+      const data=player.compact && player.received===stream?.base && stream?.delta ||
+        (full??=JSON.stringify({type:'frame',frame}))
+      cost+=charge(data)
+      sends.push([player,data])
+    }
+    if(!sends.length || !traffic.take(cost,now))return
+    for(const [player,data] of sends){
+      player.ws.send(data)
+      player.received=frame.tick
+    }
+    stream?.commit()
+    room.nextSend=now+traffic.interval(cost,active.size)
+  }
+
   /** Wall-clock stalls can cost a few frames but must not queue a burst of stale snapshots. */
   function tick() {
     const now = performance.now()
@@ -174,41 +224,42 @@ export async function startServer(options: ServerOptions = {}) {
       if (due < 1) continue
       room.last += due * 1000 / 60
       try {
-        let publish = false
+        let ready = false
         for (let i = 0; i < Math.min(due, 5); i++) {
           room.game.step()
-          if (++room.step % 3 === 0) publish = true
+          if (++room.step % 3 === 0) ready = true
         }
-        if (!publish) continue
-        const snapshot = JSON.stringify({type: 'frame', frame: room.lobby.frame(room.game.frame())})
-        for (const {player} of room.seats) {
-          const ws = player?.ws
-          if (ws?.readyState !== WebSocket.OPEN) continue
-          if (ws.bufferedAmount <= 64 * 1024) ws.send(snapshot)
-        }
+        if (ready) publish(room,now)
       } catch { discard(room) }
     }
   }
 
-  function discover(client: Client, world: string) {
+  function discover(client: Client, world: string, mods:Rules) {
     if (!canList()) return reject(client, 'rate')
     const available: Listing[] = []
     for (const room of active) {
-      if (room.world !== world) continue
+      if (room.world !== world || difference(room.mods,mods)) continue
       const entry = room.lobby.listing(room.seats.size, countOnline(room))
       if (entry) available.push(entry)
     }
-    client.ws.send(JSON.stringify({type: 'list', rooms: available}))
+    const value=JSON.stringify({type:'list', rooms:available})
+    if(!traffic.take(charge(value)))return reject(client,traffic.exhausted()?'quota':'rate')
+    client.ws.send(value)
     client.ws.close(1000)
   }
 
   function hello(client: Client, msg: Record<string, unknown>) {
     const keys = msg.type === 'hello' ? helloKeys : msg.type === 'list' ? listKeys : undefined
     if (!keys || Object.keys(msg).some(k => !keys.includes(k))) return reject(client, 'invalid')
-    if (msg.v !== 1) return reject(client, 'version')
+    if (msg.v!==1 && msg.v!==2 || msg.v===2 && !('mods' in msg) ||
+        msg.v===1 && (options.compactOnly || 'mods' in msg)) return reject(client, 'version')
+    const mods=msg.v===2 ? msg.mods : []
+    if(!validRules(mods))return reject(client,'pack_invalid')
+    client.compact=msg.v===2
+    if(traffic.exhausted())return reject(client,'quota')
     const {invite, world, resume, listing, make} = msg
     if (typeof world !== 'string' || !/^[A-Za-z0-9._:-]{1,100}$/.test(world)) return reject(client, 'world')
-    if (msg.type === 'list') return discover(client, world)
+    if (msg.type === 'list') return discover(client, world, mods)
     if (make !== undefined && (!isTopic(make) || invite !== undefined || resume !== undefined || listing !== undefined))
       return reject(client, 'invalid')
     if (listing !== undefined && (typeof listing !== 'string' || !/^[A-Za-z0-9_-]{16}$/.test(listing)
@@ -218,18 +269,20 @@ export async function startServer(options: ServerOptions = {}) {
     let room: Room
     if (listing) {
       const current = [...active].find(r => r.world === world && r.lobby.matches(listing))
-      if (!current || !countOnline(current)) return reject(client, 'gone')
+      if (!current || !countOnline(current) || difference(current.mods,mods)) return reject(client, 'gone')
       room = current
     } else if (invite) {
       const current = rooms.get(invite)
       if (!current) return reject(client, 'invite')
+      const mismatch=difference(current.mods,mods)
+      if(mismatch)return reject(client,mismatch.code,mismatch.pack)
       if (current.world !== world) return reject(client, 'world')
       room = current
     } else {
       if (rooms.size >= maxRooms) return reject(client, 'busy')
       if (!canCreate()) return reject(client, 'rate')
       const titles = new Set([...rooms.values()].map(r => r.lobby.title))
-      room = {invite: token(), world, game: factory(), lobby: new RoomLobby(titles, make),
+      room = {invite: token(), world, mods, stream:new RoomStream(),nextSend:0, game: factory(), lobby: new RoomLobby(titles, make),
         seats: new Set(), step: 0, last: 0}
     }
     let seat: Seat
@@ -237,8 +290,6 @@ export async function startServer(options: ServerOptions = {}) {
       const saved = [...room.seats].find(s => s.resume === resume)
       if (!saved) return reject(client, 'resume')
       if (saved.player) return reject(client, 'active')
-      clearTimeout(saved.expires)
-      saved.expires = undefined
       seat = saved
     } else {
       // No await between this admission check and the insertion below: the last seat is atomic.
@@ -246,11 +297,17 @@ export async function startServer(options: ServerOptions = {}) {
       if (room.seats.size >= 6) return reject(client, 'full')
       seat = {id: 'p' + (++counter).toString(36), resume: ''}
     }
+    // A short-lived traffic shortage must not destroy an existing reservation.
+    const nextToken=token()
+    const welcome=JSON.stringify({type: 'welcome', id: seat.id, invite:room.invite, resume: nextToken})
+    if(!traffic.take(charge(welcome)))return reject(client,traffic.exhausted()?'quota':'busy')
+    clearTimeout(seat.expires)
+    seat.expires = undefined
     try {
       if (resume && supportsPause(room.game)) room.game.resume(seat.id)
       else room.game.add(seat.id)
     } catch { discard(room); return reject(client, 'internal') }
-    seat.resume = token()
+    seat.resume = nextToken
     seat.player = client
     client.member = {room, seat}
     room.seats.add(seat)
@@ -258,13 +315,21 @@ export async function startServer(options: ServerOptions = {}) {
     rooms.set(room.invite, room)
     if (!active.has(room)) { room.last = performance.now(); active.add(room) }
     if (!clock) clock = setInterval(tick, 8)
-    client.ws.send(JSON.stringify({type: 'welcome', id: seat.id, invite: room.invite, resume: seat.resume}))
+    client.ws.send(welcome)
   }
 
   function processMessage(client: Client, text: string) {
     let msg: Record<string, unknown>
     try { msg = JSON.parse(text) } catch { return reject(client, 'invalid') }
-    if (!msg || typeof msg !== 'object' || Array.isArray(msg)) return reject(client, 'invalid')
+    if (Array.isArray(msg)) {
+      if (!client.compact || !client.member || !client.appearance || msg.length!==8 ||
+          msg[0]!=='p' || !msg.slice(1,7).every(Number.isSafeInteger)) return reject(client,'invalid')
+      const [,sequence,x,y,z,yaw,speed,mode]=msg
+      // The normal RoomGame pose validator remains the single admission path.
+      msg={type:'input',seq:sequence,input:{op:'pose',...client.appearance,
+        p:[x/1000,y/1000,z/1000],yaw:yaw/1000,speed:speed/100,mode}}
+    }
+    if (!msg || typeof msg !== 'object') return reject(client, 'invalid')
     if (!client.member) return hello(client, msg)
     if (msg.type === 'bye' && Object.keys(msg).length === 1) {
       remove(client, false)
@@ -281,6 +346,10 @@ export async function startServer(options: ServerOptions = {}) {
     if (command && typeof command === 'object' && 'op' in command && command.op === 'lobby') {
       if (!room.lobby.control(seat.id, command)) reject(client, 'input')
     } else if (!room.game.input(seat.id, command)) reject(client, 'input')
+    else if (client.compact && command && typeof command==='object' && 'op' in command && command.op==='pose') {
+      const {look,hair,attire,height,dye}=command as Record<string,unknown>
+      client.appearance={look,hair,attire,height,dye}
+    }
   }
 
   function accept(ws: WebSocket) {
@@ -320,7 +389,7 @@ export async function startServer(options: ServerOptions = {}) {
   http.maxConnections = maxRooms * 6 + 64
   http.on('upgrade', (req, socket, head) => {
     socket.on('error', () => socket.destroy())
-    if (shutdown || req.url !== '/room' || !allowed(req)) {
+    if (shutdown || req.url !== '/room' || !allowed(req) || canConnect && !canConnect()) {
       socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n')
       return
     }

@@ -61,7 +61,7 @@ export class Hall{
     const c=this.request=new AbortController()
     this.lastAddress=this.address()
     this.draw()
-    queryRooms(url,this.link.world,c.signal).then(items=>{
+    queryRooms(url,this.link.world,c.signal,this.link.mods).then(items=>{
       if(c.signal.aborted)return
       this.items=items
       this.refreshAt=performance.now()+7200
