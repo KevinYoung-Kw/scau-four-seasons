@@ -2877,6 +2877,9 @@ export class World{
     if(previous?.swimming&&!contact?.swimming)
       this.emit('swim.ended','player',previous.id,{level:previous.level},cause('player'))
   }
+  // Optional locomotion provider. The world keeps command processing,
+  // streaming, contacts and destinations on the normal simulation clock.
+  movement?:{tick:(travelled:boolean)=>Vec}
   step(){
     if(this.stepping)throw Error('A world cannot be stepped recursively')
     this.stepping=true
@@ -2907,7 +2910,7 @@ export class World{
       this.origin='physics'
       this.society.before(id=>this.supply(id),id=>this.grab(id),()=>this.release())
       this.football.before()
-      this.posture()
+      if(!this.movement)this.posture()
       if(a.loading)this.stepLoading()
       this.gates()
       // Advance already detached bodies once, before any new release.
@@ -2939,7 +2942,8 @@ export class World{
       const depart=a.tether&&!a.flight?[...a.p] as Vec:undefined
       let step:Vec|undefined
       const transferring=a.transition,lifting=a.righting
-      if(lifting)step=this.advanceLift(lifting)
+      if(this.movement)step=this.movement.tick(!!this.travelled)
+      else if(lifting)step=this.advanceLift(lifting)
       else if(transferring)this.animateTransfer(transferring)
       else if(a.riding)this.drive(a.riding)
       else if(!a.seated&&!s.collection?.lifting)step=this.walk()
@@ -2955,7 +2959,7 @@ export class World{
       const receiving=s.social?.intro?.handoff
       const reaching=!!receiving&&!held&&movement<.13&&plane(a.p,s.social!.people[receiving.host].p)<1.85
       const approachCourt=s.badminton?.entry&&!a.motion.forward&&!a.motion.right&&movement>.43
-      const turned=!lifting&&advanceFacing(a,movement,mount,held?.body?.shape==='box'?turnSpeed(held.body.size):undefined,reaching,
+      const turned=!this.movement&&!lifting&&advanceFacing(a,movement,mount,held?.body?.shape==='box'?turnSpeed(held.body.size):undefined,reaching,
         approachCourt?Math.atan2(-a.v[0],-a.v[2]):undefined)
       if(turned)this.emit('actor.turned','player',undefined,turned)
       if(a.device){
@@ -3000,7 +3004,7 @@ export class World{
       if(!a.seated&&!a.transition&&!a.righting&&!a.riding&&a.grounded&&s.tick%200===0&&!p.waterAt(a.p)&&p.canStand(a.p))s.lastSafe=this.view
       // A low vehicle can be on a valid lower deck. Height alone must
       // never eject its driver or send the vehicle home.
-      if(!a.riding&&this.lost(a.p)){
+      if(!this.movement&&!a.riding&&this.lost(a.p)){
         if(a.held)this.release()
         this.detach('recovery');delete a.flight
         a.p=[...s.lastSafe.p];a.facing=face(a.yaw);a.v=zero();a.motion=rest()

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>游历五山 · 东实南院</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./sky.css">
+</head>
+<body>
+<canvas id="play"></canvas>
+<div class="hud">
+<header><svg viewBox="0 0 36 32" width="32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 24 13 10l4 5 6-10 10 19z" stroke-width="2.5"/><path d="m11 24 6-9 6 9M3 29h25" stroke-width="2.2"/><circle cx="6" cy="6" r="3" fill="#ffd16f" stroke="none"/></svg><div><strong>游历五山</strong><small id="place">东实南院</small></div></header>
+<nav>
+<button id="garage" aria-label="车辆" title="车辆 J"><svg viewBox="0 0 24 24"><path d="M4 11 6.5 5h11l2.5 6M3 11h18v7H3zM5 18v2m14-2v2M6 14h2m8 0h2"/></svg></button>
+<button id="style" aria-label="换装" title="换装 P"><svg viewBox="0 0 24 24"><path d="m8 4-6 3 2 5 3-1v9h10v-9l3 1 2-5-6-3c-.5 4-7.5 4-8 0Z"/></svg></button>
+<button id="sound" aria-label="声音" title="声音 M"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6m3-9q5 6 0 12"/><path class="silence" d="M3 3l18 18"/></svg></button>
+<button id="view" aria-label="切换视角" title="切换视角 V"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3Z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+<button id="help" aria-label="操作" title="操作 ?">?</button>
+</nav>
+<div id="status"></div>
+<div id="keys"></div>
+<div class="stick" id="stick"><i></i></div>
+<div id="touch">
+<button data-a="low">蹲</button><button data-a="wave">招手</button><button data-a="kick">踢球</button>
+<button data-a="jump" class="big">跳</button><button data-a="use" class="big useful">驾驶</button><button data-a="rear" hidden>后排</button>
+</div>
+<button id="position" hidden title="换座 Z"></button>
+<aside id="fleet" hidden><b>南院停车场</b><button class="close">×</button><p id="hint">选择车辆后，会从南院车旁重新出发。</p><div id="list"></div></aside>
+<aside id="closet" hidden><b>小宁 · 试衣</b><button class="close">×</button><div class="pair"><button id="kit0">卫衣 · 牛仔裤</button><button id="kit1">棒球服 · 校裤</button></div>
+<label>马尾<input type="range" min=".45" max="1.38" step=".03" value="1" id="hair"></label>
+<label>眼距<input type="range" min="-0.75" max="0.75" step=".05" value="0" data-m="eyeSpan"></label>
+<label>眉形<input type="range" min="-0.75" max="0.75" step=".05" value="0" data-m="browArch"></label>
+<label>下颌<input type="range" min="-0.75" max="0.75" step=".05" value="0" data-m="jawWidth"></label>
+<label>脸颊<input type="range" min="-0.75" max="0.75" step=".05" value="0" data-m="cheekFullness"></label>
+</aside>
+<aside id="guide" hidden><b>漫游操作</b><button class="close">×</button>
+<p>拖动画面环顾，滚轮调距离。用 WASD 移动，按住 Shift 跑。触屏左摇杆推到外圈就跑。</p>
+<p>按住前进再按空格翻越矮栏，站定按空格登上矮台。面对高沿按空格抓住，再按空格撑上去，C 松手。平地空格跳跃，C 蹲走。E 在车门、长凳、球旁互动，Q 踢球或扔出手里的球，H 招手。</p>
+<p>按 J 选车。车旁按 E 驾驶，F 从附近车门入座。多排车按 Z 选位置，点选座位名也能切换。坐在后排时，G 请附近同学开车或停车。开车用 W 加速，S 刹车和倒车，A D 转向。停车按 G 邀附近同学同乘或下车。空格急刹，H 鸣笛，L 车灯。V 切换视角，E 随时离车。</p>
+<p>Esc 取消动作。R 回到南院。按 B 隐藏界面。</p>
+</aside>
+</div>
+<div id="start"><div><strong>游历五山</strong><span id="msg">正在准备东实南院</span><progress max="5" value="0"></progress></div></div>
+<script type="module" src="./main.js"></script>
+</body></html>

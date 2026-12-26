@@ -41,12 +41,13 @@ import '../ui/viewfinder.css'
 import '../ui/footprints.css'
 import '../ui/rhythm.css'
 
-declare const __SPATIAL__:boolean
+declare const __SPATIAL__:boolean,__MOVEMENT__:boolean
 
 async function start(){
   const [data]=await Promise.all([assets(),ready()])
   status(82,'准备场地')
   const w=new World(data.def,params.has('debug'))
+  const movement=__MOVEMENT__&&params.get('movement')==='1'&&w.def.id==='campus'
   const capture=params.has('capture'),initial=capture?w.save():undefined
   let playback:Playback|undefined
   const student=capture||!data.atelier||w.def.id!=='campus'?{}:localStudent()
@@ -66,12 +67,15 @@ async function start(){
   status(86,'绘制街景')
   attachScreen()
   const compact=matchMedia('(pointer: coarse)').matches||innerWidth<700
+  const layer=__MOVEMENT__&&movement?await import('../../next/src/project'):undefined
+  layer?.startAtCourtyard(w)
   const view=new View(w,document.querySelector('canvas')!,data,compact)
-  await Promise.all([view.player.ready,view.landscape?.prime(w.actor.p),view.warmCast()])
+  const [control]=await Promise.all([layer?.connect(w,view,data),view.player.ready,view.landscape?.prime(w.actor.p),view.warmCast()])
   status(95,'准备出发')
   addEventListener('resize',()=>view.resize())
   const input=new Controls(w,view)
   const hud=new HUD(w,view,input,capture,()=>!!playback)
+  control?.attach(hud)
   const plate=manifest.maps[mapId].overflight
   if(__SPATIAL__&&plate&&(!capture||params.has('flight'))){
     const canvas=view.renderer.domElement
@@ -87,7 +91,7 @@ async function start(){
   }
   const portraits=attachAtelier(w,data,hud,()=>!!playback)
   const admission=attachAdmission(w,data,hud,student,route,capture,()=>!!playback)
-  const room=w.def.id==='campus'&&!capture?new CampusRoom(w,view,hud,data,manifest.maps[mapId].version,manifest.maps[mapId].mods):undefined
+  const room=w.def.id==='campus'&&!capture&&!movement?new CampusRoom(w,view,hud,data,manifest.maps[mapId].version,manifest.maps[mapId].mods):undefined
   const audioReady=hud.sound.prepare(manifest.audio,resources.read)
   if(manifest.records&&w.rhythm.cabinets.length){
     hud.sound.library.records.attach(manifest.records,resources.read)
@@ -124,7 +128,7 @@ async function start(){
       else playback.advance(n)
     }else for(let i=0;i<n&&!hud.paused&&!view.transit?.hold;i++){
       if(fraction<1&&i===n-1)view.remember()
-      input.tick(DT);w.step();hud.afterStep()
+      if(!movement)input.tick(DT);w.step();hud.afterStep()
     }
     previousFraction=fraction
     const dt=Math.min(duration*DT,.117)
@@ -228,7 +232,7 @@ async function start(){
     while(acc>=DT){
       if(driving&&steps>=3&&yieldDriving(steps,performance.now()-now))break
       if(acc<2*DT)view.remember()
-      input.tick(DT);w.step();hud.afterStep();acc-=DT;steps++
+      if(!movement)input.tick(DT);w.step();hud.afterStep();acc-=DT;steps++
       if(hud.paused||hud.editing||view.journey.waiting||view.transit?.hold){acc=0;break}
       if(driving&&!w.actor.riding){acc=Math.min(acc,DT);break}
     }
@@ -238,11 +242,12 @@ async function start(){
   function frame(t:number){
     const dt=Math.min(.12,Math.max(0,(t-then)*.001))
     then=t
-    input.pollPad(dt)
+    if(!movement)input.pollPad(dt)
     if(hud.editing){acc=0;sim=performance.now();requestAnimationFrame(frame);return}
     advance()
     room?.update()
     hud.update(dt)
+    control?.overlays()
     // Only a paused panel may reuse a settled frame. A live phone still
     // needs the player's walk, streamed landscape and camera every frame.
     const canvas=view.renderer.domElement
@@ -262,12 +267,12 @@ async function start(){
   Object.assign(window,{wushan:api})
   if(route==='atelier')hud.onAtelier?.()
   else if(params.get('open')==='map')hud.enterMap()
-  else if(opening(route,params,!!student.seen,!!manifest.preview))admission.start()
+  else if(!movement&&opening(route,params,!!student.seen,!!manifest.preview))admission.start()
   handOver(capture)
   if(manifest.prints&&hud.phone.stamps){
     void loadJournal(inflate(manifest.prints)).then(ok=>{if(ok)hud.refreshPrints()})
   }
-  if(!capture){if(!hud.editing)hud.introduceLook();requestAnimationFrame(frame)}
+  if(!capture){if(!movement&&!hud.editing)hud.introduceLook();requestAnimationFrame(frame)}
 }
 start().catch(e=>{
   status(1,e?.message??String(e))

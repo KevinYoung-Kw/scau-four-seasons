@@ -12,6 +12,8 @@ const {readSpatialAsset}=await import('../src/content/compileAtlas.ts')
 const {activeModels}=await import('../src/content/modelRefs.ts')
 const {loadSources}=await import('../src/content/load.ts')
 const dev=process.argv.includes('--dev')
+const movement=process.argv.includes('--movement')
+if(movement&&!dev)throw Error('Movement preview requires an HTTP development build')
 const only=process.argv.find(arg=>arg.startsWith('--map='))?.slice(6)
 if(only&&!/^[a-z][a-z0-9_.-]{0,63}$/i.test(only))throw Error('Invalid map id')
 const disabled=process.argv.filter(arg=>arg.startsWith('--without=')).flatMap(arg=>arg.slice(10).split(','))
@@ -217,7 +219,7 @@ const client=(decoder='')=>build({
   inject:maps.includes('campus')?['src/adapters/campusView.ts']:[],
   entryPoints:['src/app/index.ts'],bundle:true,platform:'browser',format:'iife',outdir:'dist',write:false,
   target:['es2022','safari17','chrome118'],minify:!dev,charset:'utf8',legalComments:'external',metafile:true,
-  define:{__FOOTPRINT_TILE__:JSON.stringify(tile),__HANDSET_ICONS__:JSON.stringify('data:image/webp;base64,'+readFileSync('art/handset/apps.webp','base64')),__CONTACT_DECODER__:JSON.stringify(decoder),__BUILTIN_AVATARS__:String(process.argv.includes('--builtin-avatars')),__HAS_CAST__:String(!!manifest.characters?.length),__VEHICLE_RIG__:String(vehicleRig),__SPATIAL__:String(spatial),__GLB__:String(models)},loader:{'.woff2':'dataurl'}
+  define:{__MOVEMENT__:String(movement),__FOOTPRINT_TILE__:JSON.stringify(tile),__HANDSET_ICONS__:JSON.stringify('data:image/webp;base64,'+readFileSync('art/handset/apps.webp','base64')),__CONTACT_DECODER__:JSON.stringify(decoder),__BUILTIN_AVATARS__:String(process.argv.includes('--builtin-avatars')),__HAS_CAST__:String(!!manifest.characters?.length),__VEHICLE_RIG__:String(vehicleRig),__SPATIAL__:String(spatial),__GLB__:String(models)},loader:{'.woff2':'dataurl'}
 })
 const {outputFiles,metafile}=await client(worker)
 const js=outputFiles.find(f=>f.path.endsWith('.js')).text
@@ -291,5 +293,6 @@ if(!dev){
 emit('index.html',shell(false).replace('</head>',links+'</head>').replace('<!--JS-->',()=>webDirectory+start),true)
 const inputs=Object.values(metafile.outputs).find(o=>o.entryPoint)?.inputs??{}
 const emitted=Object.fromEntries(Object.entries(inputs).filter(([,v])=>v.bytesInOutput).map(([k,v])=>[k,v.bytesInOutput]))
+if(movement)await (await import('../next/tools/project.mjs')).stage(out,artifacts)
 emit('meta.json',JSON.stringify({schema:1,dev,script,manifest,artifacts,arrival:opening.files,inputs:emitted}))
 console.log('Client', Buffer.byteLength(js),'bytes', (siteGzip(js).length/1048576).toFixed(2)+' MiB gzip')

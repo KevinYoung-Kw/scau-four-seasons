@@ -530,6 +530,15 @@ export class View{
         this.contactShadow(b.shadow,pos,id,(x+(y-x)*turn)*1.76,z*1.63,(y+(x*.56-y)*turn)/2,vehicle?.yaw??new T.Euler().setFromQuaternion(mesh.quaternion,'YXZ').y)
       }
     }
+    if(this.movement){
+      this.player.root.visible=this.shade.visible=false
+      this.neighbours.update(s,dt,equipmentOffer(s,this.bindings),this.sharedRoom)
+      this.shuttle.update(s,dt,this.bindings)
+      this.tow?.update(s,dt,this.bindings)
+      this.pitch.update(s)
+      this.prev=[...a.p]
+      return
+    }
     this.rideDriver.update(s,sample,vehicleId?this.bindings.get(vehicleId):undefined,stroke)
     const vehicle=vehicleId?s.vehicles[vehicleId]:null
     const trolley=vehicleId&&this.bindings.get(vehicleId)
@@ -1284,6 +1293,7 @@ export class View{
     if(spot.z<-1||spot.z>1||Math.abs(spot.x)>.99||Math.abs(spot.y)>.99)return
     return {x:(spot.x+1)*50,y:(1-spot.y)*50,left:remaining(e,w.state)}
   }
+  movement?:(dt:number)=>void
   frame(dt:number,fraction=1){
     const w=this.w,s=this.presentation.at(fraction)
     const staging=this.journey.sample(w.actor.p,at=>this.landscape?.prepareArrival(at))
@@ -1298,7 +1308,9 @@ export class View{
       this.drawFrame++
       return
     }
-    this.updatePose(dt,s);this.updateCamera(dt,s)
+    this.updatePose(dt,s)
+    if(this.movement)this.movement(dt)
+    else this.updateCamera(dt,s)
     if(s.parcel&&!this.delivery)this.scene.add((this.delivery=new DeliveryView()).root)
     this.delivery?.frame(s,dt)
     this.conversation.frame(w,s,this.camera,dt,
