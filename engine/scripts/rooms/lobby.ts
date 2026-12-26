@@ -31,7 +31,7 @@ export class RoomLobby {
   private activity: Listing['activity'] = 'idle'
   locked = false
 
-  constructor(titles: Set<string>, make?: Topic) {
+  constructor(titles: Set<string>, make?: Topic, private readonly capacity=6) {
     // An unguessable public join handle and a human label, both unrelated to private tickets.
     let n = randomInt(1000 * campus.length)
     do {
@@ -71,6 +71,7 @@ export class RoomLobby {
     const sport = state.game?.sport
     this.activity = sport === 'badminton' || sport === 'football' ? sport : state.offer ? 'offer' : 'idle'
     const lobby: Lobby = {
+      ...(this.capacity!==6 && {capacity:this.capacity}),
       title: this.title, topic: this.topic, open: !!this.publicId, owner: this.owner, locked: this.locked
     }
     return {...state, lobby}
@@ -78,7 +79,7 @@ export class RoomLobby {
   listing(seats: number, online: number): Listing | undefined {
     if (!this.publicId || !online) return
     // Explicit public projection only. Do not spread the frame, client state or private room here.
-    return {id: this.publicId, title: this.title, topic: this.topic, seats, online,
+    return {...(this.capacity!==6 && {capacity:this.capacity}), id: this.publicId, title: this.title, topic: this.topic, seats, online,
       activity: this.activity, locked: this.locked}
   }
 }

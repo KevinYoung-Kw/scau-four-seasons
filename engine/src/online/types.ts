@@ -3,8 +3,8 @@ import type {Vec} from '../content/schema'
 
 export type Side=0|1
 export type Topic='walk'|'badminton'|'football'|'parcel'
-export type Lobby={title:string;topic:Topic;open:boolean;owner:string;locked:boolean}
-export type Listing={id:string;title:string;topic:Topic;seats:number;online:number;activity:'idle'|'offer'|'badminton'|'football';locked:boolean}
+export type Lobby={capacity?:number;title:string;topic:Topic;open:boolean;owner:string;locked:boolean}
+export type Listing={capacity?:number;id:string;title:string;topic:Topic;seats:number;online:number;activity:'idle'|'offer'|'badminton'|'football';locked:boolean}
 export type LobbyAction={op:'lobby';kind:'publish'|'hide'|'lock'|'unlock';topic?:Topic}
 export type Sport='badminton'|'football'
 export type Action='kick'|'smash'|'drop'|'clear'|'wave'

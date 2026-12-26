@@ -93,6 +93,8 @@ function originFilter(host: string, origins?: string[]) {
 export async function startServer(options: ServerOptions = {}) {
   const {host = '127.0.0.1', port = 4188, maxRooms = 64, resumeMs = 30_000,
     helloMs = 5_000, heartbeatMs = 10_000} = options
+  const seatsPerRoom=options.seatsPerRoom??6
+  if(!Number.isInteger(seatsPerRoom)||seatsPerRoom<2||seatsPerRoom>6)throw Error('Invalid seatsPerRoom')
   const traffic=new Traffic(options)
   const page = options.game ? await gamePage() : undefined
   function pageHost(req: IncomingMessage) {
@@ -282,7 +284,7 @@ export async function startServer(options: ServerOptions = {}) {
       if (rooms.size >= maxRooms) return reject(client, 'busy')
       if (!canCreate()) return reject(client, 'rate')
       const titles = new Set([...rooms.values()].map(r => r.lobby.title))
-      room = {invite: token(), world, mods, stream:new RoomStream(),nextSend:0, game: factory(), lobby: new RoomLobby(titles, make),
+      room = {invite: token(), world, mods, stream:new RoomStream(),nextSend:0, game: factory(), lobby: new RoomLobby(titles, make, seatsPerRoom),
         seats: new Set(), step: 0, last: 0}
     }
     let seat: Seat
@@ -294,7 +296,7 @@ export async function startServer(options: ServerOptions = {}) {
     } else {
       // No await between this admission check and the insertion below: the last seat is atomic.
       if (room.lobby.locked) return reject(client, 'locked')
-      if (room.seats.size >= 6) return reject(client, 'full')
+      if (room.seats.size >= seatsPerRoom) return reject(client, 'full')
       seat = {id: 'p' + (++counter).toString(36), resume: ''}
     }
     // A short-lived traffic shortage must not destroy an existing reservation.
@@ -383,10 +385,10 @@ export async function startServer(options: ServerOptions = {}) {
       clients.delete(client)
       remove(client, !shutdown)
     })
-    if (clients.size > maxRooms * 6 + 24) reject(client, 'busy')
+    if (clients.size > maxRooms * seatsPerRoom + 24) reject(client, 'busy')
   }
 
-  http.maxConnections = maxRooms * 6 + 64
+  http.maxConnections = maxRooms * seatsPerRoom + 64
   http.on('upgrade', (req, socket, head) => {
     socket.on('error', () => socket.destroy())
     if (shutdown || req.url !== '/room' || !allowed(req) || canConnect && !canConnect()) {

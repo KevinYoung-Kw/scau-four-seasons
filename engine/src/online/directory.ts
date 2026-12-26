@@ -7,8 +7,9 @@ export const topics=Object.keys(topicNames) as Topic[]
 export type Filter=Topic|'all'
 export const isTopic=(x:unknown):x is Topic=>typeof x==='string'&&Object.hasOwn(topicNames,x)
 const title=(v:unknown)=>typeof v==='string'&&v.length>0&&v.length<42&&!/[\u0000-\u001f\u007f]/.test(v)
+const capacity=(n:unknown)=>n===undefined||typeof n==='number'&&Number.isInteger(n)&&n>=2&&n<=6
 export function isLobby(v:any):v is Lobby{
-  return v&&title(v.title)&&isTopic(v.topic)&&typeof v.open==='boolean'&&typeof v.locked==='boolean'&&
+  return v&&capacity(v.capacity)&&title(v.title)&&isTopic(v.topic)&&typeof v.open==='boolean'&&typeof v.locked==='boolean'&&
     typeof v.owner==='string'&&/^p[0-9a-z]{1,16}$/.test(v.owner)
 }
 export function parseListings(raw:unknown):Listing[]|undefined{
@@ -18,14 +19,14 @@ export function parseListings(raw:unknown):Listing[]|undefined{
   for(const row of raw){
     if(!row||typeof row.id!=='string'||!/^[a-zA-Z0-9_-]{16}$/.test(row.id)||seen.has(row.id)||!title(row.title)||
        !isTopic(row.topic)||typeof row.locked!=='boolean'||!['idle','offer','badminton','football'].includes(row.activity)||
-       !Number.isInteger(row.seats)||!Number.isInteger(row.online)||row.online<1||row.online>row.seats||row.seats>6)return
+       !Number.isInteger(row.seats)||!Number.isInteger(row.online)||row.online<1||row.online>row.seats||!capacity(row.capacity)||row.seats>(row.capacity??6))return
     const {id,title:name,topic,seats,online,activity,locked}=row
-    list.push({id,title:name,topic,seats,online,activity,locked})
+    list.push({id,title:name,topic,seats,online,activity,locked,...(row.capacity&&{capacity:row.capacity})})
     seen.add(row.id)
   }
   return list
 }
-export function canJoin(r:Listing){return r.seats<6&&!r.locked}
+export function canJoin(r:Listing){return r.seats<(r.capacity??6)&&!r.locked}
 export function playing(r:Listing){return r.activity==='badminton'||r.activity==='football'}
 export function chooseRooms(list:Listing[],filter:Filter){
   const visible=list.filter(r=>filter==='all'||(playing(r)?r.activity:r.topic)===filter)

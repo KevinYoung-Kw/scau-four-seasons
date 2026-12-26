@@ -29,7 +29,7 @@ export function endpoint(text:string){
 const errors:Record<string,string>={
   quota:'今日联机流量已用完，可用局域网继续。',gone:'房间已关闭或转为好友房，请刷新大厅。',locked:'房主已暂停加入，稍后再试。',version:'联机版本不同，请使用同一个游戏包',world:'地图或规则版本不同，请使用同一个游戏包',
   invite:'邀请已失效，请让朋友重新发一次',resume:'原座位已释放，请用邀请重新加入',
-  active:'这个座位仍在线',full:'六个位置都有人了',busy:'房间服务暂时满了',
+  active:'这个座位仍在线',full:'这间房已满，请稍后再试。',busy:'房间服务已满，请稍后再试或使用局域网。',
   rate:'操作太频繁，请稍后重试',input:'此操作与房间版本不兼容',timeout:'连接超时，请检查房间地址'
 }
 const short=(s:unknown,max=80)=>typeof s==='string'&&s.length<=max

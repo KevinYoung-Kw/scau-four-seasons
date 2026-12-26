@@ -13,9 +13,10 @@ import type {RoomFrame} from '../../src/online/types'
 const seconds=Number(process.env.QA_SECONDS||'6')
 assert.ok(Number.isInteger(seconds)&&seconds>=3&&seconds<=120)
 type Peer={ws:WebSocket, last?:RoomFrame, seq:number, received:number, prev?:number}
-const kbps=768, slots=3
+const kbps=384, slots=2
 async function measure(v:1|2, rooms=1){
-  const server=await startServer({port:0,...(rooms>1&&{kbps,maxRooms:slots,compactOnly:true})})
+  const seats=rooms>1?4:6
+  const server=await startServer({port:0,...(rooms>1&&{kbps,maxRooms:slots,seatsPerRoom:seats,compactOnly:true})})
   const peers:Peer[]=[]
   let recording=false, down=0, up=0, deltas=0, full=0
   const gaps:number[]=[]
@@ -34,7 +35,7 @@ async function measure(v:1|2, rooms=1){
   try {
     for(let r=0;r<rooms;r++){
       let invite:string|undefined
-      for(let n=0;n<6;n++){
+      for(let n=0;n<seats;n++){
         const ws=new WebSocket('ws://127.0.0.1:'+server.port+'/room')
         await once(ws,'open')
         const p:Peer={ws,seq:0,received:0}
@@ -72,18 +73,18 @@ async function measure(v:1|2, rooms=1){
       const step=80
       for(let i=1;i<=seconds*1000/step;i++){
         peers.forEach((p,n)=>{
-          if(walk||v===1||i%28===0)pose(p,n%6,walk?i:0)
+          if(walk||v===1||i%28===0)pose(p,n%seats,walk?i:0)
         })
         await delay(Math.max(1,start+i*step-performance.now()))
       }
       recording=false
       const elapsed=performance.now()-start, used=process.cpuUsage(cpu)
       for(const p of peers){
-        assert.ok(p.last?.actors.length===6&&p.received>0&&p.ws.readyState===WebSocket.OPEN)
+        assert.ok(p.last?.actors.length===seats&&p.received>0&&p.ws.readyState===WebSocket.OPEN)
         if(walk)assert.ok(p.last.actors.every(a=>a.p[0]>97+seconds))
       }
       const p95=gaps.sort((a,b)=>a-b)[Math.floor(gaps.length*.95)]
-      return {rooms,phase:walk?'walk':'idle',v,seconds:Math.round(elapsed)/1000,
+      return {rooms,seats,phase:walk?'walk':'idle',v,seconds:Math.round(elapsed)/1000,
         payloadKbpsOut:+(down*8/elapsed).toFixed(2),payloadKbpsIn:+(up*8/elapsed).toFixed(2),
         packets:full+deltas,deltas,full,gapP95ms:Math.round(p95),minFrames:Math.min(...peers.map(p=>p.received)),
         processCorePercent:+((used.user+used.system)/(10*elapsed)).toFixed(2),

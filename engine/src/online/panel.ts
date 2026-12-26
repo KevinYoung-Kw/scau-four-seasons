@@ -106,6 +106,10 @@ export class RoomPanel{
     this.page=next
     if(!live(next))this.reveal()
     const panel=this.get('panel')
+    if(next==='home'){
+      const cap=this.action('create').querySelector('small')!
+      cap.textContent=this.address===sharedAddress?'最多 4 人':this.address===startingAddress(location)?'最多 6 人':'邀请好友'
+    }
     if(next==='home'||next==='public'){
       const heading=panel.querySelector<HTMLElement>('[data-sheet="'+next+'"] .wl-kicker')!
       heading.textContent=this.address===sharedAddress?'在线联机':this.address.startsWith('wss:')?'自建联机':'局域网联机'
@@ -227,7 +231,7 @@ export class RoomPanel{
     if(!this.visible||!live(this.page))return
     const l=this.link,id=l.id,lobby=f.lobby
     const users=f.actors.filter(a=>!a.bot)
-    const retry=l.state==='retry',locked=!!lobby?.locked,full=users.length>=6
+    const retry=l.state==='retry',locked=!!lobby?.locked,full=users.length>=(lobby?.capacity??6)
     if(this.page==='share'&&(locked||retry||full)){
       this.change('room')
       this.note(retry?'连接恢复后可以继续邀请。':locked?'房主已暂停加入。':'房间已满。')
@@ -240,7 +244,7 @@ export class RoomPanel{
     const mode=(lobby?.open?'公开 · '+topicNames[lobby.topic]:'好友房')+(locked?' · 已锁定':'')
     const manage=lobby?.owner===id?btn('manage',ico('adjust')+'管理','wl-text'):''
     fill(this.get('room-name'),'<div class="wl-kicker">'+mode+'</div><h2>'+esc(lobby?.title??'五山同行')+'</h2>'+
-      '<div class="wl-meta"><span>同伴　'+users.length+' / 6</span>'+manage+'</div>')
+      '<div class="wl-meta"><span>同伴　'+users.length+' / '+(lobby?.capacity??6)+'</span>'+manage+'</div>')
     const key=users.map(u=>u.id).join('.')+'-'+lobby?.owner+'-'+f.missing?.join('.')
     const now=performance.now()
     if(!this.lastRoster||now-this.lastRoster>500||this.rosterKey!==key){
