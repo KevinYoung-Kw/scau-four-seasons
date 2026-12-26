@@ -8,6 +8,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {telemetry} from '../src/view/vehicle/instruments'
 import {campusMotor} from '../src/adapters/campusFleet'
+import {surfaces,type Decode} from '../src/view/vehicle/finish'
 import {chassis} from '../src/view/vehicle/models'
 import {rest,type TravelState} from '../src/kernel/protocol'
 
@@ -16,6 +17,56 @@ test('instruments use simulation time, signed drive mode and per-vehicle distanc
   assert.deepEqual(telemetry(v,16.4,false),{n:7,mode:'R',time:'16:24',distance:'1.10 km'})
   assert.deepEqual(telemetry({speed:5,odometer:34.1},23.999,true),{n:18,mode:'B',time:'00:00',distance:'34 m'})
   assert.equal(telemetry({speed:0,odometer:0},12,false).mode,'D')
+})
+
+for(const bike of ['blue','yellow'])test(bike+' / identical scooters share decoded finishes, not controls or LOD switches',async()=>{
+  const bytes=readFileSync('public/models/'+bike+'.glb.gz')
+  const digest=createHash('sha256').update(bytes).digest('hex')
+  const source=(await new GLTFLoader().parseAsync(Uint8Array.from(gunzipSync(bytes)).buffer,'')).scene
+  const a=chassis(source),b=chassis(source)
+  assert(campusMotor(a,digest,'a',0))
+  assert(campusMotor(b,digest,'b',0))
+  for(const name of ['Frame','RearWheel','Steering','FrontWheel']){
+    const part=(root:T.Object3D)=>root.getObjectByName(name) as T.Mesh<T.BufferGeometry>
+    const first=part(a),second=part(b),raw=part(source)
+    assert.notEqual(first.geometry,second.geometry)
+    assert.notEqual(first.material,second.material)
+    for(const key of ['normal','finish']){
+      const attr=first.geometry.getAttribute(key)
+      assert(attr&&attr===second.geometry.getAttribute(key))
+      assert(!raw.geometry.hasAttribute(key))
+    }
+    first.geometry.setIndex(null)
+    first.geometry.setDrawRange(0,3)
+    assert.equal(second.geometry.index,raw.geometry.index)
+    assert.deepEqual(second.geometry.drawRange,raw.geometry.drawRange)
+  }
+})
+
+test('finish reuse honours vertex edits, topology, part identity and authored normals',()=>{
+  const pos=new T.Float32BufferAttribute([0,0,0,1,0,0,0,1,0],3)
+  const rgb=new T.Float32BufferAttribute([1,0,0,0,1,0,0,0,1],3)
+  const faces=new T.Uint16BufferAttribute([0,1,2],1)
+  const decode:Decode=(_name,v,ink)=>[v.x,ink===0xff0000?1:0]
+  const part=(name='Frame',normal?:T.BufferAttribute)=>{
+    const g=new T.BufferGeometry().setAttribute('position',pos).setAttribute('color',rgb).setIndex(faces)
+    if(normal)g.setAttribute('normal',normal)
+    surfaces(g,name,decode)
+    return g
+  }
+  const original=part().getAttribute('finish')
+  assert.equal(original,part().getAttribute('finish'))
+  rgb.setXYZ(0,0,0,0);rgb.needsUpdate=true
+  assert.equal(original.getY(0),1)
+  assert.equal(part().getAttribute('finish').getY(0),0)
+  pos.setX(1,0);pos.setZ(1,1);pos.needsUpdate=true
+  assert.equal(part().getAttribute('finish').getX(1),0)
+  assert.equal(part().getAttribute('normal').getX(0),-1)
+  faces.set([0,2,1]);faces.needsUpdate=true
+  assert.equal(part().getAttribute('normal').getX(0),1)
+  assert.notEqual(part().getAttribute('finish'),part('Steering').getAttribute('finish'))
+  const normal=new T.Float32BufferAttribute(new Float32Array(9),3)
+  assert.equal(part('Steering',normal).getAttribute('normal'),normal)
 })
 
 test('the embossed basket label faces outwards and clears the wire without altering the imported mesh',async()=>{

@@ -28,8 +28,25 @@ export function components(count:number,index:T.BufferAttribute){
   return root
 }
 
+// Parked bikes have separate geometry shells and LOD indices but share
+// the exported buffers. Reuse only derived, read-only vertex data, never
+// a chassis, a material, its display uniforms or its current draw range.
+const coatings=new WeakMap<T.BufferAttribute,{
+  name:string;decode:Decode;rgb:T.BufferAttribute;index:T.BufferAttribute|null
+  positionsAt:number;coloursAt:number;facesAt?:number
+  finish:T.BufferAttribute;normal:T.BufferAttribute
+}>()
+
 export function surfaces(g:T.BufferGeometry,name:string,decode:Decode){
   const rgb=g.getAttribute('color'),p=g.getAttribute('position')
+  const shared=p instanceof T.BufferAttribute&&rgb instanceof T.BufferAttribute&&!g.hasAttribute('normal')
+  const cached=shared?coatings.get(p):undefined
+  if(shared&&cached&&cached.name===name&&cached.decode===decode&&cached.rgb===rgb&&cached.index===g.index&&
+     cached.positionsAt===p.version&&cached.coloursAt===rgb.version&&cached.facesAt===g.index?.version){
+    g.setAttribute('finish',cached.finish)
+    g.setAttribute('normal',cached.normal)
+    return
+  }
   const finish=new Uint8Array(p.count*3),point=new T.Vector3(),c=new T.Color()
   // Web exports store 16-bit linear colours from an 8-bit sRGB palette.
   // Convert only on palette changes. Never alter the source colour buffer.
@@ -53,8 +70,13 @@ export function surfaces(g:T.BufferGeometry,name:string,decode:Decode){
       if(finish[j]===roles.lever&&keep[root(i)])finish[j]=0
     }
   }
-  g.setAttribute('finish',new T.BufferAttribute(finish,3,true))
+  const coat=new T.BufferAttribute(finish,3,true)
+  g.setAttribute('finish',coat)
   if(!g.getAttribute('normal'))g.computeVertexNormals()
+  const normal=g.getAttribute('normal')
+  if(shared&&normal instanceof T.BufferAttribute)coatings.set(p,{
+    name,decode,rgb,index:g.index,positionsAt:p.version,coloursAt:rgb.version,facesAt:g.index?.version,finish:coat,normal
+  })
 }
 
 /** Restore normals on compact, shared-edge meshes without rounding the flat
