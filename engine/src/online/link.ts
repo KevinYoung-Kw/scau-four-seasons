@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import type {RoomFrame,RoomInput,LobbyAction,Topic} from './types'
 import {isLobby,isTopic} from './directory'
-import {expandDelta,motion} from './stream'
+import {courtProtocol,expandDelta,motion} from './stream'
 import {helloFields,packHint,type Rules} from './packs'
 
 export const sharedAddress='wss://game.kw-aigc.cn/wushan/room'
@@ -125,7 +125,8 @@ export class CampusLink{
     }
     this.state=this.resume?'retry':'dial';this.onChange()
     let ws:WebSocket
-    try{ws=new WebSocket(this.endpoint)}catch{return this.fail('无法连接，请检查房间地址或改用 wss://')}
+    // Custom hosts and LAN packages need no subprotocol support.
+    try{ws=this.endpoint===sharedAddress ? new WebSocket(this.endpoint,courtProtocol) : new WebSocket(this.endpoint)}catch{return this.fail('无法连接，请检查房间地址或改用 wss://')}
     this.ws=ws
     this.sentPose=this.sentLook='';this.fullAt=-Infinity
     let base:RoomFrame|undefined
