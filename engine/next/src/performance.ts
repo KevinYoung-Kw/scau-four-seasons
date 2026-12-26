@@ -256,11 +256,12 @@ export function performer(model:T.Group,bank:Bank){
    const touch=smooth(.61,.995,rise)
    const frame=active?80+31*rise:prepare?58+22*prepare:111+30*land
    const jumpMotion=takeoff+recovering
-   // Bring the split running stride under the pelvis before touchdown.
-   // Input can already be up when both feet reach the same small shelf.
-   const travel=takeoff*smooth(1,3.6,f.speed)*(active?1-smooth(.528,.99,rise):1)
+   // Land with both feet when stopping or stepping onto a shelf. When
+   // running on, hold the last reaching frame until the lead heel loads.
+   const through=active&&f.runout&&!f.hold?smooth(2.46,4.35,f.speed):0
+   const travel=takeoff*smooth(1,3.6,f.speed)*(active?1-(1-.78*through)*smooth(.528,.99,rise):1)
    const jumpScale=jumpMotion>0?1-travel/jumpMotion:1
-   const leapFrame=active?rise<.5?22+rise*24:34+(rise-.5)*32:prepare?12+10*prepare:50+9*land
+   const leapFrame=active?rise<.5?22+rise*24:34+(rise-.5)*(32-8*through):prepare?12+10*prepare:50+9*land
    cue('leap',leapFrame/59,travel)
    const artistWeight=.215
    cue('capture-jump',frame/165,jumpScale*jumpMotion*(1-artistWeight))
@@ -289,6 +290,12 @@ export function performer(model:T.Group,bank:Bank){
        turn[name].slerp(overlay.nodes[name].quaternion,accent)
      }
      nodes.hips.position.x+=overlay.nodes.hips.position.x*accent*.56
+   }
+   const recoverArms=through*smooth(.16,.97,f.touch??0)
+   if(recoverArms>0){
+     // Draw the open arms back into the running swing during descent.
+     overlay.cue('run',.43+.052*recoverArms,1);overlay.sample()
+     for(const name of joints)if(/Arm|Shoulder|Hand/.test(name))turn[name].slerp(overlay.nodes[name].quaternion,.69*recoverArms)
    }
    const wave=smooth(0,.163,f.wave)*(1-smooth(.82,1,f.wave))*(1-f.carry)*(1-vault)
    if(wave>0){

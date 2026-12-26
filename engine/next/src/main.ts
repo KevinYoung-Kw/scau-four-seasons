@@ -5,6 +5,7 @@ import type {Box} from './ground'
 import type {World} from '../../src/kernel/world'
 import {Parking} from './parking'
 import {vehicleView} from './fleet/view'
+import {helmetBike} from './fleet/helmet'
 import {attachments} from './fleet/rider'
 import type {Mount} from './fleet/schema'
 import {spec} from './carview'
@@ -22,6 +23,7 @@ import {supports,smooth} from './boarding'
 import {performer,fetchMotions} from './performance'
 import {seatHipY} from './pose'
 import {reportFootfall} from './footfalls'
+import {campusMotion} from './campusMotion'
 import {MotionPresentation} from './presentation'
 
 type Host={w:World,student:CampusBody,scene:T.Scene,renderer:T.WebGLRenderer,data:SurfaceData,boxes:Box[]}
@@ -71,6 +73,8 @@ async function run(){
  clips=await motions
  scene.add(car.root)
  const actors=[rig()]
+ const motion=campusMotion(actors[0].anchor,actors[0].skin,ground)
+ const campusFeet=[actors[0].skin.human.rig.footL,actors[0].skin.human.rig.footR]
  await actors[0].skin.human.ready
  const shadows=actors.map(()=>ao(.98,.85,.215))
  const prints=actors.map(()=>[ao(.238,.407,.75),ao(.238,.407,.75)])
@@ -115,7 +119,7 @@ async function run(){
     const t=s.trip?.progress??1
     const carDoor=driving&&(!s.mount||s.mount.kind==='car')
     const walking=!seated||carDoor&&t<=.30
-    const bank=driving?s.mount?smooth((t-.48)/.33):a.sit:0
+    const bank=driving&&helmetBike(s.mount)?a.sit:driving?s.mount?smooth((t-.48)/.33):a.sit:0
     anchor.rotation.set(s.car.pitch*bank,a.yaw,s.car.roll*bank,'YXZ')
     if(driving&&s.mount&&s.riderYaw&&!a.id&&t===1)anchor.rotation.set(s.car.pitch,s.car.yaw,s.car.roll,'YXZ'),anchor.rotateY(s.riderYaw)
     const feet:[number,number]=[0,0]
@@ -125,20 +129,20 @@ async function run(){
         feet[i]=clamp(ground.floor(q.x,q.z,a.y+.22,1)-a.y,-.15,.17)
       }
     }
-    const leg=driving&&s.mount?attachments(a,s.car,s.seatIndex,t,s.trip?.end??a,s.ride,s.trip?.keepOpen):
+    const leg=driving&&helmetBike(s.mount)?{}:driving&&s.mount?attachments(a,s.car,s.seatIndex,t,s.trip?.end??a,s.ride,s.trip?.keepOpen):
       s.trip?supports(a,s.car,s.side,s.trip.progress,s.trip.end,rear,s.ride,s.trip.keepOpen):s.shutting?.pose()??{}
-    pose({hold:contactFrame(a),time:s.time,dt,shape:a.id,grounded:a.grounded,prepare:a.prepare,
+    const campus=motion.draw(s,dt,()=>pose({hold:contactFrame(a),time:s.time,dt,shape:a.id,grounded:a.grounded,prepare:a.prepare,runout:a.runout,
      transfer:driving?t:undefined,carDoor,bars:driving&&!!s.mount&&['bike','board','trike','cart'].includes(s.mount.kind),openMount:driving&&!!s.mount&&s.mount.kind!=='car',speed:walking?a.speed:0,travel:a.travel,turn:a.turn,
      crouch:a.crouch,falling:a.falling,touch:a.touch,departure:a.departure,landing:a.landing,air:a.air,vy:a.vy,vault:a.vault,sit:a.sit,driving,passenger:rear,rear,side:s.side,steer:s.car.steer,
      kick:a.kick,carry:a.carry,wave:a.wave,look:a.look,feet,wheel:[spec.wheel[0]-spec.seat[0],seatHipY+spec.wheel[1]-spec.seat[1],spec.wheel[2]-spec.seat[2]],
      gait:!walking||a.kick||a.climb||!a.grounded?undefined:a.stride,
-     sole:!walking||a.kick||a.climb||!a.grounded?undefined:(i,x,z)=>a.stride.solve(a,ground,i,x,z,anchor.scale.x),tail:input.tail,...leg})
+     sole:!walking||a.kick||a.climb||!a.grounded?undefined:(i,x,z)=>a.stride.solve(a,ground,i,x,z,anchor.scale.x),tail:input.tail,...leg}))
     if(!seated&&a.grounded){
       for(let i=0;i<2;i++){
-        const j=view.ankles[i],m=marks[i]
+        const j=campus?campusFeet[i]:view.ankles[i],m=marks[i]
         j.updateWorldMatrix(true,false)
-        anklePoint.set(0,-.092,.057).applyMatrix4(j.matrixWorld)
-        footFacing.set(0,0,1).transformDirection(j.matrixWorld)
+        anklePoint.set(0,campus?-.104:-.092,campus?-.057:.057).applyMatrix4(j.matrixWorld)
+        footFacing.set(0,0,campus?-1:1).transformDirection(j.matrixWorld)
         const y=ground.floor(anklePoint.x,anklePoint.z,a.y+.22,.6)
         if(!isFinite(y)||anklePoint.y-y>.16)continue
         m.visible=true;m.position.set(anklePoint.x,y+.006,anklePoint.z)

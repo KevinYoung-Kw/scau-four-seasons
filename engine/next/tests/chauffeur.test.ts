@@ -39,8 +39,12 @@ function clean(s:Game){
     assert.equal(events(s,name).length,0,name)
 }
 
-test('A student walks around the car, drives through the bay twice, parks and can be invited again',()=>{
+// With the shorter door approach, an immediate invitation reaches the
+// crossing before the walkers. Keep both full trips. Offset the second
+// invitation on the actual society clock without moving any pedestrians.
+for(const wait of [0,75])test('A student drives through the bay twice and parks '+(wait?'with a pedestrian crossing':'on immediate departure'),()=>{
   const s=rear(),c=s.car
+  rest(s,wait)
   for(let leg=0;leg<2;leg++){
     const start=s.tick
     const a=invite(s)
@@ -96,7 +100,10 @@ test('A student walks around the car, drives through the bay twice, parks and ca
     if(!leg){
       assert.ok(walk>5&&nearest<.17)
       assert.deepEqual(gears,[1])
-      assert.ok(walker>0,'driver should slow before the crossing student')
+      if(wait){
+        assert.ok(walker>0,'driver should slow before the crossing student')
+        assert.ok(history.some(e=>e.name==='driver.yield'))
+      }
     }else{
       assert.ok(reverse< -1)
       assert.deepEqual(gears,[-1,1,-1,1])

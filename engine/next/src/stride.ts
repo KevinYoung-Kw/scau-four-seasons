@@ -2,7 +2,8 @@
 // Contact ownership lives in fixed simulation steps. A skipped draw cannot
 // move a planted shoe or lose a step sound.
 import {approach,clamp,delta,local,off,type Ground} from './ground'
-import {gaitAt,takes} from './locomotion'
+import {cadence} from '../../src/systems/stride'
+import {campusScale,gaitAt,takes} from './locomotion'
 import type {Person} from './sim'
 const dt=1/60
 const smooth=(x:number)=>clamp(x)**2*(3-2*clamp(x))
@@ -23,6 +24,7 @@ export class Stride{
   supportLag=0
   private previousY=NaN
   private shift=.034
+  get contactShift(){return this.shift}
   private run=0
   private spread=.078
   private centre=-.129
@@ -46,6 +48,7 @@ export class Stride{
     const pivot=this.turn>.19&&speed<1.1
     this.mode=pivot?'pivot':speed<.08?this.progress>0?'stop':'idle':
       a.crouch>.43?'crouch':speed>3.4?'run':'walk'
+    if(this.progress===0&&a.runout)this.speed=speed
     const old=this.speed
     this.speed=approach(this.speed,Math.min(5.6,Math.max(speed,this.turn*.53)),dt*14)
     if(speed>old+.06&&old<.11)this.launch=.0001
@@ -77,7 +80,11 @@ export class Stride{
     this.progress=approach(this.progress,1,dt*3.91)
     const blend=gaitAt(this.speed/scale)
     const jog=this.jog=blend.jog,run=this.run=this.sprint=blend.run
-    const step=blend.step
+    // Keep the sound event, the loaded heel and the campus capture on
+    // the same fixed clock, including through a walk-to-run acceleration.
+    const side=speed>.28?Math.abs((Math.cos(a.yaw)*a.vx-Math.sin(a.yaw)*a.vz)/speed):0
+    const stride=speed/(2*cadence(speed/campusScale,side))
+    const step=blend.step+(stride-blend.step)*smooth((speed-.36)/.67)*(1-a.crouch)
     this.length=(step+(takes.low.step-step)*a.crouch)*(1-.19*this.turn)*scale
     this.duty=.54-.202*jog-.105*run+.063*a.crouch
     const lastShift=this.shift
@@ -85,7 +92,11 @@ export class Stride{
     this.phase+=lastShift-this.shift
     this.spread=(.078+.034*a.crouch-.021*run)*scale
     this.centre=(-.129-.007*a.crouch+.021*run)*scale
-    if(first){
+    if(first&&a.runout){
+      // The captured running leap leads with the right knee. Its heel
+      // takes this contact. Do not replay a both-feet-at-rest launch.
+      this.phase=.484-this.shift
+    }else if(first){
       // Start with one real support. The other shoe departs from its idle
       // placement instead of teleporting into the middle of a swing.
       this.phase=.25-this.shift

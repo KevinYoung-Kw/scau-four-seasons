@@ -77,6 +77,7 @@ export function createLens(camera:PerspectiveCamera,input:Controls):(s:Game,dt:n
   const cushion=new R.Ball(.278)
   const sight=Array.from({length:4},()=>new Vector3())
   const dodge=new Spring(),axis=new Vector3(0,1,0)
+  const saddles=new WeakMap<Mount,R.RoundCuboid>()
   const parked=new Vector3(),zero=new Vector3(),escape=new Vector3()
   const limitOf=(s:Game,from:Vector3,v:Vector3,parking:boolean,probe=sphere)=>{
     const hit=s.g.world.castShape(from,still,v,probe,.018,1,false)
@@ -85,8 +86,18 @@ export function createLens(camera:PerspectiveCamera,input:Controls):(s:Game,dt:n
     // from world.castShape. While on foot it is still a camera obstacle.
     const c=s.car
     if(parking&&Math.abs(c.x-from.x)+Math.abs(c.z-from.z)<v.length()*1.42+c.dims.length+1){
-      parked.set(c.x,c.y+c.centre,c.z)
-      const h=probe.castShape(from,still,v,c.shape,parked,rot(c.yaw),zero,.018,t,false)
+      // The road collision proxy includes a 1.68 m rider. After stepping
+      // off, only the parked frame and saddle can hide the player. Sweeping
+      // the empty space above them would put the lens inside the shoulder.
+      const m=c.mount
+      let shape=c.shape,centre=c.centre
+      if(m&&(m.kind==='bike'||m.kind==='board')){
+        centre=m.kind==='board'?.126:Math.max(.265,(m.seats[0].hip[1]-.095)*.5)
+        if(!saddles.has(m))saddles.set(m,new R.RoundCuboid(Math.max(.04,m.width*.31-.065),centre-.065,m.length*.5-.065,.065))
+        shape=saddles.get(m)!
+      }
+      parked.set(c.x,c.y+centre,c.z)
+      const h=probe.castShape(from,still,v,shape,parked,rot(c.yaw),zero,.018,t,false)
       if(h)t=clamp(h.time_of_impact,0,t)
     }
     return t

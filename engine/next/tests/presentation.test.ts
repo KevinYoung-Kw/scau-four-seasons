@@ -7,7 +7,6 @@ import {Game} from '../src/sim'
 import {delta} from '../src/ground'
 import {pace} from '../src/locomotion'
 import {MotionClock,MotionPresentation,motionHz} from '../src/presentation'
-import {inBasket} from '../src/fleet/helmet'
 import {fixture} from './fixture'
 const g=await fixture()
 after(()=>g.world.free())
@@ -70,15 +69,15 @@ test('The launch impulse and first touchdown frame never play a reversed crouch'
 test('Sampling is repeatable and resets on restart, a new car, a visit and paused motion',()=>{
  const {s,rig,advance,time,read}=runner()
  for(let n=0;n<7;n++)advance()
- inBasket.add(s.car)
+ s.p.helmet='fleet.blue'
  const a=read(.125),x=a.p.x
- assert(a!==s&&a.p!==s.p&&a.car!==s.car&&!inBasket.has(a.car))
+ assert(a!==s&&a.p!==s.p&&a.car!==s.car&&!a.p.helmet)
  assert(a.p.stride.feet[0]!==s.p.stride.feet[0])
  const b=read(.86)
- assert(a===b&&b.p.x>x&&inBasket.has(b.car))
+ assert(a===b&&b.p.x>x&&b.p.helmet==='fleet.blue')
  near(read(.125).p.x,x)
- inBasket.delete(s.car)
- assert(!inBasket.has(read(.86).car))
+ s.p.helmet=undefined
+ assert(!read(.86).p.helmet)
  s.p.x+=100
  assert.equal(read(.2),s)
  advance();advance()

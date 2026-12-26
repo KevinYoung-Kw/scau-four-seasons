@@ -349,8 +349,16 @@ function lip(g:Ground,a:Person,moving:boolean,angle:number,front:number,handle:n
     // by touchdown. Use the same semi-implicit step as Game.walk.
     const vy=a.vy-15.3/120
     const time=(vy+Math.sqrt(Math.max(0,vy*vy-30.6*height)))/15.3
-    const ahead=(a.vx*Math.sin(angle)+a.vz*Math.cos(angle))*time
-    if(!tuck||ahead<front-.095||ahead>front+(back||depth)+.225)return
+    const speed=a.vx*Math.sin(angle)+a.vz*Math.cos(angle)
+    const ahead=speed*time
+    // A sprint can carry the trailing shoe past the back and still drive
+    // the leading shin into the front on the way up. Sample the approach,
+    // too. Let gravity handle a jump that clears both ends unassisted.
+    // On a low, thin rail only the ankle has to clear the near face.
+    const toe=rise<=.57&&back&&back<.32?.065:.225
+    const arrive=Math.max(0,front-toe*scale)/Math.max(.001,speed)
+    const frontClear=vy*arrive-7.65*arrive*arrive>=height+.022
+    if(!tuck||ahead<front-.095||frontClear&&ahead>front+(back||depth)+.225)return
   }
   if(overHead&&sheet&&!explicit)return
   function plan(kind:Traverse['kind'],length:number,y:number,landing?:P){

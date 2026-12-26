@@ -7,7 +7,6 @@ import {clamp,delta} from './ground'
 import {pace} from './locomotion'
 import type {Game} from './sim'
 import type {Motor} from './drive'
-import {inBasket} from './fleet/helmet'
 
 export const motionHz=60
 const half=HZ/2
@@ -70,8 +69,6 @@ function capture(f:Frame,s:Game){
    Object.assign(axles.patches[i],c.axles.patches[i])
  }
  for(let i=0;i<f.leaves.length;i++)f.leaves[i]=s.doors.angle(i)
- if(inBasket.has(c))inBasket.add(b)
- else inBasket.delete(b)
 }
 function sample(out:Frame,from:Frame,to:Game,t:number){
  // Reuse the same presentation objects; the camera resets its springs
@@ -81,7 +78,7 @@ function sample(out:Frame,from:Frame,to:Game,t:number){
  capture(out,b)
  o.time=mix(a.time,b.time,t)
  const x=a.p,y=b.p,p=o.p
- for(const k of ['x','y','z','vx','vy','vz','turn','air','falling','touch','departure','speed','travel','look','crouch','carry','sit'] as const)
+ for(const k of ['x','y','z','vx','vy','vz','turn','air','falling','touch','departure','speed','travel','support','look','crouch','carry','sit'] as const)
    p[k]=mix(x[k],y[k],t)
  p.yaw=angle(x.yaw,y.yaw,t)
  for(const k of ['prepare','wave','kick','vault'] as const)p[k]=same(x[k],y[k],t)

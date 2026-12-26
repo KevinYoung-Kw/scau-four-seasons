@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT -->
 # 两轮车重绑与骑乘动作
 
-在 engine 目录执行。原车包与 Three.js 项目依赖由仓库锁文件提供。动作测试还需要[小宁的四套模型和网格分件表](rig.md)。
+在 engine 目录执行。原车包与 Three.js 项目依赖由仓库锁文件提供。默认动作测试用仓库的公开角色。可选的 `WUSHAN_TEST_NING=1` 对照需要[小宁的四套模型和网格分件表](rig.md)。
 
 ```sh
 node next/tools/fleet/bikes.mjs
-node --import tsx --test next/tests/saddle.test.ts
+node --import tsx --test next/tests/saddle.test.ts next/tests/helmet.test.ts next/tests/campus-motion.test.ts
 node next/tools/fleet/render-test.mjs blue yellow cycle moped clean.mint f76Gale f76Breeze f76Pearl f76Ruby f76Cloud f76Plum f76Maple
 ```
 
@@ -33,11 +33,19 @@ node next/tools/fleet/render-test.mjs blue yellow cycle moped clean.mint f76Gale
 - 坐姿髋高取座面加 84 毫米，站姿取踏板上方 795 毫米。座面前后比例、视点、手腕偏移和离车净距按当前角色调校。木棉红、云钛和绛梅的后脚蹬从原车身中辨认并展开。其他车型只放驾驶席，青禾后垫离前垫很近且没有独立后脚蹬。
 - [上下车](../src/fleet/saddle.ts) 和[转向及脚踏](../src/fleet/render.ts) 共用同一套实测转轴。低踏板车先落内侧脚，站立滑板车双脚交错，单车与后排乘员先踩近侧脚蹬再从座后跨腿。动作由进度求值，可在中间反向。曲柄转动时左右脚踏面各自逆转保持水平。
 
+## 小蓝和小黄
+
+[踏板车适配](../src/fleet/helmet.ts) 把原校园 [transferSample](../../src/systems/transfer.ts) 的行走、戴盔、上车阶段接入同一具 [BodyRig](../../src/view/avatar/identity.ts)。车辆保持自己的速度、悬挂、转向和车把握点。看向坐垫取盔，戴好后跨过踏板，停稳时落一只脚。正常下车把头盔放回坐垫。滑行中离车保留头盔，再上车时跳过取盔。E 可以中断并沿同一路径返回。
+
+[落脚检查](../src/fleet/access.ts) 按车速和放开油门后的制动力预估停车方向，用当前行人位置和地面净空筛选下车一侧。停稳后若要换边，先落另一只脚，再收起原来的支撑脚。两侧都被占用时保持在车上。估计没有预知行人下一步的能力，急转、打滑或人从侧面突然闯入仍需实机复核。
+
+[头盔测试](../tests/helmet.test.ts) 使用公开角色的指尖与鞋底蒙皮顶点、车把三角面和盔壳凸包。另测左右换边、取消、滑行离车和重新戴盔上车。[步跑测试](../tests/campus-motion.test.ts) 检查同一角色走跑、起跳、落地、蹲走、招手与停止时脚底高度和关节位移。
+
 ## 验证范围
 
 M6 Chrome 的 ANGLE Metal 路径已验证 24 个车轮、15 个座位、17 个独立灯件。渲染测试中滚动胎底偏差最大 2.30 毫米。该值只衡量刚体几何，路面接触另受悬架和地形影响。
 
-[动作测试](../tests/saddle.test.ts) 在斜坡上检查两侧上车以及倒放恢复。使用小宁两套衣装、两档精度，逐帧比对腕踝、踏板和车把。在直行和左右满舵时测量各只手蒙皮顶点到握把中心周围 48 毫米内三角面的最近距离。实测最大 4.27 毫米，最大腕部目标偏差 8.68 毫米。最近距离无法排除局部手指穿插。未验证其他身材的抓握、服饰碰撞或任意路面上的坐姿。脚架与后座脚蹬固定在行驶姿态，刹车拉线随前叉移动。
+[其他鞍座测试](../tests/saddle.test.ts) 在斜坡上检查两侧上车以及倒放恢复。此前使用小宁两套衣装、两档精度，逐帧比对腕踝、踏板和车把。在直行和左右满舵时测量各只手蒙皮顶点到握把中心周围 48 毫米内三角面的最近距离。实测最大 4.27 毫米，最大腕部目标偏差 8.68 毫米。最近距离无法排除局部手指穿插。未验证其他身材的抓握、服饰碰撞或任意路面上的坐姿。脚架与后座脚蹬固定在行驶姿态，刹车拉线随前叉移动。
 
 ## 原件
 

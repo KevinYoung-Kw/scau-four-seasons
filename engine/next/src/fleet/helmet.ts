@@ -1,141 +1,137 @@
 // SPDX-License-Identifier: MIT
+// Share the campus approach, side-step, helmet and mount clocks. The new
+// motor still owns road contact, steering and the collision-checked exit.
 import {Euler,Group,Mesh,MeshStandardMaterial,Quaternion,Vector3} from 'three'
+import {HZ,type Transition} from '../../../src/kernel/protocol'
+import {transferSample,transferDuration} from '../../../src/systems/transfer'
+import type {AvatarFrame} from '../../../src/view/avatar'
 import {accessories} from '../../../src/view/avatar/model'
-import {clamp,delta,dist,local,type P} from '../ground'
-import {ankleY,type PoseFrame} from '../pose'
-import type {Motor} from '../drive'
-import type {Person} from '../sim'
-import {saddle,saddleSupports} from './saddle'
+import {clamp,delta,dist,type P} from '../ground'
+import type {Game} from '../sim'
 import type {Mount,Vec} from './schema'
+import {steeringAngle} from './render'
 
-const ramp=(t:number,l:number,h:number)=>{
- const f=clamp((t-l)/(h-l))
- return f*f*(3-2*f)
-}
-const mix=(a:number,b:number,u:number)=>a+(b-a)*u
-export const helmetBike=(m:Mount)=>m.id==='blue'||m.id==='yellow'
-// A rolling departure leaves the helmet in its basket. Keep that
-// decision through braking, an interruption, and any subsequent remount.
-export const inBasket=new WeakSet<Motor>()
-const handoff=.685
-const ridePhase=(t:number)=>.26+.74*clamp((t-handoff)/(1-handoff))
-const entrySide=(c:Motor,p:P)=>Math.sign(local(c,c.yaw,p).x)||1
-
-// The original campus origin is -Z forward. Parking.rebase includes the
-// axle offset. The folded shell sits at seat + [0,.014,-.055] before that
-// conversion. The second socket is the contact of the convex shell with
-// the actual basket, expressed in the unsteered fork's reference frame.
-export function helmetPose(m:Mount,t:number,steer:number){
- const blue=m.id==='blue'
- const seat=new Vector3(0,blue?.789824:.727671,blue?-.1892845:-.1821715)
- const pin=new Vector3(...m.steering.pivot)
- const fork=new Quaternion().setFromAxisAngle(new Vector3(...m.steering.axis).normalize(),steer)
- const basket=new Vector3(...(blue?[0,.524,.607]:[0,.781,.542]))
- const pitch=blue?.207:-.069
- // Raise above the dashboard before crossing the handlebar. The final
- // approach bends back under the projecting headlight of the blue bike.
- const drop=ramp(t,.419,.535)
- const lifted=ramp(t,.228,.345)
- const forward=ramp(t,.289,.454)
- const pos=seat.clone()
- pos.y=mix(seat.y,blue?1.197:1.07,lifted)
- pos.y=mix(pos.y,basket.y,drop)
- pos.z=mix(seat.z,blue?.678:.567,forward)
- pos.z=mix(pos.z,basket.z,ramp(t,.488,.529))
- const q=new Quaternion().setFromEuler(new Euler(pitch*ramp(t,.336,.439),Math.PI,0,'YXZ'))
- const axis=new Quaternion().slerp(fork,forward)
- pos.sub(pin).applyQuaternion(axis).add(pin)
- q.premultiply(axis)
- return {pos,q}
-}
+export const helmetBike=(m?:Mount)=>m?.id==='blue'||m?.id==='yellow'
+const coords=(p:P):Vec=>[p.x,p.y,p.z]
+const centre=(m:Mount)=>new Vector3(0,m.id==='blue'?.789824:.727671,m.id==='blue'?-.1892845:-.1821715)
 
 export function mountHelmet(root:Group,m:Mount){
  const {helmet}=accessories()
- const p=helmet.getAttribute('position')
- // The parked and carried helmets both keep the strap folded, as in
- // avatar/human.saddleHelmet. These vertices belong only to this vehicle.
- for(let i=0;i<p.count;i++)if(p.getY(i)<-.011)p.setY(i,-.011)
+ const vertices=helmet.getAttribute('position')
+ for(let i=0;i<vertices.count;i++)if(vertices.getY(i)<-.011)vertices.setY(i,-.011)
  const h=new Mesh(helmet,new MeshStandardMaterial({vertexColors:true,roughness:.7}))
- h.scale.set(.875,.90,.90)
  h.name='SaddleHelmet';h.castShadow=true
+ h.position.copy(centre(m));h.rotation.y=Math.PI;h.scale.set(.875,.90,.90)
  root.add(h)
- let progress=-1,turn=NaN
- const update=(t:number,steer:number)=>{
-   const phase=t<.228?0:t>.535?1:t
-   if(progress===phase&&steer===turn)return
-   progress=phase;turn=steer
-   const pose=helmetPose(m,t,steer)
-   h.position.copy(pose.pos);h.quaternion.copy(pose.q)
+ return (s:Game)=>{
+   const transfer=s.trip?.scooter&&scooterSample(s)
+   h.visible=!s.p.helmet&&(transfer?!transfer.engaged:!s.ride)
  }
- update(0,0)
- return update
 }
 
-export function helmetRoute(c:Motor,a:Person,t:number,start:P,end:P,angle:number,reverse:boolean){
- const before=a.point(),travel=a.travel
- saddle(c,a,ridePhase(t),0,start,end,angle,reverse)
- if(t>=handoff)return
- const sign=entrySide(c,end),source=reverse?end:start
- // Two forward steps beside the scooter, place the shell, two steps back.
- // Leave space for the near brake lever while lowering the shoulder.
- const toward=ramp(t,.273,.47)
- const pick=c.at(sign*.484,0,-.126)
- const store=c.at(sign*.542,0,c.mount!.id==='blue'?.635:.448)
- const dest=a.point()
- const via={x:mix(pick.x,store.x,toward),y:end.y,z:mix(pick.z,store.z,toward)}
- const u=ramp(t,0,.15),v=ramp(t,.552,handoff)
- const blend=(k:keyof P)=>mix(mix(source[k],via[k],u),dest[k],v)
- const direction=Math.atan2(pick.x-source.x,pick.z-source.z)
- const face=dist(pick,source)<.145?angle:direction
- const walk=angle+delta(face-angle)*ramp(t,0,.048)
- const turn=c.yaw-sign*(.77-.36*toward)
- const look=walk+delta(turn-walk)*ramp(t,.077,.171)
- a.yaw=look+delta(a.yaw-look)*v
- const around=c.mount!.id==='blue'?sign*(.053*ramp(t,.415,.465)*(1-ramp(t,.476,.512))+
-   .122*ramp(t,.545,.6)*(1-ramp(t,.61,.665))):0
- a.place({x:blend('x')+around*Math.cos(c.yaw),y:blend('y'),z:blend('z')-around*Math.sin(c.yaw)})
- a.speed=Math.min(2.8,dist(a,before)*60)
- a.travel=travel+a.speed/60
+export function scooterClock(s:Game,changeSide=false){
+ const f=s.trip!,reverse=s.ride
+ const angle=delta(s.car.yaw-f.angle)
+ const kind=reverse?'dismount':'mount'
+ // Latch the departure decision. Braking during a rolling departure or
+ // reversing it must not turn into a helmet hand-off half-way through.
+ const rolling=reverse&&Math.abs(s.car.speed)>.65?s.car.speed:undefined
+ const equipped=!reverse&&!!s.p.helmet
+ const duration=transferDuration(kind,dist(f.start,f.end),angle,angle,{rolling,equipped})
+ // At a standstill, plant the other shoe before unloading the first.
+ // Reserve two short steps. A rolling exit has both shoes on the deck.
+ const swap=changeSide&&rolling===undefined?Math.round(.51*HZ):0
+ return {duration:duration+swap,swap,rolling,equipped}
+}
+export function scooterSample(s:Game){
+ const f=s.trip!,c=s.car,clock=f.scooter!
+ const t:Transition={
+   id:c.mount!.id,host:s.vehicleId??c.mount!.id,kind:s.ride?'dismount':'mount',
+   side:-s.side,walk:coords(s.ride?f.end:f.start),via:coords(f.end),dock:coords(c),
+   yaw:c.yaw+Math.PI,initialYaw:f.angle+Math.PI,initialPitch:0,
+   index:0,cause:0,reversing:s.ride===f.enter,...clock,duration:clock.duration-clock.swap
+ }
+ const progress=f.progress*clock.duration/t.duration
+ const swap=clock.swap&&progress>1?clamp((1-f.progress)*clock.duration/clock.swap):undefined
+ const pose=transferSample(t,Math.min(1,progress))
+ if(!clock.equipped&&clock.rolling===undefined&&pose.gear<.55){
+   // Pivot once towards the helmet. Routing through the forward bearing
+   // can send a rider who faces away through a 210 degree spin. On exit
+   // stay beside the saddle until the hands have released the rim.
+   const ease=(u:number)=>u*u*(3-2*u)
+   const facing=Math.atan2(c.x-f.end.x-.234*Math.sin(c.yaw),c.z-f.end.z-.234*Math.cos(c.yaw))
+   const blend=s.ride?1:ease(clamp((pose.align+pose.gear*.82)/1.11))
+   pose.body=f.angle+Math.PI+delta(facing-f.angle)*blend
+ }
+ return {...pose,t,swap,engaged:pose.stage>0||!clock.equipped&&pose.gear>0}
 }
 
-export function helmetSupports(a:Person,c:Motor,t:number,end:P):Partial<PoseFrame>{
- const out=saddleSupports(a,c,0,ridePhase(t),end)
- if(t>=handoff)return out
- const m=c.mount!,sign=entrySide(c,end),blue=m.id==='blue'
- const {pos,q}=helmetPose(m,t,c.steer)
- const rel=(p:P):Vec=>{
-   const xz=local(a,a.yaw,p)
-   return [xz.x,p.y-a.y,xz.z]
- }
- const finish=ramp(t,.58,handoff)
- const toward=ramp(t,.321,.47)
- const grasp=ramp(t,.132,.224)*(1-ramp(t,.538,.614))
- const lift=ramp(t,.215,.321),down=ramp(t,.42,.527)
- const bend=(.21*ramp(t,.112,.209)*(1-lift)+(blue?.64:.28)*down*(1-ramp(t,.533,.605)))
- out.crouch=bend
- out.speed=t<.135?a.speed:0
- out.transfer=.31*ramp(t,0,.167)
- out.mountPlant=ramp(t,.098,.153)
- out.mountHold=ramp(t,.108,.165)
- out.bars=true
- const settle=ramp(t,.394,.479)
- // Slide the carrying hand up the curved wall before the rim catches it.
- const target=new Vector3(-sign*(.216-.031*toward-.019*settle+.005*Math.sin(Math.PI*settle)),.138+(blue?.092:.07)*settle,0).applyQuaternion(q).add(pos)
- const wrist=rel(c.at(target.x,target.y,target.z))
- for(const i of [0,1]){
-   const s=i?-1:1,inner=s!==sign
-   const travel=inner?ramp(t,.26,.366):ramp(t,.364,.465)
-   const back=inner?ramp(t,.54,.623):ramp(t,.617,handoff)
-   const z=mix(inner?-.071:-.219,(blue?.635:.448)+(inner?.086:-.065),travel)
-   const point=c.at(sign*(.484+.058*travel)+s*.103,0,z)
-   point.y=end.y+ankleY+Math.sin(Math.PI*travel)*.074
-   const foot=rel(point),hand:Vec=[s*.212,.837-bend*.183,.054]
-   for(let j=0;j<3;j++){
-     const v=inner?mix(hand[j],wrist[j],grasp):hand[j]
-     out.mountHands![i][j]=mix(v,out.mountHands![i][j],finish)
-     out.mountFeet![i][j]=mix(foot[j],out.mountFeet![i][j],back)
+export function placeScooter(s:Game){
+ const a=s.p,{p,body,dock,engaged}=scooterSample(s)
+ a.speed=engaged?0:Math.hypot(p[0]-a.x,p[2]-a.z)*60
+ a.travel+=a.speed/60
+ a.place({x:p[0],y:p[1],z:p[2]})
+ a.sit=dock
+ a.yaw+=delta(body-Math.PI-a.yaw)
+}
+
+const halfTurn=new Quaternion(0,1,0,0)
+export function ridingFrame(){
+ const angles=new Euler(),inv=new Quaternion(),q=new Quaternion(),axis=new Vector3(),pivot=new Vector3(),v=new Vector3()
+ let last=0,filtered=0
+ return (s:Game,anchor:Group,size:number,f:AvatarFrame)=>{
+   const c=s.car,m=c.mount!,st=m.steering,seat=m.seats[0]
+   const t=s.trip?scooterSample(s):undefined
+   if(t&&!t.engaged){
+     last=filtered=0
+     f.stridePhase=undefined
+     return
    }
-   out.mountFeet![i][1]+=.085*Math.sin(Math.PI*back)
+   const contact=t?.dock??1
+   inv.copy(anchor.quaternion).multiply(halfTurn).invert()
+   const local=(p:P):Vec=>v.set(p.x,p.y,p.z).sub(anchor.position).applyQuaternion(inv).divideScalar(size).toArray()
+   const point=(p:Vec):Vec=>local(c.at(...p))
+   axis.fromArray(st.axis).normalize()
+   pivot.fromArray(st.pivot)
+   const grip=(p:Vec)=>{
+     v.fromArray(p).sub(pivot).applyAxisAngle(axis,steeringAngle(m,c.steer)).add(pivot)
+     return local(c.at(v.x,v.y,v.z))
+   }
+   const hat=centre(m)
+   // The helmet bone is below the shell centre. The model's mesh offset
+   // is [0, .028, -.009] in the campus (-Z-forward) body.
+   const helmet=local(c.at(0,hat.y-.028,hat.z-.009))
+   q.setFromEuler(angles.set(c.pitch,c.yaw,c.roll,'YXZ'))
+   q.multiply(halfTurn).premultiply(inv)
+   // The shell is longer front to back than across the ears. Its visor
+   // passes the inside hand during the quarter turn off the saddle.
+   const gear=t?.gear??1
+   const width=(side:number)=>{
+     const early=clamp((.48-gear)/.18)
+     const across=clamp((.556-gear)/.064)
+     const brim=side===s.side?.027*clamp((gear-.26)/.145)*across:0
+     return .187+.012*early+brim
+   }
+   const support=s.p.support
+   const acceleration=Math.max(-8,Math.min(5,(c.speed-last)/Math.max(.001,f.dt)))
+   filtered+=(acceleration-filtered)*(1-Math.exp(-8*f.dt))
+   last=c.speed
+   f.action='ride';f.ground=undefined;f.stridePhase=undefined
+   f.contact=contact;f.side=-s.side;f.still=support*support*(3-2*support)
+   f.acceleration=filtered;f.looking=0;f.speed=c.speed;f.strafe=0;f.steer=c.steer
+   f.transfer=t?{via:local(s.trip!.end),dock:local(c),stage:t.stage,gear:t.gear,
+     equipped:t.t.equipped,rolling:t.t.rolling}:undefined
+   let otherStill:number|undefined
+   if(t?.swap!==undefined){
+     const smooth=(x:number)=>clamp(x)**2*(3-2*clamp(x))
+     otherStill=f.still*(1-smooth((t.swap-.54)/.46))
+     f.still*=smooth(t.swap/.46)
+   }
+   f.ride={otherStill,
+     seat:[-seat.hip[0]/size,seat.hip[1]/size-.108,-seat.hip[2]/size+.008],
+     hat:{p:helmet,q:q.toArray(),palm:[width(1),width(-1)]},brake:c.brake,air:c.grounded===0?3:0,
+     leftGrip:grip(st.grips[0]),rightGrip:grip(st.grips[1]),
+     leftRest:point(seat.feet[0]),rightRest:point(seat.feet[1])
+   }
  }
- return out
 }

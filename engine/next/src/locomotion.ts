@@ -4,6 +4,9 @@ import type {Person} from './sim'
 import type {Intent} from './mind'
 import type {Object3D} from 'three'
 
+// Public campus skin fitted to the movement skeleton, metres per model unit.
+export const campusScale=.91655
+
 // CMU cycle durations with root travel scaled to the unbound C02 chain.
 // Units: seconds per complete left-right pair, metres per step.
 export const takes={
@@ -27,7 +30,7 @@ export function dimensions(root:Object3D){
 export type Dimensions=ReturnType<typeof dimensions>
 const speed=(c:typeof takes.walk)=>c.step*2/c.cycle
 const walk=speed(takes.walk),jog=speed(takes.jog),run=speed(takes.run)
-export const pace={walk,run:run*1.09,low:speed(takes.low),turn:5.6,lower:.57,rise:.54,
+export const pace={walk:1.46,run:5.46,low:speed(takes.low),turn:5.6,lower:.57,rise:.54,
   jump:.296,leap:.156,land:.425,wave:2.15,kick:.735,sit:1.23,stand:.96}
 const t=(v:number,a:number,b:number)=>clamp((v-a)/(b-a))
 export const ease=(u:number)=>u*u*(3-2*u)
@@ -56,7 +59,7 @@ export function steer(a:Person,b:Intent,dt:number){
  const factor=a.kick||a.pause>0?0:alignment
  const dx=b.vx*factor-a.vx,dz=b.vz*factor-a.vz
  const braking=dx*a.vx+dz*a.vz<-.012
- const rate=!a.grounded?3.4:evading?17:braking?11.8:a.low?5.3:8.2
+ const rate=!a.grounded?3.4:evading?17:braking?16.2:a.low?5.3:12.8
  const alpha=Math.min(1,rate*dt/Math.max(.0001,Math.hypot(dx,dz)))
  a.vx+=dx*alpha;a.vz+=dz*alpha
 }

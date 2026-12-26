@@ -19,6 +19,11 @@ function tune(m:Mount){
  if(m.pedals)return [82,219,8.4,.66,.71]
  return profiles[m.kind]
 }
+const releasePressure=.46,brakeForce=10.8
+// Level-road estimate until the rider's foot reaches the ground. The
+// solver still measures surface friction and grade at both tyre patches.
+export const releaseDeceleration=releasePressure*brakeForce+.31
+
 export class RunningGear extends Axles {
  readonly config;readonly base;readonly track;readonly shares:number[]
  readonly single;readonly radius2;readonly width;readonly length
@@ -59,7 +64,7 @@ export class RunningGear extends Axles {
  override solve(c:Motor,gas:number,brake:boolean,rack:number,occupied:boolean,dt:number){
    const [m,power,max,,cg]=this.config,v=c.speed,u=c.side,w=c.omega
    const curvature=Math.tan(rack)/this.base,abs=Math.abs(v)
-   const pressure=brake?1:!occupied?.46:gas*v<-.12?Math.abs(gas):0
+   const pressure=brake?1:!occupied?releasePressure:gas*v<-.12?Math.abs(gas):0
    const limit=gas<0?Math.min(max*.41,6.8):max
    const drive=pressure?0:gas*power*clamp((limit-abs)/(limit*.29))
    let down=0,bank=0,tip=0,torque=0,fx=0,fz=0,grade=0,traction=0
@@ -81,7 +86,7 @@ export class RunningGear extends Axles {
      if(cap<.001)continue
      t.slip=Math.atan2(left*cs-forward*sn,Math.max(3.8,Math.abs(along)))
      const lateral=-cap*Math.tanh(m*fraction*(front?149:190)*t.slip/cap)
-     const stop=(pressure*10.8+t.resistance+(!gas?(this.vehicle.pedals?.12:.31):0))*fraction*m
+     const stop=(pressure*brakeForce+t.resistance+(!gas?(this.vehicle.pedals?.12:.31):0))*fraction*m
      const longitudinal=fraction*drive-clamp(.73*m*fraction*along/dt,-stop,stop)
      const limit=Math.max(1,Math.hypot(longitudinal,lateral)/cap)
      const dx=(lateral*cs+longitudinal*sn)/limit,dz=(longitudinal*cs-lateral*sn)/limit

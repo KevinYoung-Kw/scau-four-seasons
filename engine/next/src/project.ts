@@ -46,6 +46,7 @@ export async function connect(w:World,view:View,student:CampusBody,atLink=false)
    if(initial||!a.facing)a.facing=face(p.yaw+Math.PI)
    else {a.facing.yaw=wave(p.yaw+Math.PI);a.facing.rate=p.turn}
    a.grounded=p.grounded
+   a.helmet=p.helmet
    a.v=s.ride?[Math.sin(s.car.yaw)*s.car.speed,0,Math.cos(s.car.yaw)*s.car.speed]:[p.vx,p.vy,p.vz]
    if(initial||Math.hypot(...delta)>2)w.physics.place(q)
    else{w.physics.ensure(q);w.physics.follow(q)}

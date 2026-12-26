@@ -95,5 +95,5 @@ export async function testSkin(file:string,driver:(model:Group)=>Driver=makePose
     assert(out.every(ids=>ids.length>100))
     return out
   }
-  return {scene,anchor,body,pose,joint,soles,hands}
+  return {scene,anchor,body,pose,joint,soles,hands,skin}
 }

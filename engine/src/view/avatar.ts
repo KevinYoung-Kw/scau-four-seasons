@@ -66,6 +66,8 @@ export interface AvatarFrame {
   vertical:number
   /** One cycle per pair of real support contacts. */
   stridePhase?:number
+  /** A shared helmet may stay on after a rolling dismount. */
+  wearHelmet?:boolean
   hailAge?:number
   action:'free'|'carry'|'phone'|'ride'|'sit'
   /** Reversible pocket-to-reading phase, independent of the physical action. */
@@ -107,12 +109,14 @@ export interface AvatarFrame {
   ride:{
     seat:Point
     deck?:{parkHeight:number}
+    /** Weight on the original foot while changing sides on a stopped scooter. */
+    otherStill?:number
     cabin?:{steps:Point[];door?:Doorway;rim?:Rim;trike?:boolean;lowSeat?:boolean;yoke?:boolean}
     brake?:boolean
     bar?:BarShape
     stroke?:{up:number;aft:number;left:number;right:number;powered:boolean}
     air?:number
-    hat?:{p:Point;q:[number,number,number,number]}
+    hat?:{p:Point;q:[number,number,number,number];palm?:[number,number]}
     leftGrip:Point
     rightGrip:Point
     leftRest:Point
@@ -144,12 +148,17 @@ const sides=[-1,1] as const
 const sideKey=(s:number):Side=>s<0?'L':'R'
 
 export function createAvatar(playerData:ArrayBuffer){
+  return animateAvatar(makeHuman(playerData))
+}
+
+/** Bind the campus controller to an already fitted body without copying its mesh. */
+export function animateAvatar(human:ReturnType<typeof makeHuman>,bodyFrame=human.root){
   const toolHands=[new ToolPalm(),new ToolPalm()]
   const supply=new SupplyPalm()
   const passing=new HandoffPalm()
   const righting=new RightingMotion()
   const legFrame=new LegFrame()
-  const {root,rig,foldStrap,saddleHelmet,firstPerson,fitEye,dispose:releaseHuman,sizes,mountModel:mount,setModel:changeModel,personalHelmet,setPortrait:fitPortrait,posePortrait,setOutfit,setComplexion,setLine,setMask,setEyes,setWet,setPocket,strain,grip:shapeGrip,ready}=makeHuman(playerData)
+  const {root,rig,foldStrap,saddleHelmet,firstPerson,fitEye,dispose:releaseHuman,sizes,mountModel:mount,setModel:changeModel,personalHelmet,setPortrait:fitPortrait,posePortrait,setOutfit,setComplexion,setLine,setMask,setEyes,setWet,setPocket,strain,grip:shapeGrip,ready}=human
   // The lap support follows the fitted trouser thickness. A queued torso
   // is still offstage, so retain the previous support until it is worn.
   let lapHeight=.131
@@ -236,7 +245,14 @@ export function createAvatar(playerData:ArrayBuffer){
     mid.scale.y=a.scale.y=b.scale.y=scale
   }
 
-  const gait=new Gait(),trunk=new UpperMotion(),reference=new StridePose()
+  let gait=new Gait(),trunk=new UpperMotion(),reference=new StridePose()
+  // A different controller may have owned the skeleton for several
+  // seconds. Its stop must not replay this controller's last sprint.
+  function resumeStride(){
+    gait=new Gait();trunk=new UpperMotion();reference=new StridePose()
+    last=undefined
+    focus=undefined
+  }
   const palms=new PalmClearance()
   const balance=new FootBalance()
   const soles=[new SoleMotion(),new SoleMotion()] as const
@@ -297,8 +313,8 @@ export function createAvatar(playerData:ArrayBuffer){
     const car=door?.opening&&transfer&&ride?.cabin?new SideEntry(door,ride.cabin.steps,transfer,f.side??1,door.opening):null
     const boarding=car??(door&&transfer&&ride?.cabin?new Boarding(door,ride.cabin.steps,transfer,f.side??1):null)
     push.advance(f,dt)
-    rider.advance(f,dt,root.rotation.x,root.rotation.z)
-    exit.advance(f,dt,root)
+    rider.advance(f,dt,bodyFrame.rotation.x,bodyFrame.rotation.z)
+    exit.advance(f,dt,bodyFrame)
     const rolling=!ride?.cabin&&exit.active,brace=exit.balance*exit.energy
     const stowed=!!ride?.hat&&transfer&&transfer.rolling===undefined&&!transfer.equipped
     const gear=stowed?transfer.gear??1:1
@@ -443,7 +459,7 @@ export function createAvatar(playerData:ArrayBuffer){
       pelvis.y+=rider.lift-.151*bow
       pelvis.z+=rider.shift-.142*bow
       // Unweight the saddle and shift the hip over the planted leg first.
-      pelvis.x+=rider.sway+.041*(f.side??1)*(f.still??0)*weight-.022*drive
+      pelvis.x+=rider.sway+.041*(f.side??1)*((f.still??0)-(ride.otherStill??0))*weight-.022*drive
       pelvis.z+=.0028*(f.acceleration??0)*weight
     }
     // On a tall seat move towards the front and rest on the balls of the
@@ -527,7 +543,7 @@ export function createAvatar(playerData:ArrayBuffer){
           if(boarding){
             const step=boarding.foot(s,rest,sizes.ankle)
             ankle.copy(step.p)
-            if(exit.active)exit.tread(s,ankle,root)
+            if(exit.active)exit.tread(s,ankle,bodyFrame)
             roll=step.pitch
             bearing=step.yaw-s*.044
             if(car)freeInstep[s<0?0:1]=car.swing(s)
@@ -553,12 +569,12 @@ export function createAvatar(playerData:ArrayBuffer){
               roll=-.304
             }
           }else if(rolling){
-            lift=exit.swing(s,ankle,rest,ground,f,root)
-          }else if(nearFoot){
+            lift=exit.swing(s,ankle,rest,ground,f,bodyFrame)
+          }else if(nearFoot||ride.otherStill!==undefined){
             const step=ease((stage-.532)/.377)
             ankle.lerp(ground,step)
             lift=Math.sin(step*Math.PI)*.078
-            const rise=1-(f.still??0)
+            const rise=1-(nearFoot?f.still??0:ride.otherStill??0)
             ankle.lerp(rest,rise)
             // Bring the toe forward before moving across the side of the deck.
             ankle.z-=Math.sin(rise*Math.PI)*.057
@@ -864,7 +880,7 @@ export function createAvatar(playerData:ArrayBuffer){
       hatQ.fromArray(ride.hat.q).slerp(gaze,ease(u/.8))
     }
     pose(rig.helmet,helmet,hatQ)
-    rig.helmet.visible=!!ride&&!ride.cabin
+    rig.helmet.visible=!!ride&&!ride.cabin||!!f.wearHelmet
     rig.helmet.userData.inHand=gear<.558
     foldStrap(1-ease((gear-.257)/.204))
 
@@ -1079,7 +1095,7 @@ export function createAvatar(playerData:ArrayBuffer){
         if(holding>0){
           const rising=ease((gear-.306)/.271)
           const gripAxis=v(0,-.085+.94*rising,-1+.5*rising).normalize()
-          const rim=v(s*.131,.086,-.012).add(helmet)
+          const rim=v(s*(ride.hat?.palm?.[handIndex]??.131),.086,-.012).add(helmet)
           wrist.lerp(rim.addScaledVector(gripAxis,-.073),holding)
           wrist.x+=s*Math.sin(Math.PI*holding)*.127
           wrist.z-=Math.sin(Math.PI*holding)*.123*ease((gear-.701)/.139)
@@ -1473,6 +1489,6 @@ export function createAvatar(playerData:ArrayBuffer){
     last=action
   }
   function dispose(){handset.dispose();releaseHuman()}
-  return {root,ready,update,saddleHelmet,mountModel,setModel,personalHelmet,setPortrait,setOutfit,setComplexion,setLine,setMask,firstPerson,fitEye,rig,dispose,
+  return {root,ready,update,resumeStride,saddleHelmet,mountModel,setModel,personalHelmet,setPortrait,setOutfit,setComplexion,setLine,setMask,firstPerson,fitEye,rig,dispose,
     display:handset.display,soles:[soles[0].contact,soles[1].contact] as const,get swimming(){return water.swim},get diving(){return water.diving}}
 }
