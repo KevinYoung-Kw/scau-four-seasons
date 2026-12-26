@@ -9,13 +9,13 @@ const labels={all:'全部',...topicNames}
 const filters=(['all',...topics] as const).map(f=>btn('filter-'+f,labels[f])).join('')
 function row(r:Listing){
   const kind=playing(r)?r.activity as Topic:r.topic
-  const note=r.locked?'暂停加入':r.seats>=6?'满员':playing(r)?'可观战':r.activity==='offer'?'正在约球':'等朋友'
+  const note=r.locked?'暂停加入':!canJoin(r)?'满员':playing(r)?'可观战':r.activity==='offer'?'正在约球':'等朋友'
   const reserved=r.seats-r.online
   return '<button type="button" class="wl-post" data-wl="go-'+esc(r.id)+'"'+(canJoin(r)?'':' disabled')+'>'+
     (kind==='walk'?ico('compass'):pictogram(kind))+
     '<span><strong>'+esc(r.title)+'</strong><small>'+topicNames[kind]+' · '+note+'</small></span>'+
-    '<span>'+r.online+' / 6'+(reserved?'<small>留位 '+reserved+'</small>':'')+'</span>'+
-    (r.locked?ico('lock'):r.seats===6?ico('friends'):ico('more'))+'</button>'
+    '<span>'+r.online+' / '+(r.capacity??6)+(reserved?'<small>留位 '+reserved+'</small>':'')+'</span>'+
+    (r.locked?ico('lock'):!canJoin(r)?ico('friends'):ico('more'))+'</button>'
 }
 
 /** Browsing never reserves a seat. Only query this service while the board

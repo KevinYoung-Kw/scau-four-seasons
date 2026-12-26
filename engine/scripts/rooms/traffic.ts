@@ -3,6 +3,7 @@ import {existsSync,readFileSync,renameSync,writeFileSync} from 'node:fs'
 import {isAbsolute} from 'node:path'
 
 export type Limits = {
+  seatsPerRoom?:number
   kbps?:number
   dailyMiB?:number
   budgetFile?:string
@@ -15,12 +16,13 @@ function limit(value:string|undefined, label:string, max:number, min=1) {
 }
 export function serviceLimits(env:NodeJS.ProcessEnv) {
   const maxRooms=limit(env.ROOM_MAX_ROOMS,'ROOM_MAX_ROOMS',128)
+  const seatsPerRoom=limit(env.ROOM_SEATS,'ROOM_SEATS',6,2)
   const kbps=limit(env.ROOM_KBPS,'ROOM_KBPS',100000,128)
   const dailyMiB=limit(env.ROOM_DAILY_MIB,'ROOM_DAILY_MIB',1024*1024)
   const budgetFile=env.ROOM_BUDGET_FILE
   if (budgetFile !== undefined && (!isAbsolute(budgetFile) || !dailyMiB)) throw Error('Invalid ROOM_BUDGET_FILE')
   if (env.ROOM_COMPACT_ONLY !== undefined && !['0','1'].includes(env.ROOM_COMPACT_ONLY)) throw Error('Invalid ROOM_COMPACT_ONLY')
-  return {...(maxRooms && {maxRooms}), ...(kbps && {kbps}), ...(dailyMiB && {dailyMiB}),
+  return {...(maxRooms && {maxRooms}), ...(seatsPerRoom && {seatsPerRoom}), ...(kbps && {kbps}), ...(dailyMiB && {dailyMiB}),
     ...(budgetFile && {budgetFile}), ...(env.ROOM_COMPACT_ONLY === '1' && {compactOnly:true})}
 }
 
