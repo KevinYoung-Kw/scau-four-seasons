@@ -58,19 +58,18 @@ def credit_groups(rows):
 
 
 def markdown(data):
-    def author(row):
-        name = row["login"]
-        avatar = f'<img src="https://avatars.githubusercontent.com/u/{row["id"]}?s=56" width="26" height="26" align="absmiddle" alt="">'
-        return f'{avatar} [{name}](https://github.com/{name})'
+    def avatar(row):
+        return f'<img src="https://avatars.githubusercontent.com/u/{row["id"]}?s=56" width="26" height="26" align="absmiddle" alt="">'
 
     lines = ["| Contributor | 参与的部分 |", "| --- | --- |"]
     for group in credit_groups(data["profiles"]):
         row = group[0]
-        authors = "、".join(map(author, group))
+        avatars = " ".join(map(avatar, group))
+        authors = "、".join(f'[{p["login"]}](https://github.com/{p["login"]})' for p in group)
         work = " · ".join(f"[{label}]({url(ref)})" for label, ref in row["work"])
         if row.get("role"):
             work += ("<br>" if work else "") + row["role"]
-        lines.append(f'| {authors} | {work} |')
+        lines.append(f'| {avatars} {authors} | {work} |')
     others = "、".join(f'[{row["name"]}]({url(row["work"][0][1])})' for row in data["signatures"])
     return "\n".join(lines) + f"\n\n另有未关联 GitHub 账号的提交署名 {others}。"
 

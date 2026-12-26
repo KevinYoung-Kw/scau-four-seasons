@@ -25,8 +25,7 @@ class Discovery(TestCase):
         data = {"profiles": profiles, "signatures": []}
         text = credits.markdown(data)
         shared, = (line for line in text.splitlines() if '[a]' in line)
-        self.assertIn('[a](https://github.com/a)、', shared)
-        self.assertIn('[c](https://github.com/c) | 校园影像 |', shared)
+        self.assertIn('[a](https://github.com/a)、[c](https://github.com/c) | 校园影像 |', shared)
         self.assertEqual(shared.count('<img '), 2)
         self.assertIn('[拍摄工具]', text)
         guide = credits.html(data)[0]
