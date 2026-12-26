@@ -57,6 +57,20 @@ function sample(group:string,p:XYZ,d:XYZ,tolerance:number,label:string){
   assert.ok(result.length,label+' at '+p.join(',')+' has no visible '+group+' within '+tolerance+' m')
 }
 
+test('Promenade planters have a single exposed rim on all four sides',()=>{
+  const planters=boxes.filter(b=>b.id.startsWith('basin-'))
+  assert(planters.length)
+  for(const {center:[x,,z],size:[w,,d],id} of planters){
+    for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const face:XYZ=[x+dx*(w/2+.1),.439,z+dz*(d/2+.1)]
+      const ray:XYZ=[-dx,0,-dz]
+      const rim=hits('rails',face,ray,.108)
+      assert.equal(rim.length,1,id+' shares a face with its pedestal')
+      assert(Math.abs(rim[0].distance-.1)<.001,id)
+    }
+  }
+})
+
 test('Campus adapter actually removes the superseded barriers and mounts every replacement',()=>{
   const raw=campusInputs().find(i=>(i.data as Pack).id==='arena')?.data as Pack
   const installed=new Map(raw.entities.map(e=>[e.id,e]))

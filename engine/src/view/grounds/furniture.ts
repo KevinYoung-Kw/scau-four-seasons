@@ -19,7 +19,9 @@ function bench(batch:Shape,x:number,z:number,w:number,d:number){
 
 function basin(batch:Shape,x:number,z:number,w:number,d:number){
   batch.block(x,.254,z,w-.086,.32,d-.086,0x887665)
-  batch.block(x,.41,z,w,.072,d,0x907e68)
+  // The cap overlaps the pedestal vertically by 14.5 mm. Give it a
+  // 12 mm overhang so their side faces never share a depth value.
+  batch.block(x,.41,z,w-.024,.072,d-.024,0x907e68)
   batch.block(x,.457,z,w-.14,.036,d-.14,0x524338)
   for(const t of [-1,1]){
     batch.block(x,.476,z+t*(d/2-.08),w,.089,.16,0xcebfa8)
