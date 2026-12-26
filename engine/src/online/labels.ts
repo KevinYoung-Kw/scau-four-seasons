@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: MIT
 import {ico,esc,type Icon} from '../ui/icons'
 import {defaultEndpoint,endpoint,sharedAddress} from './link'
+import type {RoomFrame} from './types'
+
+/** The service owns the capacity. Legacy rooms without a limit have six seats. */
+export function roomOccupancy(frame:Pick<RoomFrame,'actors'|'lobby'>){
+  let count=0
+  for(const actor of frame.actors)if(!actor.bot)count++
+  return count?count+' / '+(frame.lobby?.capacity??6):''
+}
 
 export const btn=(action:string,html:string,kind='',aria='')=>'<button type="button" class="'+kind+'" data-wl="'+esc(action)+'"'+(aria?' aria-label="'+esc(aria)+'"':'')+'>'+html+'</button>'
 
