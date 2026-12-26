@@ -100,6 +100,8 @@ try{
       ['华山十一栋','华山 10、11 栋',['campus.hs.d10-11.lobby'],''],
       ['华山15栋','华山 15 栋',['campus.hs.d15.court'],'yard'],
       ['新学活','新学活',['huashan.activity'],''],
+      ['东区运动场北侧','东区运动场北侧',['district.northfield.fitness','district.northfield.court','district.northfield.board'],'northfield'],
+      ['紫荆桥东引道','紫荆桥东引道',['district.eastapproach.gantry','district.eastapproach.crossing'],'eastramp'],
       ['华山运动场','华山田径场',['huashan.stands'],'track']
     ]){
       await page.fill('#find',term)
@@ -119,6 +121,7 @@ try{
     // Choosing the right building alone is insufficient: check the actual
     // play target before any manual click on a door, vehicle or bridge bank.
     for(const [query,id] of [
+      ['东区篮球场','district.northfield.court'],['单杠','district.northfield.fitness'],['东区记分牌','district.northfield.board'],
       ['东门','district.huijinggate.entry'],['东门停车场','district.huijinggate.parking'],
       ['东校门停车场','district.huijinggate.parking'],['汇景北门','district.huijinggate.entry'],
       ['林下停车场','district.huijinggate.parking'],['东广场','district.huijinggate.square'],
