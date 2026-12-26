@@ -27,7 +27,7 @@ root.classList.toggle('touch',matchMedia('(pointer:coarse)').matches)
 panel.open()
 window.six=(count)=>{
   link.state='online';link.id='p1';link.supportsStudent=true;panel.change('room')
-  const labels=['赶车的紫荆桥车神','早八的逃课小橘猫','刚刚下课的树木园长','刚刚下课的树木园长·2','溜走的木棉大队长','上课了的华山小肥啾']
+  const labels=['赶车的紫荆桥车神·2','赶车的紫荆桥车神','刚刚下课的树木园长','刚刚下课的树木园长·2','溜走的木棉大队长','上课了的华山小肥啾']
   panel.sync({lobby:{title:'林风亭 · 590',topic:'walk',capacity:count,owner:'p1',locked:false,open:false},
     tick:6,events:[],actors:labels.slice(0,count).map((name,i)=>({
       id:'p'+(i+1),name,p:[1,0,2],speed:0,yaw:0,mode:'foot'
@@ -124,6 +124,8 @@ try{
   const roster=[]
   for(const n of [4,6]){
     await p.evaluate(n=>window.six(n),n)
+    assert.equal(await p.locator('#wl-id-name').textContent(),'赶车的紫荆桥车神')
+    assert.equal(await p.locator('.wl-person strong').first().textContent(),'赶车的紫荆桥车神·2')
     await shot('group'+n)
     const checkRows=await p.evaluate(()=>{
       const list=[...document.querySelectorAll('.wl-person strong')]

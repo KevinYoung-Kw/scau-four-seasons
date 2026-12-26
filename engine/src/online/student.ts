@@ -36,10 +36,12 @@ export class StudentCard{
     admission.onRename?.(name=>{this.link.chooseName(name)})
     this.input.addEventListener('input',()=>this.preview())
   }
-  show(visible:boolean,actual?:string){
+  show(visible:boolean){
     this.action('student').hidden=!visible
     if(!visible)return
-    const name=actual||this.link.nickname
+    // The roster may still show an old name, or a temporary seat suffix.
+    // Neither changes what is printed on the player's student pass.
+    const name=this.link.nickname
     const label=this.get('id-name')
     if(label.textContent!==name){
       label.textContent=name

@@ -9,7 +9,7 @@ import {availableNick,cleanNick,suggestions,validNick} from '../src/content/stud
 import {localStudent,renameStudent} from '../src/app/studentProfile'
 import {RoomGame} from '../src/online/room'
 import {courtProtocol,expandDelta} from '../src/online/stream'
-import {validFrame} from '../src/online/link'
+import {CampusLink,validFrame} from '../src/online/link'
 import {venues} from '../src/online/venues'
 import type {RoomFrame} from '../src/online/types'
 
@@ -111,6 +111,62 @@ test('same-name reservation survives reconnect. Live changes update the current 
   assert.ok(game.student('c',cat))
   game.input('c',pose)
   assert.equal(names()[0],cat)
+})
+
+test('a brief stall flushes only the final profile name, never old poses, even without reconnecting',t=>{
+  let socket:Peer,now=0
+  const delivered:unknown[]=[]
+  class Peer {
+    static OPEN=1
+    readyState=1
+    bufferedAmount=0
+    onopen=()=>{}
+    onmessage=(_e:{data:string})=>{}
+    constructor(){socket=this}
+    send(raw:string){
+      const packet=JSON.parse(raw)
+      if(packet.type==='input')delivered.push(packet.input)
+    }
+    close(){this.readyState=3}
+    receive(packet:object){this.onmessage({data:JSON.stringify(packet)})}
+  }
+  for(const [key,value] of Object.entries({window:globalThis,WebSocket:Peer,performance:{now:()=>now}})){
+    const saved=Object.getOwnPropertyDescriptor(globalThis,key)
+    Object.defineProperty(globalThis,key,{configurable:true,value})
+    t.after(()=>{
+      if(saved)Object.defineProperty(globalThis,key,saved)
+      else Reflect.deleteProperty(globalThis,key)
+    })
+  }
+  const link=new CampusLink('student.profile')
+  function open(student:boolean){
+    link.connect('ws://127.0.0.1:4188/room')
+    socket.onopen()
+    socket.receive({type:'welcome',id:'p1',invite:'i'.repeat(32),resume:'r'.repeat(32),student})
+  }
+  const frame=(tick:number)=>socket.receive({type:'frame',frame:{tick,actors:[],events:[]}})
+  const {storage}=profileStore()
+  const profile=localStudent(storage)
+  renameStudent(profile,cat,storage)
+  profile.onRename=name=>{link.chooseName(name)}
+  assert.equal(profile.alias,cat)
+  link.chooseName(profile.alias)
+  try{
+    open(true)
+    assert.deepEqual(delivered.splice(0),[{op:'student',name:cat}])
+    now+=1200
+    assert.equal(link.send(pose),false)
+    for(const name of ['小榕','小榕🌳'])assert.equal(renameStudent(profile,name,storage),true)
+    assert.deepEqual(delivered,[])
+    frame(1);frame(2)
+    assert.deepEqual(delivered.splice(0),[{op:'student',name:localStudent(storage).alias}])
+    now+=1200
+    link.chooseName('归来的木棉')
+    open(false);frame(1)
+    assert.deepEqual(delivered,[])
+    open(true);frame(1)
+    assert.deepEqual(delivered,[{op:'student',name:'归来的木棉'}])
+  }finally{link.leave()}
 })
 
 test('server binds names to the seat, supports old clients and keeps the directory private',{timeout:8000},async t=>{
