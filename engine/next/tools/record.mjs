@@ -52,7 +52,9 @@ async function capture(route){
  if(bridge)link.hash=route==='idle'?'here_5620_-4751_90_0_600':route==='planter'?'here_5570_-4769_0_0_600':'here_5620_-4751_270_0_600'
  const drive=route==='drive'||route==='rear'
  const ridge=route==='taishan'||route==='drop'
- assert(onFoot||rail||ridge||drive||bridge||parapet||run)
+ const greet=route==='greet'
+ if(greet)link.hash='here_995_-4686_123_0_600'
+ assert(onFoot||rail||ridge||drive||bridge||parapet||run||greet)
  const tall=ridge||route==='ledge',page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1})
  const output=join(dest,route)
  const errors=[],inputs=[]
@@ -140,6 +142,9 @@ async function capture(route){
    await wait(()=>Math.abs(wushanNext.game().p.x-953.76946)<.06)
    await stamp('visit Taishan entry')
    await page.waitForTimeout(1140)
+  }else if(greet){
+   await heading(1.892,14,0,-9)
+   await page.waitForTimeout(360)
   }else if(drive){
    await heading(-2.81)
    await m.move(635,355);await m.wheel(0,180);await m.move(-3,-3)
@@ -212,7 +217,24 @@ async function capture(route){
    return {ms:Math.round(performance.now()),tick:s.tick,at:s.p.point(),mimeType,width:canvas.width,height:canvas.height,
     engine:performance.getEntriesByType('resource').map(r=>new URL(r.name).pathname).find(p=>/\/engine\.[0-9a-f]+\.js$/.test(p))}
   })
-  if(run){
+  let encounter
+  if(greet){
+    const contact=()=>page.evaluate(()=>{
+      const q=wushan.residents(),person=q.people.find(p=>p.id==='town.he')
+      return {id:person.id,active:person.active,at:person.p,intent:person.intent,
+        wave:person.wave,chats:person.chats,headYaw:person.headYaw,extra:wushanNext.game().others.length}
+    })
+    const before=await contact()
+    await page.waitForTimeout(280)
+    await k.press('b');await stamp('B')
+    await page.waitForTimeout(870)
+    const during=await contact()
+    await page.waitForTimeout(1820)
+    await k.down('s');await page.waitForTimeout(515);await k.up('s')
+    const after=await contact()
+    encounter={before,during,after}
+    console.log('encounter',encounter)
+  }else if(run){
     const [x,,z,,key]=run
     await page.waitForTimeout(350)
     await k.down('Shift');await k.down(key);await stamp('Shift+'+key)
@@ -344,11 +366,15 @@ async function capture(route){
   writeFileSync(output+'.webm',Buffer.from(data,'base64'))
   const events=end.events.map(e=>e.name)
   const duration=(end.ms-start.ms)/1000
-  const log={route,url:link.href,browser:browser.version(),start,end,inputs,errors,duration}
+  const log={route,encounter,url:link.href,browser:browser.version(),start,end,inputs,errors,duration}
   writeFileSync(output+'.json',JSON.stringify(log,null,2))
   console.log(route,start.engine,start.width,start.height,events,duration)
   assert.deepEqual(errors,[])
-  if(run){
+  if(greet){
+    const {before,during,after}=encounter
+    assert(before.active&&during.id===before.id&&!during.extra)
+    assert(during.wave>(before.wave??-1)&&after.wave===during.wave&&after.chats===before.chats)
+  }else if(run){
     assert(!events.includes('support.recover')&&events.includes(run[5])&&events.includes('jump'))
     if(route==='runAgain')assert(events.includes('ledge.drop')&&events.filter(e=>e==='ledge.hang').length===2)
     if(route==='runThrough')assert(events.includes('land')&&end.at.z<447.75)

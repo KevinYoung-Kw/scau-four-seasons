@@ -205,16 +205,17 @@ export function hear(w:World,id:string,m:Person,point:Vec,cause:number,power:num
 }
 /** A conflict with an approaching rider moves a pedestrian's own target,
  * never the vehicle. A blocked shoulder is allowed to stay blocked. */
-export function shoulder(w:World,id:string,m:Person){
-  const a=w.actor,r=a.riding
+export function shoulder(w:World,id:string,m:Person,traffic?:{id:string,p:Vec,speed:number,yaw:number,width:number,length:number}){
+  const a=w.actor,r=traffic?.id??a.riding
   if(!r)return
-  const v=w.state.vehicles[r],speed=Math.abs(v.speed)
-  if(speed<1.5||Math.abs(m.p[1]-a.p[1])>1.05)return
-  const q=delta(m.p,a.p),front=forward(v.yaw),side=right(v.yaw)
+  const v=traffic??w.state.vehicles[r],speed=Math.abs(v.speed),p=traffic?.p??a.p
+  if(speed<1.5||Math.abs(m.p[1]-p[1])>1.05)return
+  const q=delta(m.p,p),front=forward(v.yaw),side=right(v.yaw)
   const longitudinal=dot(q,front)*Math.sign(v.speed),offset=dot(q,side)
-  const width=w.defs.get(r)!.body!
-  const clear=width.shape==='box'?width.size[0]/2+.62:.97
-  if(longitudinal<.18||longitudinal>Math.min(13,1.7+speed*1.13)||Math.abs(offset)>clear)return
-  if(!visible(w,residentPoint(w,id,m.p,1.46),atHeight(a.p,1.1),[id,r,'player']))return
+  const width=w.defs.get(r)?.body
+  const clear=traffic?traffic.width/2+.62:width?.shape==='box'?width.size[0]/2+.62:.97
+  const frontEdge=traffic?traffic.length/2:0
+  if(longitudinal<.18||longitudinal>Math.min(13,frontEdge+1.7+speed*1.13)||Math.abs(offset)>clear)return
+  if(!visible(w,residentPoint(w,id,m.p,1.46),atHeight(p,1.1),[id,r,'player']))return
   return vadd(m.p,side,(clear+.46-Math.abs(offset))*(offset<0?-1:1))
 }

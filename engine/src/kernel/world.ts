@@ -2846,6 +2846,7 @@ export class World{
   // Optional locomotion provider. The world keeps command processing,
   // streaming, contacts and destinations on the normal simulation clock.
   movement?:{vehicle:()=>string|undefined,
+    traffic?:()=>{id:string,p:Vec,speed:number,yaw:number,width:number,length:number}|undefined,
     riding:()=>{phase:'riding'|'transfer'|'coasting'|'parked',speed:number},tick:(travelled:boolean)=>Vec}
   step(){
     if(this.stepping)throw Error('A world cannot be stepped recursively')

@@ -3,6 +3,7 @@ import {surfaceFor} from '../../src/content/surface'
 import type {Vec} from '../../src/content/schema'
 import type {World} from '../../src/kernel/world'
 import {wave} from '../../src/kernel/math'
+import {encounters,traffic} from './encounters'
 import {MotionClock} from './presentation'
 import type {View} from '../../src/view/scene'
 import type {HUD} from '../../src/ui/hud'
@@ -34,7 +35,7 @@ export async function connect(w:World,view:View,student:CampusBody,atLink=false)
    x:a.p[0],y:a.p[1],z:a.p[2],crouch:0
  } as Person))
  const input=runtime.input
- const clock=new MotionClock()
+ const clock=new MotionClock(),respond=encounters(w)
  let ui:HUD|undefined
  const blocked=()=>!!(ui?.paused||ui?.editing||ui?.phone.open&&!ui.walkingPhone||ui?.worldMap.open||view.transit?.active)
  function write(initial:boolean):Vec{
@@ -58,7 +59,7 @@ export async function connect(w:World,view:View,student:CampusBody,atLink=false)
  }
  if(atLink)arrive()
  write(true)
- w.movement={vehicle:()=>runtime.game().vehicleId,riding:()=>{
+ w.movement={traffic:()=>traffic(runtime.game()),vehicle:()=>runtime.game().vehicleId,riding:()=>{
    const s=runtime.game()
    return {phase:s.trip?'transfer':s.ride?'riding':Math.abs(s.car.speed)>.1?'coasting':'parked',speed:s.car.speed}
  },tick:(travelled)=>{
@@ -68,7 +69,9 @@ export async function connect(w:World,view:View,student:CampusBody,atLink=false)
      runtime.game().residents=neighbours
      clock.advance(runtime.step)
    }
-   return write(false)
+   const step=write(false)
+   if(!blocked())respond(runtime.game())
+   return step
  }}
  view.movement=(dt,fraction)=>{
    runtime.frame(dt,clock.phase(fraction))

@@ -72,11 +72,12 @@ export function routine(w:World,e:Resident,m:Person,emit:Emit,receive?:(id:strin
   }
   const d=plane(m.p,target),walk=t>=m.restUntil&&d>(route.length ? .115 : .03)&&!reply
   if(!m.retreat&&(t%6===0||walk&&m.intent!=='stroll')){
-    const ride=a.riding,away=ride&&shoulder(w,id,m)
+    const traffic=a.riding?undefined:w.movement?.traffic?.()
+    const ride=a.riding??traffic?.id,away=ride&&shoulder(w,id,m,traffic)
     if(away){
       m.retreat={p:away,until:t+91}
       decide(m,id,t,'yield','crossing',emit,ride)
-    }else if(distance<9){
+    }else if(distance<9&&(!traffic||w.movement?.riding().phase!=='riding')){
       const move=passing(w,e,m,walk?target:undefined)
       if(move){
         m.retreat={p:move.p,until:t+(move.wait?36:91)}
