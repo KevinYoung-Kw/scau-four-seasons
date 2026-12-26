@@ -193,6 +193,14 @@ class Corner:
                     faces.append((u, t, t + 8, u + 8))
                 faces.append(tuple(range(rim + 16, rim + 24)))
         self.v.mesh('光头胎 · 磨耗孔', pts, faces, c.tyre, self.wheel, smooth=True)
+        # Continuous compound band on the outside shoulder of the slick.
+        self.ring(
+            '中性胎识别环',
+            [(w - 0.002, 0.293), (w, 0.293), (w, 0.308), (w - 0.002, 0.308)],
+            c.yellow,
+            n=128,
+            smooth=False,
+        )
         self._mark('280/705-18' if self.front else '375/710-18', pi / 2, 0.016, c.stamp)
         self._mark('MEDIUM', -pi / 2, 0.018, c.yellow)
         code = ('F' if self.front else 'R') + ('L' if self.s > 0 else 'R')
@@ -684,8 +692,8 @@ class Corner:
 
 def build(v):
     c = SimpleNamespace(
-        tyre=v.mat('比赛胎橡胶', '1D1E21', roughness=0.58),
-        yellow=v.mat('中性胎色标', 'D8AE39', roughness=0.59),
+        tyre=v.mat('比赛胎橡胶', '242429', roughness=0.73),
+        yellow=v.mat('中性胎色标', 'EFBD31', roughness=0.59),
         stamp=v.mat('胎侧字模', '525252', roughness=0.66),
         dark=v.mat('防尘橡胶', '292A2E', roughness=0.68),
         carbon=v.mat('悬挂碳纤维', '1D2025', 0.26, 0.295),

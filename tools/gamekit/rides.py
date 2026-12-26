@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import tempfile
 from copy import deepcopy
-from math import dist, isfinite, pi
+from math import dist, hypot, isfinite, pi
 from pathlib import Path
 
 from runtime import DIRECTORY, ROOT, Release, sha
@@ -85,6 +85,25 @@ def asset(key):
     return "ws" + key.replace("-", "")
 
 
+def protect_tyres(car):
+    """Let the chassis stop first, leaving room to steer away at rest."""
+    ride = car["ride"]
+    cabin = ride.get("cabin")
+    if not cabin:
+        return
+    # The front tyre's outer corner sweeps past the end of a straight
+    # wheel. With the hub flush against a wall even reversing can be
+    # rejected because the first steering step is larger than the travel.
+    trike = cabin.get("trike")
+    tyre = trike["front"] if trike else cabin["tyres"][0]
+    side = tyre["width"] / 2 + abs(tyre.get("offsetX", tyre.get("outset", 0)))
+    radius = ride.get("frontRadius", ride["wheelRadius"])
+    reach = abs(ride["frontHub"][2]) + hypot(radius, side)
+    rear = abs(ride["rearHub"][2]) + ride["wheelRadius"]
+    size = car["body"]["size"]
+    size[2] = max(size[2], round(2 * (max(reach, rear) + 0.012), 6))
+
+
 def entity(spec, rig, parking):
     key = spec["id"]
     width, height, length = rig["size"]
@@ -100,8 +119,8 @@ def entity(spec, rig, parking):
         raise ValueError("车身尺寸或轮轴错误 " + key)
     name = spec["name"]
     pivot = rig["pivot"]
-    # Only one contact radius is supported. Using the larger radius for both
-    # hubs would bury the B110S's smaller rear tyre in the floor and lock it.
+    # Legacy sites share a radius. Native fleet builds below opt into an
+    # independent front contact when the original rig supports it.
     ride = {
         "seat": spec["seat"],
         "foot": spec["foot"],
@@ -241,8 +260,23 @@ def install(staged, plan, compiled):
             for field in ("mass", "surface"):
                 if field in old["body"]:
                     car["body"][field] = old["body"][field]
-            if "deck" in old["ride"]:
-                car["ride"]["deck"] = old["ride"]["deck"]
+            native = old["ride"]
+            if "frontRadius" in native:
+                car["ride"]["frontRadius"] = rig["front"][1]
+                car["ride"]["wheelRadius"] = rig["rear"][1]
+            if key == "tricycle" and "basket" in native:
+                car["ride"]["basket"] = deepcopy(native["basket"])
+            if "deck" in native:
+                car["ride"]["deck"] = native["deck"]
+            cabin = native.get("cabin", {})
+            if key in ("formula", "tractor"):
+                car["ride"]["cabin"]["steeringRatio"] = cabin["steeringRatio"]
+            if "springTravel" in cabin:
+                car["ride"]["cabin"]["springTravel"] = cabin["springTravel"]
+            for field in ("trike", "yoke"):
+                if field in cabin:
+                    car["ride"]["cabin"][field] = cabin[field]
+                    car["ride"]["steeringAxis"] = native["steeringAxis"]
             for old_asset in ("asset", "detailAsset"):
                 ref = "asset." + old["view"].get(old_asset, "")
                 if name in world["refs"].get(ref, []):
@@ -250,6 +284,7 @@ def install(staged, plan, compiled):
             world["entities"][position] = car
         else:
             world["entities"].append(car)
+        protect_tyres(car)
         for ref in (name, "asset." + model):
             world["index"][ref] = {
                 "pack": PACK,
@@ -280,6 +315,7 @@ def apply(staged, plan, blender):
         raise ValueError(
             "请完整检出 src/campus/addons/fleet 和 src/campus/addons/build_fleet.py"
         )
+    native = "campus.fleet76" in Release(staged).world["packs"]
     with tempfile.TemporaryDirectory(dir=staged.parent) as temp:
         subprocess.run(
             [
@@ -292,6 +328,7 @@ def apply(staged, plan, blender):
                 "--python",
                 Path(__file__).with_name("bake_rides.py"),
                 "--",
+                *([] if native else ["--legacy"]),
                 temp,
             ],
             check=True,
