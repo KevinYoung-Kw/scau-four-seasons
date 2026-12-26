@@ -42,7 +42,7 @@ import {AudioBus} from '../app/sound'
 import {RhythmControls} from './rhythm'
 import {dist,clamp} from '../kernel/math'
 import {manifest} from '../app/assets'
-import {vehicleTitle,titleFrame} from './rideTitle'
+import {damageCaption,vehicleTitle,titleFrame} from './rideTitle'
 import {bindTapActions,bindPhoneLook} from './tapActions'
 
 const hints=(pairs:string[][])=>pairs.map(([k,t])=>'<span><kbd>'+k+'</kbd>'+esc(t)+'</span>').join('')
@@ -689,6 +689,9 @@ export class HUD{
       case 'ride-reset':
         if(a.riding&&!a.transition)p.show('rideReset')
         break
+      case 'ride-repair':
+        if(p.page==='rideReset'&&a.riding===id&&!a.transition)send({type:'repairRide',id})
+        break
       case 'ride-reset-confirm':
         if(p.page==='rideReset'&&a.riding===id&&!a.transition){
           c.driver.cancel()
@@ -849,6 +852,9 @@ export class HUD{
         this.cache.messages.classList.remove('show')
         this.cache.score.classList.remove('show')
         this.atlas.update(true)
+        break
+      case 'vehicle.repaired':
+        this.notice('车辆已修复','success')
         break
       case 'vehicle.recovered':
         this.atlas.update(true)
@@ -1140,8 +1146,8 @@ export class HUD{
     let output=''
     if(vehicle&&bike){
       if(guided){
-        const wear=vehicle.damage&&Math.max(...vehicle.damage)
-        const dent=wear?'<small class="dent">'+(wear>=168?'重损':wear>=72?'受损':'轻损')+'</small>':''
+        const wear=damageCaption(vehicle)
+        const dent=wear?'<small class="dent">'+wear+'</small>':''
         output='<div class="speed"><b>'+Math.round(Math.abs(vehicle.speed)*3.6)+'</b><span>km/h<small>'+esc(vehicleTitle(bike).name)+'</small>'+dent+'</span></div>'
       }
       const tow=w.state.collection

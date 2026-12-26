@@ -4,7 +4,14 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {trafficFixture} from '../scripts/qa/traffic'
 import {World} from '../src/kernel/world'
-import {crush,driveEfficiency,validDamage} from '../src/systems/vehicleDamage'
+import {crush,driveEfficiency,rollingEfficiency,validDamage,peakDamage,damageLevel} from '../src/systems/vehicleDamage'
+import {simulationDebt,yieldDriving} from '../src/app/pacing'
+import {DT,HZ} from '../src/kernel/protocol'
+import {replay} from '../src/kernel/replay'
+import {compile} from '../src/content/compiler'
+import {eventCatalog} from '../src/kernel/catalog'
+import {Garage} from '../src/ui/garage'
+import type {View} from '../src/view/scene'
 import {vehicleDirectory} from '../src/systems/vehicleDirectory'
 import {damageBinding,parkedDamage} from '../src/view/vehicle/damage'
 
@@ -15,6 +22,9 @@ test('crush / local face, offsets, accumulation, finite stroke and undamaged nei
     const front=(dv:number)=>crush(a,v,[0,0,0],[0,0,-1],dv,[.82,0,-2])
     for(const dv of [-5,0,1.45,NaN,Infinity])front(dv)
     assert.equal(driveEfficiency(v),1)
+    assert.equal(v.damage,undefined)
+    assert.equal(crush(a,v,[0,0,0],[NaN,0,-1],8),undefined)
+    assert.equal(crush(a,v,[0,0,0],[0,0,-1],8,[NaN,0,-2]),undefined)
     assert.equal(v.damage,undefined)
     front(8)
     const original=v.damage!
@@ -30,8 +40,122 @@ test('crush / local face, offsets, accumulation, finite stroke and undamaged nei
     for(let i=0;i<50;i++)front(80)
     assert.ok(validDamage(v.damage))
     assert.ok(driveEfficiency(v)>.49&&driveEfficiency(v)<1)
+    v.damage=Array(12).fill(255)
+    const saturated=v.damage
+    assert.equal(front(50),undefined)
+    assert.equal(v.damage,saturated)
+    const at=(speed:number)=>rollingEfficiency({...v,speed})
+    assert.equal(at(-3),1)
+    assert.equal(at(.6),1)
+    assert.ok(at(.7)>at(1.1)&&at(1.1)>at(1.6))
+    assert.equal(at(3),driveEfficiency(v))
     assert.equal(w.state.vehicles.target.damage,undefined)
   }finally{w.dispose()}
+})
+
+test('crush / mod events identify each participant, occupied repair is separate from relocation and replays',()=>{
+  const {w,def}=trafficFixture('sedan','hatch')
+  try{
+    const before=w.save()
+    assert.ok(!Object.hasOwn(before.state.vehicles.driver,'damage'))
+    for(let i=0;i<550&&!w.state.vehicles.target.damage;i++)w.step()
+    const history=w.events.since().events
+    const dented=history.filter(e=>e.type==='vehicle.damaged')
+    assert.equal(dented.length,2)
+    assert.deepEqual(w.physics.fleet.damaged,new Set(['driver','target']))
+    for(const event of dented){
+      const other=event.subject==='driver'?'target':'driver'
+      const peak=peakDamage(w.state.vehicles[event.subject])
+      assert.equal(event.target,other)
+      assert.equal(event.origin,'physics')
+      assert.equal(history.find(h=>h.id===event.cause)?.type,'vehicle.impact')
+      assert.equal(event.data?.previous,0)
+      assert.equal(event.data?.peak,peak)
+      assert.equal(event.data?.face,event.subject==='driver'?'front':'rear')
+      assert.equal(event.data?.level,damageLevel(peak))
+      assert.ok(Number(event.data?.deltaV)>1.45)
+    }
+    w.run({type:'move',forward:0,right:0,brake:true},'player')
+    w.advance(290)
+    const garage=new Garage(w,{} as View)
+    garage.open()
+    assert.match(garage.html(),/维修与脱困/)
+    const {driver,target}=structuredClone(w.state.vehicles)
+    assert.ok(w.run({type:'repairRide',id:'target'}).some(e=>e.type==='command.rejected'))
+    assert.deepEqual(w.state.vehicles.target.damage,target.damage)
+    assert.ok(w.run({type:'recoverRide',id:'driver'}).some(e=>e.type==='vehicle.recovered'))
+    assert.deepEqual(w.state.vehicles.driver.damage,driver.damage)
+    const p=w.position('driver')
+    const repair=w.run({type:'repairRide',id:'driver'},'agent').find(e=>e.type==='vehicle.repaired')
+    assert.equal(repair?.origin,'agent')
+    assert.equal(repair?.subject,'driver')
+    assert.equal(repair?.target,'player')
+    assert.deepEqual(repair?.data,{previous:peakDamage(driver)})
+    assert.deepEqual(w.position('driver'),p)
+    assert.equal(w.state.vehicles.driver.odometer,driver.odometer)
+    assert.equal(w.state.vehicles.driver.damage,undefined)
+    assert.deepEqual(w.state.vehicles.target.damage,target.damage)
+    assert.doesNotMatch(garage.html(),/维修与脱困/)
+    assert.deepEqual(w.physics.fleet.damaged,new Set(['target']))
+    assert.ok(!w.run({type:'repairRide',id:'driver'}).some(e=>e.type==='vehicle.repaired'))
+    assert.deepEqual(replay(def,w.recording).snapshot,w.save())
+    w.load(JSON.parse(JSON.stringify(before)))
+    assert.equal(w.state.vehicles.driver.damage,undefined)
+    assert.equal(w.physics.fleet.damaged.size,0)
+  }finally{w.dispose()}
+})
+
+test('crush / a separately authored rule can measure real impact and repair events without a renderer',()=>{
+  const {w,def}=trafficFixture('sedan','hatch')
+  w.dispose()
+  const host={file:'host.json',data:{schema:1,id:'lane',title:'lane',map:'lane',spawn:def.spawn,entities:def.entities}}
+  const addon=(face:string)=>({file:'panel.json',data:{
+    schema:1,id:'panel',title:'panel',map:'lane',requires:['lane'],entities:[],rules:[
+      {id:'panel.hit',on:{type:'vehicle.damaged',origin:'physics',subject:'driver',target:'target',
+        where:{face,deltaV:{gte:1.45}}},do:[{op:'measure',field:'peak',key:'panel.worst',keep:'max'}]},
+      {id:'panel.fix',on:{type:'vehicle.repaired',origin:'agent',subject:'driver'},
+        do:[{op:'measure',field:'previous',key:'panel.cleared',keep:'last'}]}
+    ]
+  }})
+  assert.throws(()=>compile([host,addon('roof')],'lane'),/invalid-event-value|vehicle.damaged.face/)
+  const installed=compile([host,addon('front')],'lane')
+  assert.deepEqual(eventCatalog(installed)['vehicle.damaged'].values?.level,['minor','moderate','heavy'])
+  const run=new World(installed)
+  try{
+    run.advance(12);run.run({type:'use'},'player')
+    run.advance(run.actor.transition!.duration+2)
+    run.run({type:'move',forward:1,right:0},'player')
+    for(let i=0;i<550&&!run.state.vehicles.driver.damage;i++)run.step()
+    const peak=peakDamage(run.state.vehicles.driver)
+    assert.ok(peak>0)
+    run.run({type:'move',forward:0,right:0,brake:true},'player')
+    run.advance(290)
+    assert.equal(run.state.flags['panel.worst'],peak)
+    const repair=run.run({type:'repairRide',id:'driver'},'agent').find(e=>e.type==='vehicle.repaired')
+    assert.ok(repair)
+    assert.ok(run.state.timers.some(job=>job.cause===repair.id&&job.sample===peak))
+    run.load(JSON.parse(JSON.stringify(run.save())))
+    run.step()
+    assert.equal(run.state.flags['panel.cleared'],peak)
+  }finally{run.dispose()}
+})
+
+test('pacing / fixed-step driving preserves short stalls and bounds stale controls after long stalls or exit',()=>{
+  for(const fps of [20,30,60,90,120,144]){
+    let acc=0,steps=0
+    for(let frame=0;frame<fps*2;frame++){
+      acc=simulationDebt(acc,1/fps,true)
+      let ticks=0
+      while(acc>=DT&&!yieldDriving(ticks,ticks)){acc-=DT;steps++;ticks++}
+    }
+    assert.ok(Math.abs(steps+acc/DT-2*HZ)<.001)
+  }
+  assert.equal(simulationDebt(0,.2,true),.2)
+  assert.equal(simulationDebt(.26,10,true),.3)
+  assert.equal(simulationDebt(.26,.01,false),DT+.01)
+  assert.equal(yieldDriving(2,20),false)
+  assert.equal(yieldDriving(3,14),true)
+  assert.equal(yieldDriving(9,2),true)
 })
 
 test('crush / both cars retain independent deformation through braking, reverse and restore',()=>{
@@ -48,6 +172,7 @@ test('crush / both cars retain independent deformation through braking, reverse 
     row.damage![4]=0
     assert.deepEqual(w.state.vehicles.target.damage,target.damage)
     copy.load(JSON.parse(JSON.stringify(save)))
+    assert.deepEqual(copy.physics.fleet.damaged,new Set(['driver','target']))
     copy.run({type:'move',forward:0,right:0,brake:true},'player')
     copy.advance(290)
     copy.run({type:'move',forward:-1,right:0},'player')

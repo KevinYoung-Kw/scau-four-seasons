@@ -20,7 +20,7 @@ float wsBand(vec3 cells,float t){
 `
 const warp=`
 wsCrush=vec2(0.0);
-if(wsFront.y+wsRear.y+wsLeft.y+wsRight.y>0.0){
+if(dot(wsFront+wsRear+wsLeft+wsRight,vec3(1.0))>0.0){
   #ifdef USE_INSTANCING
     mat4 wsPart=wsBody;
   #else

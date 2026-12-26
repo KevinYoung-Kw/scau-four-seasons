@@ -42,7 +42,7 @@ export function velocity(v:Vehicle,speed=v.speed):Vec{
  * A parked frame is free to move in either horizontal direction and to
  * yaw at the contact lever. Friction acts on the resulting motion, never
  * on approach. All bodies are still tested against the environment. */
-export function strike(p:Physics,fleet:Record<string,Vehicle>,request:Crash){
+export function strike(p:Physics,fleet:Record<string,Vehicle>,request:Crash,deform=crush){
   const {a,b,occupied,incoming}=request
   if(a.body?.shape!=='box'||b.body?.shape!=='box'||!a.ride||!b.ride)return
   const v=fleet[a.id],w=fleet[b.id]
@@ -63,8 +63,8 @@ export function strike(p:Physics,fleet:Record<string,Vehicle>,request:Crash){
     const obstacle=vehicleClearance(p,b,q,w.yaw,w.pitch,w.steer,false,w.roll,skip)
     if(obstacle&&!p.fleet.has(obstacle)){
       // A pinned vehicle still receives a load even though it cannot slide.
-      crush(a,v,pa,n,closing,at)
-      crush(b,w,pb,mul(n,-1),impulse/m,at)
+      deform(a,v,pa,n,closing,at)
+      deform(b,w,pb,mul(n,-1),impulse/m,at)
       return
     }
   }
@@ -74,8 +74,8 @@ export function strike(p:Physics,fleet:Record<string,Vehicle>,request:Crash){
     v.speed=clamp(dot(post,drive),-limit,limit)
   }
   if(impulse<=1e-6)return
-  crush(a,v,pa,n,impulse/own,at)
-  crush(b,w,pb,mul(n,-1),impulse/m,at)
+  deform(a,v,pa,n,impulse/own,at)
+  deform(b,w,pb,mul(n,-1),impulse/m,at)
   const linear=vadd(previous,n,impulse/m),speed=norm(linear)
   const spin=clamp(turn+impulse*lever/inertia,-35,35)
   if(speed<.016&&Math.abs(spin)<.018)return
@@ -128,11 +128,22 @@ export function slideChassis(p:Physics,e:Entity,v:Vehicle,wet:number,boundary:Bo
       // The empty bike's handlebar sweep is wider than its parked shape.
       // Permit release of this contact only while the gap is increasing.
       const o=p.object(hit),centre=vehicleBody(at,s,a,b,c)
-      const q=o.rotation(),pos=o.translation(),other=o.collider(0).shape
-      const body=p.object(e.id),shell=body.collider(0).shape
-      const prev=shell.contactShape(body.translation(),body.rotation(),other,pos,q,.38)
-      const next=shell.contactShape(xyz(centre),rot(vehicleQ(a,b,c)),other,pos,q,.38)
-      if(prev&&(!next||next.distance>prev.distance+.000001)&&(!next||next.distance>=-.002))
+      const q=o.rotation(),pos=o.translation(),body=p.object(e.id)
+      const from=body.translation(),oldQ=body.rotation(),to=xyz(centre),newQ=rot(vehicleQ(a,b,c))
+      // All cabin and load-bed panels share one body pivot. Collider zero
+      // can be the far end of a sedan reversing into a parked bicycle.
+      let prev=Infinity,next=Infinity
+      for(let i=0;i<body.numColliders();i++){
+        const shell=body.collider(i).shape
+        for(let j=0;j<o.numColliders();j++){
+          const other=o.collider(j).shape
+          const before=shell.contactShape(from,oldQ,other,pos,q,.38)
+          const after=shell.contactShape(to,newQ,other,pos,q,.38)
+          if(before)prev=Math.min(prev,before.distance)
+          if(after)next=Math.min(next,after.distance)
+        }
+      }
+      if(next>prev+.000001&&next>=-.002)
         return vehicleClearance(p,e,at,a,b,v.steer,false,c,[...ids,hit])
       return hit
     }
@@ -189,7 +200,14 @@ export function slideChassis(p:Physics,e:Entity,v:Vehicle,wet:number,boundary:Bo
 export function strikeLoose(p:Physics,v:Vehicle,request:Crash,steer:number){
   const {a,b,occupied,incoming}=request
   const source=p.object(a.id),receiver=p.object(b.id)
-  const hit=source.collider(0).contactCollider(receiver.collider(0),.23)
+  // The tumbling frame has one hull. Locate the actual contacting panel
+  // of the other vehicle before resolving the single impulse.
+  const hull=receiver.collider(0)
+  let hit=source.collider(0).contactCollider(hull,.23)
+  for(let i=1;i<source.numColliders();i++){
+    const contact=source.collider(i).contactCollider(hull,.23)
+    if(contact&&(!hit||contact.distance<hit.distance))hit=contact
+  }
   if(!hit)return
   const n=vec(hit.normal1),at=vec(hit.point2),r=delta(at,vec(receiver.worldCom()))
   const closing=dot(n,delta(incoming,vec(receiver.velocityAtPoint(hit.point2))))

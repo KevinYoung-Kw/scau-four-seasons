@@ -24,7 +24,7 @@ import {advanceTraffic,reliefSlot} from '../systems/shuttleFoot'
 import {hailPoint} from '../systems/shuttleCall'
 import {boardService,dispatch,journey,services,startService,stopAt,requestPickup,cancelPickup,borrowWheel,returnWheel} from '../systems/shuttleService'
 import {advanceChassis,parkingPose} from '../systems/chassis'
-import {crush} from '../systems/vehicleDamage'
+import {crush,peakDamage} from '../systems/vehicleDamage'
 import {slideChassis,strike,strikeLoose,type Crash} from '../systems/vehicleImpact'
 import {bikeAngles,calm,imbalance} from '../systems/balance'
 import {liftDuration,planRighting,rightingSample,sideParking,type LiftBike} from '../systems/rightBike'
@@ -512,6 +512,15 @@ export class World{
         unload(s,this.emit.bind(this))
         return
       case 'recoverRide':return this.recoverRide(c.id)
+      case 'repairRide':{
+        const vehicle=s.vehicles[c.id],previous=peakDamage(vehicle)
+        if(previous){
+          delete vehicle.damage
+          this.physics.fleet.noteDamage(c.id,false)
+          this.emit('vehicle.repaired',c.id,'player',{previous})
+        }
+        return
+      }
       case 'bell':{
         const id=c.id??a.riding
         if(!id)return 'not-riding'
@@ -2089,6 +2098,14 @@ export class World{
         Math.abs(c*x-s*t)<hx+bx*C+bz*S&&Math.abs(s*x+c*t)<hz+bx*S+bz*C
     })
   }
+  private dent(target:string,cause:number|undefined,...hit:Parameters<typeof crush>){
+    const data=crush(...hit)
+    if(data){
+      this.physics.fleet.noteDamage(hit[0].id,true)
+      this.emit('vehicle.damaged',hit[0].id,target,data,cause)
+    }
+    return data
+  }
   private trafficContact(a:Entity,id:string,incoming:Vec,occupied:boolean,cause?:number){
     const b=this.defs.get(id)
     if(!b?.ride||this.state.vehicles[id]?.service||this.actor.riding===id||this.actor.seated?.host===id||this.actor.transition?.host===id||id===a.id)return false
@@ -2103,15 +2120,16 @@ export class World{
         const data=strikeLoose(this.physics,vehicles[request.a.id],request,loose.steer)
         if(data){
           const {a,b}=request
-          crush(a,vehicles[a.id],this.physics.p(a.id),data.normal,data.impulse/data.sourceMass,data.at)
-          crush(b,loose,this.physics.p(b.id),mul(data.normal,-1),data.impulse/data.mass,data.at)
           const cause=loose.fall.phase==='loose'&&this.state.tick-loose.fall.since<36?loose.fall.cause:
             this.emit('vehicle.displaced',b.id,a.id,data,request.cause).id
+          this.dent(b.id,cause,a,vehicles[a.id],this.physics.p(a.id),data.normal,data.impulse/data.sourceMass,data.at)
+          this.dent(a.id,cause,b,loose,this.physics.p(b.id),mul(data.normal,-1),data.impulse/data.mass,data.at)
           loose.fall={phase:'loose',since:this.state.tick,cause,quiet:0}
         }
         continue
       }
-      const result=strike(this.physics,vehicles,request)
+      const result=strike(this.physics,vehicles,request,(...hit)=>
+        this.dent(hit[0]===request.a?request.b.id:request.a.id,request.cause,...hit))
       if(!result)continue
       const {a,b,cause}=request
       const next=vehicles[b.id],last=next.coast?.slide
@@ -2163,8 +2181,8 @@ export class World{
         const at=hit.at??point
         this.impacts[id]=s.tick
         const arm=delta(at,point),distance=norm(arm)
-        if(distance>.01)crush(e,v,point,mul(arm,1/distance),hit.impulse/body.mass(),at)
-        this.emit('vehicle.clattered',id,hit.target,{at,impulse:hit.impulse,mass:body.mass(),surface:this.surfaceAt(hit.target,at)},fall.cause)
+        const link=this.emit('vehicle.clattered',id,hit.target,{at,impulse:hit.impulse,mass:body.mass(),surface:this.surfaceAt(hit.target,at)},fall.cause).id
+        if(distance>.01)this.dent(hit.target,link,e,v,point,mul(arm,1/distance),hit.impulse/body.mass(),at)
       }
       v.odometer+=norm(d);v.wheelTravel+=travel;v.frontTravel+=travel
       Object.assign(v,bikeAngles(p.q(id)))
@@ -2206,7 +2224,7 @@ export class World{
       const cause=speed>2.25?this.emit('vehicle.impact',id,blocked,{speed,
         surface:e.body?.surface??'metal',otherSurface:this.surfaceAt(blocked)},link).id:link
       if(!this.trafficContact(e,blocked,velocity,false,cause)&&speed>1.45&&!blocked.startsWith('edge.')&&blocked!=='road.edge'&&!e.ride?.noRide?.includes(blocked))
-        crush(e,v,this.physics.p(id),mul(velocity,1/speed),speed)
+        this.dent(blocked,cause,e,v,this.physics.p(id),mul(velocity,1/speed),speed)
     }
     if(stop){
       delete v.coast;delete v.axles;delete v.engine
@@ -2268,10 +2286,10 @@ export class World{
     if(scrape){
       const {id:target,speed,normalSpeed,normal,at,wheel}=scrape
       if(this.state.tick-(v.lastScrape??-HZ)>12){
-        crush(e,v,vehicleBody(foot,spec,v.yaw,v.pitch,v.roll),mul(normal,-1),Math.abs(normalSpeed),at)
-        this.emit('vehicle.scraped',id,target,{speed,normalSpeed,normal,at,
+        const link=this.emit('vehicle.scraped',id,target,{speed,normalSpeed,normal,at,
           surface:wheel===undefined?e.body?.surface??'metal':'rubber',otherSurface:this.surfaceAt(target,at),
-          ...wheel!==undefined&&{wheel}},cause)
+          ...wheel!==undefined&&{wheel}},cause).id
+        this.dent(target,link,e,v,vehicleBody(foot,spec,v.yaw,v.pitch,v.roll),mul(normal,-1),Math.abs(normalSpeed),at)
       }
       v.lastScrape=this.state.tick
     }
@@ -2291,13 +2309,13 @@ export class World{
         const hit=blocked.contact,dir=forward(v.yaw,v.pitch)
         const out=hit?mul(hit.normal,-1):mul(dir,Math.sign(speed))
         const dv=speed*dot(dir,out)
-        crush(e,v,vehicleBody(foot,spec,v.yaw,v.pitch,v.roll),out,dv,hit?.at)
+        this.dent(blocked.id,link,e,v,vehicleBody(foot,spec,v.yaw,v.pitch,v.roll),out,dv,hit?.at)
         // In-service and occupied vehicles cannot be sent sliding. They
         // still take the opposite impulse at the same point of contact.
         const other=this.state.vehicles[blocked.id]
         if(other&&dv>1.45){
           const target=this.defs.get(blocked.id)!
-          crush(target,other,this.physics.p(blocked.id),mul(out,-1),dv*chassisMass(e,occupied)/chassisMass(target,true),hit?.at)
+          this.dent(id,link,target,other,this.physics.p(blocked.id),mul(out,-1),dv*chassisMass(e,occupied)/chassisMass(target,true),hit?.at)
         }
       }
       if(occupied&&!service&&!pushed)this.obstruction(blocked.id,kind)
@@ -2373,13 +2391,13 @@ export class World{
     const reduced=other?mass*other/(mass+other):mass
     const hit=strike(),normal=hit.normal&&(flip?mul(hit.normal,-1):hit.normal)
     const normalSpeed=normal?Math.abs(dot(relative,normal)):speed,at=hit.at??this.physics.p(id)
+    const link=this.emit('body.impact',id,target,{speed,normalSpeed,energy:reduced*speed*speed*.5,
+      at,...(normal?{normal}:{}),impulse:hit.impulse,
+      surface:this.surfaceAt(id,at),otherSurface:this.surfaceAt(target,at)},this.causes.items[id]??machine?.coast?.cause).id
     if(machine&&other&&hit.impulse>other*1.45){
       const point=this.physics.p(target),arm=delta(at,point),d=norm(arm)
-      if(d>.01)crush(this.defs.get(target)!,machine,point,mul(arm,1/d),hit.impulse/other,at)
+      if(d>.01)this.dent(id,link,this.defs.get(target)!,machine,point,mul(arm,1/d),hit.impulse/other,at)
     }
-    this.emit('body.impact',id,target,{speed,normalSpeed,energy:reduced*speed*speed*.5,
-      at,...(normal?{normal}:{}),impulse:hit.impulse,
-      surface:this.surfaceAt(id,at),otherSurface:this.surfaceAt(target,at)},this.causes.items[id]??machine?.coast?.cause)
   }
   private posture(){
     const a=this.actor,s=a.stance,p=this.physics
@@ -3116,6 +3134,8 @@ export class World{
     this.sensorBounds.clear();this.sensorRevision=-1
     this.rhythm.active=undefined
     this.state=s;this.queue=[];this.collisions.length=0;this.steering=undefined
+    p.fleet.damaged.clear()
+    for(const e of this.rides)if(peakDamage(s.vehicles[e.id]))p.fleet.noteDamage(e.id,true)
     this.causes=data.transient?.causes??{items:{}}
     this.blocked=data.transient?.blocked??null;this.impacts=data.transient?.impacts??{}
     this.jam=data.transient?.jam??0;this.ruleFault=data.transient?.ruleFault??null

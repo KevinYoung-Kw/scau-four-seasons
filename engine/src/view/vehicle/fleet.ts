@@ -236,7 +236,7 @@ export class FleetViews<T extends Binding>{
     this.batch.begin();this.far=0
     // Pinned vehicles can be damaged without leaving the original bay.
     const displaced=new Set(p.fleet.displaced)
-    for(const id of this.all)if(s.vehicles[id].damage)displaced.add(id)
+    for(const id of p.fleet.damaged)displaced.add(id)
     for(const id of displaced){
       if(!this.all.has(id)||chosen.has(id))continue
       suppress.add(id)

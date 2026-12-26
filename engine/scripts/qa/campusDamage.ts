@@ -44,8 +44,17 @@ try{
     w.request({type:'move',forward:1,right:0},'player')
     let target:string|undefined
     for(let i=0;i<8*HZ&&!target;i++){
-      const hit=w.step().find(e=>e.type==='vehicle.impact'||e.type==='vehicle.scraped')
-      if(hit)target=hit.target
+      const batch=w.step()
+      const dent=batch.find(e=>e.subject===id&&e.type==='vehicle.damaged')
+      if(dent){
+        // An incidental rub and a frontal impact can both occur in this tick.
+        const hit=batch.find(e=>e.id===dent.cause)
+        assert.ok(hit&&hit.subject===id&&(hit.type==='vehicle.impact'||hit.type==='vehicle.scraped'),key)
+        target=hit.target
+        assert.equal(dent.origin,'physics',key)
+        assert.equal(dent.target,target,key)
+        assert.equal(dent.data?.face,'front',key)
+      }
     }
     assert.match(target??'',/^surface\.trunk\./,key)
     const damage=w.state.vehicles[id].damage
@@ -58,6 +67,10 @@ try{
     const distance=p.p(id)[2]-before
     assert.ok(distance>1,key)
     assert.deepEqual(w.state.vehicles[id].damage,damage,key)
+    const repaired=w.run({type:'repairRide',id},'player').find(e=>e.type==='vehicle.repaired')
+    assert.equal(repaired?.subject,id,key)
+    assert.equal(repaired?.data?.previous,Math.max(...damage),key)
+    assert.equal(w.state.vehicles[id].damage,undefined,key)
     console.log(key,damage.slice(0,3).join('/'),distance.toFixed(2)+' m')
     seen.add(key)
   }
