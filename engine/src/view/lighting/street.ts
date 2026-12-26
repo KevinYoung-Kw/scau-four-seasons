@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import * as T from 'three'
+import {upload} from '../attributeUpload'
 import {modelLamps,type StreetLamp} from './streetSources'
 import {street,slots,pitch,glareVertex,glareFragment} from './streetShader'
 import {StreetCasters} from './streetCasters'
@@ -13,7 +14,8 @@ export const streetGain=(day:number)=>1-T.MathUtils.smoothstep(day,.08,.68)
 // the rider and the road surface see the same sources at their actual
 // heights. Move only in whole tiles to keep assignments camera independent.
 export class StreetLights{
-  private readonly sources=new Map<string,StreetLamp>()
+  private readonly sources:StreetLamp[]=[]
+  private readonly refs=new Set<string>()
   private readonly materials=new WeakSet<T.Material>()
   private readonly table:T.DataTexture
   private readonly values:Float32Array
@@ -25,9 +27,10 @@ export class StreetLights{
   private readonly cell=new T.Vector3()
   readonly casters=new StreetCasters()
   readonly uniforms={streetCell:{value:this.cell},streetGrid:{value:null as T.DataTexture|null},streetGain:{value:0},
-    streetPart:{value:this.casters.points}}
+    streetPart:{value:new Float32Array(this.casters.points.length*3),needsUpdate:false}}
   private active=0
-  private revision=0
+  private indexed=0
+  private flares=0
   private draws=0
   private avatar=false
   constructor(private scene:T.Scene,compact:boolean,software:boolean,readonly skyline?:Skyline){
@@ -48,7 +51,9 @@ export class StreetLights{
     this.scene.add(cloud)
   }
   add=(light:StreetLamp)=>{
-    if(!this.sources.has(light.ref))this.sources.set(light.ref,light)
+    if(this.refs.has(light.ref))return
+    this.refs.add(light.ref)
+    this.sources.push(light)
   }
   model(root:T.Object3D){
     modelLamps(root,this.add)
@@ -95,19 +100,34 @@ export class StreetLights{
       if(avatar){this.bind(avatar);this.casters.setAvatar(avatar);this.avatar=true}
     }
     const gain=this.uniforms.streetGain.value=streetGain(day)
-    this.flare.visible=gain>.001
-    if(!this.flare.visible)return
-    this.casters.update(eye)
+    const parts=this.uniforms.streetPart
+    if(gain<=.001){this.flare.visible=parts.needsUpdate=false;return}
     const n=this.n,border=n*pitch*.5
     const x=Math.round(eye.x/(pitch*2))*pitch*2-border,z=Math.round(eye.z/(pitch*2))*pitch*2-border
-    if(this.revision===this.sources.size&&this.cell.x===x&&this.cell.y===z&&this.cell.z===n)return
-    this.cell.set(x,z,n)
-    this.revision=this.sources.size
-    this.scores.fill(Infinity)
-    this.values.fill(0)
-    let count=0
-    this.active=0
-    for(const lamp of this.sources.values()){
+    const moved=!this.draws||this.cell.x!==x||this.cell.y!==z
+    if(moved||this.indexed!==this.sources.length)this.populate(x,z,moved)
+    this.flare.visible=this.flares>0
+    // Three otherwise flattens every joint array again for each material.
+    // Empty grids and daylight return before consulting these uniforms.
+    parts.needsUpdate=this.active>0
+    if(!parts.needsUpdate)return
+    this.casters.update(eye)
+    const points=this.casters.points
+    for(let i=0;i<points.length;i++)points[i].toArray(parts.value,3*i)
+  }
+  private populate(x:number,z:number,moved:boolean){
+    // The source list only grows. For the same camera tile, inserting the
+    // new suffix preserves score ties and flare order exactly. Distant
+    // streamed pages need no texture or attribute upload.
+    const n=this.n,previous=this.active
+    if(moved){
+      this.scores.fill(Infinity)
+      this.values.fill(0)
+      this.active=this.indexed=0
+    }
+    let count=moved?0:this.flares
+    for(;this.indexed<this.sources.length;this.indexed++){
+      const lamp=this.sources[this.indexed]
       const u=lamp.x-x,v=lamp.z-z,kind=Math.abs(lamp.role)
       const range=kind<3.5?26:kind===4?11:kind===5?18:7
       if(Math.min(u,v,n*pitch-u,n*pitch-v)<-range)continue
@@ -124,8 +144,17 @@ export class StreetLights{
         this.insert((j*n+i)*slots,(du*du+dv*dv+2)/(range*range),lamp)
       }
     }
+    if(!moved&&this.active===previous)return
+    // A zero-width grid rejects every receiver before the first fetch.
+    this.cell.set(x,z,this.active?n:0)
+    const first=moved?0:this.flares
+    if(count>first){
+      upload(this.points,first,count)
+      upload(this.types,first,count)
+    }
+    this.flares=count
     this.flare.geometry.setDrawRange(0,count)
-    this.points.needsUpdate=this.types.needsUpdate=true
+    if(this.draws&&!this.active&&!previous)return
     this.table.needsUpdate=true;this.uniforms.streetGrid.value=this.table
     this.draws++
   }
@@ -143,7 +172,7 @@ export class StreetLights{
   }
   get metrics(){
     const gain=this.uniforms.streetGain.value
-    return {known:this.sources.size,gain,active:gain>.001?this.active:0,updates:this.draws,
+    return {known:this.sources.length,gain,active:gain>.001?this.active:0,updates:this.draws,
       bytes:this.draws?this.values.byteLength:0}
   }
 }

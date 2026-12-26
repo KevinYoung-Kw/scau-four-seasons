@@ -1,0 +1,69 @@
+{
+  "brick": [
+    153,
+    94,
+    83
+  ],
+  "entries": {
+    "qilin31": {
+      "sha256": "4d7897fe6bd7e7f30d783bf1098b2b9ee9bab8cdfd14b318482e346be70aad03",
+      "owner": "district.qilin31",
+      "p": [
+        968.8051,
+        0.227,
+        -106.3961
+      ],
+      "pages": [
+        "b90c03789cd9e9e2"
+      ],
+      "glass": 16769748,
+      "wall": {
+        "from": 11557185,
+        "upper": 14146257,
+        "lowerPane": 13463131,
+        "splitDm": -82,
+        "edge": {
+          "left": 955.5192260742188,
+          "right": 981.847412109375,
+          "front": -96.31497955322266,
+          "trim": 5794944,
+          "glass": 7765645
+        }
+      }
+    },
+    "qilin32": {
+      "sha256": "d20b63ac3eca54f04817e46366981e5537114bac5af7c7db4e801db9b45add5c",
+      "owner": "district.qilin32",
+      "p": [
+        945.9689,
+        7.3759,
+        -132.3662
+      ],
+      "pages": [
+        "2a26618713d59328",
+        "b90c03789cd9e9e2"
+      ],
+      "glass": 16769748,
+      "wall": {
+        "from": 14208698,
+        "upper": 14146257,
+        "lowerPane": 13463131,
+        "splitDm": -52
+      }
+    },
+    "infobldg": {
+      "sha256": "ba513e6c13879ebee535df74a4d3e479f76c265066e9537656d72c4f7c9ea825",
+      "owner": "district.infobldg",
+      "p": [
+        -532.3187,
+        10.89,
+        41.7287
+      ],
+      "pages": [
+        "fa82de589876b8ce",
+        "d7276bd282ea2425"
+      ],
+      "glass": 9416101
+    }
+  }
+}

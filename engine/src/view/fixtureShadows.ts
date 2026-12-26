@@ -5,6 +5,9 @@ import * as T from 'three'
 import type {SurfaceData} from '../content/surface'
 
 const limit=24
+const reachSquared=18
+// Round outwards to cover both CPU and shader position rounding.
+const reach=Math.sqrt(reachSquared)+.01
 type Part={x0:number;x1:number;z0:number;z1:number;y0:number;y1:number;
   a0:number;a1:number;b0:number;b1:number;n:number}
 function merge(a:Part,b:Part){
@@ -75,8 +78,9 @@ function shape(data:Ground,p:Part){
 export class FixtureShadows{
   readonly uniforms={
     fixtureCount:{value:0},
-    fixtureBase:{value:Array.from({length:limit},()=>new T.Vector4())},
-    fixtureRadii:{value:Array.from({length:limit},()=>new T.Vector2())}
+    fixtureBounds:{value:new T.Vector4()},
+    fixtureBase:{value:Array.from({length:limit},()=>new T.Vector4()),needsUpdate:false},
+    fixtureRadii:{value:Array.from({length:limit},()=>new T.Vector2()),needsUpdate:false}
   }
   private fragments:Part[][]=[]
   private seen=0
@@ -94,6 +98,8 @@ export class FixtureShadows{
     if(!changed)return
     const u=this.uniforms
     u.fixtureCount.value=0
+    // Only the count is read when no supported contour is in range.
+    u.fixtureBase.needsUpdate=u.fixtureRadii.needsUpdate=false
     const joined:Part[]=[]
     for(const group of this.fragments)for(const p of group){
       const part={...p}
@@ -105,39 +111,48 @@ export class FixtureShadows{
       if(joined.length>=limit*3)return
       joined.push(part)
     }
+    // A road can fill the viewport while all its fixtures are off screen.
+    // Bound the existing support circles once when the loaded set changes.
+    const bounds=u.fixtureBounds.value.set(Infinity,Infinity,-Infinity,-Infinity)
     for(const part of joined){
       const f=shape(data,part)
       if(!f)continue
       const i=u.fixtureCount.value++
+      bounds.x=Math.min(bounds.x,f.x-reach);bounds.y=Math.min(bounds.y,f.z-reach)
+      bounds.z=Math.max(bounds.z,f.x+reach);bounds.w=Math.max(bounds.w,f.z+reach)
       u.fixtureBase.value[i].set(f.x,f.z,f.y,f.centre)
       u.fixtureRadii.value[i].set(f.r,f.h)
-      if(i===limit)break
+      if(u.fixtureCount.value===limit)break
     }
+    if(u.fixtureCount.value)u.fixtureBase.needsUpdate=u.fixtureRadii.needsUpdate=true
+    else bounds.set(0,0,0,0)
   }
 }
 
 export const fixtureShadows=/*glsl*/`
 #ifdef FIXTURE_SHADOWS
 uniform int fixtureCount;
+uniform vec4 fixtureBounds;
 uniform vec4 fixtureBase[${limit}];
 uniform vec2 fixtureRadii[${limit}];
 // Project an ellipsoid towards the actual sun. Preserve vertical gaps:
 // a higher obstacle gives a softer shadow offset further from the base.
 vec2 fixtureVisibility(vec3 p,vec3 source){
+  if(any(lessThan(p.xz,fixtureBounds.xy))||any(greaterThan(p.xz,fixtureBounds.zw)))return vec2(0.);
   float shade=.0,contact=.0;
   for(int i=0;i<${limit};i++){
     if(i>=fixtureCount)break;
     vec4 anchor=fixtureBase[i];
     vec2 offset=anchor.xy-p.xz;
     float dist2=dot(offset,offset);
-    if(abs(anchor.z-p.y)>.067||dist2>18.)continue;
+    if(abs(anchor.z-p.y)>.067||dist2>${reachSquared}.)continue;
     vec3 scale=fixtureRadii[i].xyx;
     vec3 v=vec3(offset.x,anchor.w-p.y,offset.y)/scale;
     vec3 ray=normalize(source/scale);
     float along=max(0.,dot(v,ray));
     float edge=length(v-ray*along);
     float feather=.115+.028*along;
-    float receive=(1.-smoothstep(.019,.067,abs(anchor.z-p.y)))*(1.-smoothstep(9.,18.,dist2));
+    float receive=(1.-smoothstep(.019,.067,abs(anchor.z-p.y)))*(1.-smoothstep(9.,${reachSquared}.,dist2));
     shade=max(shade,receive*(1.-smoothstep(1.-feather,1.+feather,edge)));
     float r2=dot(v,v);
     contact=max(contact,receive*clamp(v.y/max(.01,r2*sqrt(r2)),0.,1.));

@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>五山地图室 · 树木索引</title>
+<style>/*STYLE*/</style>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M5 14H3v6h18v-6h-2M12 3v12m-4-4 4 4 4-4"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M8 4H4v4m16 0V4h-4M4 16v4h4m8 0h4v-4"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4.5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v.5"/></symbol>
+  <symbol id="walk" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M7 18h10a3 3 0 1 0 0-6H7a3 3 0 1 1 0-6h9"/></symbol>
+</svg>
+<header>
+ <div class="inner">
+ <a class="brand" href="#map" aria-label="全校视图">
+ <svg viewBox="0 0 48 48" id="mark" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="15" fill="#144d3e"/>
+ <g stroke="#e8f3d7" stroke-width="1.55" stroke-linecap="round" fill="none">
+ <path d="M5 29Q12 29 14 19C16 11 21 8 27 12S36 24 44 19M6 35c9-2 12-8 13-15 1-5 4-6 8-3 6 6 10 11 17 8"/>
+ <path d="M11 39c8-3 11-9 12-16 .6-3 2-2 4 .2 6 7 10 9 15 7M18 42q6-4 9-13 6 7 12 7M26 43l3-6 5 3"/>
+ </g></svg><span>五山地图室<small>WUSHAN ATLAS</small></span></a>
+ <span id="version"></span>
+ <a class="solid" id="play" target="_blank" rel="noopener">进入校园<svg><use href="#external"/></svg></a>
+ </div>
+</header>
+<main class="inner">
+<section id="forest" aria-label="树木索引">
+ <div class="bar">
+  <h1>树木索引 <small id="count"></small></h1>
+  <form id="lookup"><svg><use href="#search"/></svg><input type="search" id="query" placeholder="树号、ID、地点或 X, Z" aria-label="搜索树木或地点" autocomplete="off" spellcheck="false"><button aria-label="定位"><svg><use href="#arrow"/></svg></button><output id="hint" hidden></output></form>
+ </div>
+ <div class="forest-layout">
+  <div id="map">
+   <canvas id="area" tabindex="0" aria-label="树木位置图，点击查阅，使用方向键平移，加减键缩放"></canvas>
+   <div class="north">N<div></div></div>
+   <div class="tools">
+    <button id="zoomIn" aria-label="放大" title="放大"><svg><use href="#plus"/></svg></button>
+    <button id="zoomOut" aria-label="缩小" title="缩小"><svg><use href="#minus"/></svg></button>
+    <button id="focus" aria-label="回到选中树木" title="定位当前树木"><svg><use href="#crosshair"/></svg></button>
+    <button id="fit" aria-label="查看全校" title="查看全校"><svg><use href="#expand"/></svg></button>
+   </div>
+   <div class="scale"><span></span><i></i></div>
+   <button id="paths" aria-pressed="false"><svg><use href="#walk"/></svg>实走路线</button>
+   <div id="spot"></div>
+  </div>
+  <aside class="tree-meta">
+   <div class="filters">
+    <select id="family" aria-label="树形分类"><option value="">全部树形</option></select>
+    <select id="group" aria-label="筛选范围">
+     <option value="">全部树木</option><option value="relief">随地形调整</option><option value="alias">有历史地址</option><option value="reservedBy">保留区指定树</option><option value="review">待核对</option><option value="nearby">树旁有地面</option><option value="lower-level">仅见下方表面</option><option value="upper-level">仅见上方表面</option><option value="no-level">附近无参考面</option><option value="soil">支撑高差较大</option>
+    </select>
+   </div>
+   <div class="tree-card" id="record" aria-live="polite"></div>
+   <div class="actions"><button id="copyID" class="quiet"><svg><use href="#copy"/></svg>复制 ID</button><button id="downloadTree" class="quiet"><svg><use href="#download"/></svg>记录 JSON</button><a id="seeTree" class="solid" target="_blank" rel="noopener">去附近<svg><use href="#external"/></svg></a></div>
+  </aside>
+ </div>
+ <div class="foot"><span id="summary"></span><button id="resetAll">全部树木<svg><use href="#arrow"/></svg></button></div>
+</section>
+</main>
+<script>const D=/*DATA*/;</script>
+<script>/*LOGIC*/</script>
+</body>
+</html>

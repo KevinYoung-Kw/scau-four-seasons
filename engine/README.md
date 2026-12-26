@@ -17,8 +17,6 @@ npm run dev
 
 开发服务器、`npm run build` 和命令行 Agent 默认读取同仓 [game/packs/](../game/packs/)。[加载器](src/content/community.ts) 会保留文件路径和可追溯的 JSON 指针。示例只在明确选择时加入。要从本分支构建带封面、选点和游戏的完整站点，回仓库根目录运行 `python3 -I tools/gamekit/build.py --source --serve`。详见[整站构建](../tools/landing/README.md)。
 
-车辆碰撞、车损、维修和独立试车场归入[物理引擎](docs/physics.md)。在这里执行 `npm run test:physics` 可复测碰撞和不同车型的损伤。普通校园无需启动试车场。
-
 包清单中的 `private: true` 防止误发 npm。这个目录的 TypeScript 源码、工具和测试可以直接从公开仓库克隆。各类文件的使用条件见[代码与素材许可](LICENSING.md)。
 
 ## 从哪里改
@@ -28,7 +26,7 @@ npm run dev
 | 想改的内容 | 示例和接口 |
 | --- | --- |
 | 地图与光影 | [校园美术库](docs/campus-art.md) · [地表装配](docs/map-assembly.md) · [灯具](docs/practical-lighting.md) · [同机位验收](docs/visual-fieldwork.md) |
-| 物理与交通 | [碰撞与试车场](docs/physics.md) · [货斗与车顶](docs/baskets.md) · [紫荆小巴](docs/zijing-loop.md) |
+| 物理与交通 | [载具碰撞](docs/vehicle-impulse.md) · [货斗与车顶](docs/baskets.md) · [紫荆小巴](docs/zijing-loop.md) |
 | 角色与活动 | [人物工坊](../game/README.md#调整校园人物) · [五人制足球](docs/football.md) · [羽毛球](docs/badminton-singles.md) · [星湖回响](docs/ripple.md) |
 | 成就与留影 | [添加成就](../game/FOOTPRINTS.md) · [内置条件](content/packs/campus.footprints.json) · [进度](src/systems/milestones.ts) · [留影](src/view/keepsakes.ts) · [浏览器验收](scripts/qa/footprints.mjs) |
 | 五山同行 | [在线开房](docs/room-quickstart.md) · [多人玩法](docs/multiplayer.md) · [服务协议](docs/room-server.md) · [模组兼容检查](docs/room-packs.md) |

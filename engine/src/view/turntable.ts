@@ -10,6 +10,15 @@ export class Turntable{
   constructor(private r:T.WebGLRenderer,private c:HTMLCanvasElement){
     this.surface.texture.colorSpace=T.SRGBColorSpace
   }
+  // The offscreen output colour space affects shader variants. Restore the
+  // world's target immediately, before any asynchronous compilation wait.
+  async prepare(scene:T.Scene,cam:T.Camera){
+    const {r,surface}=this,old=r.getRenderTarget()
+    try{
+      r.setRenderTarget(surface)
+      return r.compileAsync(scene,cam)
+    }finally{r.setRenderTarget(old)}
+  }
   paint(scene:T.Scene,cam:T.Camera,fixed?:readonly [number,number]){
     const {r,c,surface:target}=this,ctx=c.getContext('2d')
     if(!ctx||(!fixed&&(!c.isConnected||!c.clientWidth||!c.clientHeight)))return

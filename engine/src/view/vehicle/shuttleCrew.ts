@@ -13,6 +13,9 @@ import {transferSample} from '../../systems/transfer'
 import {createAvatar,type AvatarFrame} from '../avatar'
 import {cabinRim} from '../avatar/rim'
 import type {Cage} from '../atelier/cage'
+import type {Transit} from '../transit'
+
+type Arrival=Pick<Transit,'stageCrew'|'stagingCrew'>
 
 type Binding={e:Entity;mesh:Object3D}
 type Model=ReturnType<typeof createAvatar>
@@ -61,19 +64,38 @@ export class ShuttleCrew{
   }
   restore(){this.sight.end()}
   constructor(private scene:Scene,private data:ArrayBuffer,private cage?:Cage){}
-  private actor(index:number){
-    let a=this.people.get(index)
-    if(!a){
-      a=createAvatar(this.data)
+  private assembling=new Map<number,Generator<void,void>>()
+  private *build(index:number):Generator<void,void>{
+    const a=createAvatar(this.data)
+    try{
       const p=portraits[index===0?0:1+(index-1)%(portraits.length-1)]
       a.setOutfit(p.attire==='authored'?'home':p.attire)
-      a.setPortrait(this.cage,p,false)
+      if(this.cage){
+        yield
+        a.setPortrait(this.cage,p,false,'torso')
+        yield
+        a.setPortrait(this.cage,p,false)
+      }
+      a.root.visible=false
       this.scene.add(a.root)
       this.people.set(index,a)
+    }finally{
+      this.assembling.delete(index)
+      if(!this.people.has(index))a.dispose()
     }
-    return a
   }
-  update(state:TravelState,dt:number,bindings:ReadonlyMap<string,Binding>){
+  private actor(index:number,arrival?:Arrival){
+    const live=this.people.get(index)
+    if(live)return live
+    let build=this.assembling.get(index)
+    if(!build)this.assembling.set(index,build=this.build(index))
+    // A skip resumes a partially built person synchronously. Never start
+    // a second rig, or publish an actor with an unfinished portrait.
+    if(arrival?.stageCrew(index,build))return
+    while(!build.next().done){ /* direct arrival */ }
+    return this.people.get(index)
+  }
+  update(state:TravelState,dt:number,bindings:ReadonlyMap<string,Binding>,arrival?:Arrival){
     if(this.people.size)for(const a of this.people.values())a.root.visible=false
     const observer=state.actor.p,t=state.tick
     for(const [id,line] of services){
@@ -82,7 +104,7 @@ export class ShuttleCrew{
       const s=v.service
       for(const walker of v.curb?.walking??[]){
         const pose=walkingAt(walker,t)
-        if(plane(observer,pose.p)<walkLimit)this.foot(walker.rider,id,dt,t,pose)
+        if(plane(observer,pose.p)<walkLimit)this.foot(walker.rider,id,dt,t,pose,arrival)
       }
       const r=v.curb?.relief
       if(!s&&!r)continue
@@ -99,32 +121,43 @@ export class ShuttleCrew{
           at[1]+=.045*Math.sin(Math.PI*shift)
           adjacent={...seat,at}
         }
-        this.pose(this.actor(0),driver.id,v,b,dt,t,driver.progress,false,adjacent)
+        this.pose(this.actor(0,arrival),driver.id,v,b,dt,t,driver.progress,false,adjacent)
         for(const r of riders){
           const slot=b.e.seat!.slots.find(s=>s.id===r.seat)!
           const k=Number(r.id.split('.').at(-1))
-          this.pose(this.actor(k+1),r.id,v,b,dt,t,r.progress,r.leaving,slot)
+          this.pose(this.actor(k+1,arrival),r.id,v,b,dt,t,r.progress,r.leaving,slot)
         }
       }
       for(let k=0;k<line.stops.length;k++){
-        if(plane(observer,line.stops[k].waiting)>walkLimit||this.people.get(k+1)?.root.visible)continue
-        const waiting=waitingPose(id,k,v,t)
-        if(waiting)this.foot(k,id,dt,t,waiting)
+        const rider=this.people.get(k+1)
+        if(plane(observer,line.stops[k].waiting)>walkLimit||rider?.root.visible)continue
+        let waiting=waitingPose(id,k,v,t)
+        // clearQueue has already run on the fixed boarding tick, while
+        // Presentation may still be drawing the final stride to the door.
+        // Keep this rider in that stride until the manifest takes over.
+        if(!waiting&&s?.phase==='boarding'&&s.stop===k&&v.curb?.vacant.includes(k)&&(rider||this.assembling.has(k+1))){
+          const enter=s.initial?(s.guestAt??s.since):s.since+3*HZ
+          if(t>=enter-1&&t<enter)waiting=waitingPose(id,k,{...v,curb:{...v.curb,vacant:[]}},t)
+        }
+        if(waiting)this.foot(k,id,dt,t,waiting,arrival)
       }
     }
+    if(!arrival?.stagingCrew)this.clearPending()
     for(const [key,a] of this.people){
       if(!a.root.visible){a.root.removeFromParent();a.dispose();this.people.delete(key)}
     }
   }
-  private foot(k:number,id:string,dt:number,tick:number,pose:{p:Vec;yaw:number;speed:number}){
-    const a=this.actor(k+1),{p,yaw,speed}=pose
+  private foot(k:number,id:string,dt:number,tick:number,pose:{p:Vec;yaw:number;speed:number},arrival?:Arrival){
+    const a=this.actor(k+1,arrival),{p,yaw,speed}=pose
+    if(!a)return
     a.root.name=id+'.rider.'+k;a.root.visible=true
     a.root.position.fromArray(p);a.root.rotation.set(0,yaw,0,'YXZ')
     a.update({dt,time:tick/HZ,action:'free',contact:0,side:1,speed,strafe:0,vertical:0,grounded:true,
       steer:0,charge:0,release:0,pitch:0,held:null,carry:null,yaw,looking:Math.sin(tick/HZ*.84+k)*.19,ride:null})
   }
-  private pose(a:Model,id:string,v:Vehicle,b:Binding,dt:number,tick:number,progress:number,leaving:boolean,
+  private pose(a:Model|undefined,id:string,v:Vehicle,b:Binding,dt:number,tick:number,progress:number,leaving:boolean,
     slot?:NonNullable<Entity['seat']>['slots'][number]){
+    if(!a)return
     const s=b.e.ride!,mesh=b.mesh,root=a.root
     root.name=id;root.visible=true
     const cushion=slot?vadd(slot.at,s.offset):s.seat,height=slot?.height??s.seat[1]-.345
@@ -149,7 +182,13 @@ export class ShuttleCrew{
       sitting:action==='sit'?{height,depth:slot?.depth??.415,yaw:Math.sin(tick/HZ*.83)*.18*tilt,
         passengerTurn:progress<1?wave(yaw-pose.body):undefined}:undefined})
   }
+  private clearPending(){
+    if(!this.assembling.size)return
+    for(const job of this.assembling.values())job.return()
+    this.assembling.clear()
+  }
   dispose(){
+    this.clearPending()
     this.sight.dispose()
     for(const a of this.people.values()){a.root.removeFromParent();a.dispose()}
     this.people.clear()

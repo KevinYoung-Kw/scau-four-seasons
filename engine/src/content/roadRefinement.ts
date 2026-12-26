@@ -3,9 +3,12 @@
 // cell. Only the contact stream and offline height lookup need this detail.
 // An edge owner is shared by adjacent cells, including across tile seams.
 import type {SurfaceData} from './surface'
+import type {StreetAccess} from './reliefAccess'
 export const divisions=4
 export type Refinement=[sample:number,delta:number]
 const stride=divisions+1
+export type AmendedSample=[index:number,before:number,after:number]
+export type StreetRevision={asset:string;part:string;sha256:string;coarse:AmendedSample[];fine:AmendedSample[];access?:StreetAccess}
 
 export class RoadRefinement{
   private cells=new Map<number,Int16Array>()
@@ -52,6 +55,39 @@ export class RoadRefinement{
       }
     }
   }
+  /** Share the exact subdivision rules with the main bed. Never write into
+   * a parent patch while validating a relief layer. Verify both owners of
+   * an edge, including those referenced by different streamed tiles. */
+  revised(data:SurfaceData,rows:AmendedSample[]){
+    if(!Array.isArray(rows)||!rows.length||rows.length>8192)throw Error('Invalid street detail')
+    const width=(data.cols-1)*divisions+1
+    const differences:Refinement[]=[]
+    for(const row of rows){
+      if(!Array.isArray(row)||row.length!==3||!row.every(Number.isSafeInteger)||
+         Math.abs(row[1])>250||Math.abs(row[2])>250||row[2]===row[1])
+        throw Error('Invalid street sample')
+      differences.push([row[0],row[2]-row[1]])
+    }
+    // Constructor also checks omissions, water, bounds, order and owners.
+    const change=new RoadRefinement(data,differences)
+    for(const [key,old,level] of rows){
+      const x=key%width,z=Math.floor(key/width),u=x%divisions,v=z%divisions
+      for(const m of u?[u]:[0,divisions])for(const n of v?[v]:[0,divisions]){
+        const k=(x-m)/divisions+(z-n)/divisions*data.cols,at=n*stride+m
+        if((this.cells.get(k)?.[at]??0)!==old||change.cells.get(k)?.[at]!==level-old)
+          throw Error('Street sample no longer on the original grade')
+      }
+    }
+    const grade:RoadRefinement=Object.assign(Object.create(RoadRefinement.prototype),this)
+    grade.cells=new Map(this.cells)
+    grade.tiles=new Set([...this.tiles,...change.tiles])
+    for(const [k,d] of change.cells){
+      const prior=this.cells.get(k)
+      grade.cells.set(k,prior?d.map((v,i)=>v+prior[i]):d.slice())
+    }
+    return {grade,change}
+  }
+
   offset(k:number,u:number,v:number){
     const p=this.cells.get(k)
     if(!p)return 0

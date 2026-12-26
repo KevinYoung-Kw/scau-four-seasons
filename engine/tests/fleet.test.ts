@@ -176,7 +176,14 @@ const alreadyParked=[beforeNorthField,'909770c39132b360c3b230f53824b2b86be44b943
   'dc4f18a106e030272450cf24cb511c986d8fbf2a6f75b47511a675691a813beb',
   'c74386eaccaa2d664b3044d7801b4d2993b79459a1fc0d17a50ba7e46a68f825',
   '5c2c17f88ce2bef1d41b79a59cf31666b8b7f7a4d2cd30538ceaed8b94dcd338',
-  '523d0f800ec7f7345a51ea956cf746d6c7bcbdfb930ecacc5a4fdd86b193d0e7',beforeExpressPath]
+  '523d0f800ec7f7345a51ea956cf746d6c7bcbdfb930ecacc5a4fdd86b193d0e7',beforeExpressPath,
+  // The two survey previews and the completed shore predate the depot.
+  // All three already have the existing east and loop parking spaces.
+  '16c1205afef291ce47ffecb7b075433baa5f4d94c06540403b9ff8f194863c6e',
+  'd4ede3b56ce501caa8d50b3c14219be9754d18a7fefe1beef5a708559ff0d3d3',
+  'a4552a463cec274baccd9e7c55fc97a9b5da607b1b7a5d6e7120fcbffed9f2bc',
+  '676b8c47cc582e4d02433248d964052439d02fc5356cc0d66c9fc50e61c96af1',
+  '079bf67abba8265617555a2e6b07c0684a7300f158f97ff205c971933cdba6fc']
 const depotRoster=def.entities.filter(e=>e.tags?.includes('depot.parked')).map(e=>e.id)
 assert.equal(depotRoster.length,29)
 const loopBays=['fleet.arrow','fleet.cove','fleet.furrow','fleet.orchard','fleet.ruby']

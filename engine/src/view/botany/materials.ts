@@ -14,7 +14,18 @@ uniform vec3 windEye;
   uniform vec2 bandReach;
   varying vec3 stage;
 #endif
+#ifndef WUSHAN_CROWN
+  attribute float bankRoot;
+#endif
 vec3 gust(vec3 p){
+  #ifndef WUSHAN_CROWN
+    // Lower just the open edge, narrowing its grip under the turf.
+    // Colour, depth and shadow passes all use this same position.
+    if(p.y<-.2 && bankRoot>0.){
+      p.y-=1.125*bankRoot/instanceMatrix[1].y;
+      p.xz*=1.-.61*smoothstep(0.,.62,bankRoot);
+    }
+  #endif
   vec3 root=instanceMatrix[3].xyz;
   // Crown habit varies per specimen. The lower bole remains at the
   // measured location, so the collision trunk and skirt still line up.
@@ -183,7 +194,7 @@ export function materials(compact:boolean,noise:T.Texture,weather:Precipitation,
         // Keep the grain in the still trunk frame. A broad specimen has
         // more fissures around its circumference at comparable spacing.
         vec3 scale=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
-        stem=position*clamp(scale,vec3(.76),vec3(1.9));
+        stem=(position.y<-.2?transformed:position)*clamp(scale,vec3(.76),vec3(1.9));
         palm=instanceColor.r==5.?1.:0.;
         wash=vec2(position.y*scale.y,instanceColor.b);
         seed=fract(instanceColor.g*vec2(17.618,23.319));

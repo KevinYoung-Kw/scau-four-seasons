@@ -2,15 +2,18 @@
 // Site assets are optional presentation. The same World, collision layers,
 // entity identities and recorded interactions remain resident throughout.
 import * as T from 'three'
+import {ResourceError} from '../app/resources'
 import type {PlacedModel} from '../content/modelRegions'
 import type {Entity} from '../content/schema'
 import type {SiteCut} from '../content/siteCuts'
+import {siteFinish} from './sitePigments'
+import {distantSite,type DistantSites} from './siteSilhouettes'
 
 export type RegionalSource={entries:PlacedModel[];load:(key:string,signal:AbortSignal)=>Promise<T.Group>}
 type Frame=(camera:T.PerspectiveCamera)=>void
 type Stage=(e:Entity,model:T.Group,signal:AbortSignal)=>Promise<Frame>
-type Slot={record:PlacedModel;visible?:{root:T.Group;frame:Frame};masks:Set<RenderMask>
-  distance:number;failures:number;retry:number;error?:string}
+type Slot={record:PlacedModel;shell:ReturnType<typeof distantSite>;visible?:{root:T.Group;frame:Frame};masks:Set<RenderMask>
+  distance:number;failures:number;retry:number;error?:string;verified?:true;retryOnReturn?:number}
 type MaskRow=SiteCut['render'][number]
 type Buffer=T.BufferAttribute['array']
 
@@ -38,14 +41,19 @@ export class RenderMask{
   set(hidden:boolean){
     if(!!this.saved===hidden)return
     const a=this.attr.array
-    if(hidden)this.saved=a.slice(0,this.count*6)
+    // Save exactly the two displaced corners. Large sites touch hundreds
+    // of thousands of faces in a single frame, so avoid copying a prefix
+    // we overwrite and two separate typed-array moves per face.
+    if(hidden)this.saved=new (a.constructor as T.TypedArrayConstructor)(this.count*6)
     const s=this.saved!
     let k=0
     for(const [start,n] of this.ranges){
       for(let p=start*9;p<(start+n)*9;p+=9){
         if(hidden){
           for(let j=0;j<6;j++)s[k+j]=a[p+3+j]
-          a.copyWithin(p+3,p,p+3);a.copyWithin(p+6,p,p+3)
+          a[p+3]=a[p+6]=a[p]
+          a[p+4]=a[p+7]=a[p+1]
+          a[p+5]=a[p+8]=a[p+2]
         }else for(let j=0;j<6;j++)a[p+3+j]=s[k+j]
         k+=6
       }
@@ -114,11 +122,11 @@ export class SiteStream{
   private readonly enter:number
   private readonly leave:number
   constructor(private source:RegionalSource,private scene:T.Scene,private stage:Stage,
-    compact:boolean,private changed:()=>void){
+    compact:boolean,private changed:()=>void,distant?:DistantSites){
     this.enter=compact?54:78
     this.leave=this.enter+38
     for(const record of source.entries){
-      const slot:Slot={record,masks:new Set(),distance:Infinity,retry:0,failures:0}
+      const slot:Slot={record,shell:distantSite(record,distant),masks:new Set(),distance:Infinity,retry:0,failures:0}
       this.slots.push(slot)
       // A superseded building on a different site cannot act as a distant proxy.
       if('fallback' in record.source&&record.source.fallback===false)continue
@@ -146,10 +154,11 @@ export class SiteStream{
       if(!mesh)throw Error('Missing model fallback fragment')
       const attr=mesh.geometry.getAttribute('position') as T.BufferAttribute
       const mask=new RenderMask(attr,row,mesh.userData.parents)
+      siteFinish(slot.record,row,mesh)
       links.push({slot,mask})
     }
     for(const {slot,mask} of links){
-      mask.set(!!slot.visible)
+      mask.set(!!slot.visible||!!slot.shell?.visible)
       slot.masks.add(mask)
     }
     this.links.set(page,links)
@@ -160,7 +169,10 @@ export class SiteStream{
   }
   private show(slot:Slot,visible?:Slot['visible']){
     // Swap the whole site between frames, never reveal an empty cutout.
-    for(const m of slot.masks)m.set(!!visible)
+    // A reviewed outline can own the same cuts as the detailed model.
+    // Switching between the two keeps their shared survey masks in place.
+    slot.shell?.update(slot.distance,!!visible)
+    for(const m of slot.masks)m.set(!!visible||!!slot.shell?.visible)
     if(visible)this.scene.add(visible.root)
     else if(slot.visible)release(slot.visible.root)
     slot.visible=visible
@@ -170,7 +182,19 @@ export class SiteStream{
     for(const slot of this.slots){
       const [l,t,r,b]=slot.record.bounds
       slot.distance=Math.hypot(Math.max(0,l-x,x-r),Math.max(0,t-z,z-b))
+      if(slot.shell&&!slot.visible){
+        const before=slot.shell.visible
+        slot.shell.update(slot.distance,false)
+        if(before!==slot.shell.visible&&slot.masks.size){
+          for(const m of slot.masks)m.set(slot.shell.visible)
+          this.changed()
+        }
+      }
       if(slot.distance<=this.leave)continue
+      if(slot.retryOnReturn!==undefined){
+        slot.retry=slot.retryOnReturn
+        slot.retryOnReturn=undefined
+      }
       if(slot.visible){this.show(slot);this.evicted++}
       if(this.pending?.slot===slot)this.pending.controller.abort()
     }
@@ -202,7 +226,7 @@ export class SiteStream{
       root.traverse(regionalShadow)
       this.show(slot,{root,frame})
       root=undefined
-      slot.failures=0;slot.retry=0;slot.error=undefined
+      slot.verified=true;slot.failures=0;slot.retry=0;slot.error=undefined
       this.loads++
       this.peak=Math.max(this.peak,this.residentBytes())
     }catch(e){
@@ -213,21 +237,22 @@ export class SiteStream{
       slot.failures++
       slot.retry=(e as {permanent?:boolean})?.permanent?Infinity:
         performance.now()+Math.min(60000,2000*2**Math.min(slot.failures-1,5))
+      // A previously displayed remote asset may be briefly unavailable
+      // on a later visit. Require both a fresh approach and a cooldown.
+      // Never reopen an unknown path, a packed file or a failed checksum.
+      if(!root&&slot.verified&&e instanceof ResourceError&&e.permanent&&(e.status===404||e.status===410))
+        slot.retryOnReturn=performance.now()+60000
     }
   }
   update(camera:T.PerspectiveCamera){
     this.focus(camera.position.x,camera.position.z)
     for(const slot of this.slots)slot.visible?.frame(camera)
   }
-  // Finish only the building containing the new view. Nearby optional
-  // buildings keep streaming normally, even when their textures are slow.
-  nearArrival(){
-    const close=()=>this.slots.some(s=>!s.visible&&s.distance<=9&&s.retry<=performance.now())
-    if(this.pending&&close())return (async()=>{
-      while(this.pending&&close())await this.pending.job
-    })()
+  // focus() already selects the nearest eligible building first. A covered
+  // view may finish its neighbourhood without pulling in any new region.
+  async settle(cover?:AbortSignal){
+    while(this.pending&&!cover?.aborted)await this.pending.job
   }
-  async settle(){while(this.pending)await this.pending.job}
   get waiting(){return this.pending?1:0}
   private residentBytes(){return this.slots.reduce((n,s)=>n+(s.visible?s.record.bytes:0),0)}
   get metrics(){
@@ -236,7 +261,7 @@ export class SiteStream{
     for(const s of this.slots){
       if(s.visible)ready.push(s.record.asset)
       if(s.error)errors.push({asset:s.record.asset,message:s.error})
-      for(const m of s.masks){if(s.visible)masked+=m.count;held+=m.bytes}
+      for(const m of s.masks){if(m.bytes)masked+=m.count;held+=m.bytes}
     }
     return {ready,errors,loading:this.pending?.slot.record.asset,loads:this.loads,evicted:this.evicted,
       failed:this.failed,cancelled:this.cancelled,masked,maskBytes:held,residentSourceBytes:bytes,

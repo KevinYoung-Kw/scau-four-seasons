@@ -65,7 +65,6 @@ kbd{display:inline-flex;align-items:center;justify-content:center;white-space:no
 .tow.caution b{color:#ffdd8f}
 .speed b{font:720 italic 57px/.95 system-ui;letter-spacing:-.05em}
 .speed span,.speed small{display:block;font-size:14px;margin-top:5px}
-.speed .dent{display:inline-block;padding:3px 6px;border-radius:4px;color:#ffda94;background:#321d0bdd;font-size:12px;font-weight:700}
 .points{font-size:14px;border-radius:26px;color:#fff;padding:8px 18px;background:var(--shell)}
 .points svg{color:var(--gold)}
 .points b{font:660 23px/1.25 system-ui}

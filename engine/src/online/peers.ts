@@ -6,11 +6,13 @@ import football from '../../content/packs/campus.football.json' with {type:'json
 import {attire,basePortrait,dyes,isPortraitPatch,looks,resolvePortrait,styles,type Portrait} from '../content/portrait'
 import type {Vec} from '../content/schema'
 import {clamp,look,wave} from '../kernel/math'
+import {roomDelayMs} from './timeline'
 import {HZ} from '../kernel/protocol'
 import {racketGripRadius} from '../systems/racket'
 import {createAvatar,type AvatarFrame} from '../view/avatar'
 import {palmOffset} from '../view/avatar/palms'
 import type {Cage} from '../view/atelier/cage'
+import {ShapeQueue,type PortraitRequest} from '../view/atelier/shapeQueue'
 import {proportion} from '../view/atelier/surface'
 import {racket} from '../view/badmintonKit'
 import {ParticipantView,type Participant} from '../view/participants'
@@ -21,24 +23,60 @@ import type {RoomActor,Sport} from './types'
 type Models={body:ArrayBuffer;atelier?:Cage}
 type Stamp={at:number;actor:RoomActor}
 type Motion={p:Vec;yaw:number;velocity:Vec;action?:RoomActor['action'];age:number}
-const delayMs=90
 const flat=(a:Vec,b:Vec)=>Math.hypot(a[0]-b[0],a[2]-b[2])
 
-/** Arrival-time interpolation. Never project a moving person through a wall
+/** Room presentation time interpolation. Never project a moving person through a wall
  * during packet loss. Reset the history on travel or on returning to a tab. */
 export class PeerMotion {
   private samples:Stamp[]=[]
+  private received=-Infinity
+  private repeatedUntil=-Infinity
   private event?:{id?:number;action:RoomActor['action'];time:number}
   push(actor:RoomActor,now:number){
     const last=this.samples.at(-1)
-    if(last&&now<last.at)return
-    if(last&&last.actor.mode!==actor.mode)this.event=undefined
-    if(last&&(now-last.at>600||flat(actor.p,last.actor.p)>5||Math.abs(actor.p[1]-last.actor.p[1])>3)){
-      this.samples.length=0
+    const gap=now-this.received
+    if(gap<0)return
+    const old=last?.actor
+    let at=now
+    const distance=old?flat(actor.p,old.p):0
+    if(old&&old.mode!==actor.mode){
+      this.event=undefined
+      this.repeatedUntil=-Infinity
     }
-    if(last&&last.at===now)this.samples.pop()
+    if(old&&(gap>600||distance>5||Math.abs(actor.p[1]-old.p[1])>3)){
+      this.samples.length=0
+      this.repeatedUntil=-Infinity
+    }else if(last&&old&&gap>0&&gap<170&&actor.mode===old.mode&&
+      (actor.mode==='foot'||actor.mode==='ride'||actor.mode==='swim')&&
+      !actor.parcel&&!old.parcel&&actor.action===old.action&&actor.actionId===old.actionId&&
+      actor.speed>.2&&Math.abs(old.speed-actor.speed)<.08*actor.speed){
+      // Walkers send roughly 12 poses/s. A busy room can publish 20 frames/s,
+      // including a previous pose when only a *different* walker moved.
+      // Do not insert a false stop. Real stops, turns, hand-offs, idle
+      // heartbeats and every court action keep their original timestamps.
+      if(!distance&&old.p[1]===actor.p[1]&&old.yaw===actor.yaw&&actor.speed===old.speed){
+        this.repeatedUntil=now+550
+        last.actor={...actor,p:[...actor.p]}
+        return
+      }
+      // For sustained motion estimate elapsed time from the actual stride.
+      // Correct its phase gradually within the available buffer. Never
+      // extrapolate: the segment endpoints are still received positions.
+      const stride=2000*distance/(old.speed+actor.speed)
+      if(stride>=36&&stride<=140&&Math.abs(stride-gap)<56&&Math.abs(wave(old.yaw-actor.yaw))<.3){
+        const target=now+(now<this.repeatedUntil?26:0)
+        const next=last.at+stride
+        at=clamp(next+clamp((target-next)*.09,-2.5,2.5),now-24,now+48)
+      }
+    }
+    if(last&&!gap)this.samples.pop()
+    const previous=this.samples.at(-1)
+    // A bunched pair may be closer than the stride correction. Keep the
+    // ordered history invariant even on a stop or switch to a sport.
+    if(previous&&at<=previous.at)at=previous.at+1
+    this.received=now
     // The host can reuse both its rows and their position arrays.
-    this.samples.push({at:now,actor:{...actor,p:[...actor.p]}})
+    this.samples.push({at,actor:{...actor,p:[...actor.p]}})
     if(this.samples.length>16)this.samples.shift()
     if(actor.action&&(actor.actionId!==this.event?.id||actor.action!==this.event?.action)){
       this.event={id:actor.actionId,action:actor.action,time:now}
@@ -46,7 +84,7 @@ export class PeerMotion {
   }
   get actor(){return this.samples.at(-1)!.actor}
   sample(now:number):Motion {
-    const t=now-delayMs
+    const t=now-roomDelayMs
     const list=this.samples
     while(list.length>2&&list[1].at<=t)list.shift()
     const l=list[0],r=list[1]??l,a=l.actor,b=r.actor
@@ -157,7 +195,7 @@ function placeNames(names:T.Sprite[],camera:T.Camera,ball?:Vec){
 // into the interpolation buffer so the foot/racket meets the moving ball
 // at the displayed event time, then play the full follow-through.
 function swingTick(age:number,at:number){
-  return age<0?at*clamp(1+age*1000/delayMs):at+age*HZ
+  return age<0?at*clamp(1+age*1000/roomDelayMs):at+age*HZ
 }
 function kick(m:Motion){
   if(m.action!=='kick')return
@@ -253,6 +291,15 @@ function template(models:Models){
 }
 type Template=ReturnType<typeof template>
 
+// The local driver keeps their grips and eyes at fixed world anchors.
+// A remote walker scales the whole skeleton. Keep head diameter in metres.
+function fitting(who:Portrait,queue:ShapeQueue,compact:boolean){
+  const rest={...who,height:176}
+  rest.headSize*=proportion(who).ratio/(proportion(rest).ratio*(who.height/176))
+  const work:PortraitRequest|undefined=queue.request(rest,!compact)
+  return {rest,work}
+}
+
 // All non-football poses use the campus avatar's own two-bone solvers.
 // Attach the racket in palm space, so interpolation never leaves it behind.
 function visitor(models:Models,compact:boolean,id:string){
@@ -268,21 +315,24 @@ function visitor(models:Models,compact:boolean,id:string){
   let tool:ReturnType<typeof racket>|undefined
   let kit='',last=-Infinity,shirt:T.Vector2|undefined,fitted:Portrait|undefined
   const normal=new T.Vector3(),inverse=new T.Quaternion()
-  return {root,rightHand:rig.handR,get ready(){return source.ready},update(m:Motion,row:RoomActor,now:number,d:number,who:Portrait,slot:number){
-    if(fitted!==who){
-      // The local driver keeps its eyes and grips at fixed world anchors.
-      // A remote walker may instead scale the whole skeleton. Fit the neck
-      // at rest height and keep the workshop's head diameter in metres.
-      const scale=who.height/176
-      root.scale.setScalar(scale)
-      if(models.atelier){
-        const rest={...who,height:176}
-        rest.headSize*=proportion(who).ratio/(proportion(rest).ratio*scale)
-        avatar.setPortrait(models.atelier,rest,!compact)
-      }
-      root.userData.stature=who.height
-      fitted=who
+  let cut=false
+  return {root,rightHand:rig.handR,get ready(){return source.ready},get identity(){return fitted},
+  prepare(job:ReturnType<typeof fitting>){
+    if(!cut&&job.work&&models.atelier){
+      avatar.setPortrait(models.atelier,job.rest,!compact,'torso')
+      cut=true
+      return false
     }
+    return true
+  },
+  fit(who:Portrait,job:ReturnType<typeof fitting>){
+    root.scale.setScalar(who.height/176)
+    if(models.atelier)avatar.setPortrait(models.atelier,job.rest,!compact,job.work?.parts)
+    root.userData.stature=who.height
+    fitted=who
+  },
+  update(m:Motion,row:RoomActor,now:number,d:number,slot:number){
+    const who=fitted!
     root.position.fromArray(m.p)
     root.rotation.y=m.yaw
     const sports=row.mode==='badminton'
@@ -327,6 +377,7 @@ type Peer={
   title?:ReturnType<typeof label>
   body?:ReturnType<typeof visitor>
   admitted:boolean
+  pending?:ReturnType<typeof fitting>
   slot:number
 }
 function player(id:string,peer:Peer,m:Motion,ball?:Vec):Participant{
@@ -350,11 +401,16 @@ export class PeerView{
   private readonly layer=new T.Scene()
   private readonly peers=new Map<string,Peer>()
   private readonly eye=new T.Vector3()
+  private readonly frustum=new T.Frustum()
+  private readonly projection=new T.Matrix4()
+  private readonly bounds=new T.Sphere(new T.Vector3(),3)
+  private readonly queue:ShapeQueue
   private squad?:ParticipantView
   private pattern?:Template
   private last=-Infinity
   private closed=false
   constructor(parent:T.Object3D,private models:Models,private compact=false){
+    this.queue=new ShapeQueue(models.atelier)
     this.layer.name='room-visitors'
     parent.add(this.layer)
   }
@@ -375,7 +431,11 @@ export class PeerView{
         }
         const switching=(row.mode==='football')!==(prior.mode==='football')
         if(switching||row.look!==prior.look||row.bot!==prior.bot||row.hair!==prior.hair||
-          row.height!==prior.height||row.dye!==prior.dye||row.attire!==prior.attire)peer.who=peerPortrait(row)
+          row.height!==prior.height||row.dye!==prior.dye||row.attire!==prior.attire){
+          peer.pending?.work?.cancel()
+          peer.pending=undefined
+          peer.who=peerPortrait(row)
+        }
         if(switching){
           if(peer.title)peer.title.sprite.visible=false
           // A friend joining a team can donate their now unmounted rig as
@@ -397,6 +457,7 @@ export class PeerView{
     }
     for(const [id,peer] of this.peers){
       if(seen.has(id))continue
+      peer.pending?.work?.cancel()
       peer.body?.dispose()
       peer.title?.dispose()
       this.peers.delete(id)
@@ -406,6 +467,7 @@ export class PeerView{
   update(nowMs:number,camera:T.Camera,ball?:Vec,localId?:string,hiddenSport?:Sport){
     if(this.closed||!this.peers.size)return
     const eye=camera.getWorldPosition(this.eye)
+    this.frustum.setFromProjectionMatrix(this.projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
     const dt=clamp((nowMs-this.last)*.001,0,.1)
     const tick=Math.floor(nowMs*HZ/1000)
     this.last=nowMs
@@ -418,17 +480,33 @@ export class PeerView{
       const d=Math.hypot(m.p[0]-eye.x,m.p[1]+1.3-eye.y,m.p[2]-eye.z)
       const football=row.mode==='football'
       const range=football?132:this.compact?39:65
-      if(row.mode===hiddenSport||d>range+(peer.admitted?4:0)||d<.38){
+      const absent=row.mode===hiddenSport||d>range+(peer.admitted?4:0)||d<.38
+      // Keep nearby shadow casters, both sports and hand-off sockets active.
+      // A broad margin warms arrivals just before they cross the screen edge.
+      this.bounds.center.set(m.p[0],m.p[1]+1.1,m.p[2])
+      const behind=!football&&row.mode!=='badminton'&&!row.parcel&&d>4&&
+        !this.frustum.intersectsSphere(this.bounds)
+      if(absent||behind){
         if(peer.title)peer.title.sprite.visible=false
-        if(peer.body)peer.body.root.visible=false
-        continue
+        if(peer.body){
+          peer.body.root.visible=false
+          // Three still walks invisible skeletons for updateMatrixWorld.
+          peer.body.root.removeFromParent()
+        }
+        // A nearby friend can finish an initial fit in spare frames. Their
+        // rig is retained and can be reattached on the first frame of a turn.
+        if(absent||peer.admitted||d>17)continue
       }
-      visible.push({id,peer,m,row,d,football})
+      visible.push({id,peer,m,row,d,football,behind})
     }
     // Expensive skeleton/face setup is staggered. A crowd arriving in the
     // same packet never asks the browser to fit ten heads in one frame.
-    visible.sort((a,b)=>a.d-b.d)
-    for(const {id,peer,m,row,d,football} of visible){
+    visible.sort((a,b)=>Number(a.behind)-Number(b.behind)||a.d-b.d)
+    for(const {peer,football} of visible){
+      if(!football&&peer.body?.identity!==peer.who)
+        peer.pending??=fitting(peer.who,this.queue,this.compact)
+    }
+    for(const {id,peer,m,row,d,football,behind} of visible){
       if(!peer.admitted&&!spare)continue
       if(football){
         if(!this.pattern){this.pattern=template(this.models);spare=false}
@@ -438,15 +516,27 @@ export class PeerView{
         this.squad??=new ParticipantView(this.layer,this.pattern.avatar,false,this.models.atelier)
         rows.push(player(id,peer,m,ball))
       }else{
+        const canFit=spare
         if(!peer.body){peer.body=visitor(this.models,this.compact,id);spare=false}
         if(!peer.body.ready)continue
-        if(!peer.body.root.parent)this.layer.add(peer.body.root)
-        peer.body.root.visible=true
-        peer.body.update(m,row,nowMs,d,peer.who,peer.slot)
+        if(peer.pending&&canFit){
+          if(!peer.body.prepare(peer.pending)){spare=false;continue}
+          if(!peer.pending.work||peer.pending.work.done){
+            peer.body.fit(peer.who,peer.pending)
+            peer.pending=undefined
+            spare=false
+          }
+        }
+        if(!peer.body.identity)continue
+        if(!behind){
+          if(!peer.body.root.parent)this.layer.add(peer.body.root)
+          peer.body.root.visible=true
+          peer.body.update(m,row,nowMs,d,peer.slot)
+        }
       }
       if(!peer.admitted){spare=false;peer.admitted=true}
       if(peer.title)peer.title.sprite.visible=false
-      if(row.id===localId||!row.name||d<1||d>=34)continue
+      if(behind||row.id===localId||!row.name||d<1||d>=34)continue
       if(football){
         if(d<2.4||d>29)continue
         // Let the team shirts do most of the work. Retain just the
@@ -491,6 +581,7 @@ export class PeerView{
   dispose(){
     if(this.closed)return
     this.push([],0)
+    this.queue.dispose()
     this.layer.removeFromParent()
     this.closed=true
   }

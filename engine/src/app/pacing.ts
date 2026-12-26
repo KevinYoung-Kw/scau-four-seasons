@@ -1,17 +1,6 @@
 // SPDX-License-Identifier: MIT
 import type {View} from '../view/scene'
 import type {World} from '../kernel/world'
-import {DT} from '../kernel/protocol'
-
-// Preserve short compositor stalls but never drive a vehicle for seconds
-// on stale controls. On foot, discard any extra debt inherited on exit.
-export function simulationDebt(acc:number,elapsed:number,driving:boolean){
-  return driving?Math.min(.3,acc+elapsed):Math.min(DT,acc)+Math.min(.12,elapsed)
-}
-
-// Keep the 90 Hz integrator intact. Put a hard limit on a single task
-// as well as a wall-clock budget when collision tests get expensive.
-export const yieldDriving=(steps:number,ms:number)=>steps>=9||steps>=3&&ms>=13
 
 /** Back pressure for a CPU WebGL device. Never wait on a fence, never
  * enqueue a second expensive image while the last one is incomplete.

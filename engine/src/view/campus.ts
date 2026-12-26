@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import * as T from 'three'
 import {inflate,pathFor,manifest,mapId,params} from '../app/assets'
-import {setRangeFog} from './lighting/rangeFog'
+import {setRangeFog,terrainReach} from './lighting/rangeFog'
 import {Indirect} from './lighting/indirect'
 import type {Skyline} from './lighting/skyline'
 import {ResourceError} from '../app/resources'
@@ -16,6 +16,8 @@ import {addCrossings} from './crossings'
 import {alignJoints} from './joints'
 import {Meadow} from './botany/meadow'
 import {courseDetail,laneBatch} from './grounds/lanes'
+import {soilFans} from './grounds/soilFans'
+import {crossing,spanReserve} from './grounds/terrainSpan'
 import {fitPitch} from './grounds/pitchFit'
 import {curbReserve,trackCurb} from './grounds/curb'
 import {vergeNormals} from './grounds/verge'
@@ -52,7 +54,7 @@ import {Partitions} from './partitions'
 import {Lintels} from './lintel'
 
 type Chunk={mesh:T.Mesh;course?:boolean;box:T.Box3;count:number;distance:number;level:number;shown?:boolean;
-  material:number;bytes:number;uploaded?:boolean;foot?:T.BufferGeometry;approach?:FixtureDistance;title?:InscriptionRange;fixtures?:ReturnType<typeof fixtures>}
+  material:number;bytes:number;uploaded?:boolean;foot?:T.BufferGeometry;span?:T.BufferGeometry;approach?:FixtureDistance;title?:InscriptionRange;fixtures?:ReturnType<typeof fixtures>}
 type Entry={row:Page;course?:number[];approach?:boolean;labels?:Inscription[];structure?:StructurePage[];ordinal:number;reserved:number;actual?:number;box:T.Box3;distance:number;
   resident?:Chunk[];last:number;failures:number;retry:number}
 type Failure={url:string;message:string;blocked:boolean;attempts:number}
@@ -64,9 +66,9 @@ export class Landscape{
   private models?:SiteStream
   private sites?:SiteBudget
   installModels(registry:RegionalSource,scene:T.Scene,compact:boolean,software:boolean,
-    prepare:(entity:Entity,root:T.Group)=>(eye:T.Vector3)=>void){
+    prepare:(entity:Entity,root:T.Group)=>(eye:T.Vector3,camera:T.PerspectiveCamera)=>void,prime?:(root:T.Group)=>Promise<unknown>){
     if(this.models)throw Error('Repeated model registration')
-    const budget=this.sites=new SiteBudget(scene,this.jobs,this.uploadBudget)
+    const budget=this.sites=new SiteBudget(scene,this.jobs,this.uploadBudget,prime)
     this.models=new SiteStream(registry,scene,async(entity,root,signal)=>{
       root.position.fromArray(entity.p)
       root.rotation.y=entity.yaw??0
@@ -75,9 +77,12 @@ export class Landscape{
       // Private batches die with the model. Leave the original in place
       // until both partitioning and first vertex uploads have finished.
       const local=new Partitions(software,compact)
-      await budget.prepare(root,local.stage(root),signal)
-      return camera=>{show(camera.position);local.update(camera)}
-    },compact||software,()=>this.groundRevision++)
+      const tables=await local.prepare(root,signal)
+      signal.throwIfAborted()
+      await budget.prepare(root,local.stage(root,tables),signal)
+      return camera=>{show(camera.position,camera);local.update(camera)}
+    },compact||software,()=>this.groundRevision++,
+      {stage:this.stage,material:this.paints[0],reach:Math.min(this.range[0],this.woods.reach)})
   }
   setStockHidden(id:string,hidden:boolean){
     const before=this.stock.revision
@@ -117,6 +122,7 @@ export class Landscape{
     this.woods.focus.set(p[0],p[1],p[2],radius)
   }
   get grove(){return this.woods.grove}
+  get horizon(){return this.colors.veil}
   lampAt(p:Vec){return this.lighting.lampAt(p[0],p[1]+1.2,p[2])}
   readonly lintels=new Lintels()
   reflection=(camera:T.PerspectiveCamera)=>this.woods.reflection(camera)
@@ -170,7 +176,8 @@ export class Landscape{
     if(params.get('fixtureDistance')!=='0')this.approach=this.gate?.distances(atlas,entities)
     this.stock=new StockMask(atlas.stock,atlas.geometry.sha256)
     this.shadows=software?0:compact?13:21
-    this.range=software?[143,49,16]:compact?[170,64,21]:[240,90,31]
+    const far=terrainReach(compact,software)
+    this.range=software?[far,49,16]:compact?[far,64,21]:[far,90,31]
     if(detail?.structures&&params.get('structures')!=='0')
       this.structures=new Structures(atlas.geometry.sha256,detail.structures,this.range[0])
     this.reach=this.range[0]*.68
@@ -186,13 +193,15 @@ export class Landscape{
     this.requests=new RegionQueue(software?2:4,(e,signal)=>this.ensure(e,signal),
       (e,error)=>this.failure(e,this.url(e),error))
     const elevation=contacts.layers?.elevation
+    const relief=contacts.layers?.relief
     this.index=new RegionIndex(atlas.pages.map((row,ordinal)=>({
       ordinal,course:courseDetail(row[11]),approach:this.approach?.has(row[11]),labels:writing?.get(row[11]),structure:this.structures?.pages.get(row[11]),
-      row,reserved:row[3]+curbReserve(row[11])+bendReserve(row[11])+backdropReserve(row[11])+(this.gate?.reserve(row[11])??0)+(this.overlay?.reserve(row[11])??0)+
+      row,reserved:row[3]+(relief?.reserve(row[11])??0)+spanReserve(row[11],relief?.spec.span)+curbReserve(row[11])+bendReserve(row[11])+backdropReserve(row[11])+(this.gate?.reserve(row[11])??0)+(this.overlay?.reserve(row[11])??0)+
         (row[0]===0?allowance(row[3]):0),
       box:this.stock.bounds(row[11],new T.Box3(new T.Vector3(row[4],elevation?.height(row[11])?.[0]??row[5],row[6]),
         new T.Vector3(row[7],elevation?.height(row[11])?.[1]??row[8],row[9])).expandByVector(
-          new T.Vector3(elevation?.margin(row[11])??0,0,elevation?.margin(row[11])??0))),
+          new T.Vector3(elevation?.margin(row[11])??0,
+            row[0]===0&&relief?.touches(row[4],row[6],row[7],row[9])?3:0,elevation?.margin(row[11])??0))),
       distance:1e8,last:0,failures:0,retry:0})))
     this.stage.name='五山 · 地形与分区'
     scene.add(this.stage)
@@ -270,6 +279,8 @@ export class Landscape{
       if(e.row[0]===0&&material===0&&ink instanceof Uint8Array){
         this.overlay?.stitch(e.row[11],chunks.length,part,position)
         this.contacts.alignRoad?.(position,x,y,z,step)
+        const relief=this.contacts.layers?.relief,b=e.row
+        if(relief?.touches(b[4],b[6],b[7],b[9]))relief.render(this.contacts,position,ink,x,y,z,step)
         const background=groundBackdrop(e.row[11],chunks.length,part,position,ink)
         const covered=pavingUnder(this.atlas,e.row[11],chunks.length)
         const fitted=background??drape(this.contacts,position,ink,x,y,z,step,plantRoom,
@@ -292,6 +303,13 @@ export class Landscape{
         if(fit){
           position=fit.position;ink=fit.ink;split=fit.parents
           extra+=fit.extra;added+=fit.extra
+        }
+      }
+      if(material===0&&ink instanceof Uint8Array&&e.row[0]<=1){
+        const fine=soilFans(this.contacts,e.row[11],chunks.length,n,part,position,ink,split)
+        if(fine){
+          position=fine.position;ink=fine.ink;split=fine.parents
+          extra+=fine.extra;added+=fine.extra
         }
       }
       const g=new T.BufferGeometry()
@@ -335,6 +353,13 @@ export class Landscape{
         item.foot=foot.mesh.geometry
         box.union(item.foot.boundingBox!.clone().applyMatrix4(mesh.matrix))
         item.count+=foot.count;added+=foot.count;item.bytes+=foot.bytes
+      }
+      const walk=crossing(this.contacts,e.row[11],chunks.length,n,part,paint)
+      if(walk){
+        mesh.add(walk.mesh)
+        item.span=walk.mesh.geometry
+        box.union(item.span.boundingBox!.clone().applyMatrix4(mesh.matrix))
+        item.count+=walk.count;added+=walk.count;item.bytes+=walk.bytes
       }
       if(this.shapes&&item.level===2&&material===0&&ink instanceof Uint8Array)
         item.fixtures=fixtures(position,ink,x,y,z,step)
@@ -493,19 +518,28 @@ export class Landscape{
     rows.sort((a,b)=>a.row[0]-b.row[0]||a.box.distanceToPoint(p)-b.box.distanceToPoint(p)||a.ordinal-b.ordinal)
     return this.landing=new LandingPages(rows.slice(0,16).map(e=>this.url(e)),inflate)
   }
-  prepareArrival(at:Vec){
+  private neighbourhood(cover:AbortSignal){
+    // plan() has reserved a bounded set already. Do not include subsequent
+    // plans or increase the live streaming radius. No renderer frame is
+    // available to advance the site upload gate behind the flight plate.
+    const regions=this.requests.waiting?this.requests.drain(this.wanted):undefined
+    const sites=this.models?.waiting?this.sites!.drain(this.models.settle(cover),cover):undefined
+    if(regions||sites)return Promise.all([regions,sites])
+  }
+  prepareArrival(at:Vec,cover:AbortSignal){
     this.aim.fromArray(at)
     this.models?.focus(at[0],at[2])
     this.lighting.update(this.aim)
     this.plan(this.aim)
-    const building=this.models?.nearArrival()
-    const critical=new Set<Entry>()
-    for(const row of this.wanted){
-      if(row.resident||row.retry>performance.now()&&!this.landing?.has(this.url(row)))continue
-      if(this.critical(row,this.aim))critical.add(row)
-      if(critical.size>=16)break
-    }
-    if(critical.size||building)return Promise.all([this.requests.drain(critical),building&&this.sites!.drain(building)])
+    return this.neighbourhood(cover)
+  }
+  async prepareOpening(cover:AbortSignal){
+    await Promise.all([this.neighbourhood(cover),this.lighting.settle()])
+    if(cover.aborted)return
+    await Promise.all(Array.from(this.textures.values(),label=>label.pending))
+    // Only the second covered draw can exceed the moving upload budget.
+    // A late response must never perform a full upload during play.
+    if(!cover.aborted&&this.stage.visible)this.fullFrame=true
   }
   async prime(at:Vec){
     this.aim.fromArray(at)
@@ -538,6 +572,7 @@ export class Landscape{
         if(c.approach.uploaded)this.uploaded-=c.approach.bytes
       }else c.mesh.geometry.dispose()
       c.foot?.dispose()
+      c.span?.dispose()
       this.bytes-=c.bytes
       if(c.uploaded)this.uploaded-=c.bytes
     }

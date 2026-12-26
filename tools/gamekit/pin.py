@@ -9,6 +9,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import campus_release
 import packs
 from runtime import GAME, PROJECT, Release, sha
 
@@ -28,6 +29,7 @@ def pin(path):
     if not git("ls-remote", PROJECT, "refs/heads/gh-pages").startswith(commit + "\t"):
         raise ValueError("只允许锁定已发布的 gh-pages 分支顶端")
     release = Release(path)
+    campus_release.check(release)
     if any(x["file"].startswith("game/") for x in release.world["index"].values()):
         raise ValueError("请使用未叠加任何共建包的基础运行版，避免重复应用")
     index = encode(packs.preview_index(release.world))

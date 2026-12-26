@@ -72,3 +72,23 @@ test('reject malformed or excessive source mask and palette runs',()=>{
   assert.throws(()=>decodeOrder('CA==',1e9))
   assert.throws(()=>unpackCard({node:'',size:[768,432],rect:[0,0,1,1],inks:'',pixels:'',meshes:[]}))
 })
+
+test('regional screens keep exact RGBA bytes across 8 and 16 bit palette boundaries',()=>{
+  for(const n of [4,256,257,12548]){
+    const inks=Buffer.from(Array.from({length:n*4},(_,i)=>i*19+(i>>8)))
+    const width=n>256?2:1,pixels=Buffer.alloc(768*432*width)
+    const expected=Buffer.alloc(768*432*4)
+    for(let i=0;i<768*432;i++){
+      const slot=(i*29)%n
+      pixels.writeUIntLE(slot,i*width,width)
+      expected.writeUInt32LE(inks.readUInt32LE(4*slot),4*i)
+    }
+    const card=()=>({node:'screen',size:[768,432],rect:[0,0,1,1],
+      inks:inks.toString('base64'),pixels:pixels.toString('base64'),meshes:[]})
+    assert.equal(Buffer.compare(unpackCard(card()),expected),0)
+    if(n!==256){
+      pixels.writeUIntLE(n,0,width)
+      assert.throws(()=>unpackCard(card()),/Invalid ink/)
+    }
+  }
+})

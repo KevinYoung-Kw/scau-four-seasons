@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: MIT
 import * as T from 'three'
 import type {Sky} from './sky'
+import {rangeFog,terrainReach,forestReach,setRangeFog} from './lighting/rangeFog'
 
 /** Fallback for WebGL implementations that rasterise in software. The static
  * scene has vertex colours, no normal maps. Interpolate lit colour once
  * per face and retain directional light and time of day. Opt out for signs
  * with textures, nets, transparent objects and animated shaders. */
 export class VertexLight{
+  constructor(private landscape=false){}
   private common={
+    veil:{value:new T.Vector4()},
     sunlight:{value:new T.Color()},ambient:{value:new T.Color()},ground:{value:new T.Color()},
     haze:{value:new T.Color()},direction:{value:new T.Vector3()},mist:{value:0}
   }
@@ -22,7 +25,7 @@ export class VertexLight{
       if(!mat){
         mat=new T.ShaderMaterial({vertexColors:true,side:old.side,
           uniforms:{...this.common,base:{value:old.color},glow:{value:old.emissive.clone().multiplyScalar(old.emissiveIntensity)}},
-          vertexShader:`
+          vertexShader:(this.landscape?rangeFog:'')+`
             uniform vec3 sunlight,ambient,ground,haze,direction,base,glow;
             uniform float mist;
             varying vec3 shade;
@@ -38,6 +41,10 @@ export class VertexLight{
               vec3 rgb=color.rgb*base*light+glow;
               vec3 eye=world.xyz-cameraPosition;
               float fog=1.-exp(-dot(eye,eye)*mist*mist);
+              ${this.landscape?`
+              float radius=length(eye);
+              float t=radius*veil.w;
+              fog=mix(fog,mix(rangeFog(radius),1.,smoothstep(.96,1.,t)),smoothstep(.49,.73,t));`:''}
               rgb=mix(rgb,haze,fog);
               shade=pow(max(rgb*(1.18*rgb+.087)/(rgb*(1.1*rgb+.388)+.082),vec3(0.)),vec3(.45455));
               gl_Position=projectionMatrix*viewMatrix*world;
@@ -55,6 +62,7 @@ export class VertexLight{
     u.sunlight.value.copy(sky.sun.color).multiplyScalar(sky.sun.intensity*.329)
     u.ambient.value.copy(h.color).multiplyScalar(h.intensity*.33+fill)
     u.ground.value.copy(h.groundColor).multiplyScalar(h.intensity*.34+fill)
+    if(this.landscape)setRangeFog(u.veil.value,sky.outdoorFog,terrainReach(true,true),forestReach(true))
     u.mist.value=sky.fog.density;u.haze.value.copy(sky.fog.color)
   }
 }

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import * as T from 'three'
+import {glassPrograms} from './glassPrograms'
 import {gardenOf} from '../grounds/groveLight'
 import {canopyRadii,plateEdges} from './plates'
 import type {Sky} from '../sky'
@@ -264,7 +265,7 @@ const transom=/* glsl */`
   }
 `
 
-export function facade(root:T.Object3D,sky:Sky,noise:T.Texture,outdoor:Set<T.Object3D>,promenade:T.Object3D,compact:boolean,software:boolean,prepare?:ReflectionOptions['prepare']){
+export function facade(root:T.Object3D,sky:Sky,noise:T.Texture,outdoor:Set<T.Object3D>,promenade:T.Object3D,compact:boolean,software:boolean,prepare?:ReflectionOptions['prepare'],scene?:T.Scene){
   const wall=root.getObjectByName('facade')
   if(!wall)return
   root.updateWorldMatrix(true,true)
@@ -281,13 +282,13 @@ export function facade(root:T.Object3D,sky:Sky,noise:T.Texture,outdoor:Set<T.Obj
   if(!compact&&!software)indirectGeometry(wall,true)
   const daylight={value:sky.day},weight={value:0},grove=gardenOf(promenade)
   const {normal,height}=plane,frontPlane=new T.Vector4(...normal.toArray(),height)
+  // The shared forest keeps its shadow-casting tier around the viewer
+  // even for trees behind their back. Reuse those exact instances.
+  const include=(o:T.Object3D)=>(!outdoor.has(o)||o===promenade||o instanceof T.InstancedMesh&&o.castShadow)&&o.name!=='foyer'&&o.name!=='plaza'&&
+    !o.name.startsWith('instance-')&&o.name!=='bowl'&&o.name!=='court'&&o.name!=='stands'
   const reflection=planarReflection({
-    ...plane,software:software||compact,maxSize:430,prepare,
-    active:()=>weight.value>0,
-    // The shared forest keeps its shadow-casting tier around the viewer
-    // even for trees behind their back. Reuse those exact instances.
-    include:o=>(!outdoor.has(o)||o===promenade||o instanceof T.InstancedMesh&&o.castShadow)&&o.name!=='foyer'&&o.name!=='plaza'&&
-      !o.name.startsWith('instance-')&&o.name!=='bowl'&&o.name!=='court'&&o.name!=='stands'
+    ...plane,software:software||compact,maxSize:430,prepare,include,
+    active:()=>weight.value>0
   })
   reflection.bind(receiver)
   root.traverse(o=>{
@@ -314,11 +315,24 @@ export function facade(root:T.Object3D,sky:Sky,noise:T.Texture,outdoor:Set<T.Obj
         #include <opaque_fragment>`)
     }
   })
+  const programs=scene&&!compact&&!software?glassPrograms(scene,receiver,normal,height,include):undefined
+  if(!Array.isArray(receiver.material)){
+    const material=receiver.material
+    function release(){
+      material.removeEventListener('dispose',release)
+      programs?.dispose();reflection.dispose()
+    }
+    material.addEventListener('dispose',release)
+  }
   return (camera:T.PerspectiveCamera)=>{
     daylight.value=sky.day
     const p=camera.position,d=normal.dot(p)-height
     const facing=-camera.matrixWorld.elements[10]
     weight.value=T.MathUtils.smoothstep(facing,.04,.49)*T.MathUtils.smoothstep(d,.15,1.2)*
       (1-T.MathUtils.smoothstep(d,27,36))*(1-T.MathUtils.smoothstep(Math.abs(p.x-150),47,60))
+    // A six-metre lead for an approaching player. This stays outside the
+    // default plaza view. Direct arrivals submit the same links at once.
+    const approach=d>=36&&d<42&&facing>.04&&Math.abs(p.x-150)<60
+    programs?.schedule(camera,weight.value>0?'visible':approach?'approach':'away')
   }
 }

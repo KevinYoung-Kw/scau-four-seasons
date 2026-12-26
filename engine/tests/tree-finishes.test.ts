@@ -5,7 +5,12 @@ import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import * as T from 'three'
-import {hash} from '../src/content/compiler'
+import {compile,hash} from '../src/content/compiler'
+import {loadSources} from '../src/content/load'
+import {mapGround} from '../src/adapters/mapGround'
+import {surfaceFor} from '../src/content/surface'
+import {treeID} from '../src/adapters/treeIdentity'
+import {treeRoots} from '../scripts/inspection/library/tree-roots'
 import {compileAtlas} from '../src/content/compileAtlas'
 import {trunkPaint,plantRegions,dressTrees} from '../src/view/botany/treeStyles'
 import profiles from '../src/view/botany/treeProfiles.json'
@@ -102,4 +107,59 @@ test('tree kit / changed Blender object order rebuilds ranges and missing parts 
   assert.throws(()=>regionsFor({...p,stem:['gone']},page,'new'),/missing tree parts/)
   assert.throws(()=>regionsFor({...p,node:'wall'},page,'new'),/wrong face range/)
   assert.throws(()=>regionsFor(p,{...page,objects:[...page.objects,part('stem',29)]},'new'),/overlapping/)
+})
+
+test('tree kit / root index uses the Agent address, preserving planters and transplants',()=>{
+  const d=compile(loadSources('campus'),'campus')
+  const index=treeRoots(d),{summary,rows,crowns}=index
+  const surface=surfaceFor(d)!
+  assert.equal(summary.survey,d.atlas!.trees)
+  assert.equal(summary.saplings,surface.saplings.length)
+  assert.equal(summary.forest,d.atlas!.trees+summary.saplings)
+  assert.equal(rows.filter(r=>r.planting).length,summary.saplings)
+  for(const [i,source] of surface.saplings.entries()){
+    const row=rows[summary.survey+i]
+    assert.equal(row.host,source.asset)
+    assert.equal(row.source,d.models[source.asset].sha256)
+    assert.deepEqual(row.planting,{site:source.site,row:source.row})
+    assert.equal(row.relief,undefined)
+  }
+  assert.equal(summary.count,summary.forest+summary.arena+summary.planted)
+  assert.equal(summary.missing,0)
+  const held=rows.filter(r=>r.reservedBy)
+  assert.equal(held.length,summary.reserved)
+  assert.deepEqual(held.filter(r=>r.reservedBy==='tsexpress').map(r=>r.row),[3492,7504,7592,15335,15336,15337,15338])
+  assert.deepEqual(held.filter(r=>r.reservedBy==='huijinggate').map(r=>r.row),[3263,3264,15083])
+  for(const row of held)assert.equal(row.host,row.reservedBy)
+  for(const tree of rows){
+    assert.equal(!!tree.addresses,!!tree.from)
+    if(!tree.addresses)continue
+    const {before,current}=tree.addresses
+    assert.deepEqual(new Set([before,current]),new Set(tree.alias?[tree.id,tree.alias]:[tree.id]))
+    // The address belongs to the runtime instance. Printing XZ first can
+    // change a decimetre tie by one cell. Do not freeze editable positions.
+    const i=tree.row!*6
+    assert.equal(current,treeID(surface.trees[i],surface.trees[i+2]))
+    assert.equal(before,treeID(tree.from![0],tree.from![2]))
+    assert.equal(tree.id,tree.street||tree.host.startsWith('apron.')?before:current)
+  }
+  assert.equal(new Set(rows.map(r=>r.id)).size,rows.length)
+  assert.ok(summary.transplants>0&&summary.arena>0&&summary.planted>0&&summary.crownOnly>0)
+  assert.ok(rows.filter(r=>r.basis==='box').every(r=>r.inset===-.006))
+  const planter=rows.find(r=>r.id==='site.tree.js.trees.0')!
+  assert.equal(planter.inset,.45)
+  assert.ok(planter.residual!==null&&planter.residual>.3)
+  const original=rows.find(r=>r.alias&&r.id!==r.alias)!
+  assert.ok(original)
+  const samples=[original,rows.find(r=>r.basis==='box')!,planter,rows.find(r=>r.basis==='boundary')!]
+  for(const {id,p,alias} of [...samples,...crowns.map(r=>({...r,alias:undefined}))]){
+    for(const key of alias?[id,alias]:[id]){
+      const result=mapGround(d,{schema:1,kind:'tree',id:key})
+      assert.ok(result.available)
+      assert.equal(result.total,1,key)
+      assert.equal(result.items[0].id,id)
+      const at=result.items[0].p!
+      assert.ok(Math.hypot(at[0]-p[0],at[1]-p[1],at[2]-p[2])<.002,key)
+    }
+  }
 })

@@ -28,11 +28,11 @@ export function createGrounds(scene:T.Scene,compact:boolean,fixtures:GroundsBox[
   scene.add(root)
   return {
     root,grove:cover.roots,noise:textures[0],
-    update(time:number,eye:T.Vector3,tint?:T.Color){
+    update(time:number,eye:T.Vector3,tint?:T.Color,inRange=Math.abs(eye.x-142)<209&&Math.abs(eye.z-515)<212){
       cover.breeze.value=time
       if(tint)cover.leaves.color.copy(tint)
       // The opaque competition shell fully occludes the landscape beyond this point.
-      root.visible=Math.abs(eye.x-142)<209&&Math.abs(eye.z-515)<212&&(eye.z<538 || eye.z>566 || eye.x<122 || eye.x>187)
+      root.visible=inRange&&(eye.z<538 || eye.z>566 || eye.x<122 || eye.x>187)
     },
     dispose(){
       root.removeFromParent()

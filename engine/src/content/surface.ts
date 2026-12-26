@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
+import {StreetPosts,streetFaces} from './streetFixtures'
 import type {ContactLayers} from './contactLayers'
 import type {Finishes} from './finishes'
 import type {Cover} from './cover'
+import {shallowKerb,shoreId,vergeId,walkDeck} from './relief'
 import {roadProfile} from './roadProfile'
 import {edgeKind} from './roadEdges'
 import type {Roads} from './roads'
@@ -70,18 +72,21 @@ export class SurfaceData{
     }
     offset+=12*h.trees
     const original=offset
-    const attach=([,,,,x0,z0,x1,z1]:ContactRow,row:ContactPage)=>{
+    const moves=layers?.relief?.spec.posts,posts=moves&&new StreetPosts(moves)
+    const decode=(row:ContactPage)=>this.triangles(row)
+    const attach=(bounds:ContactRow,row:ContactPage)=>{
+      const [,,,,x0,z0,x1,z1]=posts?.bind(bounds,row,decode)??bounds
       for(let u=Math.floor(x0/h.tile);u<=Math.floor(x1/h.tile);u++){
         for(let v=Math.floor(z0/h.tile);v<=Math.floor(z1/h.tile);v++){
           const key=u*65536+v
           if(!this.pages.has(key))this.pages.set(key,[])
           this.pages.get(key)!.push(row)
-          if(row.layer&&row.kind==='hsreal-bridge-deck'&&row.support){
+          if(row.layer&&(row.kind==='hsreal-bridge-deck'||row.kind===walkDeck)&&row.support){
             const index=this.bridgePages??=new Map<number,ContactPage[]>()
             if(!index.has(key))index.set(key,[])
             index.get(key)!.push(row)
           }
-          if(row.layer==='roadbed'&&row.kind===edgeKind&&row.support){
+          if((row.layer==='roadbed'&&row.kind===edgeKind||row.layer==='relief'&&(row.kind===walkDeck||row.kind==='relief-kerb'))&&row.support){
             const index=this.roadPages??=new Map<number,ContactPage[]>()
             if(!index.has(key))index.set(key,[])
             index.get(key)!.push(row)
@@ -103,14 +108,8 @@ export class SurfaceData{
     layers?.mountPlacements(this.grid,h.pages)
     layers?.roadbed?.mount(this.grid,this.trees,this)
     layers?.cuts?.projected(this.grid,forest,layers.roadbed?.file?.sha256)
-    // Index the final roots, including trees resited in authored planters.
-    const indexTree=(i:number)=>{
-      const key=this.cell(this.trees[i],this.trees[i+2])
-      if(!this.forest.has(key))this.forest.set(key,[])
-      this.forest.get(key)!.push(i)
-    }
-    for(let i=0;i<forest.length;i+=6)indexTree(i)
     layers?.mount(h.tile,h.pages,attach)
+    posts?.verify()
     layers?.fit?.mount(this)
     // Resolve all edits to the old survey *before* adding new rows. Existing
     // transplants and size changes must never index a later district's trees.
@@ -132,12 +131,18 @@ export class SurfaceData{
         if(!this.inBounds(this.trees[i],this.trees[i+2])||occupied.has(id))throw Error('Invalid planting at '+site+': '+id)
         occupied.add(id)
         this.saplings.push({site,asset,row,wash:wash/100})
-        indexTree(i)
         i+=6
       }
     }
     if(layers?.viaduct)roads!.replaceDeck(layers.viaduct)
     this.alignRoad=roadProfile(this)
+    layers?.relief?.mount(this)
+    // Index the final tree positions after all authored transplants.
+    for(let i=0;i<this.trees.length;i+=6){
+      const key=this.cell(this.trees[i],this.trees[i+2])
+      if(!this.forest.has(key))this.forest.set(key,[])
+      this.forest.get(key)!.push(i)
+    }
   }
   cell(x:number,z:number){return Math.floor(x/this.shape.tile)*65536+Math.floor(z/this.shape.tile)}
   omitted(k:number){return !!(this.gaps[k>>3]&(1<<(k&7)))}
@@ -166,7 +171,7 @@ export class SurfaceData{
       Math.max(0,u+v-1)*(g[k]-g[k+1]-g[k+c]+g[k+c+1])+(this.layers?.roadbed?.grade?.offset(k,u,v)??0))*.01
   }
   triangles(row:ContactPage){
-    const assembled=this.layers?.fit?.physical(row.key)
+    const assembled=streetFaces(row)??this.layers?.fit?.physical(row.key)
     if(assembled)return assembled
     const raw=row.layer?this.layers!.data(row.key)!:this.raw,n=row.length,out=new Float32Array(n*9),at=row.offset
     for(let k=0;k<9;k++){
@@ -216,7 +221,7 @@ export class SurfaceData{
   /** Query authored walkable surfaces directly from the immutable archive.
    * Keep all vertical layers at a shared XZ. This decodes support triangles
    * only and never activates a Rapier tile or assumes a clear line of sight. */
-  levels(x:number,z:number,clearance=1.76){
+  levels(x:number,z:number,clearance=1.76,priorShore=false){
     const hits:{id:string;y:number}[]=[]
     if(!this.inBounds(x,z))return hits
     const h=this.shape,i=Math.floor((x-h.x)/h.step),j=Math.floor((z-h.z)/h.step)
@@ -224,6 +229,7 @@ export class SurfaceData{
       hits.push({id:'surface.ground.'+Math.floor(x/h.tile)+'.'+Math.floor(z/h.tile),y:this.height(x,z)})
     }
     for(const row of this.pages.get(this.cell(x,z))??[]){
+      if(priorShore&&row.layer==='relief'&&shoreId(row.key))continue
       if(!row.support&&row.kind!=='floor'&&row.kind!=='deck'&&row.kind!=='land'&&row.kind!=='footing')continue
       this.project(row,x,z,y=>{
         if(!hits.some(s=>Math.abs(s.y-y)<.005))hits.push({id:row.key,y})
@@ -232,11 +238,28 @@ export class SurfaceData{
     // Foundations are exposed in sunken courtyards but continue underneath
     // authored slabs. Report walkable air, never an extra level 12 cm below
     // a floor. A distinct upper gallery may still span the exposed bed.
+    const hasKerb=hits.length>1&&hits.some(q=>q.id.startsWith('surface.relief-kerb.'))
     for(let i=hits.length-1;i>=0;i--){
       const bed=hits[i]
       // A clipped roadside top above the shore is the walkable grade.
       // Do not offer the buried bank as a second teleport destination.
-      if(bed.id.startsWith('surface.ground.')&&hits.some(q=>q.id.startsWith('surface.roadbed-edge.')&&
+      if(shoreId(bed.id)&&hits.some(q=>q.id===bed.id&&q.y>bed.y&&q.y-bed.y<.24)||
+         hasKerb&&hits.some(q=>shallowKerb(bed.id,q.id,q.y-bed.y))){
+        hits.splice(i,1)
+        continue
+      }
+      if(vergeId(bed.id)&&hits.some(q=>q.id.startsWith('surface.ground.')&&q.y>bed.y)){
+        hits.splice(i,1)
+        continue
+      }
+      // A replacement bank can sit above both a buried shelf and the
+      // source grid. Neither is a second floor inside a solid bank.
+      if((bed.id.startsWith('surface.ground.')||bed.id.startsWith('surface.quay.')||
+          bed.id.startsWith('surface.roadbed-edge.'))&&hits.some(q=>q.y>bed.y&&shoreId(q.id))){
+        hits.splice(i,1)
+        continue
+      }
+      if(bed.id.startsWith('surface.ground.')&&hits.some(q=>(q.id.startsWith('surface.roadbed-edge.')||vergeId(q.id))&&
         q.y>bed.y&&q.y<bed.y+clearance))hits.splice(i,1)
       else if(bed.id.startsWith('surface.footing.')&&hits.some(q=>q!==bed&&q.y>bed.y&&q.y<bed.y+clearance))hits.splice(i,1)
     }

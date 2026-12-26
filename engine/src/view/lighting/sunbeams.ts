@@ -10,7 +10,13 @@ export function beamStrength(elevation:number,cloud:number,shelter:number,haze:n
   const morning=1-step(elevation,.25,.82)
   const moisture=step(haze,.0044,.026)
   const visibility=step(elevation,.036,.19)*(1-step(cloud,.16,.92))
-  return visibility*(1-step(shelter,.16,.97))*(.36+.64*morning)*(1+.68*moisture)
+  // In clean air the sun still catches a low canopy, but should not
+  // put a milky veil back over noon shadows. Preserve dense mist.
+  const scattering=T.MathUtils.lerp(.38+.22*morning,1,step(haze,.0016,.00424))
+  const gain=visibility*(1-step(shelter,.16,.97))*(.36+.64*morning)*(1+.68*moisture)*scattering
+  // Ease out the entire volume when it contributes less than a faint
+  // glint. A zero gain skips the shadow march and the four composite taps.
+  return gain*step(gain,.012,.034)
 }
 
 export class Air{
@@ -43,7 +49,7 @@ uniform float rayGain;
 
 vec2 integrateAir(vec2 uv){
   if(rayGain<.0001)return vec2(0.);
-  vec3 path=vec3((uv*2.-1.)*slope,-1.);
+  vec3 path=screenRay(uv);
   float scale=length(path);
   vec3 direction=path/scale;
   float distanceToEnd=min(26.,linearZ(uv)*scale);
@@ -76,7 +82,7 @@ uniform float rayGain;
 uniform vec2 rayStep;
 vec3 lightAir(vec3 scene,float depth,vec2 uv){
   if(rayGain<.0001||depth<.19)return scene;
-  float distanceToEnd=min(26.,depth*length(vec3((uv*2.-1.)*slope,-1.)));
+  float distanceToEnd=min(26.,depth*length(screenRay(uv)));
   vec2 base=(floor(uv/rayStep-.5)+.5)*rayStep;
   vec2 f=(uv-base)/rayStep;
   float light=0.,total=.001;

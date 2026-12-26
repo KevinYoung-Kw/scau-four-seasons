@@ -2,6 +2,7 @@
 """Group nearby places, crop their shared live geometry and compress independently."""
 import numpy as np
 from flight_detail import signature
+from flight_inputs import check_bake
 from overflight import read,require,PIXEL,pointer,codec
 import sys,gzip,struct,json,ctypes as ct,hashlib,argparse
 from pathlib import Path
@@ -64,8 +65,8 @@ def tile(lib,patch,rect,scale,geometry):
 
 
 def bake(base,job,root,out,only=(),reuse=False):
-    card=read(job/'signature.json')
-    require(card==signature(base,root),'Changed release or rasterizer')
+    card = signature(base,root)
+    check_bake(read(job/'signature.json'),card,job,detail=True)
     x,z,end,last=card['box'];scale=card['scale']
     field=np.memmap(job/'world.field',mode='r',dtype=PIXEL,shape=((last-z)*scale,(end-x)*scale))
     lib=ct.CDLL(str((job/'raster.so').resolve()))

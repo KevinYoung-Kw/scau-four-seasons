@@ -26,6 +26,14 @@ for(const fitted of [false,true])test(fitted?
       const atlas=JSON.parse(readFileSync('content/campus/atlas.json','utf8'))
       atlas.layers=atlas.layers.filter((r:{path:string})=>r.path!=='campus/sitefit.bin.gz')
       writeFileSync(path,JSON.stringify(atlas))
+      // Removing sitefit also invalidates its derived terrain bake.
+      // Assert the stale stack is rejected, then exercise the real,
+      // ungraded plaza exactly as it appeared without either layer.
+      if(atlas.layers.at(-1)?.path==='campus/relief.bin.gz'){
+        assert.throws(()=>compileAtlas(path),/Rebake relief for changed sources/)
+        atlas.layers.pop()
+        writeFileSync(path,JSON.stringify(atlas))
+      }
       const {meta,surface}=compileAtlas(path)
       d.atlas={...d.atlas!,layers:meta.layers}
       registerSurface(d,surface)

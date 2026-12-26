@@ -52,12 +52,18 @@ export function basketLoad(p:Physics,e:Entity,v:Attitude):string[]{
   const s=e.ride!,b=s.basket
   if(!b||p.leaning.has(e.id))return []
   const floor=basketPoint(s,v,p.p(e.id)),keys:string[]=[]
+  const span=Math.max(b.rim[0],b.rim[1],b.height)
+  let axes:Vec[]|undefined
   for(const id of p.dynamic){
     const {round,radius,half,body,held,parcel}=p.looseBounds(id)
-    if(held||!body.isDynamic()||!(parcel?fitsParcel(b,parcel):round&&fitsBasket(b,radius)))continue
-    const dr=delta(p.p(id),floor)
+    if(held||!(parcel?fitsParcel(b,parcel):round&&fitsBasket(b,radius))||!body.isDynamic())continue
+    // Twice the longest side safely encloses the diagonal. Keep the exact
+    // norm and frame-space tests for every nearby item, in insertion order.
+    const pos=p.p(id),reach=2*(span+radius)
+    if(Math.abs(pos[0]-floor[0])>reach||Math.abs(pos[2]-floor[2])>reach)continue
+    const dr=delta(pos,floor)
     if(norm(dr)>Math.hypot(b.rim[0],b.rim[1],b.height+radius))continue
-    const [across,up,along]=frame(s,v)
+    const [across,up,along]=axes??=frame(s,v)
     // Sense the inscribed sphere. During a turn the top corners can
     // legitimately lean outside the opening while the base is seated.
     // Rapier still resolves contact against the complete oriented box.

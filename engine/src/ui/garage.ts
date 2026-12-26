@@ -9,7 +9,6 @@ import {dist} from '../kernel/math'
 import {btn,distance,esc,ico} from './icons'
 import {bindPager} from './pager'
 import {pill} from './controls'
-import {damageCaption} from './rideTitle'
 
 // Run on opening the garage only. A ride can move far from its authored
 // station. Read live bodies without opening terrain or probing every door.
@@ -159,9 +158,7 @@ export class Garage{
     const cart=!!e.ride?.cart
     const aboard=a.seated?.host===id
     const bus=v.service&&journey(id,v.service)
-    const damage=damageCaption(v)
-    const status=bus?bus.label:aboard?'乘坐中':riding?v.cartSeat?'坐在车筐里':cart?'推行中':e.ride?.cabin?'驾驶中':'骑行中':v.fall?v.fall.phase==='loose'?'滑动中':'已倒地':v.coast?'滑行中':near?'就在身边':range<2.75?'换侧靠近':'已停放'
-    const state=damage?status+' · '+damage:status
+    const state=bus?bus.label:aboard?'乘坐中':riding?v.cartSeat?'坐在车筐里':cart?'推行中':e.ride?.cabin?'驾驶中':'骑行中':v.fall?v.fall.phase==='loose'?'滑动中':'已倒地':v.coast?'滑行中':near?'就在身边':range<2.75?'换侧靠近':'已停放'
     const blocked=!!(a.riding||a.seated||a.transition||a.righting)
     const action=aboard?pill('stand','up',bus?.action??'下车',true):riding?pill('use',cart?'cart':'garage',cart&&!v.cartSeat?'松手':'下车',true):
       blocked?'':bus&&(!near||bus.moving)?pill('shuttle','bus',bus.pickup||bus.hail?'查看行程':'呼叫小八',true):v.fall&&range<2.7?pill('right:'+id,'bike','扶起',true):near?pill('ride:'+id,cart?'cart':e.ride?.cabin?'car':'bike',cart?'推车':e.ride?.cabin?e.seat?'驾驶':'上车':'骑上',true):e.ride?.summon?pill('summon:'+id,'bell','召到身边',true):''
@@ -227,6 +224,6 @@ export class Garage{
       '<div class="bike-location"'+(bay?' data-bay="'+esc(bay.code)+'"':'')+'>'+ico('pin')+'<span>'+place+'</span>'+(riding?'':'<em>距我 '+distance(range)+'</em>')+'</div>'+
       '<div class="bike-mileage">'+metric((v.odometer/(metres?1:1000)).toFixed(metres?0:2),metres?'m':'km','总里程')+
       metric((Math.abs(v.speed)*3.6).toFixed(1),'km/h','当前车速')+'</div>'+
-      '<div class="bike-ops">'+(riding?pill('ride-reset','undo',damage?'维修与脱困':'重置车辆'):aboard?'':pill('mark:'+id,'locate','找车'))+sit+action+'</div></section></section>'
+      '<div class="bike-ops">'+(riding?pill('ride-reset','undo','重置车辆'):aboard?'':pill('mark:'+id,'locate','找车'))+sit+action+'</div></section></section>'
   }
 }

@@ -2,8 +2,9 @@
 // A resource is identified by the content advertised by this page. The HTTP
 // cache owns completed requests. Only in-flight decoding is shared here.
 import {WorkQueue} from './work'
+import {decodeBase64} from './base64'
 import {eligible,type ContactTransfer,type Decode} from './contactTransport'
-import {exactStream} from './byteStream'
+import {exactStream,byteReader} from './byteStream'
 
 export type Fingerprint={bytes:number;sha256:string}
 type Host={
@@ -14,6 +15,7 @@ type Host={
   transfers?:ContactTransfer
   available?:Promise<boolean>
   decodeTransfer?:Decode
+  sitePaths?:ReadonlySet<string>
   inflateSite?:(path:string,payload:Blob,signal:AbortSignal)=>Promise<ArrayBuffer|undefined>|undefined
 }
 const hex=(n:number)=>n.toString(16).padStart(2,'0')
@@ -75,12 +77,12 @@ export async function checksum(bytes:ArrayBuffer,jobs:WorkQueue,signal:AbortSign
 
 type Load={controller:AbortController;result:Promise<ArrayBuffer>;readers:number;shared:boolean}
 export class ResourceError extends Error{
-  constructor(message:string,readonly path:string,readonly permanent=false){super(message)}
+  constructor(message:string,readonly path:string,readonly permanent=false,readonly status?:number){super(message)}
 }
 export function createResources(files:Record<string,Fingerprint>,host:Host={}){
   const inventory=new Map<string,Fingerprint>()
   const active=new Map<string,Load>()
-  const jobs=new WorkQueue(2)
+  const jobs=new WorkQueue(2),{turn,inflate}=byteReader()
   const stats={started:0,completed:0,joined:0,cancelled:0,failed:0,retries:0,attempts:0,peakActive:0,
     alternate:0,alternateFallbacks:0,avoidedBytes:0,
     readBytes:0,verifiedBytes:0,decodedBytes:0,compressedInUse:0,peakCompressed:0,
@@ -99,13 +101,7 @@ export function createResources(files:Record<string,Fingerprint>,host:Host={}){
     if(value&&typeof value==='object')return new TextEncoder().encode(JSON.stringify(value)).buffer
     const text=typeof value==='string'&&value.startsWith('#')?host.payload?.(value.slice(1)):value
     if(typeof text!=='string'||!text.length)throw Error('单文件缺少资源')
-    // Avoid a second full-size binary string on browsers with native
-    // base64 decoding. Both paths verify exactly the same decoded bytes.
-    const api=Uint8Array as typeof Uint8Array&{fromBase64?:(v:string)=>Uint8Array<ArrayBuffer>}
-    if(api.fromBase64)return api.fromBase64(text).buffer
-    const raw=atob(text),result=new Uint8Array(raw.length)
-    for(let i=0;i<raw.length;i++)result[i]=raw.charCodeAt(i)
-    return result.buffer
+    return decodeBase64(text).buffer
   }
   async function network(path:string,retry:boolean,signal:AbortSignal,limit?:number){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000)
@@ -113,7 +109,10 @@ export function createResources(files:Record<string,Fingerprint>,host:Host={}){
     signal.addEventListener('abort',stop,{once:true})
     try{
       const response=await (host.request??fetch)('./'+path,{cache:retry?'reload':'default',signal:controller.signal})
-      if(!response.ok)throw new ResourceError('下载失败 HTTP '+response.status,path,response.status===404||response.status===410)
+      if(!response.ok){
+        void response.body?.cancel().catch(()=>{})
+        throw new ResourceError('下载失败 HTTP '+response.status,path,response.status===404||response.status===410,response.status)
+      }
       if(limit!==undefined){
         if(!response.body)throw Error('Missing payload')
         return (await exactStream(response.body,limit)).buffer
@@ -139,7 +138,9 @@ export function createResources(files:Record<string,Fingerprint>,host:Host={}){
       const selected=transfer?inventory.get(key)!:ref
       let retained=0
       try{
-        signal.throwIfAborted()
+        if(host.packed){
+          for(let wait=turn(signal);wait;wait=turn(signal))await wait
+        }else signal.throwIfAborted()
         stats.attempts++
         const start=performance.now()
         const data=host.packed?local(path):await network(key,attempt===1,signal,transfer?selected.bytes:undefined)
@@ -154,7 +155,11 @@ export function createResources(files:Record<string,Fingerprint>,host:Host={}){
         const checked=performance.now()
         stats.verifyMs+=checked-fetched
         signal.throwIfAborted()
-        if(!valid)throw new ResourceError('资源校验失败',path,true)
+        if(!valid){
+          // Two short responses must not blacklist a region after reconnect.
+          const partial=!host.packed&&data.byteLength<selected.bytes
+          throw new ResourceError(partial?'资源下载不完整':'资源校验失败',path,!partial)
+        }
         stats.verifiedBytes+=data.byteLength
         if(transfer){
           const raw=await host.decodeTransfer!(data,transfer,signal)
@@ -170,11 +175,11 @@ export function createResources(files:Record<string,Fingerprint>,host:Host={}){
           return raw
         }
         if(!path.endsWith('.gz'))return data
-        const payload=new Blob([data])
-        const background=host.inflateSite?.(path,payload,signal)
+        const background=host.inflateSite&&(!host.sitePaths||host.sitePaths.has(path))?
+          host.inflateSite(path,new Blob([data]),signal):undefined
         const site=background&&await background
         signal.throwIfAborted()
-        const out=site??await new Response(payload.stream().pipeThrough(new DecompressionStream('gzip'),{signal})).arrayBuffer()
+        const out=site??await inflate(data,signal)
         stats.inflateMs+=performance.now()-checked
         signal.throwIfAborted()
         return out
@@ -184,7 +189,8 @@ export function createResources(files:Record<string,Fingerprint>,host:Host={}){
         if(host.packed||attempt===1){
           const reason=error instanceof Error?error.message:'资源不可读'
           throw new ResourceError(reason+' · '+path+(host.packed?'':' · 已重试一次'),path,
-            !!host.packed||error instanceof ResourceError&&error.permanent)
+            !!host.packed||error instanceof ResourceError&&error.permanent,
+            !host.packed&&error instanceof ResourceError?error.status:undefined)
         }
         stats.retries++
       }finally{stats.compressedInUse-=retained}

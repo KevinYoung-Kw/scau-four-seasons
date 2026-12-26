@@ -339,3 +339,33 @@ test('room / a single supper socket follows the carrier height, yaw, reach and r
     assert.equal(view.parcelPoint(a.id,p),false)
   }finally{view.dispose()}
 })
+
+test('room / rear walkers leave the render graph, keep their identities and return on the next frame',()=>{
+  const {view,scene,draw,camera}=stage()
+  const back=actor('rear',{p:[0,0,9]}),ahead=actor('front',{p:[0,0,-11]}),far=actor('far',{p:[0,0,24]})
+  try{
+    view.push([back,ahead,far],0)
+    draw(0)
+    const front=scene.getObjectByName('room:front')!
+    assert.ok(front,'on-screen first, even when another walker is closer')
+    draw(17)
+    assert.equal(scene.getObjectByName('room:rear'),undefined)
+    assert.equal(scene.getObjectByName('room:far'),undefined)
+    camera.rotation.y=Math.PI
+    draw(34)
+    const rear=scene.getObjectByName('room:rear')
+    assert.ok(rear)
+    assert.equal(front.parent,null)
+    assert.equal(view.palm('front',new Vector3()),false)
+    view.push([{...ahead,p:[.8,0,-11]},back],50)
+    camera.rotation.y=0
+    draw(180)
+    assert.equal(scene.getObjectByName('room:front'),front)
+    close(front.position.x,.8)
+    assert.equal(rear.parent,null)
+    view.push([ahead],200)
+    camera.rotation.y=Math.PI
+    draw(240)
+    assert.equal(scene.getObjectByName('room:rear'),undefined)
+  }finally{view.dispose()}
+})

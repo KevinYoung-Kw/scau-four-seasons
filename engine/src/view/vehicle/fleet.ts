@@ -8,7 +8,6 @@ import {envelope} from '../../content/lathe'
 import {detailDriver} from '../detail'
 import {attachStand} from '../vehicle'
 import {assignVehicle} from '../vehicleLighting'
-import {parkedDamage} from './damage'
 import {chassis} from './models'
 import {prepareCommuter} from './commuter'
 
@@ -24,7 +23,7 @@ export function parkedBikes(w:World,stock=new Set(w.def.atlas?.stock?.units.map(
 type Accessory=(e:Entity,mesh:T.Object3D)=>void
 type Binding={e:Entity;mesh:T.Object3D;shadow?:T.Object3D;rig?:unknown}
 type Ready<T>=Map<string,T>
-type Batch={local:T.Matrix4;instance:T.InstancedMesh;buffers:T.InstancedBufferAttribute[]}
+type Batch={local:T.Matrix4;instance:T.InstancedMesh}
 type Row={root:T.Group;parts:Batch[];ids:string[];count:number}
 const scale=new T.Vector3(1,1,1)
 const offset=new T.Vector3(),world=new T.Matrix4(),transform=new T.Matrix4()
@@ -41,19 +40,13 @@ class ParkedViews{
   private create(key:string,e:Entity,level:number){
     const asset=e.view!.asset!
     const mesh=chassis(this.source.get(asset)!)
-    if(level&&e.tags?.includes('commuter'))prepareCommuter(mesh)
+    if(level){
+      if(e.tags?.includes('commuter'))prepareCommuter(mesh)
+      this.accessory?.(e,mesh)
+    }
     // Distance indices were built after splitting the movable stand.
     // Keep it deployed on unattended far models.
     if(e.ride!.stand)attachStand(mesh,e.ride!.stand)
-    // Dynamic rigs bind damage to vehicle parts only. Helmets and tyre shadows
-    // are added afterwards and may share geometry with the rider or other bays.
-    let bodyParts:Set<T.Object3D>|undefined
-    if(level&&this.accessory){
-      const parts=new Set<T.Object3D>()
-      mesh.traverse(n=>{if(n instanceof T.Mesh)parts.add(n)})
-      bodyParts=parts
-      this.accessory(e,mesh)
-    }
     const bytes=this.details[asset]
     if(bytes)detailDriver(mesh,bytes,this.w.def.models[asset].sha256,true,true)(level===1?7:Infinity)
     const capacity=this.w.rides.filter(e=>e.view?.asset===asset).length
@@ -63,9 +56,7 @@ class ParkedViews{
     mesh.updateMatrixWorld(true)
     mesh.traverseVisible(node=>{
       if(!(node instanceof T.Mesh))return
-      const {material,buffers}=!bodyParts||bodyParts.has(node)?parkedDamage(e,node,capacity):
-        {material:node.material,buffers:[]}
-      const instance=new T.InstancedMesh(node.geometry,material,capacity)
+      const instance=new T.InstancedMesh(node.geometry,node.material,capacity)
       // The parked helmet has one folded-strap morph target. The object
       // transforms and ID table change, the resting pose is constant.
       if(node.morphTargetInfluences?.length){
@@ -77,7 +68,7 @@ class ParkedViews{
       instance.instanceMatrix.setUsage(T.DynamicDrawUsage)
       instance.userData.vehicles=row.ids
       instance.receiveShadow=true
-      row.parts.push({local:node.matrixWorld.clone(),instance,buffers})
+      row.parts.push({local:node.matrixWorld.clone(),instance})
       row.root.add(instance)
     })
     this.scene.add(row.root)
@@ -95,22 +86,14 @@ class ParkedViews{
     position.fromArray(p)
     if(e.view?.offset)position.add(offset.fromArray(e.view.offset).applyQuaternion(rotation))
     world.compose(position,rotation,scale)
-    const d=this.w.state.vehicles[e.id].damage
-    for(const part of row.parts){
-      part.instance.setMatrixAt(index,transform.multiplyMatrices(world,part.local))
-      for(let i=0;i<part.buffers.length;i++){
-        const array=part.buffers[i].array
-        for(let j=0;j<3;j++)array[3*index+j]=d?.[3*i+j]??0
-      }
-    }
+    for(const part of row.parts)part.instance.setMatrixAt(index,transform.multiplyMatrices(world,part.local))
   }
   end(){
     for(const r of this.rows.values()){
       r.root.visible=r.count>0
-      for(const {instance,buffers} of r.parts){
+      for(const {instance} of r.parts){
         instance.count=r.count
         if(!r.count)continue
-        for(const attr of buffers)attr.needsUpdate=true
         if(instance.frustumCulled)instance.boundingSphere=null
         const buffer=instance.instanceMatrix
         buffer.clearUpdateRanges();buffer.addUpdateRange(0,r.count*16);buffer.needsUpdate=true
@@ -125,7 +108,7 @@ class ParkedViews{
 class RestingBikes{
   private clip=new T.Matrix4()
   private frustum=new T.Frustum()
-  private slots:{e:Entity;bounds:T.Sphere;level:number;damage?:number[]}[]=[]
+  private slots:{e:Entity;bounds:T.Sphere;level:number}[]=[]
   private visible=0
   readonly idle=new Set<string>()
   constructor(private batch:ParkedViews,bays:Map<string,Entity>,
@@ -136,7 +119,7 @@ class RestingBikes{
       this.slots.push({e,bounds,level:0})
     }
   }
-  project(cam:T.PerspectiveCamera,vehicles:TravelState['vehicles']){
+  project(cam:T.PerspectiveCamera){
     if(!this.idle.size&&!this.visible)return
     this.frustum.setFromProjectionMatrix(this.clip.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
     let dirty=false
@@ -147,10 +130,7 @@ class RestingBikes{
         const reach=this.band*(level===2?.94:1.08)
         next=!this.details[e.view!.asset!]||cam.position.distanceToSquared(bounds.center)<reach*reach?1:2
       }
-      // A restore or a hit can change the dent record without changing
-      // this slot's identity, level or projection. Refresh its GPU bytes.
-      const damage=next?vehicles[e.id].damage:undefined
-      if(next!==level||damage!==slot.damage){slot.level=next;slot.damage=damage;dirty=true}
+      if(next!==level){slot.level=next;dirty=true}
     }
     if(!dirty)return
     this.visible=0
@@ -234,10 +214,7 @@ export class FleetViews<T extends Binding>{
     for(const {id} of rows)if(chosen.size<this.limit)chosen.add(id)
     const suppress=new Set(chosen)
     this.batch.begin();this.far=0
-    // Pinned vehicles can be damaged without leaving the original bay.
-    const displaced=new Set(p.fleet.displaced)
-    for(const id of p.fleet.damaged)displaced.add(id)
-    for(const id of displaced){
+    for(const id of p.fleet.displaced){
       if(!this.all.has(id)||chosen.has(id))continue
       suppress.add(id)
       const q=w.position(id)
@@ -268,7 +245,7 @@ export class FleetViews<T extends Binding>{
     for(const id of suppress)if(!this.hidden.has(id)&&!this.suppress(id,true))throw Error('Unknown baked vehicle '+id)
     this.hidden=suppress
   }
-  project(cam:T.PerspectiveCamera){this.resting?.project(cam,this.w.state.vehicles)}
+  project(cam:T.PerspectiveCamera){this.resting?.project(cam)}
   get metrics(){
     return {total:this.all.size,bays:this.bays.size,visibleBays:this.resting?.shown??0,active:[...this.active.keys()],hidden:[...this.hidden],parked:this.far,
       allocated:this.active.size+[...this.pools.values()].reduce((n,p)=>n+p.length,0)}

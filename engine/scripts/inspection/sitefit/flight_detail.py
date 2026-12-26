@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 """High-resolution, signed relief around transfer endpoints. Thin runtime tiles."""
+from flight_inputs import capture_inputs, intermediate, raster_code
 from overflight import *
 
 def signature(base,root):
@@ -9,12 +10,10 @@ def signature(base,root):
     for key in ('source','geometry','contact'):
         require(assets[key]==meta[key] and meta[key]==(atlas[key]['sha256'] if key!='source' else atlas[key]),'Stale '+key)
     require(meta['layers']==atlas['layers'],'Changed support or render layers')
-    code={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-          for name in ['overflight.cpp','overflight.py']}
     require(meta.get('projection'),'Capture the complete, rendered campus')
     return dict(schema=1,projection=meta['projection'],geometry=meta['geometry'],contact=meta['contact'],source=meta['source'],
         box=meta['rect'],scale=8,layers={r['path']:r['sha256'] for r in meta['layers']},
-        models={r['asset']:r['sha256'] for r in assets['files']},code=code)
+        models={r['asset']:r['sha256'] for r in assets['files']},code=raster_code(),inputs=capture_inputs(base))
 
 def raster(base,job,root):
     card=signature(base,root)
@@ -27,6 +26,7 @@ def raster(base,job,root):
     plate.lib.canopies(*plate.spec,len(plate.trees),pointer(plate.trees))
     plate.buf.flush()
     print('Field',plate.total,plate.buf.nbytes,flush=True)
+    card['intermediate'] = intermediate(job,detail=True)
     (job/'signature.json').write_text(json.dumps(card,indent=2,sort_keys=True)+'\n')
 
 if __name__=='__main__':

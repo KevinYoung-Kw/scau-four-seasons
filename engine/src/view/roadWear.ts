@@ -39,10 +39,31 @@ export class RoadWear{
     if(!this.spans.length||Math.abs(eye.x-c.x)<9&&Math.abs(eye.z-c.y)<9)return
     // Recentring by an integer texel count keeps the same values under
     // a moving camera. New texels appear only outside the visible fade.
-    c.set(Math.round(eye.x/16)*16,Math.round(eye.z/16)*16)
     const n=this.size,b=this.bytes,density=n/span
+    const x1=Math.round(eye.x/16)*16,z1=Math.round(eye.z/16)*16
+    const sx=(x1-c.x)*density,sz=(z1-c.y)*density
+    c.set(x1,z1)
     const x0=c.x*density-n*.5+.5,z0=c.y*density-n*.5+.5
-    b.fill(0)
+    // The quantised road field is static. Shift the unchanged rectangle
+    // in place and draw just the exposed edges. Move rows in source order
+    // so a diagonal move never reads a row already overwritten.
+    const keep=Math.abs(sx)<n&&Math.abs(sz)<n
+    const first=keep?Math.max(0,-sz):0,last=keep?Math.min(n,n-sz):0
+    const left=Math.max(0,-sx),right=Math.min(n,n-sx)
+    if(keep){
+      if(sx===0){
+        b.copyWithin(2*first*n,2*(first+sz)*n,2*(last+sz)*n)
+      }else{
+        for(let j=first;j<last;j++){
+          const row=(sz<0?last-1-(j-first):j)*n
+          const source=row+sz*n+sx
+          b.copyWithin(2*(row+left),2*(source+left),2*(source+right))
+          b.fill(0,2*row,2*(row+left))
+          b.fill(0,2*(row+right),2*(row+n))
+        }
+      }
+      b.fill(0,0,2*first*n);b.fill(0,2*last*n)
+    }else b.fill(0)
     for(const s of this.spans){
       const {x,z,dx,dz,radius,inverse}=s,margin=radius+1.5
       const ax=Math.max(0,Math.ceil((Math.min(x,x+dx)-margin)*density-x0))
@@ -55,22 +76,29 @@ export class RoadWear{
       // each direction. On narrow service roads the two uses overlap.
       const wide=radius>3,centre=wide?radius*.47:0
       const track=wide?.82:radius*.42
-      for(let j=az;j<=bz;j++)for(let i=ax;i<=bx;i++){
-        const u=(x0+i)/density-x,v=(z0+j)/density-z
-        const q=(u*dx+v*dz)*inverse,t=Math.min(1,Math.max(0,q))
-        const a=u-dx*t,h=v-dz*t
-        const lateral=Math.sqrt(a*a+h*h)
-        const edge=radius-lateral
-        if(edge< -1.5)continue
-        const k=2*(j*n+i)
-        // Take the union before deriving a shoulder, so dirt cannot
-        // run across the middle of a crossing or a junction.
-        b[k+1]=Math.max(b[k+1],Math.min(255,Math.round((edge+1.5)*85)))
-        const ends=(q-t)**2/inverse
-        if(ends>1.69||edge<.03)continue
-        const delta=(Math.abs(lateral-centre)-track)/.82
-        const wear=Math.max(0,1-delta*delta)*(1-ends/1.69)
-        b[k]=Math.max(b[k],Math.round(255*wear))
+      if(az>=first&&bz<last&&ax>=left&&bx<right)continue
+      for(let j=az;j<=bz;j++){
+        const shared=j>=first&&j<last
+        const start=shared&&sx>=0?Math.max(ax,right):ax
+        const end=shared&&sx<0?Math.min(bx,left-1):bx
+        const v=(z0+j)/density-z
+        for(let i=start;i<=end;i++){
+          const u=(x0+i)/density-x
+          const q=(u*dx+v*dz)*inverse,t=Math.min(1,Math.max(0,q))
+          const a=u-dx*t,h=v-dz*t
+          const lateral=Math.sqrt(a*a+h*h)
+          const edge=radius-lateral
+          if(edge< -1.5)continue
+          const k=2*(j*n+i)
+          // Take the union before deriving a shoulder, so dirt cannot
+          // run across the middle of a crossing or a junction.
+          b[k+1]=Math.max(b[k+1],Math.min(255,Math.round((edge+1.5)*85)))
+          const ends=(q-t)**2/inverse
+          if(ends>1.69||edge<.03)continue
+          const delta=(Math.abs(lateral-centre)-track)/.82
+          const wear=Math.max(0,1-delta*delta)*(1-ends/1.69)
+          b[k]=Math.max(b[k],Math.round(255*wear))
+        }
       }
     }
     this.uniforms.roadWear.value.needsUpdate=true

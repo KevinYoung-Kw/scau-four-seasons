@@ -9,8 +9,28 @@ import type {Vec} from '../content/schema'
 
 const N=32,half=N/2
 const key=(x:number,z:number)=>(z&(N-1))*N+(x&(N-1))
-const order=Array.from({length:N*N},(_,i)=>[i%N-half,(i>>5)-half])
-  .sort(([x,z],[u,v])=>x*x+z*z-u*u-v*v)
+const column=(i:number)=>i%N-half,row=(i:number)=>Math.floor(i/N)-half
+const radiusSquared=(i:number)=>column(i)**2+row(i)**2
+// Squared distances are small integers. A stable counting sort retains
+// row-major ties while building the centre-first sequence just once.
+function centreFirst(){
+  const cells=new Uint16Array(N*N),ends=new Uint16Array(2*half*half+1)
+  for(let i=0;i<cells.length;i++)ends[radiusSquared(i)]++
+  for(let i=1;i<ends.length;i++)ends[i]+=ends[i-1]
+  for(let i=cells.length-1;i>=0;i--)cells[--ends[radiusSquared(i)]]=i
+  return cells
+}
+const order=centreFirst()
+// A one-cell move introduces one strip, or two sharing a corner.
+const edge=(n:number)=>n===-half||n===half-1
+const border=order.filter(i=>edge(column(i))||edge(row(i)))
+const strips=Array.from({length:9},(_,j)=>{
+  const dx=j%3-1,dz=Math.floor(j/3)-1
+  return border.filter(i=>{
+    const x=column(i)+dx,z=row(i)+dz
+    return x< -half||x>=half||z< -half||z>=half
+  })
+})
 
 // Terrain shaders sample the same field as the drops. Outside the small
 // moving tile, only exposed surface materials are eligible for wetness.
@@ -78,10 +98,13 @@ export class Precipitation{
   private readonly rain:T.LineSegments<T.BufferGeometry,T.ShaderMaterial>
   private readonly indoors:World['zones']
   private readonly sight=new T.Vector3()
+  private readonly foot:Vec=[0,0,0]
+  private readonly queue=new Uint16Array(N*N)
+  private cursor=0
+  private count=0
   private x=Infinity
   private z=Infinity
   private y=Infinity
-  private missing=0
   private queries=0
   constructor(scene:T.Scene,private readonly w:World,private readonly compact:boolean){
     this.indoors=w.zones.filter(z=>z.tags?.includes('interior'))
@@ -90,9 +113,12 @@ export class Precipitation{
     let state=8477
     const random=()=>((state=Math.imul(state,1664525)+1013904223)>>>0)/4294967296
     for(let i=0;i<n;i++){
-      const x=random()*N,z=random()*N,y=random()*13,m=random()
-      position.set([x,y,z,x,y,z],6*i)
-      tip.set([0,m,1,m],4*i)
+      const x=random()*N,z=random()*N,y=random()*13,m=random(),a=6*i,b=4*i
+      position[a]=position[a+3]=x
+      position[a+1]=position[a+4]=y
+      position[a+2]=position[a+5]=z
+      tip[b+1]=tip[b+3]=m
+      tip[b+2]=1
     }
     const g=new T.BufferGeometry()
     g.setAttribute('position',new T.BufferAttribute(position,3))
@@ -120,30 +146,54 @@ export class Precipitation{
     }
     return weight
   }
-  private updateGrid([x,y,z]:Vec){
-    const ax=Math.floor(x),az=Math.floor(z)
-    if(ax===this.x&&az===this.z&&Math.abs(this.y-y)<1.5&&!this.missing)return
-    // Retain overlapping cells across tile edges. Floor changes invalidate
-    // the slice, including a teleport to another floor at the same X,Z.
-    const reset=Math.abs(y-this.y)>=1.5
-    if(reset)this.y=y
-    const c=this.cells,p=this.w.physics
-    this.missing=0
-    for(const [dx,dz] of order){
-      const u=ax+dx,v=az+dz,i=key(u,v)*2
-      if(!reset&&u>=this.x-half&&u<this.x+half&&v>=this.z-half&&v<this.z+half&&c[i]>=0)continue
-      if(this.queries>=(this.compact?88:150)){
-        c[i]=-1;this.missing++;continue
+  private interior(foot:Vec){
+    for(const zone of this.indoors)if(inBox(foot,zone.p,zone.zone!.size))return true
+    return false
+  }
+  private schedule(ax:number,az:number,reset:boolean,limit:number){
+    const dx=ax-this.x,dz=az-this.z
+    if(reset||Math.abs(dx)>=N||Math.abs(dz)>=N){
+      // A new floor or a non-overlapping tile has no reusable samples.
+      this.queue.set(order)
+      this.count=order.length
+      for(let i=0;i<this.cells.length;i+=2)this.cells[i]=-1
+    }else if(this.cursor===this.count&&Math.abs(dx)<=1&&Math.abs(dz)<=1){
+      // At most 63 cells, so even the compact budget finishes this frame.
+      const strip=strips[(dz+1)*3+dx+1]
+      this.queue.set(strip)
+      this.count=strip.length
+    }else{
+      // Retain overlapping cells, including a fill interrupted by a move.
+      this.count=0
+      for(let j=0;j<order.length;j++){
+        const cell=order[j],u=ax+column(cell),v=az+row(cell),i=key(u,v)*2
+        if(u>=this.x-half&&u<this.x+half&&v>=this.z-half&&v<this.z+half&&this.cells[i]>=0)continue
+        if(this.count>=limit)this.cells[i]=-1
+        this.queue[this.count++]=cell
       }
-      this.queries++
-      const foot:Vec=[u+.5,y,v+.5]
-      const floor=p.support(foot,1.36,6)
-      foot[1]=floor?.y??(p.stream?.data.height(foot[0],foot[2])??y)
-      c[i]=this.indoors.some(zone=>inBox(foot,zone.p,zone.zone!.size))||p.roof(foot)?0:1
-      c[i+1]=foot[1]
     }
+    this.cursor=0
     this.x=ax;this.z=az
     this.uniforms.rainOrigin.value.set(ax,az)
+  }
+  private updateGrid([x,y,z]:Vec){
+    const ax=Math.floor(x),az=Math.floor(z),reset=Math.abs(y-this.y)>=1.5,limit=this.compact?88:150
+    if(reset||ax!==this.x||az!==this.z){
+      if(reset)this.y=y
+      this.schedule(ax,az,reset,limit)
+    }else if(this.cursor===this.count)return
+    // Stationary frames consume queued offsets, sampling at the current
+    // height. Never cache support or roof results beyond the moving tile.
+    const c=this.cells,p=this.w.physics,foot=this.foot,end=Math.min(this.count,this.cursor+limit)
+    this.queries=end-this.cursor
+    for(;this.cursor<end;this.cursor++){
+      const cell=this.queue[this.cursor],u=ax+column(cell),v=az+row(cell),i=key(u,v)*2
+      foot[0]=u+.5;foot[1]=y;foot[2]=v+.5
+      const floor=p.support(foot,1.36,6)
+      foot[1]=floor?.y??(p.stream?.data.height(foot[0],foot[2])??y)
+      c[i]=this.interior(foot)||p.roof(foot)?0:1
+      c[i+1]=foot[1]
+    }
     this.texture.needsUpdate=true
   }
   update(color:T.Color){
@@ -151,14 +201,14 @@ export class Precipitation{
     this.queries=0
     u.skyTint.value.copy(color)
     u.weatherTime.value=tick/HZ;u.wetness.value=weather.wet;u.rainfall.value=weather.rain
-    if(weather.rain>.001||weather.wet>.001)this.updateGrid(actor.p)
-    else this.missing=0
     this.rain.visible=weather.rain>.001
+    if(this.rain.visible||weather.wet>.001)this.updateGrid(actor.p)
   }
-  get pending(){return this.missing}
+  // Dry frames suspend a partial fill. A later shower may begin in place.
+  get pending(){return this.rain.visible||this.uniforms.wetness.value>.001?this.count-this.cursor:0}
   get metrics(){
     const p=this.w.actor.p,i=key(Math.floor(p[0]),Math.floor(p[2]))
-    return {rain:this.rain.visible,coverageQueries:this.queries,pending:this.missing,
+    return {rain:this.rain.visible,coverageQueries:this.queries,pending:this.pending,
       sky:this.cells[i*2],level:this.cells[i*2+1],wet:this.uniforms.wetness.value}
   }
 }

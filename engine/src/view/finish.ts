@@ -3,6 +3,7 @@
 // No second geometry pass, no normal texture, no readback. The HUD is DOM.
 import * as T from 'three'
 import {Air,scatter,airFinish} from './lighting/sunbeams'
+import {screenProjection} from './projection'
 import type {Sky} from './sky'
 import {horizon} from './lighting/horizon'
 import {gloss} from './lighting/gloss'
@@ -17,7 +18,10 @@ void main(){
 const depth=/*glsl*/`
 varying vec2 uv0;
 uniform sampler2D sceneDepth;
-uniform vec2 pixel,clipRange,slope;
+uniform vec2 pixel,clipRange,slope,principal;
+vec3 screenRay(vec2 uv){
+  return vec3((uv*2.-1.+principal)*slope,-1.);
+}
 float linearZ(vec2 uv){
   float z=texture2D(sceneDepth,uv).r;
   return clipRange.x*clipRange.y/(clipRange.y-z*(clipRange.y-clipRange.x));
@@ -26,7 +30,7 @@ vec3 pointAt(vec2 uv){
   // Reproject from the sampled texel centre. A half-size fragment lies
   // exactly between four full-size texels. Unsnapped UVs create stripes.
   vec2 centre=(floor(uv/pixel)+.5)*pixel;
-  return vec3((centre*2.-1.)*slope,-1.)*linearZ(centre);
+  return screenRay(centre)*linearZ(centre);
 }
 `
 
@@ -77,6 +81,21 @@ vec3 resolveEdges(vec2 uv){
   vec3 line=mix(edge,local,smoothstep(.28,.74,spike));
   return mix(m,line,(.23+.15*spike)*mask);
 }
+// The spatial kernel separates along x and y. Depth rejection does not:
+// keep all nine depths and reuse their exact weights for the wet surface.
+vec3 shadeColumn(vec2 uv,vec3 tent,float z,inout vec3 amount,inout float weight){
+  vec2 up=vec2(0.,sampleSize.y);
+  vec4 a=texture2D(shade,uv-up),b=texture2D(shade,uv),c=texture2D(shade,uv+up);
+  vec3 dz=(vec3(a.a,b.a,c.a)-z)/(.023+.016*z);
+  vec3 w=tent/(1.+dz*dz);
+  amount+=mat3(a.rgb,b.rgb,c.rgb)*w;
+  weight+=dot(w,vec3(1.));
+  return w;
+}
+vec4 reflectedColumn(vec2 uv,vec3 w){
+  vec2 up=vec2(0.,sampleSize.y);
+  return mat3x4(texture2D(reflection,uv-up),texture2D(reflection,uv),texture2D(reflection,uv+up))*w;
+}
 vec3 shadeScene(){
   float z=linearZ(uv0);
   vec3 color=resolveEdges(uv0);
@@ -84,26 +103,24 @@ vec3 shadeScene(){
     // A depth-aware upsample keeps a dark outline from bleeding into the sky.
     vec3 amount=vec3(0.);
     float weight=0.;
-    vec4 echo=vec4(0.);
     float coat=max(0.,texture2D(sceneColor,uv0).a-1.);
     // Centre the reconstruction on the closest sample. The outer weights
     // go continuously to zero on both sides of a cell transition. Weight
     // by subpixel position, including for odd drawing-buffer dimensions.
     vec2 start=(floor(uv0/sampleSize)+.5)*sampleSize;
-    for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
-      vec2 st=start+vec2(float(i),float(j))*sampleSize;
-      vec2 sub=(st-uv0)/sampleSize;
-      vec4 s=texture2D(shade,st);
-      float dz=(s.a-z)/(.023+.016*z);
-      vec2 support=1.-smoothstep(vec2(.12),vec2(1.5),abs(sub));
-      float tent=support.x*support.y;
-      float w=tent/(1.+dz*dz);
-      if(coat>.005)echo+=w*texture2D(reflection,st);
-      amount+=w*s.rgb;
-      weight+=w;
+    vec2 offset=(start-uv0)/sampleSize;
+    vec3 taps=vec3(-1.,0.,1.);
+    vec3 hx=1.-smoothstep(vec3(.12),vec3(1.5),abs(offset.x+taps));
+    vec3 hy=1.-smoothstep(vec3(.12),vec3(1.5),abs(offset.y+taps));
+    vec2 right=vec2(sampleSize.x,0.);
+    vec3 a=shadeColumn(start-right,hx.x*hy,z,amount,weight);
+    vec3 b=shadeColumn(start,      hx.y*hy,z,amount,weight);
+    vec3 c=shadeColumn(start+right,hx.z*hy,z,amount,weight);
+    if(coat>.005){
+      vec4 echo=reflectedColumn(start-right,a)+reflectedColumn(start,b)+reflectedColumn(start+right,c);
+      echo/=weight+.01;
+      color=color*(1.-coat*echo.a)+echo.rgb*coat;
     }
-    echo/=weight+.01;
-    color=color*(1.-coat*echo.a)+echo.rgb*coat;
     vec3 transfer=(amount+.001)/(weight+.001);
     float peak=max(color.r,max(color.g,color.b));
     color*=mix(transfer,vec3(1.),smoothstep(.86,2.1,peak));
@@ -134,7 +151,8 @@ const screen=(g:T.BufferGeometry,fs:string,uniforms:Record<string,T.IUniform>):S
 }
 
 export class Finish{
-  private readonly target:T.WebGLRenderTarget
+  // Program preparation borrows the world pass's colour space and sample count.
+  readonly target:T.WebGLRenderTarget
   private readonly shade:T.WebGLRenderTarget
   private readonly size=new T.Vector2()
   private readonly camera=new T.OrthographicCamera(-1,1,1,-1,0,1)
@@ -149,6 +167,7 @@ export class Finish{
   private readonly spread:Stage
   private readonly range=new T.Vector2()
   private readonly slope=new T.Vector2()
+  private readonly principal=new T.Vector2()
   private readonly vertical=new T.Vector3()
   private readonly occlusion:Stage
   private readonly finish:Stage
@@ -163,7 +182,7 @@ export class Finish{
     const plane=new T.BufferGeometry()
     plane.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3))
     const common={sceneDepth:{value:sceneDepth},pixel:{value:this.pixel},sampleSize:{value:this.small},
-      clipRange:{value:this.range},slope:{value:this.slope}}
+      clipRange:{value:this.range},slope:{value:this.slope},principal:{value:this.principal}}
     this.occlusion=screen(plane,contact,{...common,sceneColor:{value:this.target.texture},vertical:{value:this.vertical}})
     const airMap=this.pin.textures[1]
     airMap.format=T.RGFormat;airMap.minFilter=airMap.magFilter=T.NearestFilter
@@ -195,8 +214,7 @@ export class Finish{
     this.pixel.set(1/x,1/y)
     this.small.set(1/w,1/h)
     this.range.set(camera.near,camera.far)
-    const f=Math.tan(.5*camera.fov*Math.PI/180)/camera.zoom
-    this.slope.set(f*camera.aspect,f)
+    screenProjection(camera,this.slope,this.principal)
     this.vertical.set(0,1,0).transformDirection(camera.matrixWorldInverse)
     const before=renderer.info.autoReset
     try{

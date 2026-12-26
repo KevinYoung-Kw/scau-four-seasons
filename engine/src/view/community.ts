@@ -26,6 +26,7 @@ import type {Offer} from './equipmentOffer'
 
 export class Neighbours{
   private sight=new Sightlines()
+  warmSight?:(objects:Group)=>void
   private marks:CoverMarks
   private local:ResidentView
   private participants:ParticipantView
@@ -135,7 +136,7 @@ export class Neighbours{
     this.participants.update(observer,t,dt,rows)
   }
   protect(s:TravelState,eye:Vector3,dt:number,first:boolean){
-    this.sight.begin(dt)
+    this.sight.begin(dt,this.warmSight)
     const match=s.football
     const talking=match?.phase==='invite'||match?.phase==='huddle'
     const host=talking?this.w.football.current?.host?.id:s.social?.reply?.id

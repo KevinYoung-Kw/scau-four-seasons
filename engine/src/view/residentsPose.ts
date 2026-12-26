@@ -17,11 +17,23 @@ export const builds={
 const ease=(x:number)=>{const t=clamp(x);return t*t*(3-2*t)}
 const down=new Vector3(0,-1,0)
 
+// Limb sockets belong to the skeleton even when a pooled actor changes
+// identity or clothing. Resolve their names once, in left-to-right order.
+export function limbJoints(rig:BodyRig){
+  return ([-1,1] as const).map((side,i)=>{
+    const k=side<0?'L':'R'
+    return {side,i,thigh:rig[`thigh${k}`],knee:rig[`knee${k}`],shin:rig[`shin${k}`],foot:rig[`foot${k}`],
+      shoulder:rig[`shoulder${k}`],arm:rig[`arm${k}`],elbow:rig[`elbow${k}`],sleeve:rig[`sleeve${k}`],
+      wrist:rig[`wrist${k}`],hand:rig[`hand${k}`],fingers:rig[`fingers${k}`],tips:rig[`tips${k}`]}
+  })
+}
+
 /** The campus rig uses independent mesh-local joints. Rebuild each chain
  * from its socket so a repeated frame never rotates a previously posed arm. */
 export type ResidentMotion=Pick<Person,'p'|'v'|'yaw'>&Partial<Pick<Person,'intent'|'headYaw'|'seen'|'pitch'|'stride'|'wave'|'appearance'>>
 export function standing(rig:BodyRig,cloth:ReturnType<typeof outfit>,style:keyof typeof builds,face?:(x:number,y:number,b:number)=>void){
   const build=builds[style],axis=new Vector3(),curl=new Quaternion()
+  const sides=limbJoints(rig)
   let gaze:Aim|undefined,steps:Pedestrian|undefined
   const ankle=new Vector3(),bend=new Vector3(),upper=new Vector3(),forearm=new Vector3()
   return (x:number,y:number,z:number,yaw:number,time:number,dt:number,reply:number,reset:boolean,fitted?:number,
@@ -64,11 +76,10 @@ export function standing(rig:BodyRig,cloth:ReturnType<typeof outfit>,style:keyof
     head.position.set(0,size.head-size.neck,-.013).applyQuaternion(neck.quaternion).add(neck.position)
     cloth.setEyes(gaze.eyeX,gaze.eyeY+.53*nod,gaze.blink)
     face?.(gaze.eyeX,gaze.eyeY+.53*nod,gaze.blink)
-    for(const s of [-1,1] as const){
-      const k=s<0?'L':'R'
+    for(const limb of sides){
+      const {side:s,thigh,knee,shin,foot}=limb
       // A stationary greeter keeps the familiar stance. When stepping aside
       // match the heel/toe path to the actual side, forward or reverse step.
-      const thigh=rig[`thigh${k}`],knee=rig[`knee${k}`],shin=rig[`shin${k}`],foot=rig[`foot${k}`]
       foot.position.set(s*build.stance,size.ankle,.067+s*build.step)
       foot.rotation.set(0,-s*.26,0,'YXZ')
       if(motion){
@@ -100,8 +111,7 @@ export function standing(rig:BodyRig,cloth:ReturnType<typeof outfit>,style:keyof
       shin.quaternion.setFromUnitVectors(down,axis.normalize())
       knee.quaternion.slerpQuaternions(thigh.quaternion,shin.quaternion,.5)
 
-      const shoulder=rig[`shoulder${k}`],arm=rig[`arm${k}`],elbow=rig[`elbow${k}`]
-      const lower=rig[`sleeve${k}`],wrist=rig[`wrist${k}`],hand=rig[`hand${k}`]
+      const {shoulder,arm,elbow,sleeve:lower,wrist,hand,fingers,tips}=limb
       // The walker rests a hand across the diagonal satchel strap.
       // Keep it in the same chest frame during a glance or a nod.
       const strap=!fitted&&style==='trail'&&s<0
@@ -136,7 +146,6 @@ export function standing(rig:BodyRig,cloth:ReturnType<typeof outfit>,style:keyof
         hand.quaternion.slerp(lower.quaternion,swingWeight*.91)
         wrist.quaternion.slerp(lower.quaternion,swingWeight*.95)
       }
-      const fingers=rig[`fingers${k}`],tips=rig[`tips${k}`]
       fingers.position.set(0,-.081,0).applyQuaternion(hand.quaternion).add(hand.position)
       curl.setFromAxisAngle(axis.set(0,0,1),strap?.26:-s*.142)
       fingers.quaternion.multiplyQuaternions(hand.quaternion,curl)

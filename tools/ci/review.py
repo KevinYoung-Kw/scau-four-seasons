@@ -108,6 +108,9 @@ def terrain_scope(path):
     runtime = path.startswith((
         "engine/src/content/landscape", "engine/src/content/compileAtlas", "engine/src/content/contact", "engine/src/content/site",
         "engine/src/content/surface", "engine/src/content/road", "engine/src/content/elevation",
+        "engine/src/content/relief", "engine/src/content/streetFixtures", "engine/src/kernel/streetUpgrade",
+        "engine/src/adapters/treeIdentity", "engine/scripts/inspection/library/tree-roots.",
+        "engine/scripts/inspection/library/tree-stands.", "engine/tests/tree-stands.",
         "engine/src/content/cover", "engine/src/content/water", "engine/src/content/modelRegions",
         "engine/src/adapters/artSources", "engine/src/adapters/map", "engine/src/adapters/sitePlant", "engine/src/adapters/road",
         "engine/src/adapters/surface", "engine/src/adapters/campus", "engine/src/kernel/physics",
@@ -121,7 +124,9 @@ def terrain_scope(path):
         "engine/scripts/inspection/huashan/", "engine/scripts/inspection/hs40/", "engine/scripts/inspection/garden/",
         "engine/scripts/qa/path-driver.", "engine/tests/garage-overhead.", "engine/tests/footpath-assembly.",
         "engine/tests/botany.", "engine/tests/test_terrain_trial.", "engine/tests/test_flight_reuse.",
-        "engine/tests/test_terrain_paths.",
+        "engine/tests/test_terrain_paths.", "engine/tests/test_flight_cache.", "engine/tests/tree-finishes.",
+        "engine/tests/survey-road-support.", "engine/tests/shore-assembly.", "engine/tests/west-street.",
+        "engine/tests/relief-restore.",
         "engine/scripts/inspection/entries/", "engine/scripts/inspection/ground",
         "engine/scripts/inspection/map-", "engine/scripts/inspection/joins.",
         "engine/scripts/qa/landing.", "engine/scripts/qa/terrain.", "engine/scripts/qa/routes.",
@@ -131,6 +136,13 @@ def terrain_scope(path):
         "engine/tests/road-", "engine/tests/garden-", "engine/tests/grounds.", "engine/tests/gate-",
         "engine/tests/water.", "engine/tests/surface-", "engine/tests/contact-",
     ))
+    # A trial slope, shore or fixture edit can change the cooked world without
+    # changing the raw Blender project. A picker-only edit is independent.
+    if path.startswith("tools/terrain_survey/") and path.endswith((".py", ".json")):
+        recipe = path.rsplit("/", 1)[-1].removeprefix("test_")
+        runtime |= recipe.startswith(("street", "west_course.", "shore", "relief.", "game_relief.",
+                                      "rebuild_world.", "grade_", "verges.", "soil_", "refine_soil.",
+                                      "planting", "root_contacts.", "review_relief.", "claims."))
     return inputs, installed, runtime
 
 

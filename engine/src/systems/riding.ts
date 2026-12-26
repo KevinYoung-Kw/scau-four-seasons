@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-import {rollingEfficiency} from '../physics/vehicleDamage'
 import R from '@dimforge/rapier3d-compat'
 import type {Entity,Vec,Quat} from '../content/schema'
 import type {Physics} from '../kernel/physics'
@@ -20,8 +19,11 @@ export const vehicleQ=(yaw:number,pitch:number,roll=0):Quat=>{
 }
 export function toVehicle(local:Vec,yaw:number,pitch:number,roll=0):Vec{
   const [u,v,z]=local,c=Math.cos(pitch),s=Math.sin(pitch)
-  const x=u*Math.cos(roll)-v*Math.sin(roll),y=u*Math.sin(roll)+v*Math.cos(roll)
-  return vadd(vadd([0,y*c-z*s,0],right(yaw),x),forward(yaw),-y*s-z*c)
+  const cr=Math.cos(roll),sr=Math.sin(roll),cy=Math.cos(yaw),sy=Math.sin(yaw)
+  const x=u*cr-v*sr,y=u*sr+v*cr,d=-y*s-z*c
+  // Expand the right and forward sums without temporary vectors. Keep
+  // addition order and zero components for bit-exact replay of signed zero.
+  return [0+cy*x-sy*d,y*c-z*s+0*x+0*d,0-sy*x-cy*d]
 }
 export const vehicleBody=(p:Vec,s:Spec,yaw:number,pitch:number,roll=0)=>vadd(p,toVehicle(s.offset,yaw,pitch,roll))
 export const vehicleFoot=(p:Vec,s:Spec,yaw:number,pitch:number,roll=0)=>vadd(p,toVehicle(s.offset,yaw,pitch,roll),-1)
@@ -120,8 +122,7 @@ export function cycleLock(s:Spec,speed:number,wet=0,depth=0){
 function push(v:Vehicle,s:Spec,m:Motion,wet:number,immersion:number,held:boolean,loadRatio:number){
   const load=v.axles?.air===3?0:1
   const target=m.brake?0:m.forward*(m.forward<0?Math.min(s.maxSpeed,1.66):m.sprint?s.maxSpeed:Math.min(s.maxSpeed,2.28))
-  const power=target>v.speed&&target>0?rollingEfficiency(v):1
-  const pull=(m.brake?7.2:v.speed*target<0?5.7:!target?4.35:3.52*power)/(1+loadRatio*.26)
+  const pull=(m.brake?7.2:v.speed*target<0?5.7:!target?4.35:3.52)/(1+loadRatio*.26)
   const grade=Math.sin(v.pitch)*9.81
   const grip=1-clamp(wet)*.22
   const limitCoast=Math.max(s.maxSpeed,Math.abs(v.speed))
@@ -167,8 +168,7 @@ export function controls(v:Vehicle,s:Spec,m:Motion,wet=0,immersion=0,occupied=tr
   // The motor and brakes act through loaded contact patches. Airborne
   // controls can still move the fork, but cannot steer a ballistic arc.
   const air=v.axles?.air??0,load=air===3?0:1
-  const power=desired>v.speed&&desired>0&&!opposing&&!m.brake?rollingEfficiency(v):1
-  const rollSpeed=approach(v.speed,opposing?0:desired,rate*traction*load*DT*power)
+  const rollSpeed=approach(v.speed,opposing?0:desired,rate*traction*load*DT)
   // Continuous water resistance on submerged wheels and chassis. No
   // proximity rule, pre-emptive braking, forced exit or disabled throttle.
   const drag=clamp(immersion/.95)*(.86+1.24*Math.abs(rollSpeed))

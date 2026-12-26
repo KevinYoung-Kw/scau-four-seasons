@@ -45,7 +45,7 @@ https://github.com/KevinYoung-Kw/scau-wushan#contributors
 - **补资料**　[发照片或线索](https://github.com/KevinYoung-Kw/scau-wushan/issues/new?template=campus.yml)，写清地点、年份和朝向。
 - **改模型**　[在十区地图找楼](docs/progress/districts/)，[单独取出再放回](tools/site_patch/)，核对接地和通行。
 - **写玩法**　跟着[长椅示例](game/README.md#先跑一次)写第一个 JSON 玩法，再加[成就](game/FOOTPRINTS.md)。
-- **改引擎**　先查[现有能力](docs/REUSE.md)，再改[物理](engine/docs/physics.md)、[交互](engine/src/systems/)或[渲染](engine/src/view/)。
+- **改引擎**　先查[现有能力](docs/REUSE.md)，再改[物理](engine/src/kernel/physics.ts)、[交互](engine/src/systems/)或[渲染](engine/src/view/)。
 
 按[贡献指南](CONTRIBUTING.md)向 `main` 提交 PR。[共建手册](REFERENCE.md)里有模型拆解、来源和复建步骤。使用 AI 协作时，先读 [AGENTS.md](AGENTS.md)。
 

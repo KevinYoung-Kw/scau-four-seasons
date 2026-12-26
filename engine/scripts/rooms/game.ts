@@ -37,7 +37,12 @@ export function serverOptions(args: string[], env: NodeJS.ProcessEnv, adapters =
     ...serviceLimits(env), host: configured ?? '127.0.0.1', port,
     origins: env.ROOM_ORIGINS?.split(',').map(s => s.trim())
   }
-  const bind=(host:string):ServerOptions=>files?{host,port,origins:['null']}:{host,port,game:true}
+  // A Wi-Fi hop may swallow the close frame. Detect the silent seat within
+  // two 4 s probes, matching the client's 8 s stale-frame watchdog.
+  // Hosted rooms above keep their own service policy.
+  const bind=(host:string):ServerOptions=>({
+    host,port,heartbeatMs:4_000,...(files?{origins:['null']}:{game:true})
+  })
   if (!lan) {
     if (configured && configured !== '127.0.0.1') throw new Error('Use --lan for an explicit private interface')
     return bind('127.0.0.1')

@@ -3,6 +3,7 @@
 // indexed mesh, geometry, texture coordinates, shadows and pick IDs survive.
 import * as T from 'three'
 import {displayInk,type Card} from './displayInk'
+import {decodeBase64} from '../app/base64'
 import {takeArt} from './modelArt'
 
 type Patch={node:string;material:string;primitive:number;vertices:number;faces:number;runs:string}
@@ -12,13 +13,13 @@ const applied=new WeakSet<T.Mesh>()
 export function decodeOrder(encoded:string,vertices:number){
   if(!Number.isSafeInteger(vertices)||vertices<=0||vertices>10_000_000||!encoded||encoded.length>vertices*8)
     throw Error('Invalid campus face order')
-  const raw=atob(encoded),out=new Int8Array(vertices)
+  const raw=decodeBase64(encoded),out=new Int8Array(vertices)
   let i=0,at=0
   function next(){
     let n=0
     for(let place=1;place<=2**21;place*=128){
       if(i===raw.length)break
-      const byte=raw.charCodeAt(i++)
+      const byte=raw[i++]
       n+=(byte&127)*place
       if(byte<128)return n
     }

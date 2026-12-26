@@ -15,15 +15,19 @@ import {PackSchema,type Pack,type Asset,type WorldDef,type Memory,type SourceRef
 import {compileAtlas} from './compileAtlas'
 import {registerSurface,surfaceFor} from './surface'
 import {simulationKey} from './compatibility'
+import {applyStreetAccess,type SourceAccess} from './reliefAccess'
 import {socketIssue} from '../systems/palmSockets'
 import {hasPort,type Port} from './addons'
 import {dist,plane} from '../kernel/math'
 import {catalog,invalidSelector,signalDescriptor} from '../kernel/catalog'
 import type {CastUpdate,GroundChange,Match,Refit,Resurfacing,RetiredOffer,RetiredRoom} from './schema'
 import {publishes,unconditionalSignal} from './emissions'
+// Compiler-only receipt for a survey released on an earlier map. Null
+// means that the layer did not exist yet. These are never runtime assets.
+type ReliefHistory={parent:string;entities:string[];paths:string[];layers:Record<string,string|null>}
 export type Input = {file:string;data:unknown;origins?:Record<string,string>;generated?:boolean;atlas?:string
   fragments?:import('./surface').Atlas['fragments']
-  upgrades?:(CastUpdate&{bridgeRefit?:'zijing';refit?:Refit;from:string[];to:string;introduced?:string[];parkedTag?:string|string[];repark?:Record<string,Vec>;resurfaced?:Resurfacing[];retiredOffer?:RetiredOffer;retiredRoom?:RetiredRoom;onGroundChange?:GroundChange[]})[]
+  upgrades?:(CastUpdate&{relief?:string;priorRelief?:string;reliefHistory?:ReliefHistory;bridgeRefit?:'zijing';refit?:Refit;from:string[];to:string;introduced?:string[];parkedTag?:string|string[];repark?:Record<string,Vec>;resurfaced?:Resurfacing[];retiredOffer?:RetiredOffer;retiredRoom?:RetiredRoom;onGroundChange?:GroundChange[]})[]
   mount?:{source:string;ports:Record<string,Port>;bindings:Record<string,string>}}
 export type Issue={code:string;message:string;objects:string[];files:string[]}
 export class CompileError extends Error {
@@ -70,6 +74,84 @@ export function readPacks(inputs:Input[]){
   }
   if(issues.length)throw new CompileError(issues)
   return packs
+}
+// A single additive relief layer may carry the parent map's approvals
+// forward. Recompute that exact parent from the current simulation first:
+// a new road, rule, entity or another layer must not inherit this route.
+type ApprovedCheckpoint=NonNullable<Input['upgrades']>[number]&{terracesOnly?:true}
+function checkpointInputs(out:WorldDef,rows:NonNullable<Input['upgrades']>,source?:SourceAccess):ApprovedCheckpoint[]{
+  // A content row must prove its original map. It cannot select which
+  // parts of the signed terrain revision to apply to that map.
+  if(rows.some(r=>Object.hasOwn(r,'terracesOnly')||Object.hasOwn(r,'bankOnly')))throw Error('invalid-checkpoint-mode')
+  const routes=rows.filter(r=>r.relief!==undefined&&r.to===out.compatibility)
+  if(!routes.length){
+    if(rows.some(r=>r.priorRelief!==undefined&&r.to===out.compatibility))throw Error('missing-checkpoint-relief')
+    return rows
+  }
+  const {atlas}=out,route=routes[0],layer=surfaceFor(out)?.layers?.relief
+  if(routes.length!==1||!layer||!atlas?.layers?.length||
+     route.relief!==layer.file.sha256||atlas.layers.at(-1)?.sha256!==route.relief)
+    throw Error('invalid-checkpoint-relief')
+  // Recreate only the exact original access paths signed by this packet.
+  const mounted=atlas.layers.slice(0,-1)
+  let layers=mounted
+  const parent=simulationKey({...out,...source,atlas:{...atlas,layers}})
+  if(!Array.isArray(route.from)||route.from.length!==1||route.from[0]!==parent)
+    throw Error('invalid-checkpoint-relief-parent')
+  // Reconstruct the earlier parent using only a previously approved upgrade.
+  // Exclude its introduced vehicles from the digest but keep their original
+  // upgrade rule, including the signed ground changes and occupied-bay checks.
+  const history=route.reliefHistory
+  let before:SourceAccess=source??out,after:SourceAccess|undefined
+  let inherited:typeof route|undefined
+  if(history!==undefined){
+    const invalid=()=>Error('invalid-checkpoint-relief-history')
+    if(!source||!history||!Array.isArray(history.entities)||!Array.isArray(history.paths)||
+       !history.layers||typeof history.layers!=='object'||Array.isArray(history.layers))throw invalid()
+    inherited=rows.find(r=>r.to===parent&&r.from.includes(history.parent))
+    if(!inherited||inherited.relief||inherited.priorRelief)throw invalid()
+    const tags=typeof inherited.parkedTag==='string'?[inherited.parkedTag]:inherited.parkedTag
+    const parked=out.entities.filter(e=>tags?.some(t=>e.tags?.includes(t))).map(e=>e.id)
+    const omit=<T extends {id:string}>(items:T[],ids:string[])=>{
+      const excluded=new Set(ids),result=items.filter(e=>!excluded.has(e.id))
+      if(items.length-result.length!==ids.length)throw invalid()
+      return result
+    }
+    const earlier=(map:SourceAccess)=>({entities:omit(map.entities,[...history.entities,...parked]),paths:omit(map.paths,history.paths)})
+    before=earlier(source);after=earlier(out)
+    const revisions=new Map(Object.entries(history.layers))
+    layers=layers.flatMap(file=>{
+      const sha256=revisions.get(file.path)
+      if(!revisions.delete(file.path))return [file]
+      if(sha256===null)return []
+      if(typeof sha256!=='string'||!/^[0-9a-f]{64}$/.test(sha256))throw invalid()
+      return [{...file,sha256}]
+    })
+    if(revisions.size||simulationKey({...out,...before,atlas:{...atlas,layers}})!==history.parent)throw invalid()
+  }
+  // The two survey previews used the original access paths. The finished
+  // shore already has the revised paths, so must not receive a second lift.
+  const priorKey=(access:SourceAccess,sha256:string,stack=layers)=>simulationKey({...out,...access,atlas:{...atlas,layers:[
+    ...stack,{...atlas.layers!.at(-1)!,sha256}
+  ]}})
+  return rows.map(row=>{
+    if(row.to===parent&&row.relief===undefined&&row.priorRelief===undefined)return {...row,to:route.to,relief:route.relief}
+    if(row.priorRelief===undefined||row.to!==out.compatibility)return row
+    if(row.relief!==undefined||!layer.spec.restoreBank?.length||typeof row.priorRelief!=='string'||
+       !/^[0-9a-f]{64}$/.test(row.priorRelief)||!Array.isArray(row.from)||row.from.length!==1||
+       inherited&&Object.keys(row).some(k=>!['from','to','priorRelief'].includes(k)))
+      throw Error('invalid-checkpoint-previous-relief')
+    if(row.from[0]===priorKey(before,row.priorRelief))return {...inherited,...row,relief:route.relief}
+    if(inherited&&after&&row.from[0]===priorKey(after,row.priorRelief)){
+      const approved={...inherited,to:row.to,from:row.from}
+      return layer.spec.terraces?{...approved,relief:route.relief,terracesOnly:true}:approved
+    }
+    // The playable release already includes every depot vehicle, route,
+    // post and street layer. Only its terminal relief packet may differ.
+    if(inherited&&layer.spec.terraces&&row.from[0]===priorKey(out,row.priorRelief,mounted))
+      return {from:row.from,to:row.to,relief:route.relief,terracesOnly:true}
+    throw Error('invalid-checkpoint-previous-relief')
+  })
 }
 export function compile(inputs:Input[],map:string,options:{root?:string;disabled?:string[]}={}):WorldDef{
   inputs=inputs.filter(i=>!(i.data&&typeof i.data==='object'&&'map' in i.data&&typeof i.data.map==='string'&&i.data.map!==map))
@@ -175,7 +257,12 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
       }catch(e){issue('invalid-asset',String(e),key)}
     }
   }
-  try{surfaceFor(out)?.layers?.verifyModels(out.models)}
+  let sourceAccess:SourceAccess|undefined
+  try{
+    const surface=surfaceFor(out)
+    surface?.layers?.verifyModels(out.models)
+    sourceAccess=applyStreetAccess(out,surface)
+  }
   catch(e){issue('spatial-package',String(e),base.id)}
   const entities=new Map(out.entities.map(e=>[e.id,e]))
   function ref(from:string,to:string,type?:'anchor'|'zone'|'grip'|'slide'|'water'|'ride'|'ring'){
@@ -873,7 +960,7 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
   const seen=new Set<string>()
   let layers:Map<string,Set<string>>|undefined
   const obstacles=new Map<string,Set<string>>()
-  for(const pack of active)for(const item of byId.get(pack.id)!.src.upgrades??[]){
+  for(const pack of active)for(const item of checkpointInputs(out,byId.get(pack.id)!.src.upgrades??[],sourceAccess)){
     if(item.to!==out.compatibility)continue
     for(const digest of item.from){
       if(!/^[0-9a-f]{64}$/.test(digest)||digest===item.to||seen.has(digest))throw Error('invalid-checkpoint-source')
@@ -1004,7 +1091,8 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
       }
     }
     out.upgrades??=[]
-    out.upgrades.push({from:[...item.from],...item.bridgeRefit&&{bridgeRefit:item.bridgeRefit},...refit&&{refit:structuredClone(refit)},...added?.length&&{introduced:[...added]},...item.repark&&{repark:structuredClone(item.repark)},
+    out.upgrades.push({from:[...item.from],...item.relief&&{relief:item.relief},...item.priorRelief&&{bankOnly:true},
+      ...item.terracesOnly&&{terracesOnly:true},...item.bridgeRefit&&{bridgeRefit:item.bridgeRefit},...refit&&{refit:structuredClone(refit)},...added?.length&&{introduced:[...added]},...item.repark&&{repark:structuredClone(item.repark)},
       ...ground&&{onGroundChange:structuredClone(ground)},
       ...newPlayers&&{newPlayers:[...newPlayers]},...repost&&{repost:structuredClone(repost)},
       ...retired&&{retiredOffer:structuredClone(retired)},...room&&{retiredRoom:structuredClone(room)},

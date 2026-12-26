@@ -8,23 +8,39 @@ import type {Sky} from './sky'
 import {branchCrown,tree,families,family} from './botany/forms'
 import {materials} from './botany/materials'
 import {trunkPaint} from './botany/treeStyles'
+import {bankRoots} from './botany/bankRoots'
 import {ShadeField} from './botany/shade'
 import {treeBand} from './stability'
-type Batch={wood:T.InstancedMesh;leaves:T.InstancedMesh;capacity:number}
-function pair(wood:T.InstancedMesh,leaves:T.InstancedMesh,capacity:number):Batch{
+import {upload} from './attributeUpload'
+import {forestReach} from './lighting/rangeFog'
+
+type Batch={wood:T.InstancedMesh;leaves:T.InstancedMesh;capacity:number;ids:Int32Array;first:number;end:number
+  depth?:T.InstancedBufferAttribute}
+function pair(wood:T.InstancedMesh,leaves:T.InstancedMesh,capacity:number,roots=false):Batch{
   leaves.instanceMatrix=wood.instanceMatrix.setUsage(T.DynamicDrawUsage)
   leaves.instanceColor=wood.instanceColor=new T.InstancedBufferAttribute(new Float32Array(capacity*3),3)
   leaves.instanceColor.setUsage(T.DynamicDrawUsage)
   for(const m of [wood,leaves]){m.count=0;m.frustumCulled=false}
   wood.receiveShadow=true
-  return {wood,leaves,capacity}
+  // Reflections reuse the far geometry. Its constant zero buffer must
+  // never be overwritten with near-view data.
+  if(!wood.geometry.hasAttribute('bankRoot')){
+    const attr=new T.InstancedBufferAttribute(new Uint8Array(capacity),1,true)
+    if(roots)attr.setUsage(T.DynamicDrawUsage)
+    wood.geometry.setAttribute('bankRoot',attr)
+  }
+  const depth=roots?wood.geometry.getAttribute('bankRoot') as T.InstancedBufferAttribute:undefined
+  return {wood,leaves,capacity,depth,ids:new Int32Array(capacity).fill(-1),first:capacity,end:0}
 }
 function commit(groups:Batch[]){
-  for(const {wood,leaves} of groups){
+  for(const group of groups){
+    const {wood,leaves,depth,first,end}=group
     wood.visible=leaves.visible=wood.count>0
-    if(!wood.count)continue
-    wood.instanceMatrix.needsUpdate=true
-    wood.instanceColor!.needsUpdate=true
+    if(!end)continue
+    upload(wood.instanceMatrix,first,end)
+    upload(wood.instanceColor!,first,end)
+    if(depth)upload(depth,first,end)
+    group.first=group.capacity;group.end=0
   }
 }
 export type TreeRoot=[number,number,number,number,number,number]
@@ -46,6 +62,7 @@ export class Forest{
   private roots:Float32Array
   private white:Float32Array
   private tiers:Uint8Array
+  private readonly bank:ReturnType<typeof bankRoots>
   private paint:ReturnType<typeof materials>
   readonly shade:ShadeField
   readonly reach:number
@@ -57,7 +74,7 @@ export class Forest{
               weather:Precipitation,noise:T.Texture,veil:T.IUniform<T.Vector4>,
               authored:readonly {p:[number,number,number];radius:number;h:number;code:number;white:number}[]=[],pruned:readonly TrainedTree[]=[]){
     this.wash=trunkPaint(data)
-    this.reach=compact?153:229
+    this.reach=forestReach(compact)
     const paint=this.paint=materials(compact,noise,weather,veil)
     this.roots=Float32Array.from([...roots.flat(),...authored.flatMap(v=>[...v.p,v.radius,v.h,v.code])])
     this.white=new Float32Array(this.roots.length/6)
@@ -104,8 +121,9 @@ export class Forest{
         m.name='五山 · '+species+' '+band
         m.castShadow=band===0
       }
-      this.model.push(pair(wood,leaves,capacity));scene.add(wood,leaves)
+      this.model.push(pair(wood,leaves,capacity,band<2));scene.add(wood,leaves)
     }
+    this.bank=bankRoots(data,this.model.map(pair=>pair.wood.geometry))
   }
   /** Keep the shadow tier around the eye. Add only the part of the grove
    * outside that tier which is visible from the mirror. Its buffers are
@@ -175,14 +193,21 @@ export class Forest{
       while(key<groups.length&&groups[key].wood.count>=groups[key].capacity)key+=families.length
       if(key>=groups.length)return
       if(!indirect)this.tiers[id]=Math.floor(key/families.length)
-      const {wood,leaves}=groups[key],k=wood.count
+      const group=groups[key],{wood,leaves,depth}=group,k=wood.count
+      wood.count++;leaves.count++;visible++
+      // Survey and authored roots are immutable. Keep the exact instance
+      // order for picking. Wind, weather and seasons change in the shaders.
+      if(group.ids[k]===id)return
+      group.ids[k]=id
+      if(!group.end)group.first=k
+      group.end=k+1
       this.scale.set(width*.25,h*.1,width*(.219+.061*seed))
       this.matrix.makeRotationY(i*.243+seed*2.31).scale(this.scale).setPosition(x,y,z)
+      if(depth)depth.array[k]=buffer===a?this.bank(i,this.matrix):0
       wood.setMatrixAt(k,this.matrix)
       // Height is already encoded by the matrix. Channel 3 carries the
       // measured limewash line in metres, zero for natural bark.
       wood.instanceColor!.setXYZ(k,code,seed,buffer===a?(this.wash.get(i/6)??0):this.white[i/6])
-      wood.count++;leaves.count++;visible++
     }
     for(let i=0;i<this.roots.length;i+=6)add(this.roots,i)
     for(let x=Math.floor((eye.x-r)/t);x<=Math.floor((eye.x+r)/t);x++)for(let z=Math.floor((eye.z-r)/t);z<=Math.floor((eye.z+r)/t);z++){

@@ -39,3 +39,19 @@ test('journey / abandoned, rejected and stalled page loads cannot trap or expose
   assert.equal(j.metrics.failures,1)
   assert.equal(j.metrics.abandoned,1)
 })
+
+test('journey / unthrottled work loses its cover at retarget or timeout, never the newer cover',async()=>{
+  let now=0
+  const j=new Journey(()=>now,2000),old=trip(),latest=trip(),signals:AbortSignal[]=[]
+  const sample=(x:number,t=latest)=>j.sample([x,0,0],(_,cover)=>{signals.push(cover);return t.done})
+  assert(!sample(1));assert(sample(100,old));assert(!signals[0].aborted)
+  assert(sample(200));assert(signals[0].aborted&&!signals[1].aborted)
+  old.ready();await old.done
+  assert(!signals[1].aborted&&j.waiting)
+  now=2000
+  assert(!sample(200));assert(signals[1].aborted)
+  latest.ready();await latest.done
+  assert.equal(j.metrics.completed,0)
+  assert.equal(j.metrics.abandoned,1)
+  assert.equal(j.metrics.timeouts,1)
+})

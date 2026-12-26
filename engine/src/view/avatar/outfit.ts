@@ -68,15 +68,28 @@ function printing(){
   return texture
 }
 
+// Every body cut from one source samples the same ink and threads. Keep
+// the choice of print, fit, expression and colour private to the wearer.
+type Fabric={printed:Texture;fibreMap:Texture;silk?:Texture;vintage?:Texture;users:number}
+const fabrics=new WeakMap<Texture,Fabric>()
+function borrowFabric(source:Texture){
+  let shared=fabrics.get(source)
+  if(!shared){
+    shared={printed:printing(),fibreMap:fibres(),users:0}
+    fabrics.set(source,shared)
+  }
+  shared.users++
+  return shared
+}
+
 // Median of the uncovered Mint arms and neck after the skin grain pass.
 // Compare both midtones in linear space, once per change, never per pixel.
 const mintSkin=new Color(0xdaad9e)
 export function outfit(texture:Texture){
   const material=new MeshStandardMaterial({roughness:.86,metalness:0,map:texture})
   const depth=new MeshDepthMaterial({depthPacking:RGBADepthPacking})
-  const printed=printing(),fibreMap=fibres(),badge={value:printed as Texture}
-  let vintage:Texture|undefined,silk:Texture|undefined
-  printed.addEventListener('dispose',()=>{vintage?.dispose();silk?.dispose()})
+  const fabric=borrowFabric(texture),{printed,fibreMap}=fabric,badge={value:printed}
+  let released=false
   const strain=new ShirtStrain(),separates=garmentLayers()
   const collection={value:0},skinGain={value:new Vector3(-1,0,0)},tone=new Color()
   const uniform={value:0},mouth={value:0},layers={value:new Vector3()},eyes={value:new Vector3()},soaked={value:new Vector3(-.15,-.15,0)}
@@ -197,7 +210,17 @@ export function outfit(texture:Texture){
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=polish;')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n'+surfaceNormal)
   }
-  return {material,depth,printed,fibreMap,strain,setSeparates:separates.set,
+  return {material,depth,fibreMap,strain,setSeparates:separates.set,
+    dispose(){
+      if(released)return
+      released=true
+      material.dispose();depth.dispose()
+      if(--fabric.users===0){
+        fabrics.delete(texture)
+        printed.dispose();fibreMap.dispose()
+        fabric.vintage?.dispose();fabric.silk?.dispose()
+      }
+    },
     // The caller supplies the portrait’s unlit sRGB midtone.
     setComplexion(rgb?:Vector3){
       const gain=skinGain.value
@@ -213,8 +236,8 @@ export function outfit(texture:Texture){
       const style=value==='track'?'varsity':outfitId(value)
       collection.value=value==='track'?4:style==='weave'?1:style==='varsity'?2:style==='expedition'?3:
         style==='scholar'?5:style==='kapok'?6:style==='mist'?7:style==='sprig'?8:style==='relay'?9:style==='pine'?10:0
-      badge.value=typeof document==='undefined'?printed:style==='weave'?(silk??=silkPrint()):
-        style==='varsity'&&value!=='track'?(vintage??=campusPatch()):printed
+      badge.value=typeof document==='undefined'?printed:style==='weave'?(fabric.silk??=silkPrint()):
+        style==='varsity'&&value!=='track'?(fabric.vintage??=campusPatch()):printed
       uniform.value=Number(style==='court')
       layers.value.set(uniform.value,Number(style==='trail'),Number(kite))
     }}
