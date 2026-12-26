@@ -10,7 +10,8 @@ export const isVersion = (s: unknown): s is string => typeof s === 'string' &&
 
 export function packKey(v: unknown): v is PackKey {
   return Array.isArray(v) && v.length === 3 && typeof v[0] === 'string' && v[0].length <= 100 &&
-    validId.test(v[0]) && isVersion(v[1]) && isDigest(v[2])
+    validId.test(v[0]) && !v[0].split('.').some(k=>['constructor','prototype','__proto__'].includes(k)) &&
+    isVersion(v[1]) && isDigest(v[2])
 }
 export function validRules(v: unknown): v is Rules {
   if (!Array.isArray(v) || v.length > maxEntries) return false

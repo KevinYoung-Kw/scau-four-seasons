@@ -13,10 +13,27 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build
 import packs
 import rides
+import room_rules
 from runtime import ROOT, regular, sha
 
 
 class Preview(unittest.TestCase):
+    def test_room_manifest_matches_node_build(self):
+        example = {build.EXAMPLE: build.read(ROOT, build.EXAMPLE)}
+        keys = room_rules.pack_keys(example)
+        self.assertEqual(keys, [["plaza.rest", "1.0.0",
+                                  "be1698e1c6550e543107d3e0b9142479134dd154f269e2285e55003b61bc8d3c"]])
+        self.assertEqual(room_rules.checked(keys), keys)
+        ten = {str(i): dict(id="a." + str(i), schema=1, entities=["广场", 1.0, -0.0, 1e-6, False])
+               for i in range(10)}
+        grouped = room_rules.pack_keys(ten)
+        self.assertEqual(grouped, [["@set", "10",
+                                     "d635dca11d74fb88a553cccf1c68cc4704c7abcffd4bc4b978566872c3fba3bc"]])
+        self.assertEqual(room_rules.checked(grouped), grouped)
+        for invalid in (keys * 2, [["name", "1.0", "0" * 64]], [{}], [["@set", "8", "c" * 64]]):
+            with self.assertRaises(ValueError):
+                room_rules.checked(invalid)
+
     def test_one_huashan_layer_per_site(self):
         legacy = {"packs": ["arena", "campus.world"]}
         native = {"packs": legacy["packs"] + ["campus.hsroads"]}

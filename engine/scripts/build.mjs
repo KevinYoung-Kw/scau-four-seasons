@@ -154,7 +154,7 @@ for(const map of maps){
   const regions=map==='campus'&&def.atlas?.layers?.length&&!process.argv.includes('--eager-sites')?
     (await import('./campus/model-regions.ts')).modelRegions(def)?.filter(r=>r.asset!=='huize'||!fine):undefined
   const mods=communityRules(sourced,map,disabled)
-  manifest.maps[map]={...mods.length&&{mods},title:def.title,version:def.version,paths,details,path,surface,regions,...Object.keys(practicals).length&&{practicals},...Object.keys(presentation).length&&{presentation},
+  manifest.maps[map]={roomProtocol:2,...mods.length&&{mods},title:def.title,version:def.version,paths,details,path,surface,regions,...Object.keys(practicals).length&&{practicals},...Object.keys(presentation).length&&{presentation},
     ...maps.length>1&&{portraits},...guestBodies&&{guestBodies},...vehicleDetails.length&&{vehicleDetails}}
   if(map==='campus'&&def.atlas?.cover){
     // Optional presentation only. Never put aerial art in the physics or save key.

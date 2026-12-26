@@ -160,8 +160,11 @@ export class CampusRoom{
     else if(!this.hud.paused&&!this.hud.editing&&!this.view.transit?.active){c.active=true;c.reset()}
     document.body.classList.toggle('wl-busy',want)
   }
+  withLocalActivity<T>(run:()=>Promise<T>){
+    return this.link.withLocalActivity(run)
+  }
   private open(){
-    if(this.active||this.hud.editing)return
+    if(this.active||this.hud.editing||this.link.localActivity)return
     this.lounge.open()
     this.hud.sound.click();this.lock();this.sync()
   }
@@ -372,7 +375,7 @@ export class CampusRoom{
     this.match.draw(f,g,me,l.state==='retry',this.hud.controls.usingPad)
   }
   update(){
-    if(this.autoJoin&&!this.hud.editing&&!this.active&&!this.view.transit?.active&&!this.view.journey.pending&&!document.getElementById('boot')){
+    if(this.autoJoin&&!this.link.localActivity&&!this.hud.editing&&!this.active&&!this.view.transit?.active&&!this.view.journey.pending&&!document.getElementById('boot')){
       this.autoJoin=false;this.hud.openRoom()
     }
     const now=performance.now()
