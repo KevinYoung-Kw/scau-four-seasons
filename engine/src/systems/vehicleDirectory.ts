@@ -19,14 +19,15 @@ function checked(q:VehicleFilter){
   return q
 }
 export const vehicleKind=(v:Entity)=>v.ride?.cart?'cart' as const:!v.ride?.cabin?'bike' as const:v.tags?.includes('coach')?'bus' as const:'car' as const
-type Source=Pick<World,'state'|'actor'|'rides'|'locality'|'def'|'position'>&Partial<Pick<World,'basketContents'>>
+type Source=Pick<World,'state'|'actor'|'rides'|'locality'|'def'|'position'>&Partial<Pick<World,'basketContents'|'movement'>>
 function collect(w:Source){
   const a=w.actor
   return w.rides.map(e=>{
     const id=e.id,v=w.state.vehicles[id],p=w.position(id),address=w.locality.at(p)
     const service=v.service
     const relief=v.curb?.relief,crew=service?manifest(id,service,w.state.tick):relief&&reliefManifest(id,relief,w.state.tick)
-    const state=service?'in-service':a.riding===id?'riding':a.transition?.host===id?'transfer':a.righting?.id===id?'righting':v.fall?v.fall.phase==='loose'?'tipping':'fallen':v.coast?'coasting':'parked'
+    const local=w.movement?.vehicle()===id?w.movement.riding():undefined
+    const state=local?local.phase:service?'in-service':a.riding===id?'riding':a.transition?.host===id?'transfer':a.righting?.id===id?'righting':v.fall?v.fall.phase==='loose'?'tipping':'fallen':v.coast?'coasting':'parked'
     return {entity:e,row:{id,name:e.name,kind:vehicleKind(e),asset:e.view?.asset,
       ...e.view?.badge&&{model:{...e.view.badge}},position:[...p] as Vec,
       ...e.ride?.basket&&{basket:w.basketContents?.(id)??[]},
@@ -48,7 +49,7 @@ function collect(w:Source){
       ...e.ride?.cart&&{cart:{push:{type:'ride',id},sit:{type:'sit',id},seated:!!v.cartSeat,
         ...v.cartSeat&&{stroke:{...v.cartSeat}}}},
       address,distance:dist(p,a.p),state,summon:!!e.ride?.summon,lastUsed:v.lastUsed,
-      odometer:v.odometer,speed:v.speed,...v.fall&&{tilt:v.roll,balance:{...v.fall}},...v.coast?.slide&&{slide:{...v.coast.slide}},marked:a.destination===id}}
+      odometer:v.odometer,speed:local?.speed??v.speed,...v.fall&&{tilt:v.roll,balance:{...v.fall}},...v.coast?.slide&&{slide:{...v.coast.slide}},marked:a.destination===id}}
   })
 }
 type Item=ReturnType<typeof collect>[number]

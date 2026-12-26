@@ -68,6 +68,12 @@ export class Controls{
     this.safeStop=false
     return '自动驾驶 · 转向或刹车即可接管'
   }
+  onMovementKey?:(code:string)=>boolean
+  motionSample(){
+    const {x,y}=this.thumb,dx=this.dx,dy=this.dy
+    this.dx=this.dy=0
+    return {x,y,dx,dy,zoom:this.view.zoom,run:this.running||!this.strolling||this.pad.down('a')}
+  }
   private drag:number|null=null
   private shot:number|null=null
   private lines=new Map<string,'left'|'right'>()
@@ -236,6 +242,7 @@ export class Controls{
       }
       if(/^Key[WASD]$/.test(e.code)&&!this.onPitch())this.mouse.movementKey()
       this.keys.add(e.code)
+      if(this.onMovementKey?.(e.code)){e.preventDefault();return}
       this.footballKeys.begin(this.onPitch(),this.keys)
       if(e.code==='KeyT'&&w.actor.riding&&w.state.collection){
         this.onAction('toggleTow');e.preventDefault();return

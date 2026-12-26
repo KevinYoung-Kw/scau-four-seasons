@@ -8,9 +8,11 @@ const staged=process.argv.includes('--staged')
 if(staged&&cloud)throw Error('Local preview cannot be used with --cloud')
 const root=resolve(fileURLToPath(new URL(cloud||staged?'../local/preview/':'../dist/',import.meta.url)))
 const dev=process.argv.includes('--dev')
+const movement=process.argv.includes('--movement')
+if(movement&&!existsSync(root+'/worlds/campus/movement.json'))throw Error('Run npm run build:movement before preview')
 function build(){return spawnSync(process.execPath,['scripts/build.mjs','--community',...(dev?['--dev']:[])],{stdio:'inherit'}).status}
 if((staged||cloud)&&(dev||(!existsSync(root+'/index.html')&&!(staged&&existsSync(root+'/worlds')))))throw Error('Run npm run stage before starting the preview')
-if(!staged&&(dev||!existsSync(root+'/index.html'))&&build()!==0)process.exit(1)
+if(!movement&&!staged&&(dev||!existsSync(root+'/index.html'))&&build()!==0)process.exit(1)
 if(dev){
  let timer
  for(const path of ['src','public','content',...(existsSync('../game/packs')?['../game/packs']:[])])watch(path,{recursive:true},()=>{
@@ -19,11 +21,12 @@ if(dev){
  })
 }
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.txt':'text/plain; charset=utf-8','.gz':'application/octet-stream',
- '.webm':'video/webm','.mp4':'video/mp4','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp',
+ '.wasm':'application/wasm','.glb':'model/gltf-binary','.webm':'video/webm','.mp4':'video/mp4','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp',
  '.zip':'application/zip','.csv':'text/csv; charset=utf-8','.md':'text/plain; charset=utf-8'}
 const server=createServer((req,res)=>{
   try{
     const pathname=decodeURIComponent(new URL(req.url,'http://local/').pathname)
+    if(movement&&pathname==='/'){res.writeHead(302,{location:'/worlds/campus/?movement=1'});res.end();return}
     const file=resolve(root,'.'+(pathname.endsWith('/')?pathname+'index.html':pathname))
     if(!['GET','HEAD'].includes(req.method)){res.writeHead(405);return res.end()}
     if(!file.startsWith(root+sep)||/\.(part|tmp)$/.test(file)||!statSync(file).isFile())throw Error()

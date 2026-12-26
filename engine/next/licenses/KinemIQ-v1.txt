@@ -1,0 +1,7 @@
+LICENCE - CC0 1.0 (public domain)
+---------------------------------
+The motion comes from the Universal Animation Library by Quaternius (quaternius.com),
+released under CC0 1.0. The mesh is CC0 as well. You may use, change and sell everything
+here in commercial and non-commercial projects, no credit required (a credit to Quaternius
+and KinemIQ is appreciated). https://creativecommons.org/publicdomain/zero/1.0/
+Changes: retargeted, cleaned up and exported by KinemIQ.

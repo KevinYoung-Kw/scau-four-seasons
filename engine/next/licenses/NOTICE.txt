@@ -1,0 +1,14 @@
+游历五山 · 主角动作与驾驶
+项目代码与素材使用边界见 0-LICENSING.md、1-LICENSE-MIT、2-NOTICE.md。
+校园数据、导入逻辑、标识的原作者与许可见 3 至 6、10 的文件。声音切片出处见 7-index.json。
+校园版人物沿用项目 public/models/player.bin.gz、人物工坊和原有蒙皮。参见 docs/avatar.md 与 2-NOTICE.md。车辆见 ../car-NOTICE.txt 和 ../car-binding.json。
+人物、校徽、地名、声音和生成素材不因程序采用 MIT 而取得独立再分发许可。
+Three.js (MIT) see 8-LICENSE. Meshoptimizer (MIT, build step) see 9-LICENSE.md.
+Rapier.js @dimforge/rapier3d-compat 0.19.3, Apache-2.0, see 6-Apache-2.0.txt.
+https://github.com/dimforge/rapier.js
+recast-navigation, @recast-navigation/{core,generators,wasm} 0.44.0, MIT, see recast-navigation-js.txt.
+https://github.com/isaac-mason/recast-navigation-js
+Recast and Detour, zlib, see RecastNavigation.txt.
+https://github.com/recastnavigation/recastnavigation
+
+Jolt Physics 关节限位见 Jolt.txt。动作包授权分别见 CMU-Mocap.txt、animation-assets.md 及 traversal-NOTICE.txt。
