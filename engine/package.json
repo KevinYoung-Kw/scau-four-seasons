@@ -60,6 +60,7 @@
     "rooms:bundle": "node scripts/rooms/bundle.mjs local/wushan-room.mjs",
     "test:rooms": "tsx --test --test-concurrency=1 tests/room*.test.ts",
     "rooms:pack": "node scripts/build.mjs --map=campus --community && node scripts/rooms/package.mjs",
+    "rooms:check": "tsx scripts/rooms/inspect.ts",
     "test:rooms:traffic": "tsx scripts/qa/room-traffic.ts",
     "test:rooms:browser": "node scripts/qa/rooms.mjs"
   },

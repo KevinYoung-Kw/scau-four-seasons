@@ -76,11 +76,22 @@ export class CampusLink{
   private last=-1
   private listing?:string
   private make?:Topic
+  private localOnly=false
+  /** For reviewed single-player activities. Installation alone has no effect.
+   * Keep the reservation during retries. Never leave a room behind the player's back. */
+  async withLocalActivity<T>(run:()=>Promise<T>):Promise<T> {
+    if(this.localOnly)throw Error('已有单人玩法在运行。')
+    if(this.state!=='offline'&&this.state!=='failed')throw Error('请先离开房间，再启动单人玩法。')
+    this.localOnly=true
+    try{return await run()}finally{this.localOnly=false}
+  }
+  get localActivity(){return this.localOnly}
   private sentPose=''
   private sentLook=''
   private fullAt=-Infinity
   constructor(readonly world:string,readonly mods:Rules=[]){helloFields(world,mods)}
   connect(address:string,invite?:string,opening?:{listing:string}|{make:Topic}){
+    if(this.localOnly)throw Error('请先结束单人玩法，再加入房间。')
     if(opening&&invite)throw Error('请只选择一个房间')
     if(opening&&('listing' in opening?!/^[A-Za-z0-9_-]{16}$/.test(opening.listing):!isTopic(opening.make)))throw Error('请重新选择房间')
     const url=endpoint(address)

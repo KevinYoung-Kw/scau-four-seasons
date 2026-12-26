@@ -232,7 +232,7 @@ class Release(GameIndex):
             raise ValueError("运行文件与 game/runtime.lock.json 不一致，请换用该版本的完整文件")
         return info
 
-    def assemble(self, world):
+    def assemble(self, world, room_packs=None):
         if world is self.world:
             return self.path, regular(self.root, self.path).read_bytes(), self.html.encode()
         manifest = json.loads(DIRECTORY.search(self.html)[2])
@@ -245,6 +245,12 @@ class Release(GameIndex):
         del manifest["files"][self.path]
         manifest["files"][path] = {"bytes": len(content), "sha256": ref}
         m.update(path=path, version=world["version"])
+        if room_packs is not None:
+            if room_packs:
+                from room_rules import checked
+                m["mods"] = checked(room_packs)
+            else:
+                m.pop("mods", None)
         encoded = json.dumps(manifest, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
         html = DIRECTORY.sub(lambda match: match[1]+encoded+match[3], self.html)
         html = html.replace('href="./'+self.path+'"', 'href="./'+path+'"')

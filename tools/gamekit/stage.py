@@ -40,7 +40,7 @@ def prepare(pages, source, lock, base, sources):
     if not sources and live.game == release.game:
         raise ValueError("没有待发布的共建包，运行版未变")
     # Only the campus record and preload may change across successive content releases.
-    oldpath, olddata, oldhtml = release.assemble(live.world)
+    oldpath, olddata, oldhtml = release.assemble(live.world, live.manifest["maps"]["campus"].get("mods"))
     if live.game != release.game and (oldpath != live.path or oldhtml != live.html.encode()
                                       or olddata != (pages / live.path).read_bytes()):
         raise ValueError("线上运行版或页面已经变化。先更新基础版，复测后再发布")

@@ -105,7 +105,8 @@ def variant(release, base, sources):
     model = packs.compose(release.world, sources)
     if model["version"] != packs.compose(base, sources)["version"]:
         raise ValueError("地图与索引预览不一致")
-    return release.assemble(model)
+    from room_rules import pack_keys
+    return release.assemble(model, pack_keys(sources))
 
 
 def build(target, source, lock, base, sources, roads=None, vehicles=None, blender=None):
