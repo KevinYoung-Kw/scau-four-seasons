@@ -16,6 +16,19 @@ import discovery
 
 
 class Discovery(TestCase):
+    def test_reference_credit_without_an_unrelated_commit(self):
+        row = {"login": "classmate", "id": 1, "role": "提供校园影像", "work": []}
+        data = {"profiles": [row], "signatures": []}
+        with patch.object(Path, 'read_text', return_value=json.dumps(data)):
+            reviewed, _ = credits.people()
+        self.assertIn('[classmate](https://github.com/classmate) | 提供校园影像 |', credits.markdown(reviewed))
+        self.assertIn('</dt><dd>提供校园影像</dd>', credits.html(reviewed)[0])
+        for invalid in ('', '  ', '<a>'):
+            row['role'] = invalid
+            with self.subTest(role=invalid), patch.object(Path, 'read_text', return_value=json.dumps(data)):
+                with self.assertRaises(ValueError):
+                    credits.people()
+
     def test_project_fork_root_and_override(self):
         with patch.dict('os.environ', {}, clear=True):
             self.assertEqual(discovery.base_url(), 'https://kevinyoung-kw.github.io/scau-wushan/')

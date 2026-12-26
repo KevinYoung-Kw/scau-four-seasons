@@ -24,13 +24,14 @@ def people():
             ids.add(row["id"])
         role = row.get("role", "")
         if not isinstance(role, str) or (role and ("login" not in row or not re.fullmatch(r"[\w ，。、·（）-]{1,80}", role))):
-            raise ValueError("维护职责应为简短纯文本")
+            raise ValueError("贡献说明应为简短纯文本")
         for name in [row.get("login") or row["name"], *row.get("aliases", [])]:
             if name.casefold() in names or not re.fullmatch(r"[\w .-]+", name):
                 raise ValueError(f"重复或无效署名 {name}")
             names.add(name.casefold())
-        if not row["work"]:
-            raise ValueError("请列出一项可核对的贡献")
+        # A contributor may have supplied reference material outside Git.
+        if not isinstance(row["work"], list) or (not row["work"] and not role.strip()):
+            raise ValueError("请列出可核对的作品或资料贡献")
         for label, ref in row["work"]:
             if not re.fullmatch(r"[\w ·、与（）-]+", label) or not (
                 (type(ref) is int and ref > 0) or (isinstance(ref, str) and re.fullmatch("[0-9a-f]{40}", ref))
@@ -51,7 +52,7 @@ def markdown(data):
         avatar = f'<img src="https://avatars.githubusercontent.com/u/{row["id"]}?s=56" width="26" height="26" align="absmiddle" alt="">'
         work = " · ".join(f"[{label}]({url(ref)})" for label, ref in row["work"])
         if row.get("role"):
-            work += "<br>" + row["role"]
+            work += ("<br>" if work else "") + row["role"]
         lines.append(f'| {avatar} [{name}](https://github.com/{name}) | {work} |')
     others = "、".join(f'[{row["name"]}]({url(row["work"][0][1])})' for row in data["signatures"])
     return "\n".join(lines) + f"\n\n另有未关联 GitHub 账号的提交署名 {others}。"
@@ -63,7 +64,7 @@ def html(data):
         author = f'<a href="https://github.com/{name}">{name}</a>' if "login" in row else name
         work = " · ".join(f'<a href="{url(ref)}">{escape(title)}</a>' for title, ref in row["work"])
         if row.get("role"):
-            work += "<br>" + escape(row["role"])
+            work += ("<br>" if work else "") + escape(row["role"])
         return f"<dt>{author}</dt><dd>{work}</dd>"
     return tuple("\n".join(map(entry, data[key])) for key in ("profiles", "signatures"))
 

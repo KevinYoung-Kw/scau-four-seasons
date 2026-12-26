@@ -38,7 +38,9 @@ python3 -m http.server 4881 --bind 127.0.0.1 --directory .wushan-parts/landing
 
 [仓库首页](../../README.md#contributors)和网站的项目介绍共用 [credits.json](credits.json)。合入时用 GitHub 的[贡献记录](https://github.com/KevinYoung-Kw/scau-wushan/graphs/contributors)、已合并 PR 和原提交交叉核对，尤其注意压缩合并、共同作者和账号改名。
 
-给 `profiles` 添加 GitHub 用户名、公开数字 ID 和一到几项代表作。持续维护职责可以写进可选的 `role` 字段。每项用简短标题配已合并的 PR 编号或完整提交哈希。相同账号的其他公开提交名放在 `aliases`，无法确认账号的提交署名单列到 `signatures`。按用户名排序，不记录邮箱。即使网页换版也保留原作记录。
+给 `profiles` 添加 GitHub 用户名、公开数字 ID 和一到几项代表作。每项用简短标题配已合并的 PR 编号或完整提交哈希。持续维护职责可以写进可选的 `role` 字段。若贡献者提供了影像、地形等资料，没有对应的 PR 或提交，按本人确认的措辞填写 `role`，将 `work` 设为 `[]`。无需公开原始资料。
+
+相同账号的其他公开提交名放在 `aliases`，无法确认账号的提交署名单列到 `signatures`。按用户名排序，不记录邮箱。即使网页换版也保留原作记录。
 
 ```sh
 python3 -I tools/landing/credits.py --write
