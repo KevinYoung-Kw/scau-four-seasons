@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Build the optional local RoR normal-beam backend from a pinned checkout.
 
-No network, downloads or global SDK setup. An unconfigured --rides build
+No network, downloads or global SDK setup. An unconfigured --track build
 keeps the JS implementation. All compiler cache files go to the build tree.
 """
 from __future__ import annotations
@@ -61,9 +61,14 @@ def install(dest, source, zig=None):
                 if file.suffix in (".html", ".mjs", ".md", ".json"):
                     out.write(file, "game/rides/track/"+file.name)
             for name in ("LICENSE", "LICENSE-MIT", "tools/gamekit/track.py",
+                         "engine/package.json", "engine/package-lock.json",
+                         "engine/scripts/inspection/physics-track.mjs",
+                         "engine/src/app/resources.ts", "engine/src/app/work.ts",
+                         "engine/src/app/byteStream.ts", "engine/src/app/contactTransport.ts",
                          "tools/gamekit/vehicle_catalog.py", "tools/gamekit/test_track.mjs",
                          "tools/gamekit/test_softbody.mjs", "tools/gamekit/test_bonds.mjs",
                          "tools/gamekit/test_trial.mjs", "tools/gamekit/test_contacts.mjs",
+                         "tools/gamekit/test_track_site.mjs",
                          "tools/gamekit/impact_sweep.mjs"):
                 out.write(PROJECT/name, name)
             out.writestr("build.json", json.dumps({

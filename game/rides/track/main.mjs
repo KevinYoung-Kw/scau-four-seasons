@@ -2,7 +2,7 @@
 import {dt,clamp,impacts,cars,registerFleet} from './vehicle.mjs'
 import {installTrolley,trolleyIds} from './sled.mjs'
 import {incoming,testProfile} from './mass.mjs'
-import {Run} from './run.mjs'
+import {courseStart,Run} from './run.mjs'
 import {parked} from './pose.mjs'
 import {stream} from './stream.mjs'
 import {createView} from './view.mjs'
@@ -50,10 +50,10 @@ function suspension(wheels){
   })
 }
 const tests=[
-  ['单侧压坎','左右轮交替受力，最后双轮同时过坎',0,0,12],
-  ['连续转向','前轮建立侧向力，车身向弯外侧倾',-19,44,21],
-  ['紧急制动','80 km/h 滚动起步，过标线开始制动',-17.5,-5,80/3.6],
-  ['偏置碰撞','右前侧撞击，保留撞后的永久变形',15.42,74,23]
+  ['单侧压坎','左右轮交替受力，最后双轮同时过坎'],
+  ['连续转向','前轮建立侧向力，车身向弯外侧倾'],
+  ['紧急制动','80 km/h 滚动起步，过标线开始制动'],
+  ['偏置碰撞','右前侧撞击，保留撞后的永久变形']
 ]
 const cameras=[
   {offset:[0,2.8,-7.65],target:[0,.63,2.6],fov:50},
@@ -200,8 +200,7 @@ function controls(){
 }
 function spawn(){
   seekGoal=null
-  const [,,x,s,speed]=tests[test]
-  const config={test,x,s,speed,auto,model,lite,realtime,kmh:speeds[speedIndex],lane,overlap,target:peer,
+  const config={test,...courseStart(test),auto,model,lite,realtime,kmh:speeds[speedIndex],lane,overlap,target:peer,
     mode:matches[match][0],rider:ballast,gate,deformable:crushable,wet,massKg,targetMassKg}
   run=new Run(config)
   car=run.car;other=run.other
@@ -577,7 +576,7 @@ async function start() {
     driver=null
     reset(test,auto)
   },()=>refresh())
-  show=await createView(canvas,!!connection,catalog.su7Base)
+  show=await createView(canvas,!!connection,catalog)
   driver=await connection||null
   await show.prepare(model,peer)
   if(params.has('crash')){

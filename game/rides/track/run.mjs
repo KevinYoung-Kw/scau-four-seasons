@@ -6,6 +6,18 @@ import {trial,approach} from './trial.mjs'
 import {incoming} from './mass.mjs'
 import {SectionHistory} from './signal.mjs'
 
+// Shared start grid for the lab controls, worker, replay and headless
+// regression runs. Speeds are measured roll-in conditions, in m/s.
+export function courseStart(test){
+  switch(test){
+    case 0:return {x:0,s:0,speed:12}
+    case 1:return {x:-19,s:44,speed:21}
+    case 2:return {x:-17.5,s:-5,speed:80/3.6}
+    case 3:return {} // trial() places each model relative to the barrier.
+    default:throw Error('未知试车工况 '+test)
+  }
+}
+
 export class Run{
   constructor(config){
     const {test,model,kmh,wet,auto,x,s,speed}=this.config=config

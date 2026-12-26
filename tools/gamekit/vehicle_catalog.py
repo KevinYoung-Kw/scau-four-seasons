@@ -225,7 +225,7 @@ def wheel_section(samples):
 def describe(entity, key, raw):
     ride = entity["ride"]
     view = entity["view"]
-    asset = view.get("asset")
+    asset = view.get("asset") or (view["kind"] if raw is not None else None)
     label = view.get("badge", {})
     name = label.get("short") or label.get("name") or entity["name"]
     body = entity["body"]
@@ -307,8 +307,9 @@ def describe(entity, key, raw):
     }
 
 
-def catalog(site, dest, world, aliases):
-    rows, ids, seen = [], {}, set()
+def catalog(site, world, aliases, generated=None):
+    """Bind each ride to a profile, and each mesh to one verified site file."""
+    rows, ids, models, seen = [], {}, {}, {}
     paths = site.manifest["maps"]["campus"]["paths"]
     for entity in world["entities"]:
         if not entity.get("ride"):
@@ -319,17 +320,20 @@ def catalog(site, dest, world, aliases):
         key = aliases.get(handle, handle)
         if not all(re.fullmatch(r"[a-zA-Z0-9_-]+", value) for value in (handle, key)):
             raise ValueError(f"非法载具标识 {key}")
+        source = (paths[view.get("detailAsset") or asset] if asset
+                  else (generated or {}).get(handle))
         ids[entity["id"]] = key
         if key in seen:
+            if seen[key] != (handle, source):
+                raise ValueError(f"车型 {key} 绑定了不同的模型")
             continue
-        seen.add(key)
-        if asset:
-            # Physics and graphics must use the same detailed rig. The campus
-            # keeps its own LOD switch and asset names.
-            source = view.get("detailAsset") or asset
-            raw = gzip.decompress(regular(site.root, paths[source]).read_bytes())
+        seen[key] = (handle, source)
+        if source:
+            # Use the exact same near mesh for the physical envelope and
+            # for drawing. Only the CPU inspection needs decoded bytes here.
+            raw = gzip.decompress(regular(site.root, source).read_bytes())
             name = "wsformula" if key == "formula" else handle
-            (dest / (name + ".glb")).write_bytes(raw)
+            models[name] = source
         elif handle == "cart":
             raw = None
         else:
@@ -340,5 +344,12 @@ def catalog(site, dest, world, aliases):
             if not names.intersection({"Frame", "body"}) or not set(WHEEL_GROUPS[-1]) <= names:
                 raise ValueError("五山 26 缺少车身或轮组")
         else:
-            rows.append(describe(entity, key, raw))
-    return rows, ids
+            row = describe(entity, key, raw)
+            if handle == "collectionBike":
+                ride = entity["ride"]
+                for wheel, hub in zip(row["wheels"], ("frontHub", "rearHub"), strict=True):
+                    if any(abs(a-b) > 1e-5 for a,b in zip(wheel[1:4], ride[hub], strict=True)):
+                        raise ValueError(f"{handle} 的轮心与校园车架不符")
+                row["rider"] = {k: ride[k] for k in ("seat", "grip", "foot")}
+            rows.append(row)
+    return rows, ids, models

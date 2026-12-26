@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {createResources} from '../../../engine/src/app/resources.ts'
 import {sledMesh} from './sled-view.mjs'
 import {mannequin} from './mannequin.mjs'
 import {sectors} from './belt.mjs'
@@ -13,7 +14,7 @@ import {bonnet,abrasion,underBonnet} from './metal.mjs'
 import {Creases} from './crease.mjs'
 import {SkinField,deckMask} from './skin.mjs'
 import * as T from 'three'
-import {GLTFLoader} from './examples/jsm/loaders/GLTFLoader.js'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {frontWing,supportSkin} from './surface.mjs'
 import {clamp,dt,height,walls} from './vehicle.mjs'
 import {missingWing} from './wing.mjs'
@@ -23,8 +24,6 @@ import {canvasMap,course} from './course.mjs'
 
 const {min,max,abs,sin,cos}=Math
 const sat=x=>clamp(x,0,1)
-const loader=new GLTFLoader()
-const asset=path=>loader.loadAsync(path+'.glb').then(g=>g.scene)
 const color=(base,metalness=.13,roughness=.4)=>new T.MeshStandardMaterial({color:base,roughness,metalness})
 
 function addDriver(frame) {
@@ -1152,7 +1151,20 @@ function disposeRig(rig,keep){
   for(const item of resources)item.dispose()
 }
 
-export async function createView(canvas,animate=false,su7Base=null) {
+export async function createView(canvas,animate,catalog) {
+  const {su7Base,models:paths,files}=catalog
+  if(catalog.schema!==3||!paths||!files)throw Error('试车场资源清单需要重新构建')
+  const loader=new GLTFLoader()
+  // Stay inside this preview, including /repo/track/ on a fork. The engine
+  // validates relative file names, coalesces simultaneous reads, checks
+  // sizes and digests, retries once and inflates after verification.
+  const root=new URL('../',import.meta.url)
+  const resources=createResources(files,{request:(path,options)=>fetch(new URL(path,root),options)})
+  const asset=async key=>{
+    if(!Object.hasOwn(paths,key))throw Error('未登记试车场模型 '+key)
+    const raw=await resources.read(paths[key])
+    return (await loader.parseAsync(raw,'')).scene
+  }
   const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=T.PCFSoftShadowMap

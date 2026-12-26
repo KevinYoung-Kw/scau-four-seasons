@@ -2,7 +2,7 @@
 // The campus hand cart has no GLB. Build a wire basket on the ride's four
 // caster pivots. The occupied mesh uses the same collision rig as the fleet.
 import * as T from 'three'
-import {mergeGeometries} from './examples/jsm/utils/BufferGeometryUtils.js'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 export function wireCart(p){
   const root=new T.Group(),rods=[]

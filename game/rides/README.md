@@ -44,6 +44,8 @@ python3 -I tools/gamekit/build.py --rides --serve
 
 ## 五山试车场
 
+这是五山物理引擎的可选实验模块。在同一批校园载具上对比压坎、连续转向、干湿路面制动和碰撞。实验只在 `/track/` 页面内运行，普通校园构建不会生成这个目录，也不会加载试验模型或改动驾驶与存档。
+
 在仓库根目录安装引擎依赖，启动带试车场的本机预览。
 
 ```sh
@@ -53,7 +55,11 @@ python3 -I tools/gamekit/build.py --source --track --serve 8765
 
 打开 [五山 26 常速偏撞](http://127.0.0.1:8765/track/?car=formula&crash=110&mode=offset&overlap=50&demo&realtime)。按 **P** 接管，按 **R** 复位，按 **J** 回放。手机浏览器可在已装配的站点打开 `/track/?realtime`，横屏点「试验」展开切换车型与工况，使用左右转向和油门、制动触控键。选择「校园漫游」返回 `/play.html`，或关闭试车场页面。预览服务器只绑定本机回环地址。
 
-试车场独立加载校园的车型和两处场景模型，优先使用近景网格。车队按资源去重，沿用现有实体 ID 和质量，缺失质量时使用估算值。碰撞、试验控制和回放只在当前页面生效，校园驾驶、角色和存档保持原样。去掉 `--track` 再构建即可移除。也可以在固定运行版预览中加 `--track`，或配合 `--rides` 测试自行烘焙的车型。默认无需 Blender、外部模型或编译器。
+在固定运行版预览中也可加 `--track`，或配合 `--rides` 测试自行烘焙的车型。默认无需 Blender、外部模型或额外编译器。离线预览用 `--out` 保存整个站点，通过本地 HTTP 服务打开，保留 `track/` 与 `models/` 的相对位置。去掉 `--track` 后另建一个输出目录即可得到普通校园版。
+
+**接入一款车**　试车场从本次构建的校园中读取所有可骑乘实体，沿用 ID 和质量，缺失质量时使用估算值。同车型共用一份档案。选车时通过校园资源加载器校验并解压近景模型，碰撞外形与显示使用同一份网格。两处背景模型也直接引用校园文件。可用 `?car=hsparcel42` 选择轻卡，`?car=collectionBike` 查看青柠。
+
+新增已有 GLB 的车型时，先按上方规范登记车架和轮组。在 `track/models.json` 里检查 `ids` 对应的试验档案、`models` 的站内路径和 `files` 的摘要。程序生成车型可参考[青柠适配](../../engine/scripts/inspection/physics-track.mjs)和[轮心校验](../../tools/gamekit/vehicle_catalog.py)。青柠在构建时从同一份车架导出一份未挂桶网格。增加新的程序车型由维护者提交适配代码，玩法包与网址参数都不能指定构建脚本。
 
 **粗粮酥7** 使用 `car=su7`，默认复用同仓 [So七的原创车身](../../engine/docs/electric-series.md) 和灯组，调整车漆、轮组与前后悬。试车场另设 2,050 kg 的后驱动力学和碰撞参数，原生 `fleet.so7` 仍可单独选择。可在本地使用自备高模替换试验车外观，仓库不附外部模型。
 
@@ -95,10 +101,11 @@ python3 -I tools/gamekit/build.py --source --track --serve 8765
 blender --background --factory-startup --disable-autoexec --offline-mode --python-exit-code 1 Xiaomi_SU7_2024.blend -P tools/gamekit/bake_su7.py -- su7.glb
 ```
 
-从仓库根目录运行回归测试。最后一条命令需要传入构建产物中的试车场目录。
+从仓库根目录运行回归测试。把后两条命令中的 `path/to/track` 换成构建产物里的试车场目录。
 
 ```sh
 node --test tools/gamekit/test_track.mjs tools/gamekit/test_softbody.mjs tools/gamekit/test_bonds.mjs tools/gamekit/test_contacts.mjs tools/gamekit/test_trial.mjs
+WUSHAN_TEST_TRACK=path/to/track node --test tools/gamekit/test_track_site.mjs
 node tools/gamekit/impact_sweep.mjs path/to/track
 ```
 

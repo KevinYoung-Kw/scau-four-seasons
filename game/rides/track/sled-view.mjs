@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import * as T from 'three'
 import {originalId,trolleyDepth} from './sled.mjs'
-import {mergeGeometries} from './examples/jsm/utils/BufferGeometryUtils.js'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Original lab trolley. Merge by material before binding the face, ballast
 // and frame to the same deformable structure as the other test articles.

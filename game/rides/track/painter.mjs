@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: MIT
 // One immutable model binding per active slot. A painting job owns a
 // pose, not a clock. It can run on any available core in any order.
+import {Object3D} from 'three/src/core/Object3D.js'
+import {Vector3} from 'three/src/math/Vector3.js'
+import {Matrix4} from 'three/src/math/Matrix4.js'
+import {Quaternion} from 'three/src/math/Quaternion.js'
+import {Euler} from 'three/src/math/Euler.js'
 import {cars,walls} from './vehicle.mjs'
 import {bodyPlanes,Clearance} from './contact.mjs'
 import {useTruss} from './truss.mjs'
@@ -8,13 +13,14 @@ import {Run} from './run.mjs'
 import {present} from './pose.mjs'
 import {prepareSkin,placeDuct} from './project.mjs'
 
-let run,bindings={},T,loaded,spare
+let run,bindings={},spare
 const {cos,sin}=Math
 // The front suspension end points follow the non-spinning hubs, with
 // the same matrix order as in view.mjs. Apply before skin projection.
 function arms(links){
-  const frame=new T.Object3D(),hubs=links.origins.map(()=>new T.Object3D())
-  const target=new T.Vector3(),inv=new T.Matrix4(),joint={}
+  const frame=new Object3D(),hubs=links.origins.map(()=>new Object3D())
+  const target=new Vector3(),inv=new Matrix4(),joint={}
+  const freeRotation=new Matrix4(),yaw=new Quaternion(),angles=new Euler()
   return (car,current)=>{
     frame.position.y=car.y-car.cg*car.pitch
     frame.rotation.set(car.pitch,0,car.roll,'ZXY')
@@ -27,9 +33,9 @@ function arms(links){
         const [x,s]=car.point(0,0),b=w.free,r=b.r,c=cos(car.yaw),d=sin(car.yaw)
         const u=b.x-x,v=b.z+s
         hub.position.set(c*u+d*v,b.y,c*v-d*u)
-        hub.quaternion.setFromRotationMatrix(new T.Matrix4().set(
+        hub.quaternion.setFromRotationMatrix(freeRotation.set(
           ...r.slice(0,3),0,...r.slice(3,6),0,...r.slice(6),0,0,0,0,1))
-        hub.quaternion.premultiply(new T.Quaternion().setFromEuler(new T.Euler(0,-car.yaw,0)).invert())
+        hub.quaternion.premultiply(yaw.setFromEuler(angles.set(0,-car.yaw,0)).invert())
       }else{
         hub.position.set(w.x,w.radius+w.y,-w.f-car.cg+w.setback)
         hub.rotation.set(0,-w.steer,-w.camber,'YXZ')
@@ -54,11 +60,9 @@ function draw(c,buffer,warm=false){
   const {render,place}=bindings[c.model]
   return render(c,buffer,place?attr=>place(c,attr):null,warm)
 }
-self.onmessage=async({data:m})=>{
+self.onmessage=({data:m})=>{
   try{
     if(m.config){
-      if(m.skins&&Object.values(m.skins).some(s=>s.links))loaded=import('./build/three.module.js')
-      if(loaded&&!T)T=await loaded
       if(m.module)useTruss(m.module)
       if(m.skins){
         bindings={}
