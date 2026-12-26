@@ -23,6 +23,9 @@ import type {RoomActor,Sport} from './types'
 type Models={body:ArrayBuffer;atelier?:Cage}
 type Stamp={at:number;actor:RoomActor}
 type Motion={p:Vec;yaw:number;velocity:Vec;action?:RoomActor['action'];age:number}
+/** Return the same seat transform used for this frame's displayed vehicle.
+ * The driver can also set the local grip, pedals or seated pose on frame. */
+export type RidePose=(id:string,frame:AvatarFrame)=>{p:Vec;yaw:number;roll:number;pitch:number}|undefined
 const flat=(a:Vec,b:Vec)=>Math.hypot(a[0]-b[0],a[2]-b[2])
 
 /** Room presentation time interpolation. Never project a moving person through a wall
@@ -112,12 +115,15 @@ function seed(id:string){
 // Resolve authored players locally by stable entity ID. The network only
 // carries their motion, never an asset URL, texture or model definition.
 const roster=new Map(football.entities.map(e=>[e.id,e.footballer]))
+export function peerLook(row:RoomActor){
+  return looks.find(n=>n===row.look)??looks[seed(row.id)%looks.length]
+}
 export function peerPortrait(row:RoomActor){
   const design=row.bot&&row.mode==='football'?roster.get(row.id)?.appearance:undefined
   if(isPortraitPatch(design))return resolvePortrait(design)
-  const key=seed(row.id)
-  const p=basePortrait(looks.find(n=>n===row.look)??looks[key%looks.length])
+  const p=basePortrait(peerLook(row))
   if(row.bot){
+    const key=seed(row.id)
     const styles:Portrait['style'][]=p.bodyFrame>.5?['crop','fringe','quiff','fade','part','sweep']:['bob','tail','braid','knot']
     p.style=styles[key%styles.length]
   }
@@ -314,8 +320,8 @@ function visitor(models:Models,compact:boolean,id:string){
   }
   let tool:ReturnType<typeof racket>|undefined
   let kit='',last=-Infinity,shirt:T.Vector2|undefined,fitted:Portrait|undefined
-  const normal=new T.Vector3(),inverse=new T.Quaternion()
-  let cut=false
+  const normal=new T.Vector3(),inverse=new T.Quaternion(),head=new T.Vector3()
+  let cut=false,aboard=false
   return {root,rightHand:rig.handR,get ready(){return source.ready},get identity(){return fitted},
   prepare(job:ReturnType<typeof fitting>){
     if(!cut&&job.work&&models.atelier){
@@ -331,10 +337,8 @@ function visitor(models:Models,compact:boolean,id:string){
     root.userData.stature=who.height
     fitted=who
   },
-  update(m:Motion,row:RoomActor,now:number,d:number,slot:number){
+  update(m:Motion,row:RoomActor,now:number,d:number,slot:number,ridePose?:RidePose){
     const who=fitted!
-    root.position.fromArray(m.p)
-    root.rotation.y=m.yaw
     const sports=row.mode==='badminton'
     const next=sports?'court':who.attire==='authored'?'home':who.attire
     if(sports)shirt??=shuttleShirt(avatar)
@@ -347,14 +351,27 @@ function visitor(models:Models,compact:boolean,id:string){
       tool.rotation.x=Math.PI
       rig.handR.add(tool)
     }
+    const delta=now-last
+    const rider=ridePose&&row.mode==='ride'
+    // Animate the first standing frame immediately, even for a rider who
+    // just dismounted beyond the normal walking animation range.
+    const skip=!rider&&!aboard&&!m.action&&!row.parcel&&d>17&&delta<(d>32?110:50)
+    const frame=skip?undefined:pose(m,row,now/1000,delta>600?0:Math.max(0,delta*.001))
+    const seat=rider&&frame?ridePose(row.id,frame):undefined
+    // A fitted visitor normally scales the whole rig. A vehicle supplies
+    // exact grip, pedal and seat coordinates in metres, like the local driver.
+    root.scale.setScalar(seat?1:who.height/176)
+    aboard=!!seat
     if(tool){
       tool.visible=sports
       tool.scale.setScalar(1/root.scale.y)
     }
-    if(shade)shade.visible=row.mode!=='swim'
-    const delta=now-last
-    if(!m.action&&!row.parcel&&d>17&&delta<(d>32?110:50))return
-    avatar.update(pose(m,row,now/1000,delta>600?0:Math.max(0,delta*.001)))
+    if(shade)shade.visible=!seat&&row.mode!=='swim'
+    root.position.fromArray(seat?.p??m.p)
+    root.rotation.set(seat?.pitch??0,seat?.yaw??m.yaw,seat?.roll??0,'YXZ')
+    if(!frame)return
+    if(seat)frame.yaw=seat.yaw
+    avatar.update(frame)
     if(tool&&sports){
       // Keep the string bed facing the net, independently of wrist roll.
       // In palm space the handle lies on -Y and the strings face -Z.
@@ -362,6 +379,7 @@ function visitor(models:Models,compact:boolean,id:string){
       if(normal.x**2+normal.z**2>.001)tool.rotation.set(Math.PI,Math.atan2(-normal.x,-normal.z),0,'YXZ')
     }
     last=now
+    if(seat)return rig.head.getWorldPosition(head).toArray()
   },dispose(retain=false){
     root.removeFromParent()
     if(tool){tool.removeFromParent();tool.geometry.dispose();tool.material.dispose()}
@@ -378,9 +396,11 @@ type Peer={
   body?:ReturnType<typeof visitor>
   admitted:boolean
   pending?:ReturnType<typeof fitting>
+  shirt?:Portrait
+  awaitingShirt?:number
   slot:number
 }
-function player(id:string,peer:Peer,m:Motion,ball?:Vec):Participant{
+function player(id:string,peer:Peer,m:Motion,match:Participant['match'],ball?:Vec):Participant{
   const row=peer.track.actor
   const shirt=row.bot?roster.get(id):undefined
   const number=shirt?.number??24+seed(id)%76,keeper=shirt?.role==='keeper'
@@ -389,7 +409,7 @@ function player(id:string,peer:Peer,m:Motion,ball?:Vec):Participant{
   const pitch=ball?clamp((ball[1]-m.p[1]-1.6)/Math.max(1,gap),-.36,.25):-.04
   const headYaw=ball&&gap>.12?clamp(wave(look(m.p,ball)-m.yaw),-.85,.85):0
   return {id:'room:'+id,p:m.p,yaw:m.yaw,velocity:m.velocity,pitch,headYaw,
-    appearance:peer.who,face:shirt?.face,crouch:low*.225,
+    appearance:peer.shirt,face:shirt?.face,crouch:low*.225,match,
     team:row.team===1?'amber':'jade',outfit:'court',gesture:'invite',
     wave:m.action==='wave'?m.age:undefined,
     sport:{number,low,keeper,lunge:0,celebrate:false,leg:kick(m)}}
@@ -405,6 +425,7 @@ export class PeerView{
   private readonly projection=new T.Matrix4()
   private readonly bounds=new T.Sphere(new T.Vector3(),3)
   private readonly queue:ShapeQueue
+  private readonly tailoring=new Map<string,{who:Portrait;work:PortraitRequest}>()
   private squad?:ParticipantView
   private pattern?:Template
   private last=-Infinity
@@ -414,7 +435,35 @@ export class PeerView{
     this.layer.name='room-visitors'
     parent.add(this.layer)
   }
-  push(players:readonly RoomActor[],nowMs:number){
+  private requestShirt(id:string,who:Portrait){
+    if(!this.models.atelier)return
+    const previous=this.tailoring.get(id)
+    if(previous){
+      const p=previous.who
+      // The offer and the match are separate room snapshots. Compare a
+      // prediction only once, then keep the actual roster object as the key.
+      if(p===who||Object.keys(who).every(key=>p[key as keyof Portrait]===who[key as keyof Portrait])){
+        previous.who=who
+        return previous.work
+      }
+      previous.work.cancel()
+      this.tailoring.delete(id)
+    }
+    const work=this.queue.request(who,true,this.squad!.collar())
+    if(work)this.tailoring.set(id,{who,work})
+    return work
+  }
+  /** Start with the enrolled students on the way to the pitch. The local
+   * kit is shared by both teams. The relay can still substitute any bot. */
+  private preparePitch(students:readonly RoomActor[]){
+    if(!this.models.atelier||this.squad)return
+    this.pattern??=template(this.models)
+    this.squad=new ParticipantView(this.layer,this.pattern.avatar,false,this.models.atelier)
+    for(const a of students)this.requestShirt(a.id,peerPortrait({...a,mode:'football',attire:undefined}))
+    for(const [id,player] of roster)if(player&&isPortraitPatch(player.appearance))
+      this.requestShirt(id,resolvePortrait(player.appearance))
+  }
+  push(players:readonly RoomActor[],nowMs:number,joining?:readonly RoomActor[]){
     if(this.closed)return
     const seen=new Set<string>()
     for(const row of players){
@@ -443,6 +492,8 @@ export class PeerView{
           if(!this.pattern&&row.mode==='football'&&peer.body)this.pattern=peer.body.dispose(true)
           else peer.body?.dispose()
           peer.body=undefined
+          peer.shirt=undefined
+          peer.awaitingShirt=undefined
           peer.admitted=false
         }
       }else{
@@ -462,14 +513,24 @@ export class PeerView{
       peer.title?.dispose()
       this.peers.delete(id)
     }
-    if(this.pattern&&![...this.peers.values()].some(p=>p.track.actor.mode==='football'))this.clearPitch()
+    if(joining?.length)this.preparePitch(joining)
+    else if(this.pattern){
+      for(const [id,shirt] of this.tailoring){
+        if(this.peers.get(id)?.track.actor.mode==='football')continue
+        shirt.work.cancel()
+        this.tailoring.delete(id)
+      }
+      if(![...this.peers.values()].some(p=>p.track.actor.mode==='football'))this.clearPitch()
+    }
   }
-  update(nowMs:number,camera:T.Camera,ball?:Vec,localId?:string,hiddenSport?:Sport){
+  update(nowMs:number,camera:T.Camera,ball?:Vec,localId?:string,hiddenSport?:Sport,ridePose?:RidePose){
     if(this.closed||!this.peers.size)return
     const eye=camera.getWorldPosition(this.eye)
     this.frustum.setFromProjectionMatrix(this.projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
     const dt=clamp((nowMs-this.last)*.001,0,.1)
-    const tick=Math.floor(nowMs*HZ/1000)
+    // The match view samples presentation time. Rounding to simulation
+    // ticks would hold one in four poses on a 120 Hz display.
+    const tick=nowMs*HZ/1000
     this.last=nowMs
     const rows:Participant[]=[]
     const friends:T.Sprite[]=[],guests:T.Sprite[]=[]
@@ -484,7 +545,7 @@ export class PeerView{
       // Keep nearby shadow casters, both sports and hand-off sockets active.
       // A broad margin warms arrivals just before they cross the screen edge.
       this.bounds.center.set(m.p[0],m.p[1]+1.1,m.p[2])
-      const behind=!football&&row.mode!=='badminton'&&!row.parcel&&d>4&&
+      const behind=(football?!!ball&&id!==localId&&d>17:row.mode!=='badminton'&&!row.parcel&&d>4)&&
         !this.frustum.intersectsSphere(this.bounds)
       if(absent||behind){
         if(peer.title)peer.title.sprite.visible=false
@@ -495,26 +556,45 @@ export class PeerView{
         }
         // A nearby friend can finish an initial fit in spare frames. Their
         // rig is retained and can be reattached on the first frame of a turn.
-        if(absent||peer.admitted||d>17)continue
+        if(absent||!football&&(peer.admitted||d>17))continue
       }
       visible.push({id,peer,m,row,d,football,behind})
     }
     // Expensive skeleton/face setup is staggered. A crowd arriving in the
     // same packet never asks the browser to fit ten heads in one frame.
-    visible.sort((a,b)=>Number(a.behind)-Number(b.behind)||a.d-b.d)
+    visible.sort((a,b)=>Number(b.id===localId)-Number(a.id===localId)||Number(a.behind)-Number(b.behind)||a.d-b.d)
     for(const {peer,football} of visible){
       if(!football&&peer.body?.identity!==peer.who)
         peer.pending??=fitting(peer.who,this.queue,this.compact)
     }
     for(const {id,peer,m,row,d,football,behind} of visible){
+      let seatedHead:Vec|undefined
       if(!peer.admitted&&!spare)continue
       if(football){
+        const canFit=spare
         if(!this.pattern){this.pattern=template(this.models);spare=false}
         if(!this.pattern.ready)continue
         // The full pool holds ten shirts, including both keepers, even
         // when the local player is spectating on a smaller device.
         this.squad??=new ParticipantView(this.layer,this.pattern.avatar,false,this.models.atelier)
-        rows.push(player(id,peer,m,ball))
+        let parts
+        if(peer.shirt!==peer.who&&canFit){
+          const work=this.requestShirt(id,peer.who)
+          if(!work||work.done){
+            parts=work?.parts
+            this.tailoring.delete(id)
+            peer.shirt=peer.who
+            peer.awaitingShirt=undefined
+            spare=false
+          }
+        }
+        // A change in flight keeps the currently mounted head until the
+        // replacement is complete, even if the player's slot was parked.
+        // At a late join or on a slower device a worker can still be
+        // preparing the first face at kickoff. Show the same live rig in
+        // its base uniform until the portrait is ready.
+        if(!peer.shirt&&nowMs-(peer.awaitingShirt??=nowMs)<100)continue
+        rows.push(player(id,peer,m,{fullRate:id===localId||d<28,offscreen:behind,parts},ball))
       }else{
         const canFit=spare
         if(!peer.body){peer.body=visitor(this.models,this.compact,id);spare=false}
@@ -535,7 +615,7 @@ export class PeerView{
         if(!behind){
           if(!peer.body.root.parent)this.layer.add(peer.body.root)
           peer.body.root.visible=true
-          peer.body.update(m,row,nowMs,d,peer.slot)
+          seatedHead=peer.body.update(m,row,nowMs,d,peer.slot,ridePose)
         }
       }
       if(!peer.admitted){spare=false;peer.admitted=true}
@@ -553,7 +633,7 @@ export class PeerView{
       }
       if(peer.title){
         const posture=row.mode==='sit'?.75:row.mode==='swim'?.86:row.mode==='ride'?.98:1
-        peer.title.place(m.p,d,peer.who.height*.01*posture)
+        peer.title.place(seatedHead??m.p,d,seatedHead ? .2 : peer.who.height*.01*posture)
         if(row.bot)guests.push(peer.title.sprite)
         else friends.push(peer.title.sprite)
       }
@@ -577,6 +657,8 @@ export class PeerView{
     return true
   }
   private clearPitch(){
+    for(const shirt of this.tailoring.values())shirt.work.cancel()
+    this.tailoring.clear()
     this.squad?.dispose()
     this.squad=undefined
     this.pattern?.avatar.dispose()

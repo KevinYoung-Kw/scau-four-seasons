@@ -9,11 +9,18 @@ export type LobbyAction={op:'lobby';kind:'publish'|'hide'|'lock'|'unlock';topic?
 export type Sport='badminton'|'football'
 export type Action='kick'|'smash'|'drop'|'clear'|'wave'
 export type Mode='foot'|'ride'|'sit'|'swim'|Sport
+/** Chassis transform about the floor datum, in metres and radians. Seat
+ * ownership belongs to the room. Only the driver supplies motion. */
+export type VehiclePose={id:string;p:Vec;yaw:number;pitch:number;roll:number;speed:number;steer:number;travel:number;crank?:number;cart?:boolean}
+export type RoomVehicle=VehiclePose & {driver:string;passengers:string[]}
 export type RoomActor={id:string;name:string;p:Vec;yaw:number;speed:number;mode:Mode;team?:Side;bot?:boolean;action?:Action;actionId?:number;parcel?:'hold'|'offer';look?:string;hair?:string;attire?:string;height?:number;dye?:string}
 export type Stroke='primary'|'short'|'power'|'call'|'through'
 export type CourtInput={op:'play';x:number;z:number;fast:boolean;key?:Stroke;power?:number}
 export type RoomInput=
-  | {op:'pose';p:Vec;yaw:number;speed:number;mode:'foot'|'ride'|'sit'|'swim';look?:string;hair?:string;attire?:string;height?:number;dye?:string}
+  | {op:'pose';p:Vec;yaw:number;speed:number;mode:'foot'|'ride'|'sit'|'swim';look?:string;hair?:string;attire?:string;height?:number;dye?:string;vehicle?:VehiclePose}
+  | {op:'board';id:string;driver:string}
+  | {op:'alight'}
+  | {op:'glance';turn:number}
   | {op:'wave'|'accept'|'decline'|'exit'|'again'|'cancel'|'ready'}
   | {op:'parcel';act:'take'|'offer'|'receive'|'deliver'|'return'}
   | {op:'ask';sport:Sport;format:'versus'|'together'|'practice'|'doubles'}
@@ -25,7 +32,7 @@ export type LiveMatch={
  ball:Vec;velocity:Vec;serve:Side;owner?:string;hits:number;hint:string;target?:Vec;doubles?:boolean;receiver?:string
 }
 export type Parcel={holder:string;first:string;offerUntil?:number;accepted?:string;since:number;delivered?:number}
-export type RoomFrame={tick:number;lobby?:Lobby;actors:RoomActor[];events:RoomEvent[];offer?:Offer;game?:LiveMatch;host?:string;parcel?:Parcel;missing?:string[]}
+export type RoomFrame={tick:number;lobby?:Lobby;actors:RoomActor[];events:RoomEvent[];offer?:Offer;game?:LiveMatch;host?:string;parcel?:Parcel;missing?:string[];vehicles?:RoomVehicle[]}
 export const RATE=60
 export type Say=(kind:RoomEvent['kind'],text:string,by?:string,actor?:string)=>void
 export interface MatchEngine { actors:RoomActor[];game:LiveMatch; step():void; play(id:string,input:CourtInput):void; substitute?(id:string):boolean }

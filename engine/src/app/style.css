@@ -368,6 +368,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;white-space:no
 .look-intro i{height:14px;width:1px;margin:0 5px;background:#ffffff47}
 .look-intro kbd{font:600 12px/18px system-ui;color:inherit;border:1px solid #e1f9fd91;border-bottom-width:2px;border-radius:4px;min-width:18px;text-align:center}
 .look-intro.done{animation:none;opacity:0}
+#interaction.signal:not(:empty)~.look-intro{display:none}
 @keyframes look-enter{from{opacity:0;translate:0 5px}to{opacity:1;translate:none}}
 @media(prefers-reduced-motion:reduce){.look-intro{animation:none;transition:none}}
 @media(pointer:coarse){.look-intro{display:none}}

@@ -28,6 +28,7 @@ export type ActorContext={
   active?:Activity|null
   canLoad?:boolean
   holdingFootball?:boolean
+  passenger?:string
   focus?:'right'|'ride'|'grab'|'sit'|'panel'|'talk'|'rhythm'|null
   /** Observational only: these can never grant or deny a world command. */
   velocity?:Vec
@@ -53,6 +54,11 @@ export function actorDecision(s:TravelState,intent:Intent|Cmd,ctx:ActorContext={
   const type=typeof intent==='string'?intent:intent.type
   const a=s.actor,t=a.transition
   if(!Object.hasOwn(specs,type))return deny('unknown-command','inspect')
+  if(ctx.passenger){
+    if(type==='move'||type==='crouch')return {ok:true,effect:'ignore'}
+    if(!['look','mark','unmark','track','untrack','pin','appearance','time','season','cycle','weather'].includes(type))
+      return deny('dismount-first','alight')
+  }
   if(a.loading){
     if(type==='cancel')return allow()
     if(!['move','look','drop','time','weather','mark','unmark'].includes(type))return deny('in-transition','cancel')
@@ -231,14 +237,15 @@ export function actorSample(s:TravelState,ctx:ActorContext={}){
  * queue. The caller may add already-known target facts through context. */
 export function actorState(s:TravelState,ctx:ActorContext={}){
   const a=s.actor,t=a.transition,sample=actorSample(s,ctx)
-  const {mode,action}=sample
+  const {action}=sample
+  const mode=ctx.passenger?'seated':sample.mode
   const permissions={} as Record<PublicIntent,ActorDecision>
   for(const type of commands)permissions[type]=actorDecision(s,type,ctx)
-  const control=t?'transfer':a.riding?'vehicle':a.seated?'seat':'body'
+  const control=t?'transfer':a.riding?'vehicle':a.seated||ctx.passenger?'seat':'body'
   const seatedCart=sample.vehicleId?s.vehicles[sample.vehicleId]?.cartSeat:undefined
-  const hands=a.tether?'line':seatedCart?'basket':action==='ride'?sample.gear<1?'helmet':'handlebar':action==='sit'?'lap':a.device?a.device.kind:
+  const hands=ctx.passenger?'lap':a.tether?'line':seatedCart?'basket':action==='ride'?sample.gear<1?'helmet':'handlebar':action==='sit'?'lap':a.device?a.device.kind:
     a.held?a.charge>0?'charging':'carrying':t?'reserved':action==='phone'?'phone':sample.release>0?'releasing':'free'
-  const feet=t?sample.engage?'transferring':'approaching':a.seated?'seated':
+  const feet=t?sample.engage?'transferring':'approaching':a.seated||ctx.passenger?'seated':
     seatedCart?'kick':ctx.pushing?'ground':a.riding?sample.still>.5?'planted':'deck':a.grounded?'ground':a.water?.swimming?'water':'air'
   const interruption=t?{
     kind:t.kind,host:t.host,target:t.id,progress:t.index/t.duration,blocked:t.blocked??null,
@@ -246,7 +253,8 @@ export function actorState(s:TravelState,ctx:ActorContext={}){
     remaining:t.blocked?null:t.reversing?t.index:t.duration-t.index
   }:null
   return {mode,control,hands,feet,...s.mission&&{mission:s.mission},...seatedCart&&{cartSeat:{...seatedCart}},...ctx.pushing&&{pushing:ctx.pushing},stance:{depth:crouchDepth(a),low:!!a.stance?.low,blocked:a.stance?.blocked??null,
-      ...(!a.riding&&!a.transition&&!a.seated?{height:actorHeight(a),eye:actorEye(a)}:{})},held:a.held,helmet:a.helmet??null,interruption,
+      ...(!a.riding&&!a.transition&&!a.seated&&!ctx.passenger?{height:actorHeight(a),eye:actorEye(a)}:{})},held:a.held,helmet:a.helmet??null,interruption,
+    ...(ctx.passenger?{passenger:ctx.passenger,p:[...a.p]}:{}),
     ...(a.flight?{flight:{...structuredClone(a.flight),drop:Math.max(0,a.flight.peak-a.p[1]),vertical:a.v[1],
       phase:a.v[1]>1?'rise':a.v[1]<-1?'fall':'float'}}:{}),
     ...(a.tether?{tether:{...structuredClone(a.tether),

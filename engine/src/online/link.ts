@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 import type {RoomFrame,RoomInput,LobbyAction,Topic} from './types'
 import {isLobby,isTopic} from './directory'
-import {courtProtocol,expandDelta,motion} from './stream'
+import {validFleet} from './vehicles'
+import {courtProtocol,expandDelta,motion,vehicleMotion} from './stream'
 import {helloFields,packHint,type Rules} from './packs'
 import {validNick} from '../content/studentName'
 
@@ -34,7 +35,9 @@ const errors:Record<string,string>={
   rate:'操作太频繁，请稍后重试',input:'此操作与房间版本不兼容',timeout:'连接超时，请检查房间地址'
 }
 const short=(s:unknown,max=80)=>typeof s==='string'&&s.length<=max
-const pos=(p:any)=>Array.isArray(p)&&p.length===3&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<1e5)
+const coordinate=(n:unknown)=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<1e5
+// The local API can supply sparse arrays, which Array.every skips.
+const pos=(p:unknown)=>Array.isArray(p)&&p.length===3&&coordinate(p[0])&&coordinate(p[1])&&coordinate(p[2])
 export function validFrame(f:any):f is RoomFrame{
   if(!f||!Number.isSafeInteger(f.tick)||f.tick<0||!Array.isArray(f.actors)||f.actors.length>16||
      !Array.isArray(f.events)||f.events.length>12)return false
@@ -49,7 +52,7 @@ export function validFrame(f:any):f is RoomFrame{
   if(o&&(!sport(o.sport)||!short(o.host)||!Number.isSafeInteger(o.ends)||!Array.isArray(o.ready)||
     !Array.isArray(o.extra)||o.extra.length>4||!['practice','together','versus','doubles'].includes(o.format)))return false
   if(f.parcel&&!short(f.parcel.holder)||f.missing!==undefined&&!Array.isArray(f.missing))return false
-  if(new Set(f.actors.map((a:any)=>a?.id)).size!==f.actors.length)return false
+  if(new Set(f.actors.map((a:any)=>a?.id)).size!==f.actors.length||!validFleet(f.vehicles,f.actors,f.game?.players))return false
   return f.actors.every((a:any)=>a&&short(a.id)&&short(a.name,24)&&pos(a.p)&&Number.isFinite(a.yaw)&&Number.isFinite(a.speed)&&
     (a.look==null||short(a.look,30))&&(a.hair==null||short(a.hair,30))&&(a.attire==null||short(a.attire,30))&&
     (a.dye==null||short(a.dye,30))&&(a.height==null||Number.isFinite(a.height))&&
@@ -80,6 +83,9 @@ export class CampusLink{
   private localOnly=false
   nickname=''
   supportsStudent=false
+  private streamV2=false
+  /** Wait for both ends to negotiate vehicle updates on this socket. */
+  get sharedVehicles(){return this.state==='online'&&this.streamV2}
   private pendingName=false
   // A profile edit persists through a brief stall. Only keep the last value,
   // never the pose or match inputs that were suppressed at the same time.
@@ -144,6 +150,7 @@ export class CampusLink{
     // Custom hosts and LAN packages need no subprotocol support.
     try{ws=this.endpoint===sharedAddress ? new WebSocket(this.endpoint,courtProtocol) : new WebSocket(this.endpoint)}catch{return this.fail('无法连接，请检查房间地址或改用 wss://')}
     this.ws=ws
+    this.streamV2=false
     this.sentPose=this.sentLook='';this.fullAt=-Infinity
     let base:RoomFrame|undefined
     const watch=()=>{
@@ -173,6 +180,12 @@ export class CampusLink{
         this.listing=this.make=undefined
         this.id=msg.id;this.invite=msg.invite;this.resume=msg.resume
         this.attempt=this.until=0;this.state='online';watch()
+        // A LAN host may not speak WebSocket subprotocols. Opt in only
+        // after its welcome, before a name, pose or passenger input.
+        if(msg.stream===2){
+          ws.send('{"type":"stream","v":2}')
+          this.streamV2=true
+        }
         // Older v2 services do not accept a name input. Wait for a positive
         // capability before sending it, ahead of the first pose.
         this.supportsStudent=msg.student===true
@@ -225,16 +238,25 @@ export class CampusLink{
     // a silent network break, even when the OS still reports 'online'.
     if(this.down||performance.now()-this.lastPacket>900)return false
     if(ws.bufferedAmount>49152&&(input.op==='pose'||input.op==='play'&&!input.key))return false
+    if(!this.sharedVehicles){
+      if(input.op==='board'||input.op==='alight'||input.op==='glance')return false
+      if(input.op==='pose'&&input.vehicle)input={...input,vehicle:undefined}
+    }
     if(input.op==='pose'){
-      const now=performance.now(),coords=[...motion(input),input.mode]
-      const pose=coords.join('|'),look=JSON.stringify([input.look,input.hair,input.attire,input.height,input.dye])
+      const now=performance.now(),coords=motion(input),v=input.vehicle
+      const chassis=v&&vehicleMotion(v)
+      const pose=[...coords,input.mode,...(chassis??[])].join('|')
+      // A new socket, switch of car, cart interaction or dismount needs
+      // the complete identity. Wheel motion alone needs only nine numbers.
+      const look=JSON.stringify([input.look,input.hair,input.attire,input.height,input.dye,v?.id,v?.cart])
       if(look===this.sentLook && now-this.fullAt<2200){
-        if(this.sentPose!==pose)ws.send(JSON.stringify(['p',++this.seq,...coords]))
+        if(this.sentPose===pose)return true
+        ws.send(JSON.stringify(chassis?['v',++this.seq,...coords,chassis]:['p',++this.seq,...coords,input.mode]))
         this.sentPose=pose
         return true
       }
       this.sentLook=look;this.sentPose=pose;this.fullAt=now
-    }else if(input.op==='play')this.sentPose=''
+    }else if(input.op==='play'||input.op==='alight'||input.op==='board')this.sentPose=''
     ws.send(JSON.stringify({type:'input',seq:++this.seq,input}))
     return true
   }

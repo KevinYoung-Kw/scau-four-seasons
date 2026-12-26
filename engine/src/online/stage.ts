@@ -4,12 +4,13 @@ import type {View} from '../view/scene'
 import type {Assets} from '../app/assets'
 import type {Vec} from '../content/schema'
 import {shuttlecock,mat,posts,net} from '../view/badmintonKit'
+import {football} from '../view/art/football'
 import {clamp} from '../kernel/math'
 import {PeerMotion,PeerView} from './peers'
-import type {RoomFrame,RoomActor} from './types'
+import type {RoomFrame,RoomActor,Sport} from './types'
 import {ExchangePose} from './exchange'
-import {RoomTimeline,roomDelayMs} from './timeline'
-import {court} from './venues'
+import {RoomTimeline,roomDelayMs,footballArc} from './timeline'
+import {court,enrollment} from './venues'
 
 type Sample={t:number;p:Vec;v:Vec}
 const up=new T.Vector3(0,1,0)
@@ -19,41 +20,36 @@ function circle(r:number,thick:number,color:number,alpha:number){
   ring.rotation.x=-Math.PI/2
   return ring
 }
-function football(){
-  const result=new T.Group()
-  const geo=new T.IcosahedronGeometry(.119,0)
-  const vertices=geo.getAttribute('position')
-  const seen=new Set<string>()
-  result.add(new T.Mesh(new T.SphereGeometry(.119,26,20),new T.MeshStandardMaterial({color:0xfff8e0,roughness:.7})))
-  const patch=new T.CircleGeometry(.043,5),ink=new T.MeshStandardMaterial({color:0x132f43})
-  for(let i=0;i<vertices.count;i++){
-    const p=new T.Vector3().fromBufferAttribute(vertices,i)
-    const key=p.toArray().join()
-    if(seen.has(key))continue
-    seen.add(key)
-    const dot=new T.Mesh(patch,ink)
-    dot.position.copy(p).setLength(.12);dot.lookAt(p.clone().multiplyScalar(3))
-    result.add(dot)
-  }
-  geo.dispose()
-  return result
-}
 function feather(){
   const obj=shuttlecock()
   const spark=new T.Mesh(new T.SphereGeometry(.043,10,8),new T.MeshBasicMaterial({color:0xfff297,transparent:true,opacity:.78}))
   spark.position.y=.008;obj.add(spark);obj.scale.setScalar(1.34)
   return obj
 }
-function accessories(){
-  const root=new T.Group(),courtRoot=new T.Group(),bird=feather(),ball=football()
-  const shadow=circle(.155,.155,0x15231f,.47),marker=circle(.42,.049,0xbaffdc,.97),target=circle(.24,.042,0xfde187,.91)
+function accessories(sport:Sport){
+  const root=new T.Group()
+  const shadow=circle(.155,.155,0x15231f,.47),marker=circle(.42,.049,0xbaffdc,.97)
+  root.name='shared-sports';root.add(shadow,marker)
+  if(sport==='football'){
+    // Reuse the campus stitched panels in one draw. A football match
+    // needs neither the badminton court nor its trail and net materials.
+    const ball=football(.119,'#132f43')
+    // At kickoff the player stands directly between the camera and ball.
+    // Only pixels hidden by a nearer surface pass this depth test.
+    const outline=new T.Mesh(new T.RingGeometry(.105,.145,32),new T.MeshBasicMaterial({
+      color:0xfff8db,transparent:true,opacity:.94,depthFunc:T.GreaterDepth,depthWrite:false,toneMapped:false}))
+    outline.name='football:occluded'
+    root.add(ball,outline)
+    return {sport,root,ball,outline,shadow,marker} as const
+  }
+  const courtRoot=new T.Group(),bird=feather(),target=circle(.24,.042,0xfde187,.91)
   const trail=new T.BufferGeometry(),points=new T.Float32BufferAttribute(new Float32Array(21),3)
   trail.setAttribute('position',points)
   const line=new T.Line(trail,new T.LineBasicMaterial({transparent:true,color:0xfff4ab,opacity:.54,depthWrite:false}))
   line.frustumCulled=false
   courtRoot.position.fromArray(court);courtRoot.add(mat(),net(),posts())
-  root.name='shared-sports';root.add(bird,ball,shadow,marker,target,courtRoot,line)
-  return {root,courtRoot,bird,ball,shadow,marker,target,line,points}
+  root.add(bird,target,courtRoot,line)
+  return {sport,root,bird,shadow,marker,target,line,points} as const
 }
 function release(root:T.Object3D){
   root.traverse(x=>{
@@ -67,6 +63,7 @@ function release(root:T.Object3D){
   root.removeFromParent()
 }
 export class RoomStage{
+  rides?:import('./rides').RoomRides
   private timeline=new RoomTimeline()
   private peers:PeerView
   private exchange=new ExchangePose()
@@ -100,7 +97,13 @@ export class RoomStage{
     if(g&&!this.local&&!this.spectator&&(g.sport==='badminton'?s.badminton:s.football||s.training))return
     return g
   }
-  get onPitch(){return this.visibleGame?.sport==='football'}
+  private arriving=false
+  get onPitch(){return this.visibleGame?.sport==='football'||
+    this.arriving&&!this.view.w.state.football&&!this.view.w.state.training}
+  get pitchCamera(){return !!(this.local||this.spectator)&&this.visibleGame?.sport==='football'}
+  // The local campus body can stand still while a match or a remote
+  // vehicle is moving. Software WebGL must keep submitting those frames.
+  get moving(){return !!this.visibleGame||!!this.f?.vehicles?.length}
   get resident(){
     const c=this.citizen
     if(!c)return
@@ -111,7 +114,7 @@ export class RoomStage{
   }
   get carry():Vec|undefined{
     const w=this.view.w,a=w.actor,p=this.f?.parcel
-    if(!p||p.delivered||p.holder!==this.self||a.seated||a.held||a.riding||a.transition||a.water?.swimming||this.view.phone)return
+    if(!p||p.delivered||p.holder!==this.self||a.seated||a.held||a.riding||this.rides?.passenger||a.transition||a.water?.swimming||this.view.phone)return
     return [0,1.06,p.offerUntil?-.56:-.43]
   }
   private ball=new T.Vector3()
@@ -132,12 +135,30 @@ export class RoomStage{
       }
     }
     const at=this.timeline.push(f.tick,now)
+    this.rides?.push(f,at,now)
     const member=g?.players.includes(id)
     this.local=member?f.actors.find(a=>a.id===id):undefined
-    this.peers.push(this.exchange.sample(f,at).filter(a=>member||a.id!==id),at)
+    const offer=f.offer
+    const traveling=offer?.sport==='football'&&(offer.guest||offer.format==='practice')?enrollment(offer):undefined
+    this.arriving=!!traveling?.includes(id)
+    // Prepare only an accepted match. Put the local player first, even
+    // when joining a host's team late in an existing room.
+    const joining=this.arriving?f.actors.filter(a=>traveling!.includes(a.id)).sort((a,b)=>Number(b.id===id)-Number(a.id===id)):undefined
+    const people=this.exchange.sample(f,at).filter(a=>member||a.id!==id)
+    // Older rooms send no chassis. Never make an unsupported rider hover.
+    for(let i=0;i<people.length;i++){
+      const a=people[i]
+      if(a.mode==='ride'&&!f.vehicles?.some(v=>v.driver===a.id||v.passengers.includes(a.id)))
+        people[i]={...a,mode:'foot'}
+    }
+    this.peers.push(people,at,joining)
     if(this.local)this.anchor.push(this.local,at)
     if(g){
-      if(!this.kit){this.kit=accessories();this.view.scene.add(this.kit.root)}
+      if(this.kit?.sport!==g.sport){
+        if(this.kit)release(this.kit.root)
+        this.kit=accessories(g.sport)
+        this.view.scene.add(this.kit.root)
+      }
       const prev=this.f?.game
       if(!prev||g.sport!==prev.sport||g.phase==='ready'&&prev.phase!=='ready'||at-(this.samples.at(-1)?.t??0)>700){
         this.samples=[];this.tracking=false
@@ -156,7 +177,8 @@ export class RoomStage{
     const l=this.samples[k],r=this.samples[k+1]??l
     if(!l)return out
     const s=clamp((t-l.t)/Math.max(1,r.t-l.t))
-    return out.set(l.p[0]+s*(r.p[0]-l.p[0]),l.p[1]+s*(r.p[1]-l.p[1]),l.p[2]+s*(r.p[2]-l.p[2]))
+    const lift=this.f?.game?.sport==='football'?footballArc(l,r,s):0
+    return out.set(l.p[0]+s*(r.p[0]-l.p[0]),l.p[1]+s*(r.p[1]-l.p[1])+lift,l.p[2]+s*(r.p[2]-l.p[2]))
   }
   draw(dt:number){
     const now=performance.now(),g=this.visibleGame,cam=this.view.camera,k=this.kit
@@ -198,29 +220,37 @@ export class RoomStage{
         k.marker.material.color.setHex(me?.team===1?0xffbb65:0x75fbd4)
         this.tracking=true
       }else this.tracking=false
-      k.marker.visible=!!me;k.bird.visible=k.courtRoot.visible=bird;k.ball.visible=!bird
+      k.marker.visible=!!me
       k.shadow.position.set(b.x,floor+.005,b.z)
       k.shadow.scale.setScalar(bird?.53:1.12)
       k.shadow.material.opacity=clamp(.58-.065*(b.y-floor),.18,.59)
-      if(bird){
+      if(k.sport==='badminton'){
         k.bird.position.copy(b)
         if(Math.hypot(...g.velocity)>.05)k.bird.quaternion.setFromUnitVectors(up,this.spin.fromArray(g.velocity).normalize().negate())
+        k.target.visible=!!me&&!!g.target&&g.phase==='live'
+        if(g.target)k.target.position.set(g.target[0],floor+.004,g.target[2])
+        k.line.visible=g.phase==='live'
+        if(k.line.visible){
+          for(let i=0;i<7;i++){
+            const p=this.interpolate(now-roomDelayMs-i*12,this.tail)
+            k.points.setXYZ(i,p.x,p.y,p.z)
+          }
+          k.points.needsUpdate=true
+        }
       }else{
         k.ball.position.copy(b)
         k.ball.rotation.z-=dt*g.velocity[0]/.119;k.ball.rotation.x+=dt*g.velocity[2]/.119
-      }
-      k.target.visible=!!me&&bird&&!!g.target&&g.phase==='live'
-      if(g.target)k.target.position.set(g.target[0],floor+.004,g.target[2])
-      k.line.visible=bird&&g.phase==='live'
-      if(k.line.visible){
-        for(let i=0;i<7;i++){
-          const p=this.interpolate(now-roomDelayMs-i*12,this.tail)
-          k.points.setXYZ(i,p.x,p.y,p.z)
+        k.outline.visible=!!me||this.spectator
+        if(k.outline.visible){
+          k.outline.quaternion.copy(cam.quaternion)
+          // Place the disc just in front of the panels so the ball cannot
+          // mask itself. No occlusion query or framebuffer readback.
+          k.outline.position.copy(b)
+          k.outline.translateZ(.13)
         }
-        k.points.needsUpdate=true
       }
     }
-    this.peers.update(now,cam,g?this.ball.toArray():undefined,me?.id,g?undefined:this.f?.game?.sport)
+    this.peers.update(now,cam,g?this.ball.toArray():undefined,me?.id,g?undefined:this.f?.game?.sport,this.rides?.pose)
     this.serveLunch(now)
   }
   private serveLunch(now:number){
@@ -282,6 +312,7 @@ export class RoomStage{
   dispose(){
     this.food?.removeFromParent()
     this.peers.dispose()
+    this.rides?.dispose()
     if(this.kit)release(this.kit.root)
     this.tracking=false
   }

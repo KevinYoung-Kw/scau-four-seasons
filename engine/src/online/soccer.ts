@@ -172,6 +172,10 @@ export class Soccer implements MatchEngine{
       actor.speed=speed(r.v)
       actor.yaw=wave(r.yaw+(field.yaw??0))
     }
+    this.projectBall()
+  }
+
+  private projectBall(){
     this.game.ball=worldPoint(field,this.ball.p)
     this.game.velocity=axes(this.ball.v,field.yaw)
   }
@@ -214,7 +218,10 @@ export class Soccer implements MatchEngine{
     this.say('kick',what,actor.name,actor.id)
     if(recv&&actor.bot)this.line(m,recv.name+'，接一下！')
     if(hit.kind==='save')this.line(m,'我挡住了，往外走！')
-    this.project()
+    // A play command can be observed before the next simulation tick.
+    // Only the kicker's facing and the ball have changed at this point.
+    actor.yaw=wave(r.yaw+(field.yaw??0))
+    this.projectBall()
   }
 
   releaseInputs(){
@@ -282,7 +289,7 @@ export class Soccer implements MatchEngine{
     m.actor.action='kick';m.actor.actionId=++this.action
     this.say('kick','抢断',m.actor.name,m.actor.id)
     if(m.actor.bot)this.line(m,'走，反击！')
-    this.project()
+    this.projectBall()
   }
 
   private move(m:Member){
@@ -296,7 +303,9 @@ export class Soccer implements MatchEngine{
       if(r.dive&&this.tick-r.dive.at>HZ*.5)delete r.dive
       for(const p of this.all){
         if(p===r)continue
-        const gap=plane(p.p,r.p),space=p.team===r.team?1.7:.75
+        const space=p.team===r.team?1.7:.75
+        if(Math.abs(p.p[0]-r.p[0])>=space||Math.abs(p.p[2]-r.p[2])>=space)continue
+        const gap=plane(p.p,r.p)
         if(gap<space){
           const away=direction(p.p,r.p)
           target=vadd(target,away,5*(space-gap))
@@ -424,7 +433,9 @@ export class Soccer implements MatchEngine{
       for(let i=0;i<this.all.length;i++){
         const a=this.all[i]
         for(let j=i+1;j<this.all.length;j++){
-          const b=this.all[j],d=plane(a.p,b.p)
+          const b=this.all[j]
+          if(Math.abs(a.p[0]-b.p[0])>=.62||Math.abs(a.p[2]-b.p[2])>=.62)continue
+          const d=plane(a.p,b.p)
           if(d>=.62)continue
           if(d<.60)settled=false
           const axis:Vec=d>.0001?direction(a.p,b.p):[1,0,0]
@@ -492,9 +503,15 @@ export class Soccer implements MatchEngine{
     else this.freeBall()
     if(this.boundary(before))return
     if(this.holder){
-      const opposition=this.roster.filter(p=>(p.actor.bot||p.pressUntil>=this.frame)&&p.r.team!==this.holder!.r.team)
-      const closest=opposition.sort((a,b)=>plane(a.r.p,this.ball.p)-plane(b.r.p,this.ball.p))[0]
-      this.contest(closest)
+      // Keep the original roster order on equal gaps. Avoid allocating
+      // and sorting every opponent on every dribble tick.
+      let closest:Member|undefined,nearest=Infinity
+      for(const p of this.roster){
+        if(p.r.team===this.holder.r.team||!p.actor.bot&&p.pressUntil<this.frame)continue
+        const gap=plane(p.r.p,this.ball.p)
+        if(gap<nearest){closest=p;nearest=gap}
+      }
+      if(closest)this.contest(closest)
     }else{
       // A supporting bot should let an intended pass run through. Keep
       // defenders, manual interventions and goalkeepers eligible to touch it.
@@ -516,9 +533,11 @@ export class Soccer implements MatchEngine{
     if(this.game.phase==='over')return
     this.frame++
     if(this.game.phase==='point'){
-      if(--this.pause<=0)this.kickoff(this.game.serve)
+      if(--this.pause>0)return
+      this.kickoff(this.game.serve)
     }else if(this.game.phase==='ready'){
       if(--this.pause<=0)this.startPlay()
+      return
     }else{
       this.live()
       this.game.time=Math.ceil(--this.remaining/RATE)

@@ -74,6 +74,9 @@ export class Landscape{
       root.rotation.y=entity.yaw??0
       if(entity.body?.rotation)root.rotation.set(...entity.body.rotation)
       const show=prepare(entity,root)
+      // A covered arrival drains SiteBudget, bypassing its normal compile
+      // pass. The pitch can still link its stand materials while partitioning.
+      if(this.pitchWarm&&entity.view?.asset==='liuyiprops'&&!signal.aborted)this.pitchWarm(root)
       // Private batches die with the model. Leave the original in place
       // until both partitioning and first vertex uploads have finished.
       const local=new Partitions(software,compact)
@@ -131,6 +134,7 @@ export class Landscape{
     day:{value:1},veil:{value:new T.Vector4()},sunPower:{value:1},cloud:{value:0}}
   private readonly paints:T.ShaderMaterial[]=[]
   private lanes?:T.ShaderMaterial
+  private pitchWarm?:(root:T.Object3D)=>void
   private readonly textures=new Map<number,Label>()
   private readonly near=new T.Vector3()
   private readonly aim=new T.Vector3()
@@ -326,9 +330,10 @@ export class Landscape{
         vergeNormals(this.contacts,parked,ink,x,y,z,step)
       g.setAttribute('position',vertices)
       g.setAttribute('ink',new T.BufferAttribute(ink,4,ink instanceof Uint8Array))
-      let paint=this.paints[material]
+      let paint=this.paints[material],newLanes=false
       if(material===0&&laneBatch(e.row[11],chunks.length)){
         if(!this.lanes){
+          newLanes=true
           this.lanes=new T.ShaderMaterial({lights:true,uniforms:paint.uniforms,side:paint.side,
             defines:{...paint.defines,LIUYI_LANES:1},vertexShader:vertex,fragmentShader:fragment})
           this.lanes.defaultAttributeValues=paint.defaultAttributeValues
@@ -341,6 +346,9 @@ export class Landscape{
       mesh.matrixAutoUpdate=false;mesh.visible=false;mesh.frustumCulled=true
       mesh.receiveShadow=true
       mesh.name='campus.'+e.row.slice(0,3).join('.')+'.'+n
+      // Use the first actual batch. An empty mesh has a different program
+      // key in Three and would compile the same line shader twice.
+      if(newLanes)this.pitchWarm?.(mesh)
       // The historic suffix is the first face offset, not a chunk ordinal.
       // Preserve it for old bookmarks and expose both to authoring tools.
       mesh.userData.chunk=chunks.length
@@ -526,12 +534,28 @@ export class Landscape{
     const sites=this.models?.waiting?this.sites!.drain(this.models.settle(cover),cover):undefined
     if(regions||sites)return Promise.all([regions,sites])
   }
-  prepareArrival(at:Vec,cover:AbortSignal){
+  prepareArrival(at:Vec,cover:AbortSignal,pitch?:(root:T.Object3D)=>void){
+    const warm=this.pitchWarm=pitch&&!cover.aborted?(root:T.Object3D)=>{
+      try{pitch(root)}catch{/* First draw still owns the normal compile path. */}
+    }:undefined
     this.aim.fromArray(at)
     this.models?.focus(at[0],at[2])
     this.lighting.update(this.aim)
     this.plan(this.aim)
-    return this.neighbourhood(cover)
+    const pending=this.neighbourhood(cover)
+    if(warm){
+      // A superseded journey must never clear its successor's warm-up.
+      const clear=()=>{
+        cover.removeEventListener('abort',clear)
+        if(this.pitchWarm===warm)this.pitchWarm=undefined
+      }
+      if(pending&&!cover.aborted){
+        cover.addEventListener('abort',clear,{once:true})
+        pending.then(clear,clear)
+      }
+      else clear()
+    }
+    return pending
   }
   async prepareOpening(cover:AbortSignal){
     await Promise.all([this.neighbourhood(cover),this.lighting.settle()])

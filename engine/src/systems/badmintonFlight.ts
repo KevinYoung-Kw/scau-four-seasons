@@ -9,6 +9,7 @@ import type {BadmintonShot} from './badminton'
  * closed form for each step, splitting the gravity impulse either side. */
 export const shuttleDrag=.184
 export const corkRadius=.013
+export const netHeight=(offset:number)=>1.524+.026*(offset/3.05)**2
 export type Shuttle={p:Vec;v:Vec}
 export function fly(q:Shuttle){
   const p=q.p,v=q.v
@@ -29,7 +30,7 @@ export function advance(q:Shuttle,center:Vec,crossed:boolean){
   if(tNet>=0&&tNet<=Math.min(1,tGround)){
     const up=y+(p[1]-y)*tNet,side=z+(p[2]-z)*tNet
     const offset=Math.abs(side-center[2])
-    const cord=1.524+.026*(offset/3.05)**2+center[1]
+    const cord=netHeight(offset)+center[1]
     if(offset<=3.05+corkRadius&&up-corkRadius<=cord){
       p[0]=center[0];p[1]=up;p[2]=side
       return 'net'
@@ -45,7 +46,7 @@ export function advance(q:Shuttle,center:Vec,crossed:boolean){
 
 // Fit a speed on a fixed launch angle with the same numerical rule used
 // during play. Cap the drive: a late low smash may genuinely hit the tape.
-function speedFor(distance:number,height:number,slope:number,limit:number){
+export function speedFor(distance:number,height:number,slope:number,limit:number){
   let low=1.5,high=limit/Math.sqrt(1+slope*slope)
   for(let i=0;i<11;i++){
     const trial=(low+high)*.5
@@ -81,14 +82,14 @@ export function launch(p:Vec,target:Vec,center:Vec,shot:BadmintonShot,serve:bool
   return [h*dx/length,h*slope,h*dz/length]
 }
 
-export function predict(q:Shuttle,center:Vec){
+export function predict(q:Shuttle,center:Vec,meetHeight=1.66){
   const tmp:Shuttle={p:[...q.p],v:[...q.v]}
   let crossed=false,hitsNet=false,meet:Vec|undefined,at=0
   const attack=Math.sign(q.v[0])||1
   for(let n=1;n<=450;n++){
     const event=advance(tmp,center,crossed)
     if(event==='crossed')crossed=true
-    if(crossed&&!meet&&tmp.v[1]<0&&tmp.p[1]<center[1]+1.66){
+    if(crossed&&!meet&&tmp.v[1]<0&&tmp.p[1]<center[1]+meetHeight){
       meet=[tmp.p[0]+attack*.54,center[1],tmp.p[2]+attack*.16]
       at=n
     }

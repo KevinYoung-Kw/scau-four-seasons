@@ -295,6 +295,7 @@ export class HUD{
   }
   onRoom?:()=>void
   onRoomChoice?:(key:string)=>void
+  roomRide?:()=>{text:string;seated:boolean}|undefined
   get inviting(){return this.community.inviting}
   get availableForInvitation(){
     return this.community.invitationReady&&this.controls.active&&!this.muted&&!this.paused&&!this.photo&&!this.editing&&
@@ -332,7 +333,7 @@ export class HUD{
   get walkingPhone(){return this.controls.phoneWalk}
   private get passenger(){
     const seat=this.w.actor.seated
-    return !!seat&&!!this.w.state.vehicles[seat.host]?.service
+    return !!this.w.guestFleet?.seat||!!seat&&!!this.w.state.vehicles[seat.host]?.service
   }
   get paused(){
     return this.editing||this.worldMap.open||this.phone.open&&!this.walkingPhone&&
@@ -340,7 +341,7 @@ export class HUD{
   }
   private onFoot(){
     const phase=this.w.movement?.riding().phase
-    if(phase==='riding'||phase==='transfer')return false
+    if(phase==='riding'||phase==='transfer'||this.w.guestFleet?.seat)return false
     const a=this.w.actor
     // A parcel or a tool stays held. reset() releases any charge/aim
     // gesture, so the handset cannot throw, fire or drop the item.
@@ -720,6 +721,7 @@ export class HUD{
       case 'locate-bike':send({type:'bell',id});break
       case 'room':this.openRoom();break
       case 'room-answer':if(this.inviting&&c.active)this.onRoomChoice?.(id);break
+      case 'room-ride':if(c.active)c.onRoomRide?.();break
       case 'admission':this.onAdmission?.();break
       case 'atelier':this.onAtelier?.();break
       case 'skin':{
@@ -1146,7 +1148,12 @@ export class HUD{
     if(guided&&game)commands.push(['X','结束'])
     const parcel=!!w.parcelPrompt()&&!w.state.football&&!b
     if(parcel){label='打开包裹';key='E';symbol='unbox';cmd='parcel-collect'}
-    const signal=!!(cmd==='use'&&(hail&&symbol==='hand'||meeting&&canSit&&nearbySeat?.host===shuttleId))
+    const ride=this.roomRide?.()
+    if(ride){
+      cmd='room-ride';label=ride.text;key='F';symbol=ride.seated?'up':'bench'
+      commands=[]
+    }
+    const signal=!!ride||!!(cmd==='use'&&(hail&&symbol==='hand'||meeting&&canSit&&nearbySeat?.host===shuttleId))
     c.interaction.classList.toggle('signal',signal||!!cabinet)
     // Arrival can outlast the touch idle timer. The actual interaction
     // must be tappable as soon as the driver stops or a parcel lands.
@@ -1175,7 +1182,7 @@ export class HUD{
         if(game)commands.push(['B','结束'])
       }else commands=commands.map(([k,t])=>[bindings[k]??k,t])
     }
-    const tip=!(court||foot?.canAsk||foot?.training||w.state.football)&&(guided||cabinet||greeting||person&&cmd==='use'&&!item&&!canSit&&!focus)&&label&&!holding&&(this.controls.usingPad||!v.compact||!cmd)?btn(cmd,symbol,label,'<strong>'+esc(label)+'</strong>'+(key?'<kbd>'+esc(key)+'</kbd>':''),'context'):''
+    const tip=(ride||!(court||foot?.canAsk||foot?.training||w.state.football)&&(guided||cabinet||greeting||person&&cmd==='use'&&!item&&!canSit&&!focus))&&label&&!holding&&(this.controls.usingPad||!v.compact||!cmd)?btn(cmd,symbol,label,'<strong>'+esc(label)+'</strong>'+(key?'<kbd>'+esc(key)+'</kbd>':''),'context'):''
     setHTML(c.interaction,tip)
     if(v.compact){
       const swim=a.water?.swimming
@@ -1220,7 +1227,7 @@ export class HUD{
         (playing?touch('foot:through','up','直塞','alt'):foot.canAsk?touch('football:invite','game','约球','alt'):touch('football:leave','close','结束','alt'))+
         (foot.training&&foot.zone?touch('football:penalty','up','点球','rise'):playing||foot.kick?touch('foot:find','focus','看球','rise'):'')+
         (playing?touch('football:leave','close','离场','ball-action')+touch('foot:loft','up','高传','ball-action swap'):foot.kick?touch('lift','grab','抱球','ball-action')+touch('football:reset','ball','回球','ball-action swap'):''):''
-      setHTML(c['touch-buttons'],parcel?touch('parcel-collect','unbox','打开包裹','primary')+rise:sport||walkIn||(court&&!greeting?touch('badminton:'+court.id,'game','约球','primary')+rise:b?.phase==='finished'||b?.phase==='invite'||b?.entry?'':b?touch('clear','up',b.phase==='serve'&&b.server==='player'?'长发球':'高远','primary'+(b.ready?' ready':''))+
+      setHTML(c['touch-buttons'],ride?touch('room-ride',symbol,ride.text,'primary')+(ride.seated?'':rise):parcel?touch('parcel-collect','unbox','打开包裹','primary')+rise:sport||walkIn||(court&&!greeting?touch('badminton:'+court.id,'game','约球','primary')+rise:b?.phase==='finished'||b?.phase==='invite'||b?.entry?'':b?touch('clear','up',b.phase==='serve'&&b.server==='player'?'长发球':'高远','primary'+(b.ready?' ready':''))+
         touch('net-drop','send',b.phase==='serve'&&b.server==='player'?'短发球':'吊球','minor')+touch('smash','down','扣杀','alt')+touch('jump','jump','跳跃','rise'):device||practice||main+minor+(wrists||alt)+take+lift+squat+dribble))
       // Use the existing controls as contact feedback. This is still
       // legible when the arms are outside a portrait first-person view.
@@ -1233,7 +1240,7 @@ export class HUD{
           else delete group.dataset[side]
         }
       }
-      c.stick.toggleAttribute('hidden',!!(a.seated||a.transition||a.righting))
+      c.stick.toggleAttribute('hidden',!!(a.seated||a.transition||a.righting||ride?.seated))
     }
     if(!v.compact||padCourt)setHTML(c.keys,guided||showCart?hints(commands):'')
     c['mark-center'].classList.toggle('active',v.first&&!a.device&&!!holding)

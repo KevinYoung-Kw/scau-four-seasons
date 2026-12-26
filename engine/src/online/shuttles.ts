@@ -3,6 +3,8 @@ import type {Vec} from '../content/schema'
 import {HZ} from '../kernel/protocol'
 import {clamp,plane} from '../kernel/math'
 import {advance,launch,predict} from '../systems/badmintonFlight'
+import {planReturn,type StrokeIntent} from './shuttleStroke'
+import {smashHeight} from './shuttleLabels'
 import {court as c} from './venues'
 import {RATE,type MatchEngine,type CourtInput,type LiveMatch,type RoomActor,type Say,type Side} from './types'
 
@@ -10,8 +12,8 @@ const [X,Y,Z]=c
 const dir=(side:Side)=>side===0?1:-1
 const other=(side:Side):Side=>side===0?1:0
 const at=(side:Side,x:number,z:number):Vec=>[X+dir(side)*x,Y,Z+z]
-type Shot='clear'|'smash'|'drop'
-type Move={x:number;z:number;fast:boolean;until:number;strike?:Shot;expires:number;rest:number}
+type Shot=StrokeIntent['shot']
+type Move={x:number;z:number;fast:boolean;until:number;strike?:StrokeIntent;expires:number;rest:number;chase:number}
 const reserves=[
   {id:'sport.bird.ning',name:'小宁',look:'ning'},
   {id:'sport.bird.chen',name:'阿澄',look:'lin'},
@@ -19,7 +21,7 @@ const reserves=[
   {id:'sport.bird.yu',name:'小雨',look:'qiao'}
 ]
 const depth=(p:Vec)=>Math.abs(p[0]-X)
-function idle():Move{return {x:0,z:0,fast:false,until:0,expires:0,rest:0}}
+function idle():Move{return {x:0,z:0,fast:false,until:0,expires:0,rest:0,chase:0}}
 /** A fixed step match. Only footwork and stroke intent cross the wire.
  * The same drag, net sweep and cork contact code runs here and in solo play. */
 export class ShuttleMatch implements MatchEngine{
@@ -36,6 +38,7 @@ export class ShuttleMatch implements MatchEngine{
   private meet?:Vec
   private serial=0
   private lastHit=0
+  private attacking=false
   private right=[0,1]
   private receiver=1
   private server=0
@@ -74,7 +77,7 @@ export class ShuttleMatch implements MatchEngine{
       p:[...old.p],yaw:old.yaw,speed:old.speed,action:swinging?old.action:undefined,actionId:old.actionId}
     this.actors[slot]=next
     // Discard the player's held keys and queued swing, retain recovery time.
-    this.moves[slot]={...idle(),rest:this.moves[slot].rest}
+    this.moves[slot]={...idle(),rest:this.moves[slot].rest,chase:this.moves[slot].chase}
     g.players=g.players.filter(p=>p!==id)
     const serving=g.owner===id,receiving=g.receiver===id
     if(serving){
@@ -106,33 +109,56 @@ export class ShuttleMatch implements MatchEngine{
     g.velocity=[0,0,0];g.hint=server.name+'发球'
   }
   releaseInputs(){
-    this.moves=this.moves.map(({rest})=>({...idle(),rest}))
+    this.moves=this.moves.map(({rest,chase})=>({...idle(),rest,chase}))
   }
   play(id:string,cmd:CourtInput){
     const i=this.actors.findIndex(a=>a.id===id&&!a.bot)
     if(i<0||this.game.phase==='point'||this.game.phase==='over')return
     const m=this.moves[i],n=Math.max(1,Math.hypot(cmd.x,cmd.z))
     m.x=cmd.x/n;m.z=cmd.z/n;m.fast=cmd.fast;m.until=this.ticks+17
+    if(!cmd.key||cmd.key==='call'||cmd.key==='through'||this.ticks<m.rest||m.strike)return
+    const shot=cmd.key==='power'?'smash':cmd.key==='short'?'drop':'clear'
     const eligible=this.game.phase==='ready'?i===this.server:
       this.actors[i].team!==this.last&&(!this.first||i===this.receiver)
-    if(eligible&&cmd.key&&this.ticks>=m.rest&&cmd.key!=='call'&&cmd.key!=='through'){
-      m.strike=cmd.key==='power'?'smash':cmd.key==='short'?'drop':'clear'
-      m.expires=this.ticks+16
+    if(!eligible){
+      // Don't replay a late copy of the other racket on a shared return.
+      if(this.game.phase==='ready'||this.ticks-this.lastHit>=8)this.miss(i,shot)
+      return
     }
+    // A release or a subsequent movement packet must not erase the aim
+    // or change the force of an already committed stroke.
+    const power=Number.isFinite(cmd.power)?clamp(cmd.power!):.67
+    m.strike={shot,power,aim:m.z,deep:m.x*dir(this.actors[i].team!),fast:m.fast}
+    m.expires=this.ticks+16
+  }
+  private miss(slot:number,shot:Shot){
+    const a=this.actors[slot],m=this.moves[slot]
+    a.action=shot;a.actionId=++this.serial
+    m.strike=undefined;m.rest=this.ticks+8
   }
   private hit(slot:number,stroke:Shot){
     const g=this.game,a=this.actors[slot],i=a.team!,m=this.moves[slot],serve=g.phase==='ready',opp=this.actors[other(i)]
     const shot=serve&&stroke==='smash'?'clear':stroke
-    const distance=shot==='clear'?5.67:serve?2.87:shot==='drop'?1.14:3.6
-    const z=serve?-dir(i)*this.lane*1.28:a.bot&&this.doubles?this.openLane(i,distance,shot):
-      (this.doubles?2.60:2.15)*(a.bot?(opp.p[2]>Z?-.81:.81):m.z)
-    const target=at(other(i),distance,z)
+    let z:number
+    if(serve){
+      z=-dir(i)*this.lane*1.28
+      g.velocity=launch(g.ball,at(other(i),shot==='clear'?5.67:2.87,z),c,shot,true)
+      g.hint=shot==='clear'?'高远球':'吊球'
+    }else{
+      const input=m.strike??{
+        shot,power:.77,deep:0,fast:false,aim:this.doubles?
+          this.openLane(i,shot==='clear'?5.38:shot==='drop'?1.14:3.8,shot)/2.6:opp.p[2]>Z?-.81:.81
+      }
+      const plan=planReturn(g.ball,a.p,input,this.doubles)
+      z=plan.z;g.velocity=plan.velocity;g.hint=plan.label
+    }
     this.first=serve;this.crossed=false;this.last=i;this.lastHit=this.ticks
-    g.velocity=launch(g.ball,target,c,shot,serve)
-    a.action=shot;a.actionId=++this.serial
+    this.attacking=shot==='smash'
+    a.action=this.attacking&&g.ball[1]-Y<smashHeight?'drop':shot;a.actionId=++this.serial
     g.owner=undefined;g.hits++;g.phase='live'
-    g.hint=shot==='clear'?'高远球':shot==='drop'?'吊球':'扣杀'
-    const pred=predict({p:g.ball,v:g.velocity},c)
+    // Track a drive to a waist-high block. A head-high intercept on that
+    // path would send both defenders running straight into the net.
+    const pred=predict({p:g.ball,v:g.velocity},c,this.attacking?.96:1.66)
     this.meet=pred.meet;g.target=pred.hitsNet?undefined:pred.landing
     if(!serve){
       // A return is open to either partner. Do not signal a perfect read
@@ -141,12 +167,17 @@ export class ShuttleMatch implements MatchEngine{
       g.receiver=this.doubles?undefined:this.actors[this.receiver].id
     }
     this.readAt=this.ticks+(this.doubles?11+(slot+g.hits*3)%5:0)
-    if(this.doubles){this.homes.length=0;this.recover(slot,shot,serve,z)}
+    if(this.doubles){
+      // The partner yields this ball, even if the return comes straight back.
+      this.moves[slot^2].strike=undefined
+      this.homes.length=0;this.recover(slot,shot,serve,z)
+    }
     this.say('swing',g.hint,a.name,a.id)
     m.strike=undefined;m.rest=this.ticks+18
   }
   private point(i:Side,reason:string){
     const g=this.game
+    this.expireSwings(true)
     // The serving pair exchanges left/right boxes only after winning on serve.
     if(this.doubles&&i===g.serve)this.right[i]^=2
     g.score[i]++;g.phase=g.score[i]>=5?'over':'point'
@@ -161,7 +192,8 @@ export class ShuttleMatch implements MatchEngine{
     const side=other(team),a=this.actors[side],b=this.actors[side+2]
     const mid=clamp((a.p[2]+b.p[2])/2-Z,-1.8,1.8)
     let best=-Infinity,lane=0
-    for(const z of [-2.15,mid,2.15]){
+    const corner=shot==='smash'?2.51:2.15
+    for(const z of [-corner,mid,corner]){
       const target=at(side,distance,z)
       const gap=Math.min(plane(a.p,target),plane(b.p,target))
       const repeat=Math.abs(this.attackLane[team]-z)<.3?.42:0
@@ -225,7 +257,9 @@ export class ShuttleMatch implements MatchEngine{
       if(target){
         dx=target[0]-a.p[0];dz=target[2]-a.p[2]
         const n=Math.max(.23,Math.hypot(dx,dz));dx/=n;dz/=n
-        speed=a.bot?3.92:4.55
+        // Sustained chasing takes the edge off automatic recovery steps.
+        // Standing still recovers them. Manual movement stays responsive.
+        speed=(a.bot?3.92:4.55)*(1-.36*clamp((m.chase-9)/16))
         if(this.doubles&&slot!==this.receiver){
           // The covering partner yields space before shoulders touch.
           const partner=this.actors[slot^2].p
@@ -241,6 +275,7 @@ export class ShuttleMatch implements MatchEngine{
     a.p[0]=X+dir(i)*clamp(dir(i)*(x-X+dx*speed/RATE),.43,7.46)
     a.p[2]=Z+clamp(z-Z+dz*speed/RATE,-3.25,3.25)
     a.speed=RATE*Math.hypot(a.p[0]-x,a.p[2]-z)
+    m.chase=clamp(m.chase+(a.speed-.84)/RATE,0,25)
     if(this.doubles&&(!receiving||this.ticks>=this.readAt)){
       const turn=dir(i)*Math.atan2(g.ball[2]-a.p[2],Math.max(1,Math.abs(g.ball[0]-a.p[0])))
       a.yaw+=clamp(dir(i)*Math.PI/2+clamp(turn,-.58,.58)-a.yaw,-.078,.078)
@@ -269,21 +304,38 @@ export class ShuttleMatch implements MatchEngine{
       right[2]=left[2]+dz
     }
   }
+  private expireSwings(ended=false){
+    for(let slot=0;slot<this.moves.length;slot++){
+      const m=this.moves[slot]
+      if(m.strike&&(ended||m.expires<=this.ticks))this.miss(slot,m.strike.shot)
+    }
+  }
   private contact(){
     const g=this.game,side=other(this.last),h=g.ball[1]-Y
-    if(!this.crossed||dir(side)*(g.ball[0]-X)<.025||h<.22||h>2.72)return
+    // Leave room for the racket on our side of the tape. In particular
+    // a buffered lift must not fire a centimetre after the crossing.
+    if(!this.crossed||dir(side)*(g.ball[0]-X)<.22||h<.22||h>2.72)return
     // Resolve both intents after both moves. A legal human swing takes
     // priority regardless of array order, and only the diagonal receiver
     // can return a serve. A point cannot be hit twice in one physics tick.
     const human=(slot:number)=>{
-      const m=this.moves[slot]
-      if(this.actors[slot].bot||!m.strike||m.expires<this.ticks||plane(g.ball,this.actors[slot].p)>1.28)return false
-      this.hit(slot,m.strike)
+      const m=this.moves[slot],a=this.actors[slot]
+      if(a.bot||!m.strike)return false
+      // A stretched racket cannot reach behind the runner or take a
+      // head-high pass and a wide lunge at the same time.
+      const reach=1.28-.35*clamp((h-2)/.72)-.26*clamp((.84-h)/.62)
+      if(dir(side)*(g.ball[0]-a.p[0])>.52||plane(g.ball,a.p)>reach)return false
+      this.hit(slot,m.strike.shot)
       return true
     }
     if(human(this.receiver)||this.doubles&&!this.first&&human(this.receiver^2))return
     const a=this.actors[this.receiver],age=this.ticks-this.lastHit
-    if(!a.bot||age<17||this.ticks<this.moves[this.receiver].rest||g.velocity[1]>=0||h>2.25||plane(g.ball,a.p)>=1.08)return
+    // Read the same marker as a player. Let an obvious long/wide one go,
+    // but keep playing a close line call. Only landing can award the point.
+    if(g.target&&(depth(g.target)>6.75||Math.abs(g.target[2]-Z)>(this.doubles?3.10:2.64)))return
+    const reach=1.08-.38*clamp((1.26-h)/.95)-.12*clamp((a.speed-2)/1.8)
+    if(!a.bot||age<17||this.ticks<this.moves[this.receiver].rest||
+      g.velocity[1]>=0||h>2.25||plane(g.ball,a.p)>=reach||dir(side)*(g.ball[0]-a.p[0])>.52)return
     const front=depth(this.actors[this.last].p)
     if(!this.doubles){
       this.hit(this.receiver,front>4.38?'drop':g.hits%4===3&&h>2.02?'smash':'clear')
@@ -297,11 +349,18 @@ export class ShuttleMatch implements MatchEngine{
     // covering the block, cut short from the centre or drive a high lift.
     const covered=depth(partner.p)<2.85,balanced=a.speed<3.3&&plane(a.p,g.ball)<.98
     const reset=a.action==='smash'&&depth(a.p)>4.4
-    const short=space>4.18||!this.first&&space>3.38&&Math.abs(g.ball[2]-Z)<.8&&h<2.19
+    const net=depth(g.ball)<2.5
+    // Jump on a loose short lift, even with the partner covering behind.
+    // When pinned by repeated smashes take pace off a reachable block.
+    const kill=!this.first&&net&&h>=1.96&&a.speed<3.8
+    const block=this.attacking&&a.action==='clear'&&h>.72&&depth(g.ball)>1.55
+    const short=space>4.18||!this.first&&(space>3.38&&Math.abs(g.ball[2]-Z)<.8&&h<2.19||
+      net&&a.action==='clear')
+    const drop=block||short&&h>1.32&&a.action!=='drop'
     const attack=!this.first&&h>=2.08&&covered&&balanced
     // If the last rear-court smash came straight back, lift and recover
     // side by side instead of trapping the same partner up front forever.
-    const shot=reset?'clear':short&&h>1.5?'drop':attack?'smash':'clear'
+    const shot=kill?'smash':reset?'clear':drop?'drop':attack?'smash':'clear'
     this.hit(this.receiver,shot)
   }
   step(){
@@ -312,7 +371,7 @@ export class ShuttleMatch implements MatchEngine{
     if(g.phase==='ready'){
       const i=this.server,m=this.moves[i]
       if(this.ticks>m.until)m.z=0
-      if(m.strike&&m.expires>=this.ticks)this.hit(i,m.strike)
+      if(m.strike&&m.expires>=this.ticks)this.hit(i,m.strike.shot)
       else if(this.actors[i].bot&&this.ticks-this.phaseAt>=78)this.hit(i,g.score[g.serve]%2?'drop':'clear')
       return
     }
@@ -320,6 +379,7 @@ export class ShuttleMatch implements MatchEngine{
     for(let slot=0;slot<this.actors.length;slot++)this.move(slot)
     if(this.doubles){this.separate(0);this.separate(1)}
     this.contact()
+    this.expireSwings()
     // HZ=90 and the room runs at 60 Hz. Preserve the fractional substep.
     this.debt+=HZ
     while(this.debt>=RATE){

@@ -4,6 +4,8 @@ import {resolvePortrait,type Portrait} from '../content/portrait'
 import {clamp} from '../kernel/math'
 import type {Cage} from './atelier/cage'
 import {torso} from './atelier/torso'
+import {neckRing,type NeckRing} from './atelier/join'
+import type {HeadParts} from './atelier/shapesWire'
 import {frameRig} from './atelier/frameRig'
 import {complexion} from './atelier/fibre'
 import {bindHead,eyelids} from './atelier/model'
@@ -19,12 +21,17 @@ export type Looks={appearance?:Partial<Portrait>;overlay?:Partial<Portrait>}
  * first-person range and the old full heads never see this cut. */
 export class PortraitRack{
   private crop?:ReturnType<typeof torso>
+  private ring?:NeckRing
   constructor(readonly cage:Cage|undefined,readonly compact:boolean,readonly bodies?:ModelSource){}
   body(source:BufferGeometry,skin:SkinnedMesh,p?:Portrait){
     this.crop??=torso(source)
     this.crop.fit(skin,p)
   }
-  dispose(){this.crop?.dispose();this.crop=undefined}
+  collar(source:BufferGeometry){
+    this.crop??=torso(source)
+    return this.ring??=neckRing(this.crop.geometry)
+  }
+  dispose(){this.crop?.dispose();this.crop=undefined;this.ring=undefined}
 }
 
 function same(a:Portrait,b:Portrait){
@@ -43,7 +50,7 @@ export function portraitRig(rack:PortraitRack,rig:BodyRig,skin:SkinnedMesh,cloth
   return {
     get active(){return current!==undefined},
     get shape(){return current},
-    fit(row:Looks&{id:string},overlay=row.overlay){
+    fit(row:Looks&{id:string},overlay=row.overlay,parts?:HeadParts){
       if(!rack.cage)return false
       if(id!==row.id){
         id=row.id
@@ -64,7 +71,7 @@ export function portraitRig(rack:PortraitRack,rig:BodyRig,skin:SkinnedMesh,cloth
       frame.fit(p?.bodyFrame,0,p)
       if(p){
         rack.body(full,skin,p)
-        model=bindHead(rack.cage,p,rig,skin,!rack.compact)
+        model=bindHead(rack.cage,p,rig,skin,!rack.compact,false,undefined,0,parts)
         skin.geometry.setDrawRange(0,model.cut)
         cloth.setComplexion(complexion(p))
       }else{

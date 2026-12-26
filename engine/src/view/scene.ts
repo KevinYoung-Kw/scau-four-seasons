@@ -472,16 +472,17 @@ export class View{
     this.fitStudent(this.player,p)
   }
   private placeBinding(id:string,{mesh,e}:Binding,s:TravelState){
-    const p=this.w.physics,pos=this.presentation.position(id,p.p(id)),v=s.vehicles[id]
-    mesh.visible=id!==this.w.movement?.vehicle()&&!p.stored.has(id)&&(v?.service||v?.curb?.relief?plane(s.actor.p,pos)<serviceRange:
+    const p=this.w.physics,remote=this.w.guestFleet?.ids.has(id)
+    const pos=remote?p.p(id):this.presentation.position(id,p.p(id)),v=s.vehicles[id]
+    mesh.visible=id!==this.w.movement?.vehicle()&&!p.stored.has(id)&&(remote?dist(s.actor.p,pos)<(this.software?63:116):v?.service||v?.curb?.relief?plane(s.actor.p,pos)<serviceRange:
       dist(s.actor.p,pos)<(e.ride?(this.software?41:102):160))
     if(mesh.visible){
-      mesh.position.fromArray(pos);mesh.quaternion.fromArray(this.presentation.rotation(id,p.q(id)))
+      mesh.position.fromArray(pos);mesh.quaternion.fromArray(remote?p.q(id):this.presentation.rotation(id,p.q(id)))
       if(e.view?.offset)mesh.position.add(vector(e.view.offset).applyQuaternion(mesh.quaternion))
     }
     return pos
   }
-  private updatePose(dt:number,s:TravelState){
+  private updatePose(dt:number,s:TravelState,pitchCamera=false){
     this.dressPlayer(s)
     const w=this.w,a=s.actor,p=w.physics
     const actual=delta(a.p,this.prev)
@@ -516,8 +517,9 @@ export class View{
       b.tool?.(s)
       if(vehicle&&e.ride){
         b.cart?.(vehicle,vehicleId===id?sample.stage:0)
-        b.stand?.(a,id,!!(vehicle.coast||vehicle.fall))
-        if(b.helmet)b.helmet.visible=!e.ride.deck&&a.helmet!==id&&(vehicleId!==id||!engage)
+        const guest=w.guestFleet?.ids.has(id)
+        b.stand?.(a,id,!!(guest||vehicle.coast||vehicle.fall))
+        if(b.helmet)b.helmet.visible=!guest&&!e.ride.deck&&a.helmet!==id&&(vehicleId!==id||!engage)
         const spin=-vehicle.wheelTravel/e.ride.wheelRadius
         if(b.front)b.front.rotation.x=-vehicle.frontTravel/(e.ride.frontRadius??e.ride.wheelRadius)
         if(b.rear)b.rear.rotation.x=spin
@@ -541,8 +543,10 @@ export class View{
         this.contactShadow(b.shadow,pos,id,(x+(y-x)*turn)*1.76,z*1.63,(y+(x*.56-y)*turn)/2,vehicle?.yaw??new T.Euler().setFromQuaternion(mesh.quaternion,'YXZ').y)
       }
     }
-    if(this.movement){
-      this.player.root.visible=this.shade.visible=false
+    if(this.movement||pitchCamera){
+      // The room masks the campus body for the duration of a match.
+      // Leave its visibility intact so exit and reconnection restore it.
+      if(this.movement)this.player.root.visible=this.shade.visible=false
       this.neighbours.update(s,dt,equipmentOffer(s,this.bindings),this.sharedRoom)
       this.shuttle.update(s,dt,this.bindings)
       this.tow?.update(s,dt,this.bindings)
@@ -646,7 +650,7 @@ export class View{
     }:undefined
     const kickoff=this.first?0:kickoffLoad(s.football,s.tick)
     const offer=equipmentOffer(s,this.bindings),acquisition=this.draw.begin(s,w.events,offer?.e.id)
-    this.player.update(receiveOffer(offer,root,{dt,time:s.tick/HZ,action:onlineTray?'carry':seatedCart?'sit':cartBody?'free':sample.action,cart,
+    const playerFrame=receiveOffer(offer,root,{dt,time:s.tick/HZ,action:onlineTray?'carry':seatedCart?'sit':cartBody?'free':sample.action,cart,
       callForPass:!this.first&&s.football?.phase==='play'&&s.football.called!==undefined
         ?(s.tick-s.football.called)/HZ:undefined,
       kickoff,strike:!a.held&&!ride&&!a.seated&&!a.transition?playerStrike(w,s,angle,this.footballWind,kickoff):undefined,
@@ -681,7 +685,13 @@ export class View{
       charge:sample.charge,release:sample.release,steer:sample.steer,pitch:sample.pitch,carry,ride,
       held:onlineTray?{round:false,takeaway:true,id:'room.supper',mass:.78,halfWidth:.098,halfHeight:.092,halfDepth:.07}:held?{...{id:held.id,mass:held.body?.mass},takeaway:held.view?.kind==='takeaway',round:!size,halfWidth:size?size[0]/2:radius,
         halfHeight:size?size[1]/2:radius,halfDepth:size?size[2]/2:radius,
-        turn:new T.Euler().setFromQuaternion(this.bindings.get(held.id)!.mesh.quaternion,'YXZ').y-angle}:null}))
+        turn:new T.Euler().setFromQuaternion(this.bindings.get(held.id)!.mesh.quaternion,'YXZ').y-angle}:null})
+    const guest=this.sharedRoom?.rides?.local(playerFrame)
+    if(guest){
+      root.position.fromArray(guest.p)
+      root.rotation.set(guest.pitch,guest.yaw,guest.roll,'YXZ')
+    }
+    this.player.update(playerFrame)
     this.badminton.update(s.badminton,a,s.tick,dt,root,s.benchReturn)
     this.neighbours.update(s,dt,offer,this.sharedRoom)
     this.shuttle.update(s,dt,this.bindings,this.transit)
@@ -859,7 +869,8 @@ export class View{
     const lowPose=crouchDepth(a)
     const basket=vehicle?.cartSeat?cart:0
     const targetHeight=1.42-.55*lowPose+this.crouchRoom.lift-.258*basket-.28*dive+ride*(cabin?Math.max(.04,mount!.offset[1]-.91):.032)+sit*((seat?.height??0)+.686-1.42)
-    const shoulder=targetHeight+(eyeHeight-1.604)*(t?.48*(1-phase):0)
+    const guestSeat=w.guestFleet?.seat
+    const shoulder=guestSeat?guestSeat.eye[1]-a.p[1]:targetHeight+(eyeHeight-1.604)*(t?.48*(1-phase):0)
     this.boomHeight+=(shoulder-this.boomHeight)*factor
     const pivot=vadd(a.p,[0,this.boomHeight,0])
     // In a cabin, the headrest blocks a rearward eye. Borrow the collision-
@@ -934,7 +945,7 @@ export class View{
       orbitPitch=Math.atan2(pivot[1]-goal[1],horizontal*Math.cos(armPitch))
     }
     let offset=delta(goal,pivot),d=dist(goal,pivot)
-    const skip=['player',a.held||'',a.device?.offhand?.id||'',a.riding||'',t?.host||'',a.seated?.host||'']
+    const skip=['player',a.held||'',a.device?.offhand?.id||'',a.riding||guestSeat?.id||'',t?.host||'',a.seated?.host||'']
     // The rear pad crosses the boom's pivot just before grip ownership
     // changes. Keep the same clearance from it on both sides of that tick.
     if(s.social?.intro?.handoff)skip.push(s.social.intro.handoff.item)
@@ -1053,6 +1064,7 @@ export class View{
     if(first)fov+=9*cart*(1-narrow)
     fov+=this.lineView.x*(first?6:5.3)+this.chaseView.x*(first?2.4:5.2)
     if(cabin)fov+=first?(83+19*narrow+Math.abs(speed)*.24-fov)*ride:3.8*ride
+    if(first&&guestSeat)fov=82+15*narrow
     if(first){
       const loose=1-elevation
       const playing=this.playView.x*loose*(1-bounce)
@@ -1093,7 +1105,7 @@ export class View{
       slideCamera(w.physics,skip,pivot,pos,correction.offset)
       fov+=correction.widening
     }
-    const inspect=first&&!vehicle&&!seat&&!a.water?.swimming&&!a.flight&&!a.tether
+    const inspect=first&&!guestSeat&&!vehicle&&!seat&&!a.water?.swimming&&!a.flight&&!a.tether
     if(!inspect)this.reachEye.reset()
     if(first){
       // Follow the physical support, not the existence of a transition.
@@ -1182,6 +1194,21 @@ export class View{
         const eye=vadd(vadd(a.p,seated.toArray() as Vec),forward(yaw),reach)
         for(let k=0;k<3;k++)pos[k]+=(eye[k]-pos[k])*ride
       }
+      if(guestSeat){
+        // Start at the cushion, then let the same animated collar and wall
+        // sweeps as the driver's view correct the eye. A rear rider peeks
+        // past one shoulder instead of staring into the driver's helmet.
+        const bike=!w.defs.get(guestSeat.id)?.ride?.cabin
+        const look=wave(yaw-guestSeat.yaw),ahead=Math.max(0,Math.cos(look))
+        const anchor=vector(guestSeat.eye)
+        if(bike){
+          const lean=.275*ahead*ahead-.161*Math.sin(look)
+          anchor.add(vector([lean,.105+.023*ahead,.054-.088*Math.sin(look)**2])
+            .applyQuaternion(this.player.root.quaternion))
+        }
+        seatUp=up.clone().applyQuaternion(this.player.root.quaternion)
+        anchor.toArray(pos)
+      }
       // The fitted jacket has a taller open collar than the base rig.
       // Reserve space below the frame during the two-handed approach.
       // This only moves the eye forward. The projection and ray stay put.
@@ -1258,7 +1285,7 @@ export class View{
   private get contactShading(){
     return !this.water?.throughWater&&this.detail&&this.scale>.74&&!!this.finish
   }
-  sharedRoom?:Pick<import('../online/stage').RoomStage,'draw'|'mask'|'carry'|'resident'|'onPitch'|'exchangeYaw'>
+  sharedRoom?:Pick<import('../online/stage').RoomStage,'draw'|'mask'|'carry'|'resident'|'onPitch'|'pitchCamera'|'moving'|'exchangeYaw'|'rides'>
   private renderScene(){
     const visible=this.player.root.visible
     if(this.arcade.hidePlayer)this.player.root.visible=false
@@ -1309,7 +1336,10 @@ export class View{
   movement?:(dt:number)=>void
   frame(dt:number,fraction=1){
     const w=this.w,s=this.presentation.at(fraction)
-    const staging=this.journey.sample(w.actor.p,(at,cover)=>this.landscape?.prepareArrival(at,cover))
+    const staging=this.journey.sample(w.actor.p,(at,cover)=>{
+      const pitch=this.sharedRoom?.onPitch&&w.football.nearby()
+      return this.landscape?.prepareArrival(at,cover,pitch?objects=>this.warmPrograms(objects,false):undefined)
+    })
     const canvas=this.renderer.domElement
     if(staging!==canvas.hasAttribute('aria-busy')){
       if(staging)canvas.setAttribute('aria-busy','true')
@@ -1333,8 +1363,11 @@ export class View{
         return
       }
     }
-    this.updatePose(dt,s)
+    const pitchCamera=this.sharedRoom?.pitchCamera&&!staging&&!flight?.active&&!this.witness&&!this.orbit&&
+      !s.actor.held&&!s.actor.device&&!s.actor.transition&&!s.actor.riding&&!this.phone&&!this.album.pending
+    this.updatePose(dt,s,pitchCamera)
     if(this.movement)this.movement(dt)
+    else if(pitchCamera)this.landscape?.focus(s.actor.p,0)
     else this.updateCamera(dt,s)
     if(s.parcel&&!this.delivery)this.scene.add((this.delivery=new DeliveryView()).root)
     this.delivery?.frame(s,dt)
@@ -1402,6 +1435,7 @@ export class View{
       if(__VEHICLE_RIG__)b.rig?.(s,eye)
       if(b.detail)b.detail(eye.distanceTo(b.mesh.position))
     }
+    this.sharedRoom?.rides?.afterRig()
     this.vehicleDetails?.update(eye,tan)
     this.near?.update(this.camera.position)
     if(__VEHICLE_RIG__&&!this.software&&!this.compact){

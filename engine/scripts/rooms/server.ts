@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 import { gamePage } from './game'
 import { allowance, isTopic, RoomLobby } from './lobby'
-import type { Listing,RoomFrame } from '../../src/online/types'
+import type { Listing,RoomFrame,VehiclePose } from '../../src/online/types'
 import {difference,validRules,type Difference,type Rules} from '../../src/online/packs'
-import {RoomStream} from './stream'
-import {courtProtocol} from '../../src/online/stream'
+import {paceStream,RoomStream} from './stream'
+import {courtProtocol,withVehicleMotion} from '../../src/online/stream'
 import {Traffic,charge,type Limits} from './traffic'
 import { randomBytes } from 'node:crypto'
 import { createServer, type IncomingMessage } from 'node:http'
@@ -61,7 +61,9 @@ type Client = {
   member?: {room: Room, seat: Seat}
   seq: number
   compact?:boolean
+  streamV2?:boolean
   appearance?:Record<string,unknown>
+  vehicle?:Pick<VehiclePose,'id'|'cart'>
   received?:number
   tokens: number
   updated: number
@@ -205,14 +207,17 @@ export async function startServer(options: ServerOptions = {}) {
     const frame=room.lobby.frame(room.game.frame()) as RoomFrame
     const compact=listeners.some(c=>c.compact) && Array.isArray(frame.actors)
     const stream=compact ? room.stream.prepare(frame,listeners.some(c=>c.compact && c.received===undefined)) : undefined
-    let full:string|undefined
+    let full:string|undefined,legacy:string|undefined
     const sends:[Client,string][]=[]
     let cost=0
     for(const player of listeners){
       if(compact && player.compact && !stream)continue
-      const delta=player.ws.protocol===courtProtocol ? stream?.court ?? stream?.delta : stream?.delta
+      const delta=player.streamV2 ? stream?.packed :
+        player.ws.protocol===courtProtocol ? stream?.court ?? stream?.delta : stream?.delta
       const data=player.compact && player.received===stream?.base && delta ||
-        (full??=JSON.stringify({type:'frame',frame}))
+        (!player.streamV2 && frame.vehicles
+          ? legacy??=JSON.stringify({type:'frame',frame:{...frame,vehicles:undefined}})
+          : full??=JSON.stringify({type:'frame',frame}))
       cost+=charge(data)
       sends.push([player,data])
     }
@@ -223,13 +228,9 @@ export async function startServer(options: ServerOptions = {}) {
     }
     stream?.commit()
     const interval = traffic.interval(cost, active.size)
-    // Spread the cost of an occasional roster refresh over subsequent
-    // updates. take() above still accounts for every byte before sending.
-    // Smooth only all-court rooms, so older full-frame clients keep pacing.
-    if (listeners.every(c => c.compact && c.ws.protocol === courtProtocol)) {
-      room.pace = ((room.pace ?? Math.min(interval,100)) * 7 + interval) / 8
-    } else room.pace = undefined
-    room.nextSend = now + (room.pace ?? interval)
+    // Keep full-frame v1 clients on the original per-packet schedule.
+    if (listeners.every(c => c.compact)) paceStream(room,now,interval)
+    else {room.pace=undefined;room.nextSend=now+interval}
   }
 
   /** Wall-clock stalls can cost a few frames but must not queue a burst of stale snapshots. */
@@ -316,6 +317,7 @@ export async function startServer(options: ServerOptions = {}) {
     // A short-lived traffic shortage must not destroy an existing reservation.
     const nextToken=token()
     const welcome=JSON.stringify({type: 'welcome', id: seat.id, invite:room.invite, resume: nextToken,
+      ...(client.compact && {stream:2}),
       ...(client.compact && room.game.student && {student:true})})
     if(!traffic.take(charge(welcome)))return reject(client,traffic.exhausted()?'quota':'busy')
     clearTimeout(seat.expires)
@@ -339,15 +341,25 @@ export async function startServer(options: ServerOptions = {}) {
     let msg: Record<string, unknown>
     try { msg = JSON.parse(text) } catch { return reject(client, 'invalid') }
     if (Array.isArray(msg)) {
+      const driving=msg[0]==='v'
       if (!client.compact || !client.member || !client.appearance || msg.length!==8 ||
-          msg[0]!=='p' || !msg.slice(1,7).every(Number.isSafeInteger)) return reject(client,'invalid')
+          (!driving&&msg[0]!=='p') || !msg.slice(1,7).every(Number.isSafeInteger)) return reject(client,'invalid')
       const [,sequence,x,y,z,yaw,speed,mode]=msg
+      const vehicle=driving&&client.streamV2&&client.vehicle?withVehicleMotion(client.vehicle,mode):undefined
+      if(driving&&!vehicle)return reject(client,'invalid')
       // The normal RoomGame pose validator remains the single admission path.
       msg={type:'input',seq:sequence,input:{op:'pose',...client.appearance,
-        p:[x/1000,y/1000,z/1000],yaw:yaw/1000,speed:speed/100,mode}}
+        p:[x/1000,y/1000,z/1000],yaw:yaw/1000,speed:speed/100,...(vehicle?{mode:'ride',vehicle}:{mode})}}
     }
     if (!msg || typeof msg !== 'object') return reject(client, 'invalid')
     if (!client.member) return hello(client, msg)
+    if (msg.type==='stream' && msg.v===2 && Object.keys(msg).length===2 && client.compact && !client.streamV2) {
+      client.streamV2=true
+      // There may already be a legacy frame in flight. Start this reader
+      // from a keyframe with the complete current vehicle roster.
+      client.received=undefined
+      return
+    }
     if (msg.type === 'bye' && Object.keys(msg).length === 1) {
       remove(client, false)
       client.ws.close(1000)
@@ -360,6 +372,8 @@ export async function startServer(options: ServerOptions = {}) {
     client.seq = seq
     const {room, seat} = client.member
     const command = msg.input
+    if(!client.streamV2 && command && typeof command==='object' && 'op' in command &&
+      (command.op==='board'||command.op==='alight'||command.op==='glance'||command.op==='pose'&&'vehicle' in command))return reject(client,'input')
     if (command && typeof command==='object' && 'op' in command && command.op==='student') {
       if(!client.compact || Object.keys(command).length!==2 || !('name' in command) ||
         !room.game.student?.(seat.id,command.name))reject(client,'input')
@@ -367,8 +381,9 @@ export async function startServer(options: ServerOptions = {}) {
       if (!room.lobby.control(seat.id, command)) reject(client, 'input')
     } else if (!room.game.input(seat.id, command)) reject(client, 'input')
     else if (client.compact && command && typeof command==='object' && 'op' in command && command.op==='pose') {
-      const {look,hair,attire,height,dye}=command as Record<string,unknown>
+      const {look,hair,attire,height,dye,vehicle}=command as Record<string,unknown> & {vehicle?:VehiclePose}
       client.appearance={look,hair,attire,height,dye}
+      client.vehicle=vehicle?{id:vehicle.id,cart:vehicle.cart}:undefined
     }
   }
 

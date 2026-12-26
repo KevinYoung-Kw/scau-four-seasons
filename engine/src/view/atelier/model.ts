@@ -24,7 +24,8 @@ export function eyelids(time:number,seed:number){
 }
 export function bindHead(c:Cage,p:Portrait,rig:BodyRig,skin:SkinnedMesh,fine:boolean,preview=false,dimensions=proportion(p),rise=0,parts?:HeadParts){
   const {ratio,vertical,lift}=dimensions
-  const surface=attachNeck(parts?.face??faceSurface(c,p),c,skin.geometry,ratio,vertical,lift,rise)
+  const surface=parts?.face.hasAttribute('skinIndex')?parts.face:
+    attachNeck(parts?.face??faceSurface(c,p),c,skin.geometry,ratio,vertical,lift,rise)
   const fibreSet=fibre(p,pigment(c)),{material}=fibreSet
   const head=new SkinnedMesh(surface,material)
   head.bind(skin.skeleton,new Matrix4())

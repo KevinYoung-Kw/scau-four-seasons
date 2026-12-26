@@ -6,6 +6,7 @@ import {BackSide,Bone,BufferGeometry,Float32BufferAttribute,Group,Light,Matrix4,
   Scene,Skeleton,SkinnedMesh,Sphere,Uint8BufferAttribute,Vector3,Vector4,type Texture} from 'three'
 import type {Vec,Entity} from '../content/schema'
 import type {Cage} from './atelier/cage'
+import type {HeadParts} from './atelier/shapesWire'
 import {PortraitRack,coveredByHair,portraitRig,type Looks} from './residentPortrait'
 import {clamp,wave} from '../kernel/math'
 import {HZ} from '../kernel/protocol'
@@ -32,6 +33,8 @@ export type Participant=Readonly<Looks&{
   team:'jade'|'amber'|'none';outfit:keyof typeof builds
   prop?:HandProp
   sport?:{number:number;keeper:boolean;brace?:number;low:number;lunge:number;celebrate:boolean;leg?:import('./strikePose').FootMotion}
+  /** A match camera is much farther from its player than a walking camera. */
+  match?:{fullRate:boolean;offscreen:boolean;parts?:HeadParts}
   toy?:'kit.toy'|'kit.wave'|'kit.sun';camo?:boolean;face?:string;offer?:Offer
   coach?:CourtCue;lace?:Lace;floor?:(p:Vec)=>number|undefined
   /** Elapsed seconds from a world event. Omitted when inactive. */
@@ -134,7 +137,7 @@ function vest(material:MeshStandardMaterial){
 
 // Match uniforms reuse the existing cuts and fittings. Key by the
 // assigned equipment and side so reusing a civilian face stays independent.
-type UniformRow=Pick<Participant,'id'|'outfit'|'team'|'camo'|'toy'|'face'|'appearance'|'overlay'>
+type UniformRow=Pick<Participant,'id'|'outfit'|'team'|'camo'|'toy'|'face'|'appearance'|'overlay'|'match'>
 function matchShirt(row:UniformRow,portrait:boolean){
   if(row.toy==='kit.wave'&&!row.camo){
     if(row.team==='jade'&&row.outfit==='varsity')return 'blueJacket'
@@ -173,7 +176,7 @@ function actor(source:ReturnType<typeof pattern>,rack:ToyRack,field:FieldCloth,p
   let frames:ReturnType<typeof glasses>|undefined
   const garments:Mesh[]=[]
   function dress(row:UniformRow&Pick<Participant,'coach'>,near:boolean){
-    const changed=portrait.fit(row)
+    const changed=portrait.fit(row,row.overlay,row.match?.parts)
     // The workshop also writes the current top on a face-only edit.
     // Keep the host's field kit unless a different cut was actually chosen.
     const choice=portrait.active&&row.camo&&row.face==='lin'?row.overlay?.attire:undefined
@@ -255,8 +258,11 @@ function actor(source:ReturnType<typeof pattern>,rack:ToyRack,field:FieldCloth,p
       if(reset)settled=0
       if(row.toy&&(motion||up===1||Math.abs(delta)>.007||Math.abs(raised-up)>.001||duck!==(row.crouch??0)||room!==(row.crouchRoom??1)||
         (row.tag??1)<.39||row.bound||row.reload!==undefined))settled=tick+HZ*.2
+      // Followed players and nearby runners keep their actual pose rate even
+      // when the camera pulls up. Never hold a distant turn for 12 ticks.
+      const live=row.match&&(row.match.fullRate||Math.abs(delta)>.02||row.wave!==undefined)
       const stride=near||row.sport&&(row.sport.leg||row.sport.lunge||row.sport.brace)||row.toy&&tick<settled?1:motion||row.toy||row.lace?3:12
-      if(!reset&&!detailChanged&&tick-last<stride&&row.returnBall===undefined&&!row.offer)return
+      if(!live&&!reset&&!detailChanged&&tick-last<stride&&row.returnBall===undefined&&!row.offer)return
       root.rotation.y=row.toy?runHeading(row,speed,yaw,elapsed,reset,up):
         reset||row.returnBall!==undefined?row.yaw:yaw+clamp(delta*(1-Math.exp(-16*elapsed)),-elapsed*5.8,elapsed*5.8)
       if(kind!==story?.kind){
@@ -326,6 +332,7 @@ export class ParticipantView{
   }
   private get capacity(){return this.compact?6:this.chosen.length}
   private create(){return actor(this.shared??=pattern(this.source),this.rack,this.field,this.portraits)}
+  collar(){return this.portraits.collar((this.shared??=pattern(this.source)).skin)}
   /** Prepare local heads, clothes and equipment. The actors stay parked and
    * do not enter the scene during this pass. */
   warm(rows:readonly (Pick<Participant,'id'|'outfit'|'toy'|'face'|'appearance'|'overlay'>&{team?:Participant['team']})[],compile:(objects:Group,map:Texture)=>void){
@@ -388,6 +395,13 @@ export class ParticipantView{
         this.pool.set(row.id,slot)
       }
       // Focus fitted accessories and moving mechanisms on the nearest few.
+      if(row.match?.offscreen){
+        // Keep the assigned shirt and the fitted skeleton out of the scene
+        // graph. A camera turn can reattach it without rebuilding a face.
+        if(slot.root.parent)slot.park()
+        slot.dress(row,false)
+        continue
+      }
       const close=rank<(this.compact?3:4)&&d2<(this.compact?9:13)**2
       slot.place(row,observer,tick,dt,close,d2<(this.compact?7:11)**2)
       if(!slot.root.parent)this.scene.add(slot.root)

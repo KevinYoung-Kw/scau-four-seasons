@@ -6,6 +6,8 @@ import {ShuttleMatch} from './shuttles'
 import {availableNick,validNick} from '../content/studentName'
 import {Soccer} from './soccer'
 import {stops,venues,capacity,enrollment,invitationLine} from './venues'
+import {VehicleBook} from './vehicleBook'
+import {validVehicle} from './vehicles'
 
 const names=['榕风','木棉','青禾','晚樱','知夏','照野']
 const num=(x:unknown,max:number)=>typeof x==='number'&&Number.isFinite(x)&&Math.abs(x)<=max
@@ -18,6 +20,10 @@ function intent(v:unknown):v is RoomInput {
       &&num(s.yaw,1e6)&&num(s.speed,300)&&Number(s.speed)>=0&&['foot','ride','sit','swim'].includes(s.mode as string)
       &&[s.look,s.hair,s.attire,s.dye].every(f=>f===undefined||typeof f==='string'&&/^[a-zA-Z0-9_.-]{1,30}$/.test(f))
       &&(s.height===undefined||num(s.height,220)&&Number(s.height)>120)
+      &&(s.vehicle===undefined||s.mode==='ride'&&validVehicle(s.vehicle))
+    case 'board':return [s.id,s.driver].every(x=>typeof x==='string'&&x.length>0&&x.length<=100)
+    case 'alight':return true
+    case 'glance':return num(s.turn,1.4)
     case 'ask':return (s.sport==='badminton'||s.sport==='football')&&(s.format==='versus'||s.format==='practice'||s.sport==='football'&&s.format==='together'||s.sport==='badminton'&&s.format==='doubles')
     case 'play':return num(s.x,1.001)&&num(s.z,1.001)&&typeof s.fast==='boolean'&&
       (s.key===undefined||['primary','short','power','call','through'].includes(s.key as string))&&
@@ -33,6 +39,8 @@ export class RoomGame {
   private tick=0
   private serial=0
   private visitors=new Map<string,RoomActor>()
+  private fleet=new VehicleBook(this.visitors)
+  private lastDrive=new Map<string,number>()
   private posed=new Set<string>()
   private requests=new Map<string,string>()
   private pending=new Map<string,string>()
@@ -77,6 +85,7 @@ export class RoomGame {
     const actor=this.visitors.get(id)
     if(!actor||this.missing.has(id))return
     this.missing.add(id);actor.speed=0
+    this.fleet.stop(id)
     // The reconnecting client will confirm its actual position before kickoff.
     this.unready(id)
     if(this.match?.game.players.includes(id)){
@@ -97,6 +106,8 @@ export class RoomGame {
     const a=this.visitors.get(id)
     if(!a)return
     this.withdraw(id)
+    this.fleet.release(id)
+    this.lastDrive.delete(id)
     this.visitors.delete(id)
     this.pending.delete(id);this.requests.delete(id)
     const visible=this.posed.delete(id)
@@ -180,6 +191,7 @@ export class RoomGame {
   }
   private start(offer:Offer){
     const humans=enrollment(offer).map(id=>this.visitors.get(id)!)
+    for(const a of humans)this.fleet.release(a.id)
     this.match=offer.sport==='badminton'?new ShuttleMatch(humans,this.say,offer.format==='doubles'):new Soccer(humans,offer.format==='together',this.say)
     this.finishAt=0;this.previous=offer;this.offer=undefined;this.rematch.clear()
   }
@@ -191,8 +203,20 @@ export class RoomGame {
     const carrying=this.parcel?.holder===id&&!this.parcel.delivered
     switch(v.op){
       case 'pose':
-        if(!playing){
+        if(!playing&&!this.fleet.passenger(id)){
+          const old=this.fleet.get(id)
+          if(old&&old.id===v.vehicle?.id&&old.passengers.length){
+            // A saved game or recovery can relocate a car between two
+            // publishes. Keep the guests on their side of the jump. A
+            // long gap (background tab or reconnect) gets real travel time.
+            const seconds=(this.tick-(this.lastDrive.get(id)??this.tick))/RATE
+            const reach=18+Math.max(65,Math.abs(old.speed),Math.abs(v.vehicle.speed))*seconds
+            if(dist(v.vehicle.p,old.p)>reach)this.fleet.release(id)
+          }
           a.p=[...v.p];a.yaw=Math.atan2(Math.sin(v.yaw),Math.cos(v.yaw));a.mode=v.mode;a.speed=v.speed
+          this.fleet.drive(a,v.vehicle)
+          if(this.fleet.get(id))this.lastDrive.set(id,this.tick)
+          else this.lastDrive.delete(id)
           if(this.allow(id,'look',RATE*2)){
             a.look=v.look;a.hair=v.hair;a.dye=v.dye;a.height=v.height;a.attire=v.attire
           }
@@ -202,6 +226,18 @@ export class RoomGame {
           this.posed.add(id)
           if(o?.ready.includes(id)&&!this.atVenue(a,o))this.unready(id)
         }
+        break
+      case 'board':
+        if(!playing&&this.posed.has(id)&&!this.missing.has(v.driver)&&this.allow(id,'board',RATE/5)){
+          if(this.fleet.board(id,v.driver,v.id)){
+            this.lastDrive.set(v.driver,this.tick)
+            this.unready(id)
+          }
+        }
+        break
+      case 'alight':this.fleet.alight(id);break
+      case 'glance':
+        if(!playing&&this.allow(id,'head',4))this.fleet.glance(id,v.turn)
         break
       case 'play':if(m&&playing&&!m.game.players.some(p=>this.missing.has(p)))m.play(id,v);break
       case 'wave':
@@ -281,6 +317,7 @@ export class RoomGame {
       const i=actors.findIndex(a=>a.id===p.holder)
       if(i>=0)actors[i]={...actors[i],parcel:p.offerUntil?'offer':'hold'}
     }
-    return {tick:this.tick,actors,events:this.events,offer:this.offer,game:m?.game,host:this.previous?.host,parcel:this.parcel,missing:this.missing.size?[...this.missing]:undefined}
+    const vehicles=this.fleet.list()
+    return {tick:this.tick,actors,events:this.events,offer:this.offer,game:m?.game,host:this.previous?.host,parcel:this.parcel,missing:this.missing.size?[...this.missing]:undefined,...(vehicles?{vehicles}:{})}
   }
 }

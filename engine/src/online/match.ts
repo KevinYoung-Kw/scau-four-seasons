@@ -7,9 +7,10 @@ import {radar} from './layout'
 import type {MatchControls} from './input'
 import type {RoomActor,RoomFrame,LiveMatch} from './types'
 import {venues,court} from './venues'
+import {attackLabel,liftLabel} from './shuttleLabels'
 
 const buttons=[
-  ['primary','J','A','高远','传球','要球'],
+  ['primary','J','A','挑球','传球','要球'],
   ['short','R','X','轻吊','长传','接应'],
   ['power','K','B','扣杀','射门','抢断'],
   ['through','I','Y','','直塞','前插']
@@ -38,6 +39,10 @@ export class MatchHUD{
   private finished=false
   private holding=false
   private waiting=false
+  private actionId?:number
+  private eventId=0
+  private feedback=''
+  private feedbackUntil=0
   constructor(private root:HTMLElement,private controls:MatchControls,private touch:boolean){}
   private setExit(open:boolean){
     if(open){this.controls.reset();this.controls.push()}
@@ -86,36 +91,62 @@ export class MatchHUD{
     this.get('match').hidden=!on
     this.get('match').classList.remove('finished','using-pad','reconnecting')
     this.lastScore=this.actionKey=''
+    this.actionId=undefined;this.feedbackUntil=this.eventId=0
+    const gauge=this.get('timing')
+    gauge.hidden=true
+    gauge.removeAttribute('aria-valuenow')
+    gauge.removeAttribute('aria-valuetext')
     this.controls.reset()
     this.setExit(false)
     if(!on||!game)return
     const bird=game.sport==='badminton'
+    gauge.setAttribute('aria-label',bird?'挑球力度':'射门力度')
     this.get('match').dataset.sport=game.sport
     this.help()
     fill(this.get('shots'),buttons.slice(0,bird?3:4).map(([act])=>
       '<button type="button" data-stroke="'+act+'"></button>').join(''))
   }
-  private bindings(bird:boolean,own:boolean,gamepad:boolean){
-    const signature=String(bird)+own+gamepad
+  private bindings(bird:boolean,own:boolean,gamepad:boolean,attackName:string){
+    const signature=String(bird)+own+gamepad+attackName
     if(this.actionKey===signature)return
     this.actionKey=signature
     const bar=[key(gamepad?'L':'WASD')+' 移动']
     for(const [act,k,p,shuttle,attack,defend] of buttons.slice(0,bird?3:4)){
-      const name=bird?shuttle:own?attack:defend
+      const lift=bird&&!own&&act==='primary'
+      let name=bird?shuttle:own?attack:defend
+      if(bird&&own)name=act==='primary'?'高发':'短发'
+      else if(bird&&act==='power')name=attackName
       const button=this.get('shots').querySelector<HTMLButtonElement>('[data-stroke="'+act+'"]')!
       // Without the ball R and J both call for a pass. Keep one visible
       // action until the teammate actually has the ball.
-      button.hidden=act==='short'&&!own&&!bird
+      button.hidden=bird?own&&act==='power':act==='short'&&!own
       if(button.hidden)continue
       const icon=bird?(act==='primary'?'up':act==='short'?'send':'down'):
         act==='primary'?'send':act==='power'?(own?'ball':'grab'):'up'
-      button.innerHTML=touchFace(icon,name)
-      button.setAttribute('aria-label',name)
+      const label=lift?'挑球，轻点小挑，按住蓄力，松开挥拍':name
+      if(button.getAttribute('aria-label')!==label){
+        button.innerHTML=touchFace(icon,name)
+        button.setAttribute('aria-label',label)
+      }
       button.classList.toggle('primary',bird?act==='primary':act==='power')
-      bar.push(key(gamepad?p:!bird&&act==='short'?'O':k)+' '+(name==='射门'?'蓄力射门':name))
+      const alias=bird&&!gamepad?'<i> / '+(act==='primary'?'空格 / 左键':act==='short'?'中键':'右键')+'</i>':''
+      bar.push(key(gamepad?p:!bird&&act==='short'?'O':k)+alias+' '+(lift?'轻点小挑 · 长按高远':name==='射门'?'蓄力射门':name))
     }
     if(!bird)bar.push(key(gamepad?'RT':'Shift')+' 冲刺')
     fill(this.get('help'),bar.map(s=>'<span>'+s+'</span>').join(''))
+  }
+  // The room can buffer an early press. Only a resolved action without
+  // a matching contact event is a miss, never a slow network response.
+  private stroke(f:RoomFrame,me:RoomActor,active:boolean){
+    if(!active)this.feedbackUntil=0
+    else if(me.actionId!==this.actionId&&me.actionId!==undefined&&me.action){
+      const contact=f.events.find(e=>e.id>this.eventId&&e.kind==='swing'&&e.actor===me.id)
+      this.feedback=contact?'击中 · '+contact.text:'挥空'
+      this.feedbackUntil=f.tick+24
+    }
+    this.actionId=me.actionId
+    this.eventId=f.events?.at(-1)?.id??this.eventId
+    return f.tick<this.feedbackUntil?this.feedback:''
   }
   draw(f:RoomFrame,g:LiveMatch,me:RoomActor,retry:boolean,gamepad:boolean){
     const watching=this.spectating,id=me.id
@@ -130,20 +161,34 @@ export class MatchHUD{
     match.classList.toggle('finished',over)
     match.classList.toggle('reconnecting',this.paused)
     match.classList.toggle('using-pad',gamepad)
-    const strike=bird&&!watching&&g.phase==='live'&&coming&&g.receiver===id&&g.ball[1]-court[1]<3.5&&Math.abs(g.ball[0]-me.p[0])<2.8
-    const serveKeys=gamepad?'A 或 X':this.touch?'高远或轻吊':'J 或 R'
+    const active=bird&&!watching&&!this.paused
+    const live=active&&g.phase==='live'
+    const service=active&&g.phase==='ready'&&host
+    const canLift=live||active&&g.phase==='ready'&&!host
+    const feedback=bird?this.stroke(f,me,canLift||active&&g.phase==='point'):''
+    const height=live?g.ball[1]-court[1]:0
+    const strike=live&&coming&&(g.receiver===id||!!g.doubles&&g.hits>1)&&height>.22&&height<3.5&&
+      (height<=2.72||g.velocity[1]<0)&&(me.team===0?1:-1)*(g.ball[0]-me.p[0])<=.52&&
+      Math.hypot(g.ball[0]-me.p[0],g.ball[2]-me.p[2])<2.6
+    const attack=strike?attackLabel(height):'扣杀'
+    const serveKeys=gamepad?'A 高发 · X 短发':this.touch?'点高发或短发':'J 高发 · R 短发'
     let hint=g.hint
     if(retry)hint='正在恢复连接 · 保留原座位'
     else if(lost)hint='等'+(f.actors.find(a=>a.id===lost)?.name??'同伴')+'重新连上'
     else if(watching)hint='观战 · '+g.hint
-    else if(bird&&g.phase==='ready')hint=host?(this.touch&&!gamepad?'点':'按 ')+serveKeys+' 发球':me.team===g.serve?'队友发球':g.receiver===id?'准备接发球':'对方发球'
-    else if(strike)hint='挥拍'+(gamepad?'　A / X / B':this.touch?'':'　J / R / K')
+    else if(g.phase==='point')hint=feedback==='挥空'?feedback+' · '+g.hint:g.hint
+    else if(strike&&g.doubles&&g.receiver&&g.receiver!==id&&!this.controls.power)hint='队友接 · 可补位'
+    else if(strike)hint=this.controls.power?'松开挥拍':(gamepad?'A 挑 · X 吊 · B ':this.touch?'挥拍 · 可':'J 挑 · R 吊 · K ')+attack
+    else if(feedback)hint=feedback
+    else if(bird&&g.phase==='ready')hint=host?'你发球 · '+serveKeys:me.team===g.serve?'队友发球':g.receiver===id?'准备接发球':'对方发球'
+    else if(live&&this.touch&&!gamepad&&g.hits<=2&&g.receiver===id)hint='你接 · 轻点小挑，长按高远'
     else if(g.doubles&&g.phase==='live'&&g.receiver===id)hint='你接 · '+hint
     const side=(index:0|1)=>'<span class="wl-side team'+index+'">'+esc(teamName(f,g,index))+
       (!watching&&me.team===index?'<i>我</i>':'')+'</span>'
     const own=host&&!watching
-    this.holding=own&&!bird&&!over&&!this.paused
-    this.bindings(bird,own,gamepad)
+    this.holding=bird?canLift:own&&!over&&!this.paused
+    if(bird)this.controls.birdPhase=canLift?'rally':service?'serve':'stopped'
+    this.bindings(bird,bird?service:own,gamepad,attack)
     const score=this.get('score')
     const strip=scoreLine(teamName(f,g,0),teamName(f,g,1),g.score,gameClock(g),!bird&&g.time<=30)
     const current=watching?'':String(me.team)
@@ -157,7 +202,8 @@ export class MatchHUD{
     this.lastScore=counts
     const cue=this.get('cue')
     fill(cue,over&&!this.paused?'':esc(hint))
-    cue.classList.toggle('strike',strike&&!this.paused)
+    cue.classList.toggle('strike',strike)
+    cue.classList.toggle('miss',feedback==='挥空'&&!strike)
     const pitch=this.get<HTMLCanvasElement>('pitch')
     pitch.hidden=bird||watching||over
     if(!pitch.hidden)radar(pitch,f,me)
@@ -171,10 +217,15 @@ export class MatchHUD{
   update(now:number){
     this.get('help').hidden=this.spectating||this.finished||this.exiting||this.paused||now>this.showTipUntil
     const gauge=this.get('timing'),power=this.controls.power
-    gauge.hidden=!power||!this.holding
+    gauge.hidden=!power||!this.holding||this.exiting
     if(!gauge.hidden){
-      gauge.style.setProperty('--shot',Math.round(power*100)+'%')
-      gauge.setAttribute('aria-valuenow',String(Math.round(power*100)))
+      const bird=this.get('match').dataset.sport==='badminton'
+      const value=String(bird?Math.floor(power*100):Math.round(power*100))
+      if(gauge.getAttribute('aria-valuenow')!==value){
+        gauge.style.setProperty('--shot',value+'%')
+        gauge.setAttribute('aria-valuenow',value)
+        if(bird)gauge.setAttribute('aria-valuetext',liftLabel(power)+' · 松开挥拍')
+      }
     }
   }
 }

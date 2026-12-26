@@ -20,7 +20,8 @@ node local/playable/wushan-room.mjs --menu
 
 | 玩法 | 人员与场地 | 状态和中断 |
 | --- | --- | --- |
-| 漫游 | 最多 6 名玩家，房内可看同伴形象、距离和招手 | 个人存档、单机任务、车辆和道具留在本地 |
+| 漫游 | 局域网最多 6 名玩家，房内可看同伴形象、距离和招手 | 个人存档、单机任务、货物和道具留在本地 |
+| 同乘 | 走到同伴正在驾驶的车旁按 F，触屏点「乘坐」或「坐后座」。按 C 切视角，F 下车 | 房间分配座位，同一个座位同时只给一人。司机暂时断线时车辆停止，乘客仍能下车 |
 | 羽毛球 | 综合体育馆四楼 `sport.bird.4`。单打 1 对 1，双打前两名真人同队，对面可由另外两人或 NPC 上场。也可单人陪练 | 按对角区发接，判断落点、触网和出界，先到 5 分。双打中途退出可由 NPC 补位，单打真人退赛则结束 |
 | 足球 | 六一运动场 `liuyi.kickoff`。选同队或对阵，1–6 名真人加 NPC 组成两支五人队 | 传球、直塞、叫球、铲抢、蓄力射门和出界重开。沿用校园球场的 3 分钟、3 球赛制。人走后由同位置 NPC 接手 |
 | 西园接力 | 小宁 `town.ning` 和阿禾 `town.he`。一位玩家在西园领饭，另一位靠近接过，送到体育馆门口 | 只有一个持有者。交接窗口 12 秒，限距 3 米，先确认者接到。可以退回，长时间未送达会收回 |
@@ -29,6 +30,16 @@ node local/playable/wushan-room.mjs --menu
 游戏里每个房间同时进行一场正式比赛。有人约球，其他人可以应约，也可以留在原处。多于两人时，双打及足球会短暂等候余下报名者。参赛者抵达同一高度的场地后才开局。未报名者不随队传送。场内按 X 或 Esc 可确认离场，继续留在房间。回到校园后，原快捷栏多一个双人图标。打开同行，再确认退出才会释放座位。
 
 网络中断时保留 30 秒的席位。仅当场上真人离线，暂停相应比赛，普通观众掉线不暂停。重连恢复原角色并轮换票据。房主主动退出或保留期满后，服务把管理权交给最早仍在线的人。最后一人离开后回收房间。进程不保存世界数据库或跨场历史。
+
+## 同乘与场上配合
+
+同一辆校园车沿用原有实体 ID、模型和 Rapier 碰撞体。[座位表](../src/online/vehicleSeats.ts)记录车身局部坐标、乘客锚点和车门。添加车型时用车辆底面为原点，检查贴地、坐垫、膝部与车门净空，再运行座位和姿态测试。没有乘客位的车仍能被同行看见。
+
+[房间](../src/online/vehicleBook.ts)分配司机与乘客，不接受客户端指定座位。乘客可以环顾和独立下车，不能控制司机的油门、转向或镜头。驾驶端负责行驶，其他端用同一份插值结果更新车体、人物和视角。司机下车、退房或跨区读档会释放座位。乘客读档也会主动离座。正常下车先检查车门、墙体、落脚面和同行位置。
+
+在浏览器控制台用 `window.wushan.room()` 读取 `sharedVehicles`、`frame.vehicles`、自己的 `passenger` 和 `renderedVehicles`。后两项可核对车、座位与实际渲染位置。借用的车和座位不会写进个人存档。服务版本协商见[房间协议](room-server.md#球场与载具的紧凑同步)。
+
+双打按 J 高发、R 短发。回合中 J 轻点小挑，按住后松开打深挑、高远或极限高远，R 吊球，K 按触球高度切换扣杀、平抽或挡网。空挥只播挥拍，主接提示不限制队友补位。击球时机与选球参考任天堂的轻吊与扣杀说明及 Pure Badminton 的站位设计。[Nintendo Switch Sports](https://play.nintendo.com/news-tips/tips-tricks/tips-tricks-nintendo-switch-sports/) · [Pure Badminton](https://store.steampowered.com/app/2591310/Pure_Badminton/)
 
 ## 设计依据
 
@@ -61,6 +72,16 @@ node local/playable/wushan-room.mjs --menu
 npm run typecheck
 npm run test:rooms
 npm run rooms:pack
+node scripts/qa/room-ride.mjs
+QA_BOUNDARIES=1 node scripts/qa/room-ride.mjs
+QA_SEDAN=1 node scripts/qa/room-ride.mjs
+QA_MOVING=1 node scripts/qa/room-ride.mjs
+QA_ANGLES=1 node scripts/qa/room-ride.mjs
+node scripts/qa/room-racket.mjs
+node scripts/qa/room-doubles.mjs
+node scripts/qa/room-pitch.mjs
+QA_TOUCH=1 node scripts/qa/room-pitch.mjs
+node --import tsx scripts/qa/room-wire.mjs
 npm run test:rooms:browser
 QA_MODE=hall npm run test:rooms:browser
 QA_MODE=files npm run test:rooms:browser
@@ -86,4 +107,4 @@ QA_TOUCH=1 npm run test:rooms:crowd
 
 ## 当前边界
 
-自由漫游的位姿由受信客户端上报。房内看到的车辆动作、衣服和发型是远端表现，不共享整车物理、所有捏脸参数、外部模型或每一名路人。报名的 NPC 与送餐任务共享决策或交接结果，其他单机剧情仍各自推进。公网试运行只启用限额房间。扩大规模前还需要评估身份、滥用治理和跨网体验。公开大厅只发现当前进程里的房间。
+自由漫游的位姿由受信客户端上报。房间同步车辆运动与乘员关系，未统一求解跨端碰撞、无人滑行或车上货物。旧网页或旧服务只有人物位姿。同伴外观使用内置衣服与发型，部分捏脸参数、外部模型和普通路人仍在本机。报名的 NPC 与送餐任务共享决策或交接结果，其他单机剧情各自推进。公开大厅只发现当前进程里的房间。

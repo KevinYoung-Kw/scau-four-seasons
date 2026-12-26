@@ -8,7 +8,9 @@ import {Worker as NodeWorker} from 'node:worker_threads'
 import {build} from 'esbuild'
 import {Group,SkinnedMesh,type Mesh} from 'three'
 import {readCage} from '../src/view/atelier/cage'
-import {faceSurface} from '../src/view/atelier/surface'
+import {faceSurface,proportion} from '../src/view/atelier/surface'
+import {attachNeck,neckRing} from '../src/view/atelier/join'
+import {torso} from '../src/view/atelier/torso'
 import {coiffure} from '../src/view/atelier/hair'
 import {ShapeQueue} from '../src/view/atelier/shapeQueue'
 import {packHead,unpackHead} from '../src/view/atelier/shapesWire'
@@ -43,6 +45,22 @@ test('room / worker output matches every local attribute, including expression d
       assert.equal(new Set(original.transfer).size,original.transfer.length)
       assert.ok(cage.forms[0].byteLength>0)
     }
+    // A match uses a fixed collar shared by ten independent skeletons.
+    // Verify final eyelid normals as well as the welded edge and weights.
+    const player=makeHuman(body),cut=torso((player.rig.hip.parent as SkinnedMesh).geometry)
+    try{
+      const ring=neckRing(cut.geometry)
+      for(const who of [p,other]){
+        const message=once(worker,'message')
+        worker.postMessage({portrait:who,fine:true,ring})
+        const [packet]=await message
+        const {ratio,vertical,lift}=proportion(who)
+        const face=attachNeck(faceSurface(cage,who),cage,cut.geometry,ratio,vertical,lift)
+        const expected=packHead({face,hair:coiffure(who,true,cage)})
+        assert.deepEqual(packHead(unpackHead(packet)).data,expected.data)
+        assert.ok(packet.face.normals.length&&packet.face.fields.skinIndex)
+      }
+    }finally{cut.dispose();player.dispose()}
   }finally{await worker.terminate()}
 })
 

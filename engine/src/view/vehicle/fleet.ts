@@ -197,7 +197,7 @@ export class FleetViews<T extends Binding>{
     // react to a restore, a summoned unit or a locator ping while idle.
     const ping=p.fleet.near(a.p,12).find(e=>s.tick-s.vehicles[e.id].lastBell<52)
     const bell=ping?s.vehicles[ping.id].lastBell:0
-    if(this.lastEpoch===w.events.epoch&&this.lastRider===rider&&this.lastHint===hint&&this.lastHelmet===a.helmet&&
+    if(!w.guestFleet?.ids.size&&this.lastEpoch===w.events.epoch&&this.lastRider===rider&&this.lastHint===hint&&this.lastHelmet===a.helmet&&
        this.lastRevision===p.fleet.revision&&bell===this.lastBell&&dist(a.p,this.lastPosition)<.28&&
        (!this.resting||!this.resting.idle.size&&!this.resting.shown&&!this.active.size||dist(eye,this.lastEye)<.6))return
     this.lastEye=[...eye];this.lastHelmet=a.helmet
@@ -205,6 +205,8 @@ export class FleetViews<T extends Binding>{
     this.lastRevision=p.fleet.revision;this.lastEpoch=w.events.epoch;this.lastRider=rider;this.lastBell=bell
     const chosen=new Set<string>(),near=this.limit<=4?6.5:9
     if(rider&&this.all.has(rider))chosen.add(rider)
+    if(w.guestFleet)for(const id of w.guestFleet.ids)
+      if(this.all.has(id)&&dist(a.p,w.position(id))<103)chosen.add(id)
     if(ping&&this.all.has(ping.id))chosen.add(ping.id)
     if(hint&&this.all.has(hint)&&dist(a.p,w.position(hint))<13)chosen.add(hint)
     const rows=p.fleet.near(a.p,near+9.8).filter(e=>this.all.has(e.id)).map(e=>{

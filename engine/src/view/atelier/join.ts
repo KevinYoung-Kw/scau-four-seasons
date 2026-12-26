@@ -183,6 +183,28 @@ export function prepareBody(body:BufferGeometry,template?:BufferGeometry){
   return g
 }
 
+// Room footballers use a common, fixed-size collar. Only its ordered seam
+// crosses the worker boundary. Never copy a live player's entire mesh.
+// Keep the same precision as getComponent on the normalised source
+// normals. Rounding them before blending changes the sewn edge.
+export type NeckRing=Record<typeof fitted[number],Float64Array>
+export function neckRing(body:BufferGeometry):NeckRing{
+  const {indices}=neckline(body)
+  const ring={} as NeckRing
+  for(const name of fitted){
+    const attr=body.getAttribute(name),size=attr.itemSize
+    const values=ring[name]=new Float64Array(size*indices.length)
+    for(let i=0;i<indices.length;i++)for(let j=0;j<size;j++)values[i*size+j]=attr.getComponent(indices[i],j)
+  }
+  return ring
+}
+export function fitNeck(g:BufferGeometry,c:Cage,ring:NeckRing,ratio:number,vertical:number,lift:number){
+  const body=new BufferGeometry()
+  for(const name of fitted)body.setAttribute(name,new BufferAttribute(ring[name],name==='position'||name==='normal'?3:4))
+  seams.set(body,{count:0,indices:Array.from({length:ring.position.length/3},(_,i)=>i)})
+  return attachNeck(g,c,body,ratio,vertical,lift)
+}
+
 export function attachNeck(g:BufferGeometry,c:Cage,body:BufferGeometry,ratio:number,vertical=1,lift=0,rise=0){
   const {indices:rim}=neckline(body)
   const bodyP=body.getAttribute('position'),bodyN=body.getAttribute('normal')

@@ -197,6 +197,7 @@ export class World{
   get pendingCommands(){return structuredClone(this.queue)}
   get eye(){
     const a=this.actor,s=a.seated
+    if(this.guestFleet?.seat)return this.guestFleet.seat.eye
     if(a.riding){
       const spec=this.defs.get(a.riding)!.ride!,v=this.state.vehicles[a.riding]
       if(spec.cart)return vadd(a.p,[0,v.cartSeat?spec.basket!.floor[1]+.788:actorEye(a),0])
@@ -310,7 +311,7 @@ export class World{
     const beat=this.rhythm.focus(this)
     const interaction=offer?'talk':bin?'right':beat?'rhythm':this.chooseSeat(focus,slot?.seat)?'sit':focus?.ride?'ride':focus?'grab':panel?'panel':talk?'talk':null
     const pushing=this.actor.riding&&!this.state.vehicles[this.actor.riding].cartSeat&&this.defs.get(this.actor.riding)?.ride?.cart?this.actor.riding:undefined
-    const description=actorState(this.state,{active:this.challenge??null,focus:interaction,canLoad:!!this.loadingFocus(),...context,pushing})
+    const description=actorState(this.state,{active:this.challenge??null,focus:interaction,canLoad:!!this.loadingFocus(),...context,pushing,passenger:this.guestFleet?.seat?.id})
     const storage=this.storageFocus(),retrieve=this.basketFocus()?.id
     const aim=offer?{id:offer.id,kind:'talk'}:bin?{id:bin,kind:'right'}:beat?{id:beat.e.id,kind:'rhythm',side:beat.side}:interaction==='sit'?{id:slot!.seat.host,kind:'sit'}:
       focus?{id:focus.id,kind:focus.ride&&this.state.vehicles[focus.id].fall?'right':interaction}:panel?{id:panel.id,kind:'panel'}:talk?{id:talk,kind:'talk'}:null
@@ -330,6 +331,13 @@ export class World{
   }
   private apply(c:Cmd,fromAction=false):string|undefined{
     const s=this.state,a=s.actor,p=this.physics
+    // A passenger owns the camera, not the controls of the borrowed body.
+    if(this.guestFleet?.seat){
+      const rule=actorDecision(s,c,{passenger:this.guestFleet.seat.id})
+      if(!rule.ok||rule.effect==='ignore')return rule.reason
+    }
+    if(this.guestFleet&&'id' in c&&typeof c.id==='string'&&this.guestFleet.ids.has(c.id)&&
+      ['ride','summon','recoverRide','right','load','warp','sit'].includes(c.type))return 'actor-busy'
     if(s.social?.intro){
       if(c.type==='cancel'){this.society.clear('cancelled',this.current);return}
       if(c.type==='use'||c.type==='talk'&&c.id===s.social.intro.host||
@@ -1717,6 +1725,7 @@ export class World{
   boarding(id:string){return this.planBoarding(id,this.resident)}
   private planBoarding(id:string,space:TransferSpace,preview=false):Transition|string{
     const e=this.defs.get(id),s=this.state,a=this.actor
+    if(this.guestFleet?.ids.has(id))return 'actor-busy'
     if(!e?.ride||e.body?.shape!=='box')return 'not-a-vehicle'
     if(a.held&&!preview||a.riding||a.seated||a.transition||a.righting)return 'actor-busy'
     if(!a.grounded)return 'not-grounded'
@@ -1806,6 +1815,7 @@ export class World{
       options.sort((a,b)=>shared(a)-shared(b))
     }
     for(const seat of options){
+      if(this.guestFleet?.ids.has(seat.host))continue
       if((id&&id!==seat.host&&id!==seat.slot)||!seat.stable)continue
       if(seat.slot===this.singlesHost?.court?.partner?.seat)continue
       const vehicle=seat.entry&&this.state.vehicles[seat.host]
@@ -1924,6 +1934,7 @@ export class World{
     return 'no-parking'
   }
   private summon(id:string,pickup?:number|'cancel'|'hail',keepRoute=false){
+    if(this.guestFleet?.ids.has(id))return 'actor-busy'
     const a=this.actor,p=this.physics,e=this.defs.get(id)
     if(!e?.ride?.summon||e.body?.shape!=='box')return 'not-summonable'
     const vehicle=this.state.vehicles[id]
@@ -2090,7 +2101,7 @@ export class World{
   }
   private trafficContact(a:Entity,id:string,incoming:Vec,occupied:boolean,cause?:number){
     const b=this.defs.get(id)
-    if(!b?.ride||this.state.vehicles[id]?.service||this.actor.riding===id||this.actor.seated?.host===id||this.actor.transition?.host===id||id===a.id)return false
+    if(!b?.ride||this.guestFleet?.ids.has(id)||this.state.vehicles[id]?.service||this.actor.riding===id||this.actor.seated?.host===id||this.actor.transition?.host===id||id===a.id)return false
     this.collisions.push({a,b,incoming,occupied,cause})
     return true
   }
@@ -2812,6 +2823,14 @@ export class World{
     if(previous?.swimming&&!contact?.swimming)
       this.emit('swim.ended','player',previous.id,{level:previous.level},cause('player'))
   }
+  // Borrowed vehicle bodies keep their real collision shape and stable
+  // entity id. Only the owning simulation may advance their motors.
+  guestFleet?:{
+    ids:ReadonlySet<string>
+    seat?:{id:string;p:Vec;yaw:number;eye:Vec}
+    project:(save:Save)=>void
+    reset:()=>void
+  }
   // Optional locomotion provider. The world keeps command processing,
   // streaming, contacts and destinations on the normal simulation clock.
   movement?:{vehicle:()=>string|undefined,
@@ -2846,11 +2865,13 @@ export class World{
       this.origin='physics'
       this.society.before(id=>this.supply(id),id=>this.grab(id),()=>this.release())
       this.football.before()
-      if(!this.movement)this.posture()
+      const guest=this.guestFleet?.seat
+      if(!this.movement&&!guest)this.posture()
       if(a.loading)this.stepLoading()
       this.gates()
       // Advance already detached bodies once, before any new release.
       for(const machine of this.rides){
+        if(this.guestFleet?.ids.has(machine.id))continue
         const tail=s.vehicles[machine.id].tail
         if(tail)this.moveTail(machine,tail)
         const active=s.vehicles[machine.id].coast
@@ -2860,6 +2881,7 @@ export class World{
       // Scheduled vehicles have their own controls and do not consume the
       // player's action, camera or navigation. Never move during a transfer.
       for(const id of services.keys()){
+        if(this.guestFleet?.ids.has(id))continue
         const v=s.vehicles[id]
         if(v?.curb){
           advanceTraffic(this,id)
@@ -2879,6 +2901,7 @@ export class World{
       let step:Vec|undefined
       const transferring=a.transition,lifting=a.righting
       if(this.movement)step=this.movement.tick(!!this.travelled)
+      else if(guest)p.follow(guest.p)
       else if(lifting)step=this.advanceLift(lifting)
       else if(transferring)this.animateTransfer(transferring)
       else if(a.riding)this.drive(a.riding)
@@ -2891,7 +2914,7 @@ export class World{
       const heading=held?this.gripYaw(held):0
       const lift=s.collection?.lifting
       const toward=lift?look(a.p,p.p(lift.id)):undefined
-      const mount=toward!==undefined?wave((a.facing?.yaw??a.yaw)+clamp(wave(toward-(a.facing?.yaw??a.yaw)),-.16,.16)):transferring?transferSample(transferring).body:a.riding?s.vehicles[a.riding].yaw:a.seated?.yaw
+      const mount=toward!==undefined?wave((a.facing?.yaw??a.yaw)+clamp(wave(toward-(a.facing?.yaw??a.yaw)),-.16,.16)):transferring?transferSample(transferring).body:a.riding?s.vehicles[a.riding].yaw:guest?.yaw??a.seated?.yaw
       const receiving=s.social?.intro?.handoff
       const reaching=!!receiving&&!held&&movement<.13&&plane(a.p,s.social!.people[receiving.host].p)<1.85
       const approachCourt=s.badminton?.entry&&!a.motion.forward&&!a.motion.right&&movement>.43
@@ -2937,10 +2960,10 @@ export class World{
         const point=this.seats.resolve(a.seated.slot)!
         a.p=point.p;a.seated.yaw=point.yaw
       }else if(!a.seated&&!a.transition)a.p=p.foot()
-      if(!a.seated&&!a.transition&&!a.righting&&!a.riding&&a.grounded&&s.tick%200===0&&!p.waterAt(a.p)&&p.canStand(a.p))s.lastSafe=this.view
+      if(!guest&&!a.seated&&!a.transition&&!a.righting&&!a.riding&&a.grounded&&s.tick%200===0&&!p.waterAt(a.p)&&p.canStand(a.p))s.lastSafe=this.view
       // A low vehicle can be on a valid lower deck. Height alone must
       // never eject its driver or send the vehicle home.
-      if(!this.movement&&!a.riding&&this.lost(a.p)){
+      if(!this.movement&&!guest&&!a.riding&&this.lost(a.p)){
         if(a.held)this.release()
         this.detach('recovery');delete a.flight
         a.p=[...s.lastSafe.p];a.facing=face(a.yaw);a.v=zero();a.motion=rest()
@@ -3033,7 +3056,9 @@ export class World{
       ...this.society.causes(),...Object.values(s.vehicles).flatMap(v=>[v.coast?.cause??v.fall?.cause,v.tail?.cause,v.service?.cause]),
       this.causes.navigation,this.causes.jump,this.causes.stroke,this.causes.dive,...Object.values(this.causes.items),
       ...Object.values(s.gates).map(d=>d.cause),...s.timers.map(t=>t.cause)])
-    return {format:1,version:this.def.version,compatibility:this.def.compatibility,map:this.def.id,seq:this.events.seq,state:structuredClone(this.state),objects,transient:{parents,jam:this.jam,causes:structuredClone(this.causes),impacts:{...this.impacts},blocked:this.blocked,ruleFault:this.ruleFault}}
+    const save:Save={format:1,version:this.def.version,compatibility:this.def.compatibility,map:this.def.id,seq:this.events.seq,state:structuredClone(this.state),objects,transient:{parents,jam:this.jam,causes:structuredClone(this.causes),impacts:{...this.impacts},blocked:this.blocked,ruleFault:this.ruleFault}}
+    this.guestFleet?.project(save)
+    return save
   }
   compatibility(input:Save){
     if(input?.format!==1||input.map!==this.def.id)return 'incompatible'
@@ -3056,6 +3081,7 @@ export class World{
   load(input:Save){
     if(this.stepping)throw Error('busy')
     const data=validateSave(this,input)
+    this.guestFleet?.reset()
     const p=this.physics,s=data.state,a=s.actor
     for(const e of this.tools)if(capacity(e)){
       p.loadRounds(e,reading(s,e.id).spent)

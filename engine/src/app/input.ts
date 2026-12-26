@@ -35,6 +35,7 @@ export class Controls{
   replying=()=>false
   onRoomPad?:(state:PadState)=>boolean
   onRoomPadEnd?:()=>void
+  onRoomRide?:()=>boolean
   onPadMenu?:(state:PadState,dt:number)=>void
   onPadStart?:()=>void
   onPadEnd?:()=>void
@@ -322,12 +323,14 @@ export class Controls{
   }
   private interact(){
     const w=this.w,floor=w.floorTransfer
+    if(w.guestFleet?.seat&&this.onRoomRide?.())return
     if(floor){this.onAction('travel:'+floor.id);return}
     const court=w.courtPartner
     if(court)this.onAction('badminton:'+court.id)
     else if(!this.soccer('use'))this.onAction('use')
   }
   private alternate(){
+    if(this.onRoomRide?.())return
     const w=this.w
     const cart=!w.actor.held&&!w.actor.riding&&!w.actor.transition&&!w.actor.seated?w.focus():undefined
     const seat=w.seatChoice()?.seat
@@ -339,7 +342,7 @@ export class Controls{
   // active between shots, unless the player picks up a different item.
   get padSport(){
     const w=this.w,a=w.actor,s=w.state
-    if(a.riding||a.transition||a.loading||a.seated||a.water?.swimming||a.device)return
+    if(a.riding||this.w.guestFleet?.seat||a.transition||a.loading||a.seated||a.water?.swimming||a.device)return
     if(this.onPitch())return 'football'
     if(s.badminton||a.racket)return 'badminton'
     const ball=a.held||(s.challenge&&w.challenge?.item)
@@ -837,13 +840,14 @@ export class Controls{
       }
       this.alignBall=Math.max(0,this.alignBall-dt)
     }
-    if(a.riding&&!a.transition&&this.lookTime<0&&this.drag===null&&!dx){
-      const v=this.w.state.vehicles[a.riding]
+    const rideId=a.riding??this.w.guestFleet?.seat?.id
+    if(rideId&&!a.transition&&this.lookTime<0&&this.drag===null&&!dx&&!this.dx&&!this.dy){
+      const v=this.w.state.vehicles[rideId]
       if(Math.abs(v.speed)>.5)yaw+=Math.atan2(Math.sin(v.yaw-yaw),Math.cos(v.yaw-yaw))*(1-Math.exp(-dt*4.4))
     }
     const follow=this.phoneWalk?0:this.flightLook.pitchDelta(dt,a.pitch,a.v[1],!!a.tether,!!a.flight,a.grounded,
       !!(this.dx||this.dy||dy||turn||this.lines.size||this.drag!==null),
-      !this.view.first&&!this.view.reducedMotion&&!this.view.orbit&&!a.riding&&!a.seated&&!a.transition&&!a.water?.swimming)
+      !this.view.first&&!this.view.reducedMotion&&!this.view.orbit&&!rideId&&!a.seated&&!a.transition&&!a.water?.swimming)
     if(yaw!==a.yaw||this.dy||dy||follow){
       this.w.request({type:'look',yaw,pitch:a.pitch-this.dy-dy+follow})
       this.dx=0;this.dy=0
