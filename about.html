@@ -1,0 +1,166 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>游历五山项目指南 · 玩法、校园模型、开源引擎与作者</title>
+<meta name="description" content="《游历五山》怎么玩、在哪里下载华农校园模型、怎样用五山引擎做自己的游戏？查看在线入口、Blender 工程、许可说明与贡献者作品。">
+<link rel="canonical" href="https://kevinyoung-kw.github.io/scau-wushan/about.html">
+<link rel="sitemap" href="./sitemap.xml" type="application/xml">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="游历五山">
+<meta property="og:url" content="https://kevinyoung-kw.github.io/scau-wushan/about.html">
+<meta property="og:title" content="游历五山项目指南 · 玩法、校园模型、开源引擎与作者">
+<meta property="og:description" content="《游历五山》怎么玩、在哪里下载华农校园模型、怎样用五山引擎做自己的游戏？查看在线入口、Blender 工程、许可说明与贡献者作品。">
+<meta property="og:image" content="https://kevinyoung-kw.github.io/scau-wushan/wushan.jpg">
+<meta property="og:image:alt" content="游历五山 · 开源 3D 校园游戏与建筑模型共建计划，骑小蓝从华农牌坊出发">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="2352">
+<meta property="og:image:height" content="1008">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="游历五山项目指南 · 玩法、校园模型、开源引擎与作者">
+<meta name="twitter:description" content="《游历五山》怎么玩、在哪里下载华农校园模型、怎样用五山引擎做自己的游戏？查看在线入口、Blender 工程、许可说明与贡献者作品。">
+<meta name="twitter:image" content="https://kevinyoung-kw.github.io/scau-wushan/wushan.jpg">
+<meta name="twitter:image:alt" content="游历五山 · 开源 3D 校园游戏与建筑模型共建计划，骑小蓝从华农牌坊出发">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-PV22NkpHQyhyqQe3Q+qKAh35AxC6GQlVZiAQLFg07U4='; img-src 'self'; base-uri 'none'; form-action 'none'">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","@id":"https://kevinyoung-kw.github.io/scau-wushan/#game","name":"游历五山","alternateName":["游历华南农业大学","Wushan"],"url":"https://kevinyoung-kw.github.io/scau-wushan/","image":"https://kevinyoung-kw.github.io/scau-wushan/wushan.jpg","inLanguage":"zh-CN","gamePlatform":"Web browser","isAccessibleForFree":true,"description":"《游历五山》是一款由社区共建的开源 3D 网页游戏。在浏览器里游历华南农业大学，骑小蓝、打球、找宿舍，或在 GitHub 一起搭建校园。","potentialAction":{"@type":"PlayAction","target":"https://kevinyoung-kw.github.io/scau-wushan/play.html"}},{"@type":"AboutPage","url":"https://kevinyoung-kw.github.io/scau-wushan/about.html","name":"游历五山 · 项目与作者","description":"《游历五山》怎么玩、在哪里下载华农校园模型、怎样用五山引擎做自己的游戏？查看在线入口、Blender 工程、许可说明与贡献者作品。","inLanguage":"zh-CN","about":{"@id":"https://kevinyoung-kw.github.io/scau-wushan/#game"}},{"@type":"SoftwareSourceCode","name":"五山引擎","alternateName":"Wushan Engine","codeRepository":"https://github.com/KevinYoung-Kw/scau-wushan","url":"https://github.com/KevinYoung-Kw/scau-wushan/tree/main/engine","programmingLanguage":"TypeScript","runtimePlatform":"WebGL","targetProduct":{"@id":"https://kevinyoung-kw.github.io/scau-wushan/#game"}}]}</script>
+<link rel="icon" href="./favicon.svg">
+<style>/* SPDX-License-Identifier: MIT */
+:root {
+  color-scheme:light dark;
+  --paper:#f9f8f2; --ink:#122f25; --body:#394c44; --green:#006349;
+  --line:#cdd6cc; --border:#0000001a; --fine:#5a7166;
+  --serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",STSong,serif;
+  background:var(--paper); color:var(--body);
+  font:16px/1.8 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-text-size-adjust:100%;
+}
+* {box-sizing:border-box}
+body {max-width:1180px; margin:0 auto; padding:0 clamp(20px,5.4vw,68px)}
+a {color:var(--green); text-decoration-thickness:1px; text-underline-offset:.25em; text-decoration-color:color-mix(in srgb,currentColor 48%,transparent)}
+a:focus-visible {outline:3px solid var(--green); outline-offset:5px}
+a,button {touch-action:manipulation}
+header,footer,nav,.actions {display:flex; align-items:center; justify-content:space-between; gap:24px}
+header {min-height:84px; border-bottom:1px solid var(--line)}
+header a,.actions a,footer a {display:inline-flex; align-items:center; min-height:44px; color:var(--ink); white-space:nowrap}
+header a {text-decoration:none; font-size:15px}
+.wordmark {font:bold 23px/1 var(--serif); letter-spacing:.05em}
+.mast {display:grid; grid-template-columns:41fr 59fr; gap:4.4%; align-items:center; padding:clamp(36px,6vw,76px) 0}
+h1,h2,h3 {color:var(--ink); text-wrap:balance; margin:0}
+h1,h2 {font-family:var(--serif); line-height:1.32}
+h1 {font-size:clamp(30px,3.48vw,42px); margin:12px 0 20px}
+h2 {font-size:clamp(22px,2.35vw,28px)}
+h3 {font-size:18px; line-height:1.5; margin-bottom:8px}
+p {margin:0 0 12px; text-wrap:pretty}
+.folio,small {color:var(--fine); font:600 12px/1.5 ui-monospace,monospace; letter-spacing:.11em}
+small {margin-right:14px; vertical-align:.24em}
+.actions {justify-content:flex-start; gap:26px; margin-top:26px}
+.enter {background:var(--ink); color:var(--paper)!important; text-decoration:none; font-weight:600; padding:10px 22px; gap:20px; border-radius:4px}
+.plate {display:block; position:relative}
+.plate:after {content:""; position:absolute; inset:0; border:1px solid var(--border); pointer-events:none}
+img {display:block; width:100%; height:auto}
+section {display:grid; grid-template-columns:1fr 2.12fr; gap:32px; padding:44px 0; border-top:1px solid var(--line)}
+section>div {min-width:0}
+ul {padding:0; list-style:none; margin:22px 0}
+li {display:grid; grid-template-columns:7em 1fr; gap:.5em; padding:11px 0}
+li+li {border-top:1px solid var(--line)}
+li a,dt {font-weight:560}
+h3:not(:first-child) {margin-top:28px}
+dl {font-size:15px; display:grid; grid-template-columns:minmax(9em,1fr) 3.5fr; margin:20px 0 0}
+dt,dd {margin:0; padding:10px 0; border-top:1px solid var(--line); overflow-wrap:anywhere}
+dt {color:var(--ink); padding-right:12px}
+dt a {color:inherit}
+footer {border-top:1px solid var(--line); padding:24px 0 max(42px,env(safe-area-inset-bottom)); color:var(--fine); font-size:14px; line-height:1.55}
+footer p {margin:0}
+@media (hover:hover) and (pointer:fine) {
+  a:hover {color:var(--ink); text-decoration:underline}
+  .enter:hover {background:var(--green); text-decoration:none}
+}
+@media (prefers-color-scheme:dark) {
+  :root {--paper:#0e1e1b; --ink:#f0f5ec; --body:#cddecf; --fine:#a3b9ad; --green:#88e4bd; --line:#344840; --border:#ffffff1a}
+}
+@media (max-width:820px) {
+  .mast,section {grid-template-columns:1fr; gap:20px; padding:32px 0}
+  .plate {grid-row:1}
+  .folio {display:none}
+  h1 {margin:0 0 12px; font-size:clamp(25px,8vw,38px)}
+  .actions {margin-top:20px}
+  header {min-height:68px; gap:6px}
+  nav {gap:clamp(12px,4vw,24px)}
+  nav a {font-size:14px}
+  .wordmark {font-size:20px}
+}
+@media (max-width:520px) {
+  section {padding:28px 0}
+  .mast {padding:20px 0 32px}
+  li {grid-template-columns:1fr; gap:0; padding:12px 0 16px}
+  dl {grid-template-columns:1fr; margin-top:14px}
+  dt {padding:10px 0 0}
+  dd {border:0; padding:0 0 12px}
+  footer {flex-direction:column; align-items:start; gap:12px; padding-bottom:32px}
+}
+@media (max-width:380px) {
+  body {padding-inline:16px}
+  .wordmark {font-size:18px}
+  nav {gap:10px}
+  nav a {font-size:13px}
+}
+</style>
+</head><body>
+<header>
+  <a href="./" class="wordmark">游历五山</a>
+  <nav aria-label="指南"><a href="#guide">玩法</a><a href="#make">建模</a><a href="#contributors">作者</a><a href="https://github.com/KevinYoung-Kw/scau-wushan" lang="en">GitHub ↗</a></nav>
+</header>
+<main>
+  <div class="mast">
+    <div class="intro">
+      <p class="folio" lang="en">SCAU 　/　 GUANGZHOU</p>
+      <h1>游历华南农业大学</h1>
+      <p>在华农牌坊下骑上小蓝，穿过紫荆桥。等朋友到齐，再去六一运动场踢一场球。</p>
+      <p>《游历五山》是一款由社区共建的开源 3D 校园游戏，手机和电脑都能在浏览器里玩。</p>
+      <div class="actions"><a class="enter" href="./play.html">进入游戏 <span aria-hidden="true">↗</span></a><a href="./explore.html">选出发点</a></div>
+    </div>
+    <a class="plate" href="./play.html#campus.gate"><img src="./wushan.jpg" width="2352" height="1008" alt="从华农牌坊出发，沿树荫骑小蓝"></a>
+  </div>
+  <section id="guide"><h2><small>01</small>从哪里开始玩</h2>
+    <div><p><a href="./explore.html">出发点图册</a>收录了42 处地点、113 个出发点。可以选一张照片出发，也可以直接去下面这些地方。</p>
+      <ul>
+        <li><a href="./play.html#campus.xy.street">西园餐厅</a><span>从正门进去，经过餐桌，去湖边找弧形楼梯。</span></li>
+        <li><a href="./play.html#campus.zijing">紫荆桥</a><span>从桥西往东骑，试试切换到第一人称。</span></li>
+        <li><a href="./play.html#liuyi.kickoff">六一运动场</a><span>走近足球自己练，或找场边的同学约一场比赛。</span></li>
+        <li><a href="./play.html#arena.point.court">综合体育馆</a><span>在球场练投篮，拿着篮球也能走出场馆。</span></li>
+      </ul>
+      <a href="https://github.com/KevinYoung-Kw/scau-wushan/tree/main/docs/play">按键、联机与更多玩法 ↗</a>
+    </div>
+  </section>
+  <section id="make"><h2><small>02</small>模型与引擎</h2>
+    <div><h3>可以用校园模型做地图吗？</h3>
+      <p>可以。从<a href="https://github.com/KevinYoung-Kw/scau-wushan/blob/main/docs/REBUILD.md">建模索引</a>查找 Blender 工程或复建脚本。发布作品时请注明《游历五山》、原作者和来源链接，保留<a href="https://github.com/KevinYoung-Kw/scau-wushan/blob/main/REFERENCE.md#使用与商用">原件要求的许可和源码</a>。</p>
+      <h3>怎样做自己的玩法？</h3>
+      <p>先拿<a href="https://github.com/KevinYoung-Kw/scau-wushan/tree/main/game">示例玩法包</a>改一张长椅的位置。需要新动作、物理或地图能力时，再看<a href="https://github.com/KevinYoung-Kw/scau-wushan/tree/main/engine">五山引擎</a>的 TypeScript 源码。引擎使用 Three.js 渲染、Rapier 模拟物理。</p>
+      <a href="https://github.com/KevinYoung-Kw/scau-wushan/blob/main/CONTRIBUTING.md">参与共建 ↗</a>
+    </div>
+  </section>
+  <section id="contributors"><h2><small>03</small>共同创作</h2>
+    <div><p>按 GitHub 用户名排列，点击作品名可查看原始投稿或提交。</p>
+      <dl><dt><a href="https://github.com/endneverend">endneverend</a></dt><dd><a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/22">启林南 37 栋科创展厅与计维工作室</a></dd>
+<dt><a href="https://github.com/FeiYi-od">FeiYi-od</a></dt><dd><a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/29">紫荆小巴</a> · <a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/51">紫荆桥</a> · <a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/56">泰山快递服务中心</a> · <a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/57">东门</a></dd>
+<dt><a href="https://github.com/Fnw-quqi">Fnw-quqi</a></dt><dd><a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/59">东区运动场北侧</a> · <a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/60">紫荆桥东引道</a></dd>
+<dt><a href="https://github.com/KevinYoung-Kw">KevinYoung-Kw</a></dt><dd><a href="https://github.com/KevinYoung-Kw/scau-wushan/commit/4fd2b85da3f48a63d1e4739a81e3482b7a62d739">五山引擎</a> · <a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/1">分区共建</a> · <a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/47">同行大厅与联机运动</a><br>项目发起与维护，负责全仓 PR 的审阅、合并与版本发布。</dd>
+<dt><a href="https://github.com/long45343">long45343</a></dt><dd><a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/36">六一运动场与看台</a> · <a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/41">实景校准</a> · <a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/43">研究生宿舍 8 栋</a></dd>
+<dt><a href="https://github.com/Qiongkura">Qiongkura</a></dt><dd><a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/15">西园饭堂</a> · <a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/31">校园载具</a> · <a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/38">天河区国家档案馆</a> · <a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/42">手柄操作</a> · <a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/48">华山下院与快递站</a></dd>
+<dt><a href="https://github.com/stlin256">stlin256</a></dt><dd><a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/3">网页构建与自动检查</a> · <a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/4">分享此刻</a> · <a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/6">首载回退</a> · <a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/12">场馆实测</a></dd>
+<dt><a href="https://github.com/yc5991">yc5991</a></dt><dd><a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/7">综合体育馆</a> · <a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/44">地下车库</a> · <a href="https://github.com/KevinYoung-Kw/scau-wushan/pull/45">五山足迹成就系统</a></dd></dl>
+      <h3>其他提交署名</h3>
+      <dl><dt>lead</dt><dd><a href="https://github.com/KevinYoung-Kw/scau-wushan/commit/94b1f56923de55fc96d70dc0c30555470913b2cb">分区复测文档</a></dd>
+<dt>Map Studio</dt><dd><a href="https://github.com/KevinYoung-Kw/scau-wushan/commit/26e27885b1197b76983f35fa9c10636d6cf568a0">校园美术库</a></dd>
+<dt>product</dt><dd><a href="https://github.com/KevinYoung-Kw/scau-wushan/commit/45154d633704eeb2563ad3333ce51fd6a5793bc2">骑行位置分享</a></dd>
+<dt>qa-ci</dt><dd><a href="https://github.com/KevinYoung-Kw/scau-wushan/commit/3ffe25514362dac55c3551fe77c1261ff0dc6cc0">网页回归测试</a></dd></dl>
+    </div>
+  </section>
+</main>
+<footer><p lang="en">Explore South China Agricultural University (SCAU) in Guangzhou.<br>A community-built, open-source 3D browser game.</p><a href="./">回到首页 ↑</a></footer>
+</body></html>

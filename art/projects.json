@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": "cfaa645ce1fb82881b7b6372312e21e5f1ceb41bcd96e7edd0883995582c6368",
+  "version": "8977093035a055783eea8823f03bfeb0ee4a85280da5ca02f7fb172539073515",
   "root": "src/districts",
   "counts": {
     "districts": 10,
-    "projects": 24,
-    "files": 346,
+    "projects": 26,
+    "files": 365,
     "previews": 5,
     "byEvidence": {
       "site": 12,
@@ -14,7 +14,7 @@
       "sha256": 6
     }
   },
-  "fingerprint": "c5614e744bebadc88c5eecbbf45a8ffc13b2fd68bc5e1715f9e01f56ade363f1",
+  "fingerprint": "de9faa1e5e47e3cda28441cf0afb309127c11393793347dac84129c3de2b62cf",
   "projects": [
     {
       "id": "project.root",
@@ -26,8 +26,8 @@
         {
           "path": "src/districts/CONTRACT.md",
           "id": "art.a1a36e13c32bbd623111b626",
-          "bytes": 3770,
-          "sha256": "a6608accaeb23df181fa11e9c5a7f8a0f0cf7afdad2928cb651c8856c64f45b2"
+          "bytes": 3767,
+          "sha256": "0b352ba5103d977fa8aeea32e629d8ce723e9c9596cd0c26cb9f1abd50248f8f"
         },
         {
           "path": "src/districts/README.md",
@@ -517,8 +517,8 @@
         {
           "path": "src/districts/history/jiaosan/README.md",
           "id": "art.de6f0d4aea3d2a3ca7d15d7a",
-          "bytes": 3501,
-          "sha256": "8a74562a23a39ffab518d91fadeb5d6fdb8d8e377f7fef35f3563664a50f2a14"
+          "bytes": 3495,
+          "sha256": "af4809a9d7f25385f407ef59cef4a42cca091552cd88a1a96bf1482f7946f675"
         },
         {
           "path": "src/districts/history/jiaosan/_b1.py",
@@ -677,8 +677,8 @@
         {
           "path": "src/districts/huashan/dorm_12_13/README.md",
           "id": "art.e86a49f187891cfc1f141aa2",
-          "bytes": 6930,
-          "sha256": "5a77bc820c93028ba1fc5237d1bb10412729e3f499d2718a3efc0758e7fda7b0"
+          "bytes": 6924,
+          "sha256": "8057a63e584db78b788b0ccdeac4737f23d915776ded17c090aeac8e5913b62e"
         },
         {
           "path": "src/districts/huashan/dorm_12_13/architecture.py",
@@ -944,8 +944,8 @@
         {
           "path": "src/districts/huashan/precinct/viewer/index.html",
           "id": "art.ce9627c7ae581436329fd0d2",
-          "bytes": 2350,
-          "sha256": "5651b2aa6828b4f48988e9db4658b9a77f8e6bc98d06f84484af3bd701c2626d"
+          "bytes": 2344,
+          "sha256": "73b598383863effe1ac050c723acdbafbdf93a442e48d3a0bcd3c1b77be3d188"
         },
         {
           "path": "src/districts/huashan/precinct/viewer/overview.cjs",
@@ -1090,8 +1090,8 @@
         {
           "path": "src/districts/integration79/taishan79.py",
           "id": "art.dcd28bd9819a714cef2693d4",
-          "bytes": 4455,
-          "sha256": "d251577a87c733a4d4de7f457cc8ad911cc95d3dcf79b5d4301e29965e6a7ec9"
+          "bytes": 4860,
+          "sha256": "cf6e44c924ab9189ee09b6752454927e9a36586db4c94dbfe7a2a70b6cb62675"
         }
       ],
       "matches": []
@@ -1294,8 +1294,8 @@
         {
           "path": "src/districts/qilin_south/evidence.md",
           "id": "art.c0f8fd3b4be4de4fb986cd81",
-          "bytes": 13953,
-          "sha256": "3dc565dfe71e4348ab348d047a19db421a8b584d975a508dbf13f476493ddbc5"
+          "bytes": 13947,
+          "sha256": "4a53a8ac86810efdc39d1f28406ecfe75926fda3d3509d3039405cfeb3813ee9"
         },
         {
           "path": "src/districts/qilin_south/furnish.py",
@@ -1501,8 +1501,8 @@
         {
           "path": "src/districts/south/huarui.md",
           "id": "art.a90c93132e39f0b6612c5748",
-          "bytes": 7645,
-          "sha256": "2e52d134895147767cfa599b23cbd0c1b1fa4d5a681d0b0c7020d83d121a3373"
+          "bytes": 7633,
+          "sha256": "9b42f68996d454264738765ec9004c4fcf81251f722828d4a3b8c3c740a12358"
         },
         {
           "path": "src/districts/south/huarui.py",
@@ -1543,8 +1543,8 @@
         {
           "path": "src/districts/south/linfeng.md",
           "id": "art.92d0de4a5c9f94543b46eae6",
-          "bytes": 9865,
-          "sha256": "e1b83d2d6248d42df7ae3d5e126bc08898421996f02cab72f1cc69e855f6f3fb"
+          "bytes": 9853,
+          "sha256": "43c3fbfb88aa19b70b331b4d1783c84f34d78d324e09378ee70473209bd43eea"
         },
         {
           "path": "src/districts/south/linfeng.py",
@@ -1591,8 +1591,8 @@
         {
           "path": "src/districts/south/ruting.md",
           "id": "art.a7b777746563d6e5bb60a31c",
-          "bytes": 8819,
-          "sha256": "660d9412eaab1dbe2ebe44c9b86a80fe5701543eb9276e3f84945fb89cc50382"
+          "bytes": 8807,
+          "sha256": "5d551a01381d880245312264287f3da42b18bb865dcf14451582fc56217b4b5b"
         },
         {
           "path": "src/districts/south/ruting.py",
@@ -1894,8 +1894,8 @@
         {
           "path": "src/districts/taishan/status.json",
           "id": "art.87cf2e2bc77d5e8fb3bfd6d6",
-          "bytes": 8348,
-          "sha256": "c5daaa637497ad128ae3cde932ed3cdbac970c3dda7e6917537777168880a3ae"
+          "bytes": 11143,
+          "sha256": "d252e48895a9073aef539fcede2d9d49e3dbce17eea4ca9e5e65215aab4cbbf9"
         },
         {
           "path": "src/districts/taishan/test_model.py",
@@ -1912,8 +1912,8 @@
         {
           "path": "src/districts/taishan/zhiyuan.md",
           "id": "art.a21bfb3103b7a13cf25d9461",
-          "bytes": 4748,
-          "sha256": "eca6352197c33db317e9d9dd2147b923d2aca0b1aeea7bb5145291c941e12ebb"
+          "bytes": 4742,
+          "sha256": "ceee953267ee20771c29268eee3ee83dea089d07684fdb7cf0bcb603894e9d9c"
         },
         {
           "path": "src/districts/taishan/zhiyuan.py",
@@ -1954,8 +1954,8 @@
         {
           "path": "src/districts/taishan/express/README.md",
           "id": "art.52f6d98d4bf19494ad770fb2",
-          "bytes": 6456,
-          "sha256": "c740247fad7250d86b75ce3e9d06908922d2b7add54a2a6c98124c168923ee8b"
+          "bytes": 6450,
+          "sha256": "da6599fa60a37aa69e5c7acf909f0a3df519170de181f04c60eab939c3c4fb55"
         },
         {
           "path": "src/districts/taishan/express/annex.py",
@@ -2133,6 +2133,52 @@
       "matches": []
     },
     {
+      "id": "project.taishan.northfield",
+      "directory": "src/districts/taishan/northfield",
+      "name": "泰山 · 东区运动场北侧健身运动带与外围边界（TS-013）",
+      "role": "module",
+      "sites": [],
+      "files": [
+        {
+          "path": "src/districts/taishan/northfield/README.md",
+          "id": "art.26ccab44d8b96e069c0e28cc",
+          "bytes": 10597,
+          "sha256": "73279c9d86903f4ed28ee7d0b2526a44a21e51a24c808bfbc0432b03b610b8fd"
+        },
+        {
+          "path": "src/districts/taishan/northfield/build.py",
+          "id": "art.ba88ae06ba67e39cbd3c5008",
+          "bytes": 46148,
+          "sha256": "aff3a0a539dd94dac88d3fbb0bc3e265c86af61b55dd25f70a8a55c2e0b270a8"
+        },
+        {
+          "path": "src/districts/taishan/northfield/config.py",
+          "id": "art.b15770c2e9fbd4f41100f251",
+          "bytes": 13761,
+          "sha256": "a601f84c3b705a29f12cc9ee5a39385b023d5a32c10c5054435e1573f8a8cad7"
+        },
+        {
+          "path": "src/districts/taishan/northfield/geom.py",
+          "id": "art.9eef8e347cac2d53a8460b80",
+          "bytes": 11103,
+          "sha256": "aca7aced95682297d38b30918efd39c599d7112d60c84d7319b0d268fe401589"
+        },
+        {
+          "path": "src/districts/taishan/northfield/materials.py",
+          "id": "art.7e10842e4efe162330d86f3a",
+          "bytes": 17456,
+          "sha256": "64139647e2ca966f3de4503bbb9f616f20d2065473ab4652845d0592bf437ebd"
+        },
+        {
+          "path": "src/districts/taishan/northfield/verify.py",
+          "id": "art.edaadb62a03e0dc05a62e7c5",
+          "bytes": 8818,
+          "sha256": "3b704e8ad4b7f2a3f0b708671b1a770940396dffa71a69c82805e424dffc5ade"
+        }
+      ],
+      "matches": []
+    },
+    {
       "id": "project.taishan.shop_super62",
       "directory": "src/districts/taishan/shop_super62",
       "name": "泰山 13 栋西端校园超市 · 货架与收银",
@@ -2249,6 +2295,94 @@
       "matches": []
     },
     {
+      "id": "project.taishan.zijing_east",
+      "directory": "src/districts/taishan/zijing_east",
+      "name": "泰山 · 紫荆桥东引道沿街精修（X=556..784 m）",
+      "role": "module",
+      "sites": [],
+      "files": [
+        {
+          "path": "src/districts/taishan/zijing_east/OFL-Noto.txt",
+          "id": "art.bf229a8f30cf3ab9adef3bd5",
+          "bytes": 4301,
+          "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+        },
+        {
+          "path": "src/districts/taishan/zijing_east/README.md",
+          "id": "art.d396295697ac878a0f2a45d7",
+          "bytes": 15142,
+          "sha256": "ea3f03ad46e006243d6e56ed2b841736e2fe421cef9882c98c31f423d67fc5a3"
+        },
+        {
+          "path": "src/districts/taishan/zijing_east/__init__.py",
+          "id": "art.0f99ece484f3d68fa7f1d1c9",
+          "bytes": 547,
+          "sha256": "5d5e31130ee3998681860393dc28a6032072955407066c438ba1b33bd5c81844"
+        },
+        {
+          "path": "src/districts/taishan/zijing_east/build.py",
+          "id": "art.52528e9ff71576a759ba4427",
+          "bytes": 18996,
+          "sha256": "e49dc28ed80d79e20103ac7a6754e760ce6a0aace68ab9856d5df647643f9d30"
+        },
+        {
+          "path": "src/districts/taishan/zijing_east/config.py",
+          "id": "art.faf9c639b48db4543cc9c950",
+          "bytes": 44102,
+          "sha256": "d9ad70c14cf797d88cec6c3056d7b6b698a08c31522363df5b6e9071a6ae4a32"
+        },
+        {
+          "path": "src/districts/taishan/zijing_east/foliage.py",
+          "id": "art.0ee29262f642456f9ea8b077",
+          "bytes": 47210,
+          "sha256": "2933241d1c30062cbcbd5a8351853cf0b3208174a06b253ceb3844f4e7b3431f"
+        },
+        {
+          "path": "src/districts/taishan/zijing_east/geom.py",
+          "id": "art.ba18da46a4627ee50aae9ed5",
+          "bytes": 31259,
+          "sha256": "3d7c1aa332d9cdde91cbd7e25f9ff07473f34603435706e742a33ee602eac0c0"
+        },
+        {
+          "path": "src/districts/taishan/zijing_east/glyphs.json",
+          "id": "art.b50055360bf379e1ae24bcf3",
+          "bytes": 151048,
+          "sha256": "daca667b2aaf646cafda43c4fe5bed1b6473815da22828aa7da63eeddc0b2a16"
+        },
+        {
+          "path": "src/districts/taishan/zijing_east/hardscape.py",
+          "id": "art.2eb513e213a56197994591b6",
+          "bytes": 50416,
+          "sha256": "579602f2d87cf4e450114e9923c7b251fa397e62c0fd38266da5bf59150befa8"
+        },
+        {
+          "path": "src/districts/taishan/zijing_east/materials.py",
+          "id": "art.6b03fcf56cc6e35bbc05a8d6",
+          "bytes": 70400,
+          "sha256": "4376ce49e6021538998e0f00fbef7f5a5e4438143c4dc0aaf32d6422213304d4"
+        },
+        {
+          "path": "src/districts/taishan/zijing_east/render.py",
+          "id": "art.53c6839586e61e03acdf8127",
+          "bytes": 22703,
+          "sha256": "aee9b62e798f902424c2724ba0716e14864c4367c4c788329d27ca360914eeba"
+        },
+        {
+          "path": "src/districts/taishan/zijing_east/street_furniture.py",
+          "id": "art.db2f0876503f06d77e7e92ed",
+          "bytes": 61760,
+          "sha256": "6385d767150cc090fdf0d99e2c13aa1d56426e4872bb22f27faf4e8b9b7ec1b1"
+        },
+        {
+          "path": "src/districts/taishan/zijing_east/verify.py",
+          "id": "art.31291b5a03816b8ed6a5ec38",
+          "bytes": 22652,
+          "sha256": "5fd2c482ea8f3b95d6dc5a2cfce5395b6f21e48e8da1437c17efaccec1cf74a6"
+        }
+      ],
+      "matches": []
+    },
+    {
       "id": "project.yanshan",
       "directory": "src/districts/yanshan",
       "name": "燕山",
@@ -2315,8 +2449,8 @@
         {
           "path": "src/districts/yanshan/evidence.md",
           "id": "art.c2628fdb0031efe79674eb68",
-          "bytes": 15825,
-          "sha256": "c213795da4b7f588adee70e8bc6e78d58c0df9c4ca6fad2825343d09aeb85736"
+          "bytes": 15813,
+          "sha256": "9710e9786e2df40c2be7007c62e155f5de108b9725811bc1efdc0cbadea9f51a"
         },
         {
           "path": "src/districts/yanshan/model.py",

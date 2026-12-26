@@ -1,20 +1,20 @@
 {
   "schema": 1,
   "map": "campus",
-  "version": "cfaa645ce1fb82881b7b6372312e21e5f1ceb41bcd96e7edd0883995582c6368",
+  "version": "8977093035a055783eea8823f03bfeb0ee4a85280da5ca02f7fb172539073515",
   "counts": {
-    "model": 86,
+    "model": 88,
     "tree": 5,
     "cover": 6,
     "finish": 11,
     "apron": 8,
     "road": 7,
-    "atlas": 33,
-    "flight": 49
+    "atlas": 36,
+    "flight": 50
   },
   "issues": [],
-  "files": 307,
-  "bytes": 332091819,
+  "files": 315,
+  "bytes": 337310768,
   "rows": [
     {
       "kind": "model",
@@ -1475,6 +1475,84 @@
         "inspect": {
           "schema": 1,
           "asset": "dorm9",
+          "layer": "sources"
+        }
+      }
+    },
+    {
+      "kind": "model",
+      "id": "model.eastapproach",
+      "name": "紫荆桥东引道 · 测速架至芷园",
+      "hosts": [
+        "district.eastapproach.street"
+      ],
+      "assets": [
+        "eastapproach"
+      ],
+      "uses": [
+        {
+          "id": "district.eastapproach.street",
+          "count": 26,
+          "unit": "instances"
+        }
+      ],
+      "files": [
+        {
+          "path": "public/models/eastapproach.glb.gz",
+          "id": "art.7450e44cc8200a3614e2f0ab",
+          "bytes": 2567718,
+          "sha256": "cd9f40c1829aa73e97ac9cd0ccb89781734647a41075cbddf6e7743d0b3808a7"
+        },
+        {
+          "id": "art.fddf2feddc51d01d6c78397c",
+          "path": "content/authoring/districts/taishan-eastapproach.json.gz",
+          "sha256": "4bc3f535946b60e57c6f33b634a6f0efe419df9170a76855280f54325ead0136",
+          "bytes": 9673
+        }
+      ],
+      "detail": {
+        "origin": {
+          "pack": "campus.eastapproach",
+          "file": "content/packs/campus.eastapproach.json",
+          "pointer": "/models/eastapproach"
+        },
+        "sourcePages": [
+          {
+            "role": "drawing",
+            "site": "taishan-eastapproach",
+            "codes": [],
+            "collection": "TS_ZE · 紫荆桥东引道沿街精修",
+            "source": "Fnw-quqi / scau-four-seasons #60 · src/districts/taishan/zijing_east",
+            "sha256": "9b1ad484a974a6cba635cb9af86915de519176c2c36b72cb432faa9c418f9d9f",
+            "status": "installed",
+            "model": "cd9f40c1829aa73e97ac9cd0ccb89781734647a41075cbddf6e7743d0b3808a7",
+            "file": {
+              "id": "art.fddf2feddc51d01d6c78397c",
+              "path": "content/authoring/districts/taishan-eastapproach.json.gz",
+              "sha256": "4bc3f535946b60e57c6f33b634a6f0efe419df9170a76855280f54325ead0136",
+              "bytes": 9673
+            }
+          }
+        ],
+        "triangles": 213398,
+        "instances": 26,
+        "finishes": [],
+        "art": false,
+        "loading": "regional",
+        "bounds": [
+          557,
+          464,
+          785,
+          504
+        ],
+        "position": [
+          670,
+          0,
+          481
+        ],
+        "inspect": {
+          "schema": 1,
+          "asset": "eastapproach",
           "layer": "sources"
         }
       }
@@ -5676,6 +5754,86 @@
     },
     {
       "kind": "model",
+      "id": "model.northfield",
+      "name": "东区运动场 · 北侧运动带",
+      "hosts": [
+        "district.northfield.ground"
+      ],
+      "assets": [
+        "northfield"
+      ],
+      "uses": [
+        {
+          "id": "district.northfield.ground",
+          "count": 10,
+          "unit": "instances"
+        }
+      ],
+      "files": [
+        {
+          "path": "public/models/northfield.glb.gz",
+          "id": "art.cfc67484c470e058c147aec6",
+          "bytes": 1201662,
+          "sha256": "ee75495b443154333242e98061965132914a5a17a279f0a08131b852d1c7fe39"
+        },
+        {
+          "id": "art.0a9e36a084653445402a88b0",
+          "path": "content/authoring/districts/taishan-northfield.json.gz",
+          "sha256": "2c280dda3fb0463a7184eaf19938fbc1b31c3b70a75faad416599125f75f38be",
+          "bytes": 21173
+        }
+      ],
+      "detail": {
+        "origin": {
+          "pack": "campus.northfield",
+          "file": "content/packs/campus.northfield.json",
+          "pointer": "/models/northfield"
+        },
+        "sourcePages": [
+          {
+            "role": "drawing",
+            "site": "taishan-northfield",
+            "codes": [
+              "TS-013"
+            ],
+            "collection": "泰山 · 东区运动场北侧",
+            "source": "Fnw-quqi / scau-four-seasons #59 @ 2394e27 + campus/fields.py",
+            "sha256": "9466307fb23e89a6a05e23d3a5d23285eddef046713297b480d5c9bc7dd4d48f",
+            "status": "installed",
+            "model": "ee75495b443154333242e98061965132914a5a17a279f0a08131b852d1c7fe39",
+            "file": {
+              "id": "art.0a9e36a084653445402a88b0",
+              "path": "content/authoring/districts/taishan-northfield.json.gz",
+              "sha256": "2c280dda3fb0463a7184eaf19938fbc1b31c3b70a75faad416599125f75f38be",
+              "bytes": 21173
+            }
+          }
+        ],
+        "triangles": 84363,
+        "instances": 10,
+        "finishes": [],
+        "art": false,
+        "loading": "regional",
+        "bounds": [
+          566,
+          230,
+          669,
+          453
+        ],
+        "position": [
+          618,
+          0,
+          265
+        ],
+        "inspect": {
+          "schema": 1,
+          "asset": "northfield",
+          "layer": "sources"
+        }
+      }
+    },
+    {
+      "kind": "model",
       "id": "model.qilin31",
       "name": "启林南 31 栋",
       "hosts": [
@@ -8784,7 +8942,7 @@
       "uses": [
         {
           "id": "surface.trunk",
-          "count": 6274,
+          "count": 6450,
           "unit": "trees"
         },
         {
@@ -8972,7 +9130,7 @@
       "uses": [
         {
           "id": "surface.trunk",
-          "count": 5752,
+          "count": 5787,
           "unit": "trees"
         },
         {
@@ -9142,7 +9300,7 @@
       "uses": [
         {
           "id": "surface.trunk",
-          "count": 3928,
+          "count": 3942,
           "unit": "trees"
         },
         {
@@ -11518,6 +11676,57 @@
       ]
     },
     {
+      "id": "atlas.northfield",
+      "kind": "atlas",
+      "name": "campus/northfield.bin.gz",
+      "detail": {},
+      "hosts": [],
+      "uses": [],
+      "assets": [],
+      "files": [
+        {
+          "path": "public/campus/northfield.bin.gz",
+          "id": "art.f1df59d9c1f2353acd9ac925",
+          "bytes": 58831,
+          "sha256": "325d09c32328cf77f862e8b1576c811364b6b06112adb71030700ee194595f80"
+        }
+      ]
+    },
+    {
+      "id": "atlas.eastapproach",
+      "kind": "atlas",
+      "name": "campus/eastapproach.bin.gz",
+      "detail": {},
+      "hosts": [],
+      "uses": [],
+      "assets": [],
+      "files": [
+        {
+          "path": "public/campus/eastapproach.bin.gz",
+          "id": "art.7685e8599c66e73d1786039e",
+          "bytes": 83278,
+          "sha256": "3671a47271171280e4fd5d94239121189ff5cd1061a128f9193b2b73d2ed6667"
+        }
+      ]
+    },
+    {
+      "id": "atlas.relief",
+      "kind": "atlas",
+      "name": "campus/relief.bin.gz",
+      "detail": {},
+      "hosts": [],
+      "uses": [],
+      "assets": [],
+      "files": [
+        {
+          "path": "public/campus/relief.bin.gz",
+          "id": "art.0c28c439b7cbabf44e66cc72",
+          "bytes": 734580,
+          "sha256": "b0d486cb35355c1092ed1b62959d1b60efabd9dbc340270402f479c321336cde"
+        }
+      ]
+    },
+    {
       "kind": "flight",
       "id": "flight.base",
       "name": "传送全景",
@@ -11528,8 +11737,8 @@
         {
           "path": "public/campus/overflight.bin.gz",
           "id": "art.efa210afdcf9681aac71d2bf",
-          "bytes": 2899702,
-          "sha256": "0b8f2490a1ac7135f9f6f694189cc78d71a97400e3f3ae279ee190adeb00c3d5"
+          "bytes": 2902784,
+          "sha256": "3febcd599a543083c57b2eec1acbb1b37b6d4a3a78c809d6aac628a3576fa93f"
         }
       ],
       "detail": {
@@ -11591,8 +11800,8 @@
         {
           "path": "public/campus/flight/sector--1212--536.bin.gz",
           "id": "art.b1337b4bd06c5ccb98b8b581",
-          "bytes": 1148605,
-          "sha256": "938b413601395f04c5c11e3d246778fe933a823ae61e4965d9239bdb6b90bd69"
+          "bytes": 1147876,
+          "sha256": "b34fdf6d4bbc83c29c8ea00d60515305ac789c4aebcfcf22b1310323e1315b43"
         }
       ],
       "uses": [
@@ -11905,8 +12114,8 @@
         {
           "path": "public/campus/flight/sector--12-324.bin.gz",
           "id": "art.73bcae38d38067d5cc0020bc",
-          "bytes": 737989,
-          "sha256": "09e01dce71b890407ece041b19d4b8b50c0b1ccb72104d39cd8768e5ce0f55ae"
+          "bytes": 738391,
+          "sha256": "43be4f2fec6d15ea0b9c0465c48c6434221d525706f0e4b9b890a74bb41c6a74"
         }
       ],
       "uses": [
@@ -12056,11 +12265,12 @@
     },
     {
       "kind": "flight",
-      "id": "flight.sector-668-352",
+      "id": "flight.sector-656-352",
       "name": "泰山 · 紫荆路 · 附近航拍",
       "hosts": [
         "campus.avenue",
         "campus.ts7",
+        "district.eastapproach.crossing",
         "district.tsnorth.entry",
         "district.tsnorth.inside",
         "dorm9.balcony",
@@ -12080,10 +12290,10 @@
       "assets": [],
       "files": [
         {
-          "path": "public/campus/flight/sector-668-352.bin.gz",
-          "id": "art.2f1828974404bb82ea272c22",
-          "bytes": 748797,
-          "sha256": "e5e1371e7ab080398faefb02895151c164c6e4fcf0f108ba97937a2b77b17824"
+          "path": "public/campus/flight/sector-656-352.bin.gz",
+          "id": "art.347b82356ff9d24d10c22577",
+          "bytes": 783235,
+          "sha256": "585512de0bbebee43c61f90f81c15f08d016e74e643ef4843d3912ee369fc022"
         }
       ],
       "uses": [
@@ -12094,6 +12304,11 @@
         },
         {
           "id": "campus.ts7",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.eastapproach.crossing",
           "count": 1,
           "unit": "anchor"
         },
@@ -12175,7 +12390,7 @@
       ],
       "detail": {
         "box": [
-          668,
+          656,
           352,
           1016,
           660
@@ -12183,6 +12398,7 @@
         "places": [
           "泰山 · 紫荆路",
           "泰山 · 七栋穿堂",
+          "芷园南侧 · 斑马线",
           "泰山宿舍北门 · 门前",
           "泰山宿舍北门 · 门内",
           "泰九 · 305 阳台",
@@ -12229,8 +12445,8 @@
         {
           "path": "public/campus/flight/sector-708--432.bin.gz",
           "id": "art.fda9975afe4b069769aa374b",
-          "bytes": 690556,
-          "sha256": "2cefd2f0f2caecbc0e808950780376995b591aa48db7e2ba2f9dfd8093c2fcf8"
+          "bytes": 692359,
+          "sha256": "22c7fe81021ed30b1692a08775b9f8b12f792513b61d529e3ee6764af51a90f5"
         }
       ],
       "uses": [
@@ -12374,8 +12590,8 @@
         {
           "path": "public/campus/flight/sector-784--308.bin.gz",
           "id": "art.95217fda47d05d25dc77b27e",
-          "bytes": 693877,
-          "sha256": "90a474bb429eae94e2957ca200a5e9c921feb6548b8e687c06309b71c01340c6"
+          "bytes": 694970,
+          "sha256": "f092329328b8588a2d62bbf24365b37784c27d93d678b266c5b14db4b0bf4a14"
         }
       ],
       "uses": [
@@ -12504,8 +12720,8 @@
         {
           "path": "public/campus/flight/sector--1296--564.bin.gz",
           "id": "art.2569fcf280395b732cb37543",
-          "bytes": 738888,
-          "sha256": "a77d4ed56518290ed0c2b38885dfa4b024ef0d8e7106fae26852020dbb27f429"
+          "bytes": 738528,
+          "sha256": "310edd564745042bd3cd4365bdfbe3ae387aa37e8129e736cbf99f74b09f5a3b"
         }
       ],
       "uses": [
@@ -12595,6 +12811,104 @@
     },
     {
       "kind": "flight",
+      "id": "flight.sector-500-296",
+      "name": "芷园食堂 · 附近航拍",
+      "hosts": [
+        "campus.cafe",
+        "campus.east-bank",
+        "district.eastapproach.gantry",
+        "district.eastpool.deck",
+        "district.eastpool.entry",
+        "district.eastpool.hall",
+        "district.eastpool.small",
+        "district.eastpool.start",
+        "district.eastwall.entry",
+        "district.eastwall.track"
+      ],
+      "assets": [],
+      "files": [
+        {
+          "path": "public/campus/flight/sector-500-296.bin.gz",
+          "id": "art.cd2a784823083988164f8f51",
+          "bytes": 681378,
+          "sha256": "80446532de8ff63151fe0dead1a8820bfce4f5e7f849fdfe4c44bddc288d8316"
+        }
+      ],
+      "uses": [
+        {
+          "id": "campus.cafe",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "campus.east-bank",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.eastapproach.gantry",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.eastpool.deck",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.eastpool.entry",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.eastpool.hall",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.eastpool.small",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.eastpool.start",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.eastwall.entry",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.eastwall.track",
+          "count": 1,
+          "unit": "anchor"
+        }
+      ],
+      "detail": {
+        "box": [
+          500,
+          296,
+          844,
+          588
+        ],
+        "places": [
+          "芷园食堂",
+          "紫荆桥东",
+          "紫荆桥东引道 · 测速架",
+          "东区游泳场 · 五十米池",
+          "东区游泳场 · 西南入口",
+          "东区游泳场 · 更衣室门厅",
+          "东区游泳场 · 浅池池岸",
+          "东区游泳场 · 北岸出发台",
+          "东区运动场东门 · 紫荆路口",
+          "东区运动场东门 · 跑道东侧"
+        ]
+      }
+    },
+    {
+      "kind": "flight",
       "id": "flight.sector--504-280",
       "name": "鄱阳湖东岸 · 观景台 · 附近航拍",
       "hosts": [
@@ -12614,8 +12928,8 @@
         {
           "path": "public/campus/flight/sector--504-280.bin.gz",
           "id": "art.9380685bd51baa4fadff89aa",
-          "bytes": 682556,
-          "sha256": "405792c24a520f0acb8cc5cd150add5752bb820f4d9b23bb4a8c68a5ce772e65"
+          "bytes": 682393,
+          "sha256": "c5c8acf30cc353d64f2f58433cc16b9d2bff5e069e1c0ad2f37a57a871e198ab"
         }
       ],
       "uses": [
@@ -12711,8 +13025,8 @@
         {
           "path": "public/campus/flight/sector-948-536.bin.gz",
           "id": "art.9bdd594cab01e8252a6b165f",
-          "bytes": 512189,
-          "sha256": "bb73fa60d40d66dfd1ae6d0e24c41da00cab4e8eb9cc22da8e1b41b4cbd91e30"
+          "bytes": 512233,
+          "sha256": "3f68181b4e027253ff055499d2f425b9e65608b8c0e1afae93ed872fae30999b"
         }
       ],
       "uses": [
@@ -12802,8 +13116,8 @@
         {
           "path": "public/campus/flight/sector--700--60.bin.gz",
           "id": "art.798a1228b28174ede8669790",
-          "bytes": 746572,
-          "sha256": "b83d1bbc48f08f79cf896eaf21cd9578e5a4860e180d7140d02aea1caaa80fcd"
+          "bytes": 746438,
+          "sha256": "9b76dbfb4def32b54e2101de1b7b4293e09b12a3342ab31fed497e7093a07a19"
         }
       ],
       "uses": [
@@ -12875,97 +13189,6 @@
     },
     {
       "kind": "flight",
-      "id": "flight.sector-508-296",
-      "name": "芷园食堂 · 附近航拍",
-      "hosts": [
-        "campus.cafe",
-        "campus.east-bank",
-        "district.eastpool.deck",
-        "district.eastpool.entry",
-        "district.eastpool.hall",
-        "district.eastpool.small",
-        "district.eastpool.start",
-        "district.eastwall.entry",
-        "district.eastwall.track"
-      ],
-      "assets": [],
-      "files": [
-        {
-          "path": "public/campus/flight/sector-508-296.bin.gz",
-          "id": "art.d69bc7cfd8e72b0f0f0d559a",
-          "bytes": 645262,
-          "sha256": "238d3ad678a700a2b9ec2965b82bb3b4532586923602bac00fedc5789f78808e"
-        }
-      ],
-      "uses": [
-        {
-          "id": "campus.cafe",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "campus.east-bank",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "district.eastpool.deck",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "district.eastpool.entry",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "district.eastpool.hall",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "district.eastpool.small",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "district.eastpool.start",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "district.eastwall.entry",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "district.eastwall.track",
-          "count": 1,
-          "unit": "anchor"
-        }
-      ],
-      "detail": {
-        "box": [
-          508,
-          296,
-          844,
-          588
-        ],
-        "places": [
-          "芷园食堂",
-          "紫荆桥东",
-          "东区游泳场 · 五十米池",
-          "东区游泳场 · 西南入口",
-          "东区游泳场 · 更衣室门厅",
-          "东区游泳场 · 浅池池岸",
-          "东区游泳场 · 北岸出发台",
-          "东区运动场东门 · 紫荆路口",
-          "东区运动场东门 · 跑道东侧"
-        ]
-      }
-    },
-    {
-      "kind": "flight",
       "id": "flight.sector--908--272",
       "name": "教三入口大厅 · 附近航拍",
       "hosts": [
@@ -12982,8 +13205,8 @@
         {
           "path": "public/campus/flight/sector--908--272.bin.gz",
           "id": "art.a989079d709ffe5a1a4c8b2e",
-          "bytes": 755676,
-          "sha256": "49cd579f06266ca3930eaf411b3b1d09cf1bbe29a5a7c111d2267fafc48e72f3"
+          "bytes": 758503,
+          "sha256": "aa8c2773e6537dd8f49cf6d0bbe6a90bb5ea63fa7533b6918406a94713954a5e"
         }
       ],
       "uses": [
@@ -13059,8 +13282,8 @@
         {
           "path": "public/campus/flight/sector--316-116.bin.gz",
           "id": "art.43133627d1091d22030e79dc",
-          "bytes": 570775,
-          "sha256": "4869907335dc74c87982a7de938d159fc7be542d4dc76cc8de9847fe6a2067a8"
+          "bytes": 573341,
+          "sha256": "2250b68b392d98d529ae99fe1bbb1a9e83f4ca13c5375d7acd4ed9151d16671e"
         }
       ],
       "uses": [
@@ -13134,8 +13357,8 @@
         {
           "path": "public/campus/flight/sector--404--792.bin.gz",
           "id": "art.b6dbac431f044b750620e5f0",
-          "bytes": 628899,
-          "sha256": "2decb51b71beab6c11ec02186fe3d36b49a24692aed4a1532f1efe7138e77af0"
+          "bytes": 629919,
+          "sha256": "52f5f16296398045b70900aed0214afe9eb441a021159e65931b3d3f7e5460c2"
         }
       ],
       "uses": [
@@ -13183,6 +13406,69 @@
     },
     {
       "kind": "flight",
+      "id": "flight.sector-464-156",
+      "name": "东区运动场 · 大屏 · 附近航拍",
+      "hosts": [
+        "district.northfield.board",
+        "district.northfield.court",
+        "district.northfield.fitness",
+        "district.weststand.field",
+        "district.weststand.north"
+      ],
+      "assets": [],
+      "files": [
+        {
+          "path": "public/campus/flight/sector-464-156.bin.gz",
+          "id": "art.bf0810e2c1dd98d8fb5fe929",
+          "bytes": 583711,
+          "sha256": "999985524ca94ccadc5fff14282cb853b34d6059301e9dd872dcf7bd1eda2577"
+        }
+      ],
+      "uses": [
+        {
+          "id": "district.northfield.board",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.northfield.court",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.northfield.fitness",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.weststand.field",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.weststand.north",
+          "count": 1,
+          "unit": "anchor"
+        }
+      ],
+      "detail": {
+        "box": [
+          464,
+          156,
+          744,
+          464
+        ],
+        "places": [
+          "东区运动场 · 大屏",
+          "东区运动场 · 北篮球场",
+          "东区运动场 · 健身带",
+          "东区运动场西看台 · 跑道边",
+          "东区运动场西看台 · 北端外梯"
+        ]
+      }
+    },
+    {
+      "kind": "flight",
       "id": "flight.sector--632--680",
       "name": "天河区国家档案馆 · 紫薇路 · 附近航拍",
       "hosts": [
@@ -13197,8 +13483,8 @@
         {
           "path": "public/campus/flight/sector--632--680.bin.gz",
           "id": "art.e868d545b65844537925e979",
-          "bytes": 475953,
-          "sha256": "18bf2c890109db482c4a50eed5769e3d4d3ccc8f03617a73a6cf2187357a4b49"
+          "bytes": 477227,
+          "sha256": "41a81b4086f8bb40b38a3da2314f27a3ea1e8d0d5df6aa8c43322e4291f3f3bc"
         }
       ],
       "uses": [
@@ -13259,8 +13545,8 @@
         {
           "path": "public/campus/flight/sector--612-188.bin.gz",
           "id": "art.ca4f59bc58f5e1d6c58dbe18",
-          "bytes": 553571,
-          "sha256": "6e3961367a3c03df934d2cdc40614e82acbbedbd4d84750054491090c35d3d34"
+          "bytes": 554462,
+          "sha256": "a52786c43296c3f9330b4d6c9147da053a99ef093cbb6b2d5d1a90419466109c"
         }
       ],
       "uses": [
@@ -13315,8 +13601,8 @@
         {
           "path": "public/campus/flight/sector--596--196.bin.gz",
           "id": "art.3d272144ae7aa123628710ec",
-          "bytes": 500795,
-          "sha256": "0b3f3998d6fd7f2e7ac4d5fc9a657833f46779bd45035694209763d1d8e58a56"
+          "bytes": 502460,
+          "sha256": "e1bc096295f24a3ac1fb22bf3a85fff1b8fb634b0db98866ab6629f42f2b49be"
         }
       ],
       "uses": [
@@ -13371,8 +13657,8 @@
         {
           "path": "public/campus/flight/sector--816--12.bin.gz",
           "id": "art.853a6ba446a7b0863fe6dcf1",
-          "bytes": 532615,
-          "sha256": "d8212f8137465caa429f65a26cc3db63f82dda345f17f61c481d144443230f40"
+          "bytes": 532599,
+          "sha256": "d26aff6221ae680c5aab32ce5cc68a067e8c5c4dac7d6b81a81632cbcc62f475"
         }
       ],
       "uses": [
@@ -13427,8 +13713,8 @@
         {
           "path": "public/campus/flight/sector-820-576.bin.gz",
           "id": "art.a0b24f900ddc14954839c66a",
-          "bytes": 467360,
-          "sha256": "72dd359b4fdc49325446e216a8574858344ed5f73a4db6317877a2315ef750cb"
+          "bytes": 467440,
+          "sha256": "534401b03b5af4147c2487dc123dbf75f84e6586eadcc3c09c5fd48604783819"
         }
       ],
       "uses": [
@@ -13470,62 +13756,6 @@
     },
     {
       "kind": "flight",
-      "id": "flight.sector-464-200",
-      "name": "东区运动场西看台 · 二层通廊 · 附近航拍",
-      "hosts": [
-        "district.weststand.aisle",
-        "district.weststand.field",
-        "district.weststand.north",
-        "district.weststand.south"
-      ],
-      "assets": [],
-      "files": [
-        {
-          "path": "public/campus/flight/sector-464-200.bin.gz",
-          "id": "art.cc04a6ba79b498047f8fcf52",
-          "bytes": 495804,
-          "sha256": "241510a993748fc9f32a4818977d62047231b8d97ac5c8af7f0b31a3c6759584"
-        }
-      ],
-      "uses": [
-        {
-          "id": "district.weststand.aisle",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "district.weststand.field",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "district.weststand.north",
-          "count": 1,
-          "unit": "anchor"
-        },
-        {
-          "id": "district.weststand.south",
-          "count": 1,
-          "unit": "anchor"
-        }
-      ],
-      "detail": {
-        "box": [
-          464,
-          200,
-          688,
-          528
-        ],
-        "places": [
-          "东区运动场西看台 · 二层通廊",
-          "东区运动场西看台 · 跑道边",
-          "东区运动场西看台 · 北端外梯",
-          "东区运动场西看台 · 南端外梯"
-        ]
-      }
-    },
-    {
-      "kind": "flight",
       "id": "flight.sector--1508--392",
       "name": "华山泳场 · 北侧 · 附近航拍",
       "hosts": [
@@ -13539,8 +13769,8 @@
         {
           "path": "public/campus/flight/sector--1508--392.bin.gz",
           "id": "art.60b81d7ed9d4ed87a7868b13",
-          "bytes": 726538,
-          "sha256": "2dab6e5f2e5f32f8b65bfac47fbd080fb281b596df8dba20252ac5ef091c254b"
+          "bytes": 727102,
+          "sha256": "60f0f24aecbb358075f4ee60d532f7c43524422db25821e83402f03e8f67c0ae"
         }
       ],
       "uses": [
@@ -13594,8 +13824,8 @@
         {
           "path": "public/campus/flight/sector--216-192.bin.gz",
           "id": "art.b51065d3919ffc3c92670ef4",
-          "bytes": 383713,
-          "sha256": "bd59daec5cb43881fa71f40a3bd0d996d7bf5dc97b41797969a7a8eb4e22f84c"
+          "bytes": 385459,
+          "sha256": "8d85e6566777a3fe789c259c0101b1f0dbecae9bba9f53d908e8c98aa3c77d2b"
         }
       ],
       "uses": [
@@ -13643,8 +13873,8 @@
         {
           "path": "public/campus/flight/sector-900-396.bin.gz",
           "id": "art.b46cf8c8709e6dc100ffe323",
-          "bytes": 317490,
-          "sha256": "78a5504b4bde4c19fd91dc1150865eb7889f489c4fd57e71b479b6dc8868286e"
+          "bytes": 318438,
+          "sha256": "cab79b08091d2ee4678a5ba7b2311de9a5155775624f60ecfa7ec02d9b25eb3d"
         }
       ],
       "uses": [
@@ -13790,8 +14020,8 @@
         {
           "path": "public/campus/flight/sector--224--728.bin.gz",
           "id": "art.184b392440a16b12ea6f4408",
-          "bytes": 438262,
-          "sha256": "8ba8cb047aa5c027b8f9ff5672038134e3e177be43ba5f2837ded304c623f063"
+          "bytes": 438019,
+          "sha256": "31348823db33d76b182fd7431b199d1fd797737b12f48fb8dd37ee2b5a9a6015"
         }
       ],
       "uses": [
@@ -13838,8 +14068,8 @@
         {
           "path": "public/campus/flight/sector--288-452.bin.gz",
           "id": "art.46d453c99e75c7a868be6abe",
-          "bytes": 558521,
-          "sha256": "b8dbc5a3483640eb1c2caf052d5ae0e6e2dad9d881c437e8bb65018d6c10a4fc"
+          "bytes": 560231,
+          "sha256": "6fe4b64ac17538a81275730cbcf9f9c66aff7fe9bcfc74c6691daab75374a887"
         }
       ],
       "uses": [
@@ -13880,8 +14110,8 @@
         {
           "path": "public/campus/flight/sector--456--4.bin.gz",
           "id": "art.03e7f06960d3e8117d3de860",
-          "bytes": 462188,
-          "sha256": "f4c9b777081e4bb063adfa00e197ba6715131d46edf6a84c238a2dff7e2e0bda"
+          "bytes": 464009,
+          "sha256": "de1de8b1b7692344e2b5b2ec57b1cd26758c635f029f1b128aa529105cb953af"
         }
       ],
       "uses": [
@@ -13922,8 +14152,8 @@
         {
           "path": "public/campus/flight/sector-924--488.bin.gz",
           "id": "art.2dbde4f2e79e4291dbcbdca5",
-          "bytes": 355806,
-          "sha256": "eccdca562989d49748141ce46b050eb2cddeb5b6f64a9b19c2af4c45cee42019"
+          "bytes": 356969,
+          "sha256": "74996c11efea2f28f5e1f4f9ce1cbb7eb5b6181c3f3c993acc75488e0582c05a"
         }
       ],
       "uses": [
@@ -13964,8 +14194,8 @@
         {
           "path": "public/campus/flight/sector--1064--368.bin.gz",
           "id": "art.dea86eee594ef219e63d39d0",
-          "bytes": 580613,
-          "sha256": "be6880a40491a0c1d253623221696deb853c6b0d918550230c5f7da9cce15e54"
+          "bytes": 580970,
+          "sha256": "cdc8ad4c0efeb2beb0e4da733723e7627df217c1e37fbe39b98d3a44e43f3e18"
         }
       ],
       "uses": [
@@ -14006,8 +14236,8 @@
         {
           "path": "public/campus/flight/sector--932-104.bin.gz",
           "id": "art.6081c21f255c962948817f04",
-          "bytes": 303853,
-          "sha256": "affa836f5f5f7cfbefaa5b184c652ba536d716030acdd5549ab24707d65aa49c"
+          "bytes": 304487,
+          "sha256": "a4ebecb7331a60da13e83b3fdd2fb6023fef41164e65f279af698dc7a412b766"
         }
       ],
       "uses": [
@@ -14048,8 +14278,8 @@
         {
           "path": "public/campus/flight/sector-908--600.bin.gz",
           "id": "art.92ebb8e9282342f7c0a54e2a",
-          "bytes": 441886,
-          "sha256": "b4548d4e3793395394cf00ea80a93fdbb482e5d8778cb153ca6e7f31ab5b7b09"
+          "bytes": 443086,
+          "sha256": "c093d3db66768f08fceb0c9d47f483f7ee5c2eee97b15c3d1e246138198cf8f2"
         }
       ],
       "uses": [
@@ -14090,8 +14320,8 @@
         {
           "path": "public/campus/flight/sector-160-384.bin.gz",
           "id": "art.46471e77100ab502e102040d",
-          "bytes": 396663,
-          "sha256": "fe4421a83b8cfe3ac4756552f46e9febb278153342a56b47a9e4b2213dc26fe5"
+          "bytes": 396918,
+          "sha256": "08a44288f4f3469d714015790a62eda1bf3a8880eadae8c99c19d1fdc4408f9a"
         }
       ],
       "uses": [
@@ -14132,8 +14362,8 @@
         {
           "path": "public/campus/flight/sector-872--396.bin.gz",
           "id": "art.026c64a3725fec4fb9710eb2",
-          "bytes": 417558,
-          "sha256": "d00901b815172c1e1d7d0dbd5217a7b55839e2b0a90c5ddb3b57e54df389e469"
+          "bytes": 418504,
+          "sha256": "6c3b8a0a41898f2e25e776634cbd2eaabf70a5f522931bf5a1920fa52db90371"
         }
       ],
       "uses": [
@@ -14163,6 +14393,48 @@
     },
     {
       "kind": "flight",
+      "id": "flight.sector-464-292",
+      "name": "东区运动场西看台 · 二层通廊 · 附近航拍",
+      "hosts": [
+        "district.weststand.aisle",
+        "district.weststand.south"
+      ],
+      "assets": [],
+      "files": [
+        {
+          "path": "public/campus/flight/sector-464-292.bin.gz",
+          "id": "art.eb805cd5d157b9edde9f123d",
+          "bytes": 344050,
+          "sha256": "4646d81fe2e9ef94acc2c52826201a08ac12fcf4a76637761422d8c009b63092"
+        }
+      ],
+      "uses": [
+        {
+          "id": "district.weststand.aisle",
+          "count": 1,
+          "unit": "anchor"
+        },
+        {
+          "id": "district.weststand.south",
+          "count": 1,
+          "unit": "anchor"
+        }
+      ],
+      "detail": {
+        "box": [
+          464,
+          292,
+          672,
+          528
+        ],
+        "places": [
+          "东区运动场西看台 · 二层通廊",
+          "东区运动场西看台 · 南端外梯"
+        ]
+      }
+    },
+    {
+      "kind": "flight",
       "id": "flight.sector--1268--164",
       "name": "三号楼 · 农学馆正梯 · 附近航拍",
       "hosts": [
@@ -14174,8 +14446,8 @@
         {
           "path": "public/campus/flight/sector--1268--164.bin.gz",
           "id": "art.a955394b511744d4551118c4",
-          "bytes": 450836,
-          "sha256": "9186e17ef037ee49b22aebb8f0a71f71dfb716d6c83c6c6ebfc4a1c8ce62e02a"
+          "bytes": 450976,
+          "sha256": "7323258cafcb2bc507fd4442237e4cbfc7a229cd64ab1c0e76a359ffb9c7de0b"
         }
       ],
       "uses": [
@@ -14215,8 +14487,8 @@
         {
           "path": "public/campus/flight/sector-1208--476.bin.gz",
           "id": "art.54ff7eb7a27f6525e1b791d3",
-          "bytes": 299893,
-          "sha256": "37ce13c9f5388cb6b1b35fb72e08e35fbfac4ff1fa955b5cd10e6df16d45fdb8"
+          "bytes": 300813,
+          "sha256": "ca180fef6f49246159d6c4b7bde29fa38b2f5d70e7d964872734f072beed08bb"
         }
       ],
       "uses": [
@@ -14250,8 +14522,8 @@
         {
           "path": "public/campus/flight/sector--1472--240.bin.gz",
           "id": "art.a773e230377363f8d4cd0939",
-          "bytes": 339794,
-          "sha256": "541c16007496189fccffd022ee5d605ddf25dbd99f85d571c6b179b9533f67d4"
+          "bytes": 340105,
+          "sha256": "99f2dbb96ac1150caa598840a6cce6888d09e20141d5095011d1926d1035c6fc"
         }
       ],
       "uses": [
@@ -14285,8 +14557,8 @@
         {
           "path": "public/campus/flight/sector--624--404.bin.gz",
           "id": "art.dca9dd54d192ac688dfdfd47",
-          "bytes": 310845,
-          "sha256": "21a4346531ad3559e13bb4ab1d1dd5602a6471603842fbab67a64da8f4d10fbc"
+          "bytes": 312060,
+          "sha256": "70c7590c351b474af6eeafbf2fa1680e9adef1c3742feb9c3027999728a9ad1d"
         }
       ],
       "uses": [
@@ -14320,8 +14592,8 @@
         {
           "path": "public/campus/flight/sector--1056--80.bin.gz",
           "id": "art.ea54d6f83846af1926a6399e",
-          "bytes": 366384,
-          "sha256": "3c3c3a882db3a84f856ef41315eeb3a5ed182ffaa349a1f56d6ababb7d195347"
+          "bytes": 367798,
+          "sha256": "5ac6918ca86cf4a13c8a58dd284381dc3e51b2d2c7f5882f0fc81f12d119d7fe"
         }
       ],
       "uses": [
@@ -14355,8 +14627,8 @@
         {
           "path": "public/campus/flight/sector-1096--568.bin.gz",
           "id": "art.0809c158a20c63292f3f0a9c",
-          "bytes": 289842,
-          "sha256": "1ae6511ee392b2bddca718845448405e4b3b99571a7783975d62b6453f674bf5"
+          "bytes": 290455,
+          "sha256": "6f4a14bd4d104a1d603dcabf1189ef71f3da11337fe6d6228d6d7a4148fb028f"
         }
       ],
       "uses": [
@@ -14390,8 +14662,8 @@
         {
           "path": "public/campus/flight/sector--112-396.bin.gz",
           "id": "art.83132150a1d2f238080c8857",
-          "bytes": 252098,
-          "sha256": "a581b1daf70e9764befe8d587ac0de69dfb1fec6ae9d4483abf1a1f66bb6d3b4"
+          "bytes": 251882,
+          "sha256": "dac243b849651869b304c3c4c6b590259b57ac8e4c06f717965f0e6859b92c3f"
         }
       ],
       "uses": [
@@ -14460,8 +14732,8 @@
         {
           "path": "public/campus/flight/sector--348-300.bin.gz",
           "id": "art.0d4a9ce6094de120f78d6842",
-          "bytes": 379093,
-          "sha256": "92f9b0758184ee5df20babebefe4b02535d97ce7d379a19016f40ea26edacabf"
+          "bytes": 382316,
+          "sha256": "2026e2d4ac03a4e5da3d38fce0168ad21f3969a108830c08a7cd9147b55c478c"
         }
       ],
       "uses": [
@@ -14495,8 +14767,8 @@
         {
           "path": "public/campus/flight/sector--788-396.bin.gz",
           "id": "art.bbabdfef0c467690a0e5b4bf",
-          "bytes": 256793,
-          "sha256": "8eb90a712ed7d5bf160b5fc219cd3a194072af2c55a1700558c50ac4786dcef4"
+          "bytes": 256933,
+          "sha256": "33325084ee0bb8e69754aefe795f8f9e6875f5422f24bb795705d245832a13e5"
         }
       ],
       "uses": [
@@ -14530,8 +14802,8 @@
         {
           "path": "public/campus/flight/sector--1272--288.bin.gz",
           "id": "art.8557524b26c1baa2c38782b9",
-          "bytes": 412597,
-          "sha256": "ad26caca041388f4fae275abf406ab01ae435c839313705447ec55fd5ec2703b"
+          "bytes": 412475,
+          "sha256": "e7c16ca125801794fadfb78ab1a9039209b03539613c02df186212a712f617f6"
         }
       ],
       "uses": [
@@ -14565,8 +14837,8 @@
         {
           "path": "public/campus/flight/sector--704-244.bin.gz",
           "id": "art.a88a9aba7f10107f55c569f1",
-          "bytes": 323003,
-          "sha256": "4e54df70b83739cff9cae8df73dc31033eba1dd98cf88e7dea99caf0a689484a"
+          "bytes": 326507,
+          "sha256": "172d655aa70ad3de7e7bc0739e155838004cfa6ad1df1b926a9428d41a56b636"
         }
       ],
       "uses": [
@@ -14600,8 +14872,8 @@
         {
           "path": "public/campus/flight/sector--504-208.bin.gz",
           "id": "art.6266389a2114b823d4cf7f87",
-          "bytes": 313669,
-          "sha256": "ccc7056343f3651d61ac0595faaa5566ad87b0e8ef5b14dbb09a0b18b6276ba7"
+          "bytes": 314788,
+          "sha256": "eda247f454d1c30ae3599fc8a1783a0196a935275fae9a2aa25ef621487a0582"
         }
       ],
       "uses": [
@@ -14635,8 +14907,8 @@
         {
           "path": "public/campus/flight/sector--1332--480.bin.gz",
           "id": "art.011bdfc6b72a70e003a99ba2",
-          "bytes": 306598,
-          "sha256": "7294e66fb4d739ef7cbcdbe2156ccb6e20711d7ac44b85bc8832c2a089701d38"
+          "bytes": 306295,
+          "sha256": "54f643e9bcfd81ab90ea2e74f2b8725a6ba901fc14fa1fc96bb7ffd9d337a791"
         }
       ],
       "uses": [
@@ -14670,8 +14942,8 @@
         {
           "path": "public/campus/flight/sector-816-376.bin.gz",
           "id": "art.bb5fbc1158d4c8bd81050b15",
-          "bytes": 325408,
-          "sha256": "7c79f6a1038b7d1642e386a99559215405d285ea9b661d552205bce4b8a9875c"
+          "bytes": 326527,
+          "sha256": "9090b1f2645fda142cbe55bdc38e983918a811fc072d9c6ed898fa333e3a88da"
         }
       ],
       "uses": [

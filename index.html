@@ -2,9 +2,29 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#172523"><meta name="referrer" content="no-referrer">
-<meta name="description" content="走进华南农业大学五山校区，翻阅四季影集，或进入《游历五山》。游戏引擎、玩法和校园建模源码在 GitHub 一起共建。">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-rqkJaaYz0c7LtzIwoMsJZrk4sVw44f+AUJjPhPyt1YA=' 'sha256-XdbBf0c1ZKS0gB/Y8QNw1TSqKiESR33qofI99k3OS3M='; img-src 'self' data:; media-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<title>游历五山 · 华南农业大学数字校园</title>
+<title>游历华南农业大学</title>
+<meta name="description" content="《游历五山》是一款由社区共建的开源 3D 网页游戏。在浏览器里游历华南农业大学，骑小蓝、打球、找宿舍，或在 GitHub 一起搭建校园。">
+<link rel="canonical" href="https://kevinyoung-kw.github.io/scau-wushan/">
+<link rel="sitemap" href="./sitemap.xml" type="application/xml">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="游历五山">
+<meta property="og:url" content="https://kevinyoung-kw.github.io/scau-wushan/">
+<meta property="og:title" content="游历华南农业大学">
+<meta property="og:description" content="《游历五山》是一款由社区共建的开源 3D 网页游戏。在浏览器里游历华南农业大学，骑小蓝、打球、找宿舍，或在 GitHub 一起搭建校园。">
+<meta property="og:image" content="https://kevinyoung-kw.github.io/scau-wushan/wushan.jpg">
+<meta property="og:image:alt" content="游历五山 · 开源 3D 校园游戏与建筑模型共建计划，骑小蓝从华农牌坊出发">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="2352">
+<meta property="og:image:height" content="1008">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="游历华南农业大学">
+<meta name="twitter:description" content="《游历五山》是一款由社区共建的开源 3D 网页游戏。在浏览器里游历华南农业大学，骑小蓝、打球、找宿舍，或在 GitHub 一起搭建校园。">
+<meta name="twitter:image" content="https://kevinyoung-kw.github.io/scau-wushan/wushan.jpg">
+<meta name="twitter:image:alt" content="游历五山 · 开源 3D 校园游戏与建筑模型共建计划，骑小蓝从华农牌坊出发">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-rqkJaaYz0c7LtzIwoMsJZrk4sVw44f+AUJjPhPyt1YA=' 'sha256-20kKdwmbFbuc1Cw0ToDFsKMPeSG2YSOpNgVG9zGclpg=' 'sha256-r/K0L5LlokzEzUIGFhaWCeKHTtj7h0NODb845u2c8H8='; img-src 'self' data:; media-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","@id":"https://kevinyoung-kw.github.io/scau-wushan/#game","name":"游历五山","alternateName":["游历华南农业大学","Wushan"],"url":"https://kevinyoung-kw.github.io/scau-wushan/","image":"https://kevinyoung-kw.github.io/scau-wushan/wushan.jpg","inLanguage":"zh-CN","gamePlatform":"Web browser","isAccessibleForFree":true,"description":"《游历五山》是一款由社区共建的开源 3D 网页游戏。在浏览器里游历华南农业大学，骑小蓝、打球、找宿舍，或在 GitHub 一起搭建校园。","potentialAction":{"@type":"PlayAction","target":"https://kevinyoung-kw.github.io/scau-wushan/play.html"}}]}</script>
 <link rel="icon" href="./favicon.svg"><link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./site.webmanifest">
 <script>function followCampusLink(){
@@ -24,7 +44,7 @@ window.addEventListener('hashchange',followCampusLink);
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body,html{margin:0;overflow:hidden;background:#17231f;height:100%;width:100%;overscroll-behavior:none}
 body{user-select:none;-webkit-user-select:none}
-button{border:0;padding:0;background:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;gap:8px;white-space:nowrap;transition:opacity .2s,background .22s,color .22s}
+button,#go{border:0;padding:0;background:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;gap:8px;white-space:nowrap;transition:opacity .2s,background .22s,color .22s}
 button:focus-visible,a:focus-visible{outline:2px solid #ffc67d;outline-offset:3px}
 i,i svg{display:block;width:21px;height:21px}
 /* The moving campus fills the frame. The title and both entrances share one horizon. */
@@ -55,7 +75,7 @@ i,i svg{display:block;width:21px;height:21px}
 .postmark{max-width:51%;min-width:0;pointer-events:none}
 /* Use the brush lettering's ink bounds for alignment. Leave the WebP untouched. */
 #letterTitle .inkTitle{width:var(--brush-width);margin-inline:calc(-.105 * var(--brush-width));flex:none}
-#letterTitle{gap:1.6vw;width:max-content;max-width:100%;filter:drop-shadow(0 3px 12px #05191637)}
+#letterTitle{margin:0;font:inherit;gap:1.6vw;width:max-content;max-width:100%;filter:drop-shadow(0 3px 12px #05191637)}
 .inkTitle{--brush-width:clamp(305px,min(31vw,54vh),716px)}
 .seal{font:600 clamp(15px,1.33vw,26px)/1.25 var(--serif);letter-spacing:.13em;border-radius:4px;writing-mode:vertical-rl;padding:.28em .12em .15em;background:#a5422b;color:#fff8df;outline:1px solid #fff0cb;outline-offset:-3px;box-shadow:0 2px 6px #0c221f30;transform:rotate(2deg)}
 .postmark p{font-size:clamp(15px,1.18vw,22px);letter-spacing:.055em;line-height:1.75;color:#fffef5;text-shadow:0 1px 7px #0018159c;margin-block-start:clamp(12px,2.3dvh,30px)}
@@ -246,18 +266,18 @@ i,i svg{display:block;width:21px;height:21px}
 /* The graphic and the caption share a continuous paper edge and a single hit area. */
 #ride .blueMark{fill:currentColor;stroke:none;width:22px;height:18px}
 #invite{gap:clamp(26px,3.1vw,70px);margin-inline-end:1.2vw;flex:none}
-#invite button{color:#163e37;display:flex;flex-direction:column;gap:0;font-size:clamp(17px,1.55vw,30px);position:relative;width:8.5em;min-width:0;background:none;isolation:isolate;filter:drop-shadow(0 6px 12px #00181147) drop-shadow(0 2px 1px #0b191c44);white-space:normal;transition:transform .35s cubic-bezier(.2,.75,.25,1)}
+#invite :is(button,a){color:#163e37;display:flex;flex-direction:column;gap:0;font-size:clamp(17px,1.55vw,30px);position:relative;width:8.5em;min-width:0;background:none;isolation:isolate;filter:drop-shadow(0 6px 12px #00181147) drop-shadow(0 2px 1px #0b191c44);white-space:normal;transition:transform .35s cubic-bezier(.2,.75,.25,1)}
 #invite .cut{position:relative;overflow:visible;flex:none;width:83%;height:auto;pointer-events:none;z-index:1;margin-block-end:-.86em}
 #invite span{text-align:center;background:var(--paper);font:700 1em/1.2 var(--serif);letter-spacing:.105em;width:100%;padding:1.05em .32em .77em;border-radius:44% 44% 16% 16% / 32% 32% 45% 45%;overflow-wrap:anywhere;position:relative}
 #invite span:after{content:"";pointer-events:none;position:absolute;inset:.17em;border:1px solid #2658433a;border-radius:inherit}
 #invite small{display:block;font:500 clamp(11px,.92vw,18px)/1.42 system-ui,"PingFang SC";color:#46655b;letter-spacing:.02em;margin-block-start:.21em}
-#invite #go{color:#073c5b}
+#invite #go{color:#073c5b;text-decoration:none}
 #go span:after{border-color:#09598038}
 #go small{color:#375a6e}
-#invite button:focus-visible{outline-offset:7px;border-radius:.68em}
+#invite :is(button,a):focus-visible{outline-offset:7px;border-radius:.68em}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
- #invite button:hover{transform:translateY(-5px)}
- #invite button:is(:hover,:focus-visible) span:after{border-color:currentColor}
+ #invite :is(button,a):hover{transform:translateY(-5px)}
+ #invite :is(button,a):is(:hover,:focus-visible) span:after{border-color:currentColor}
  #goMap:is(:hover,:focus-visible) .paperPin{animation:pinHop .54s cubic-bezier(.2,.7,.4,1)}
  #goMap:is(:hover,:focus-visible) .paperRoute{animation:traceWay .8s linear infinite}
  #go:is(:hover,:focus-visible) .cycleInk{animation:rollOut .62s both}
@@ -265,14 +285,14 @@ i,i svg{display:block;width:21px;height:21px}
 @keyframes pinHop{35%{transform:translateY(-9px)}70%{transform:translateY(1px)}}
 @keyframes traceWay{to{stroke-dashoffset:-16}}
 @keyframes rollOut{25%{transform:translate(-2px,0)}62%{transform:translate(4px,-2px)}}
-#invite button:active{transform:scale(.968)}
+#invite :is(button,a):active{transform:scale(.968)}
 @media(max-width:980px){
  #invite{gap:2.2vw;margin-inline-end:0}
- #invite button{font-size:17px;width:8.2em}
+ #invite :is(button,a){font-size:17px;width:8.2em}
 }
 @media(orientation:portrait),(max-width:710px) and (min-height:530px){
  #invite{width:100%;justify-content:space-evenly;gap:5vw;align-items:stretch}
- #invite button{font-size:clamp(17px,4.85vw,25px);width:min(41vw,9.2em)}
+ #invite :is(button,a){font-size:clamp(17px,4.85vw,25px);width:min(41vw,9.2em)}
  #invite .cut{width:min(83%,19.8dvh)}
  #invite small{font-size:clamp(11px,2.88vw,15px)}
  #invite span{padding:1em .2em .73em}
@@ -280,7 +300,7 @@ i,i svg{display:block;width:21px;height:21px}
  .album:after{background:linear-gradient(#0a1e23a3,transparent 18%,transparent 30%,#021e1729 40%,#051c1b8c 57%,#0b211faa 79%,#0619158c)}
 }
 @media(orientation:portrait) and (max-height:700px){
- #invite button{font-size:16px;width:43vw}
+ #invite :is(button,a){font-size:16px;width:43vw}
  #invite .cut{width:63%;margin-block-end:-.62em}
  #invite small{font-size:10.5px}
  .letter{padding-block-start:max(12px,env(safe-area-inset-top))}
@@ -291,24 +311,24 @@ i,i svg{display:block;width:21px;height:21px}
 }
 @media(orientation:landscape) and (max-height:570px){
  #invite{gap:2.6vw;margin:0}
- #invite button{width:clamp(112px,18vw,165px);font-size:clamp(15px,2.3vw,19px)}
+ #invite :is(button,a){width:clamp(112px,18vw,165px);font-size:clamp(15px,2.3vw,19px)}
  #invite .cut{width:min(73%,29dvh);margin-block-end:-.58em}
  #invite span{padding:.88em .19em .51em}
  #invite small{font-size:10px}
 }
 @media(orientation:landscape) and (max-width:660px){
- #invite button{width:18.4vw;font-size:clamp(12px,2.6vw,16px)}
+ #invite :is(button,a){width:18.4vw;font-size:clamp(12px,2.6vw,16px)}
  #invite small{display:none}
 }
-@media(prefers-reduced-motion:reduce){#invite button,.album>img,.album>video{transition:none}}
+@media(prefers-reduced-motion:reduce){#invite :is(button,a),.album>img,.album>video{transition:none}}
 #invite span{flex:1}
-#invite button{justify-content:flex-start}
+#invite :is(button,a){justify-content:flex-start}
 #invite{align-items:stretch}
 @media(orientation:portrait) and (max-height:700px){
  #invite span{padding:.74em .14em .59em}
 }
 .sheet{pointer-events:none}
-#invite button{pointer-events:auto}
+#invite :is(button,a){pointer-events:auto}
 @media(forced-colors:active){
  #invite span{outline:1px solid ButtonText}
 }
@@ -474,7 +494,7 @@ a{color:inherit}
 #gameGuide{display:inline-flex;min-height:44px;gap:5px;align-items:center;position:relative;font-size:15px;font-weight:550;text-decoration:none;white-space:nowrap;padding-inline-start:17px}
 #gameGuide::before{position:absolute;inset-inline-start:0;width:1px;height:15px;content:"";background:#fffffe59}
 #gameGuide span{font:16px/1 system-ui}
-#gameGuide:hover{text-decoration:underline;text-underline-offset:5px}
+@media (hover:hover) and (pointer:fine){#gameGuide:hover{text-decoration:underline;text-underline-offset:5px}}
 @media(max-width:1000px){.join p{display:none}#gameGuide{font-size:14px;padding-inline-start:12px}.join{gap:12px}}
 @media(max-width:520px){#repository span,#repository svg:last-child,#gameGuide span{display:none}#gameGuide{font-size:13px;padding-inline-start:9px}.join{gap:9px}}
 @media(max-width:375px){#gameGuide{padding-inline-start:6px}.join{gap:6px}#repository{gap:4px}.colophon{gap:4px}}
@@ -539,7 +559,7 @@ SOFTWARE.
  </g>
  <path d="M-40 38H40V40H-40Z"/>
 </svg>
-</div><div>华南农业大学<small>五山校区</small></div></div>
+</div><div>华南农业大学<small lang="en">SCAU</small></div></div>
    <nav class="links" aria-label="校园影像和制作">
     <button type="button" id="viewAlbum" aria-haspopup="dialog" aria-controls="fullPhoto"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.7"/><path d="m4 18 5-5 4 4 4-6 4 5"/></svg>四季影集</button>
     <button type="button" id="readJournal" aria-haspopup="dialog" aria-controls="journal"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg>建模手记</button>
@@ -558,7 +578,7 @@ SOFTWARE.
   </div>
   <div class="sheet">
    <section class="postmark" aria-labelledby="letterTitle">
-    <div id="letterTitle" role="heading" aria-level="1" aria-label="游历五山"><img class="inkTitle" src="./home/brush.webp" width="1360" height="340" alt=""><span class="seal" aria-hidden="true">四季</span></div>
+    <h1 id="letterTitle"><img class="inkTitle" src="./home/brush.webp" width="1360" height="340" alt="游历五山"><span class="seal" aria-hidden="true">四季</span></h1>
     <p>从五山出发，逛一逛记忆里的华农。</p>
    </section>
    <div id="invite" role="group" aria-label="选择探索方式">
@@ -596,7 +616,7 @@ SOFTWARE.
 
      <span>全景地图<small>选择地标，规划路线</small></span>
     </button>
-    <button id="go" type="button">
+    <a id="go" href="./play.html">
      <svg class="cut blueCut" viewBox="0 0 180 118" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
  <path fill="var(--paper)" stroke="var(--paper)" stroke-width="9" stroke-linejoin="round" d="M15 87Q14 70 35 64V39Q34 30 45 30L72 32Q83 33 82 43L79 65L81 78H101L109 52L103 42L107 15L111 7L115 6L116 14L124 17L125 23L118 37L126 43Q139 25 154 45L164 47L158 64L153 67Q170 84 160 100Q145 121 125 107L113 98L75 100L67 97L61 98Q49 117 28 110L13 100Z"/>
  <g class="cycleInk" stroke-linecap="round" stroke-linejoin="round">
@@ -642,7 +662,7 @@ SOFTWARE.
 </svg>
 
      <span>进入游戏<small id="startPlace">从体育馆广场出发</small></span>
-    </button>
+    </a>
    </div>
   </div>
   <div class="departure">
@@ -663,7 +683,7 @@ SOFTWARE.
     </div>
     <span id="shotName" aria-live="polite"></span>
    </div>
-   <div class="join"><a id="repository" href="https://github.com/KevinYoung-Kw/scau-four-seasons" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 上给项目点 Star 或参与共建，打开仓库（新标签页）"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#githubMark"/></svg><span>GitHub </span>共建<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M3 13 13 3M4 3h9v9"/></svg></a><p>给项目点个 Star</p><a id="gameGuide" href="https://github.com/KevinYoung-Kw/scau-four-seasons/tree/main/game" target="_blank" rel="noopener noreferrer" aria-label="五山引擎玩法开发指南（新标签页）">玩法开发<span aria-hidden="true">↗</span></a></div>
+   <div class="join"><a id="repository" href="https://github.com/KevinYoung-Kw/scau-wushan" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 上给项目点 Star 或参与共建，打开仓库（新标签页）"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#githubMark"/></svg><span>GitHub </span>共建<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M3 13 13 3M4 3h9v9"/></svg></a><p>给项目点个 Star</p><a id="gameGuide" href="./about.html">项目指南<span aria-hidden="true">↗</span></a></div>
   </div>
  </div>
   <dialog id="fullPhoto" aria-label="四季影集">
@@ -740,12 +760,12 @@ SOFTWARE.
    <h4>宁荫湖的荷花</h4><p>绕到花的背面，也能看到一层层花瓣。放大花心，你会发现莲蓬周围的花蕊也是一根根建出来的。</p>
    <h3>把你的玩法带到五山</h3>
    <p>用一份 JSON 就能给同学设计一条寻路任务。要让球飞过门线时记一分，可以直接改五山引擎的物理和事件代码。先在自己的 Fork 试玩，再带着复现方法来投稿。</p>
-   <a id="journalGameGuide" href="https://github.com/KevinYoung-Kw/scau-four-seasons/tree/main/game" target="_blank" rel="noopener noreferrer">创建玩法包 ↗</a>
-   <a id="engineGuide" href="https://github.com/KevinYoung-Kw/scau-four-seasons/tree/main/engine" target="_blank" rel="noopener noreferrer">查看引擎源码 ↗</a>
+   <a id="journalGameGuide" href="https://github.com/KevinYoung-Kw/scau-wushan/tree/main/game" target="_blank" rel="noopener noreferrer">创建玩法包 ↗</a>
+   <a id="engineGuide" href="https://github.com/KevinYoung-Kw/scau-wushan/tree/main/engine" target="_blank" rel="noopener noreferrer">查看引擎源码 ↗</a>
    <h3>还缺你熟悉的那一角</h3>
    <p>五号楼背面有几扇窗？宿舍和食堂之间有没有一条我们漏掉的小路？在 GitHub 留下位置和照片，就能帮我们校准模型。也欢迎拿模型去创作，带着作品回来。</p>
-   <a href="https://github.com/KevinYoung-Kw/scau-four-seasons" target="_blank" rel="noopener noreferrer"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#githubMark"/></svg>去 GitHub 看进度和参与方式 ↗</a>
-   <p class="past"><a href="https://github.com/KevinYoung-Kw/scau-four-seasons/blob/main/docs/archive/letters.md" target="_blank" rel="noopener noreferrer">旧作《五山来信》存档 ↗</a></p>
+   <a href="https://github.com/KevinYoung-Kw/scau-wushan" target="_blank" rel="noopener noreferrer"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#githubMark"/></svg>去 GitHub 看进度和参与方式 ↗</a>
+   <p class="past"><a href="./about.html#contributors">查看贡献者和他们的作品 ↗</a><br><a href="https://github.com/KevinYoung-Kw/scau-wushan/blob/main/docs/archive/letters.md" target="_blank" rel="noopener noreferrer">旧作《五山来信》存档 ↗</a></p>
   </div>
  </dialog>
 </div>
@@ -955,6 +975,7 @@ let selected=false,quality='auto';
 const tiers=[byId('qualityLow'),byId('qualityHigh')];
 function setQuality(i){
   quality=i?'clear':'auto';
+  go.href=destination(false).href;
   byId('explore').href='./explore.html'+(i?'?quality=clear':'');
   tiers.forEach((button,n)=>button.setAttribute('aria-pressed',String(i===n)));
 }
@@ -964,6 +985,7 @@ function select(i,initial=false){
   const {name,story}=choices[i].dataset;
   selected=!initial;
   stopFilm();choice=i;
+  go.href=destination(false).href;
   choices.forEach((btn,j)=>{
     btn.setAttribute('aria-pressed',String(i===j));
     shots[j].classList.toggle('printed',i===j);
@@ -973,10 +995,7 @@ function select(i,initial=false){
   byId('shotName').textContent=story;
   if(!paused)autoplayTimer=setTimeout(play,initial?480:120);
 }
-function enter(map){
-  if(starting)return;
-  starting=true;
-  suspend();
+function destination(map){
   const dest=new URL('./play.html',location.href);
   if(selected){
     dest.hash=choices[choice].dataset.place;
@@ -984,10 +1003,20 @@ function enter(map){
   }
   if(map)dest.searchParams.set('open','map');
   if(quality==='clear')dest.searchParams.set('quality',quality);
-  location.assign(dest.href);
+  return dest;
 }
-go.onclick=()=>enter(false);
-goMap.onclick=()=>enter(true);
+go.onclick=e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  if(starting){e.preventDefault();return}
+  starting=true;
+  suspend();
+};
+goMap.onclick=()=>{
+  if(starting)return;
+  starting=true;
+  suspend();
+  location.assign(destination(true).href);
+};
 window.addEventListener('pageshow',e=>{
   if(e.persisted){starting=false;continueFilm()}
 });
