@@ -54,8 +54,10 @@ export function trafficTrial(first='blue',second='blue',offset=0,angle=0,pin=fal
         try{copy.load(w.save());assert.deepEqual(copy.state.vehicles.target.coast,t.coast)}
         finally{copy.dispose()}
       }
-      const contact=driver.collider(0).contactCollider(body.collider(0),.1)
-      if(contact)minDistance=Math.min(minDistance,contact.distance)
+      for(let a=0;a<driver.numColliders();a++)for(let b=0;b<body.numColliders();b++){
+        const contact=driver.collider(a).contactCollider(body.collider(b),.1)
+        if(contact)minDistance=Math.min(minDistance,contact.distance)
+      }
       if(hitAt>=0&&i===hitAt+2)w.request({type:'move',forward:0,right:0,brake:true},'player')
     }
     const travel=plane(start,w.position(b.id)),yaw=wave(t.yaw-angle)

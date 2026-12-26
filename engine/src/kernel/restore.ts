@@ -1,3 +1,4 @@
+import {validDamage} from '../systems/vehicleDamage'
 import {validTraffic,reliefSlot} from '../systems/shuttleFoot'
 import {validService} from '../systems/shuttleService'
 import {gateTicks} from './vehicleShell'
@@ -139,6 +140,7 @@ export function validateSave(w:World,input:Save){
       num(v.support,1)&&v.support>=0&&num(v.frontTravel,1.24*v.odometer+.01)&&
       num(v.odometer,1e9)&&v.odometer>=0&&num(v.wheelTravel,v.odometer+.01)&&[1,-1].includes(v.side)&&
       Number.isSafeInteger(v.lastBell)&&(v.coast!==undefined?!!v.coast&&cause(v.coast.cause)&&a.riding!==id:a.riding===id||!!v.service||v.speed===0),'invalid-vehicle')
+    if(v.damage!==undefined)requireValid(validDamage(v.damage),'invalid-vehicle-damage')
     if(v.curb!==undefined)requireValid(validTraffic(id,v.curb,s.tick),'invalid-platform-traffic')
     if(v.curb?.relief){
       const r=v.curb.relief,player=a.seated?.host===id?a.seated.slot:a.transition?.host===id?a.transition.id:undefined

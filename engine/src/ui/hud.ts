@@ -42,7 +42,7 @@ import {AudioBus} from '../app/sound'
 import {RhythmControls} from './rhythm'
 import {dist,clamp} from '../kernel/math'
 import {manifest} from '../app/assets'
-import {vehicleTitle,titleFrame} from './rideTitle'
+import {damageCaption,vehicleTitle,titleFrame} from './rideTitle'
 import {bindTapActions,bindPhoneLook} from './tapActions'
 
 const hints=(pairs:string[][])=>pairs.map(([k,t])=>'<span><kbd>'+k+'</kbd>'+esc(t)+'</span>').join('')
@@ -689,6 +689,9 @@ export class HUD{
       case 'ride-reset':
         if(a.riding&&!a.transition)p.show('rideReset')
         break
+      case 'ride-repair':
+        if(p.page==='rideReset'&&a.riding===id&&!a.transition)send({type:'repairRide',id})
+        break
       case 'ride-reset-confirm':
         if(p.page==='rideReset'&&a.riding===id&&!a.transition){
           c.driver.cancel()
@@ -849,6 +852,9 @@ export class HUD{
         this.cache.messages.classList.remove('show')
         this.cache.score.classList.remove('show')
         this.atlas.update(true)
+        break
+      case 'vehicle.repaired':
+        this.notice('车辆已修复','success')
         break
       case 'vehicle.recovered':
         this.atlas.update(true)
@@ -1139,7 +1145,11 @@ export class HUD{
     }
     let output=''
     if(vehicle&&bike){
-      if(guided)output='<div class="speed"><b>'+Math.round(Math.abs(vehicle.speed)*3.6)+'</b><span>km/h<small>'+esc(vehicleTitle(bike).name)+'</small></span></div>'
+      if(guided){
+        const wear=damageCaption(vehicle)
+        const dent=wear?'<small class="dent">'+wear+'</small>':''
+        output='<div class="speed"><b>'+Math.round(Math.abs(vehicle.speed)*3.6)+'</b><span>km/h<small>'+esc(vehicleTitle(bike).name)+'</small>'+dent+'</span></div>'
+      }
       const tow=w.state.collection
       if(tow&&(bike.id===towBike||tow.enabled||tow.train.length||tow.pending.length||tow.notice&&tow.notice.until>w.state.tick)){
         const count=tow.train.length,warning=count>=3&&Math.abs(vehicle.speed)>4.6
@@ -1234,13 +1244,18 @@ export class HUD{
       // in real presentation frames should ever resize the backbuffer.
       if(!force&&!v.software&&!document.hidden&&this.phone.automatic){
         this.samples.push(dt)
-        if(this.samples.length>=90){
-          const q=this.samples.sort((a,b)=>a-b)[64];this.samples=[]
+        // React within one second on a struggling phone. Leave the clock,
+        // collision contacts and manual resolution choice untouched.
+        const driving=!!a.riding
+        if(this.samples.length>=(driving?24:90)){
+          const q=this.samples.sort((a,b)=>a-b)[Math.floor(this.samples.length*.72)]
+          this.samples=[]
           const t=performance.now()
           this.headroom=q<.018?this.headroom+1:0
-          const down=q>.026&&(v.scale>.77||q>.036)
-          if(t-this.lastQuality>(down?4200:12000)){
-            const scale=down?Math.max(.68,v.scale-.08):this.headroom>=5?Math.min(1,v.scale+.08):v.scale
+          const down=driving?q>.028:q>.026&&(v.scale>.77||q>.036)
+          if(t-this.lastQuality>(down?(driving?850:4200):12000)){
+            const drop=driving&&q>.036?.16:.08
+            const scale=down?Math.max(.68,v.scale-drop):this.headroom>=5?Math.min(1,v.scale+.08):v.scale
             if(v.scale!==scale){v.scale=scale;v.resize();this.lastQuality=t;this.headroom=0}
           }
         }

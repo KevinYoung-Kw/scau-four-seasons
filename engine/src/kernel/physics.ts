@@ -200,6 +200,10 @@ export class Physics{
       },(id,c)=>{
         this.names.delete(c.handle);this.shapes.delete(id);this.world.removeCollider(c,false)
       },this.water.floor)
+      if(def.entities.length>512)for(const e of def.entities){
+        if(e.body?.mode!=='fixed'||e.body.shape!=='box'||entityLayout(e.tags))continue
+        this.stream.registerBox(this.shapes.get(e.id)!,e.p,e.body.size)
+      }
       this.refresh(spawn)
     }
     // Prime scene queries before the first command.
@@ -216,7 +220,7 @@ export class Physics{
     if(!stream)return
     stream.ensure(p)
     for(const id of this.dynamic)stream.ensure(objects[id].p)
-    if(!stream.pending.size)return
+    if(!stream.wakeFixtures()&&!stream.pending.size)return
     const dt=this.world.timestep
     try{
       this.world.timestep=0
@@ -493,6 +497,7 @@ export class Physics{
   warp(id:string,p:Vec,q:Quat=yawQ(0),v:Vec=zero(),spin:Vec=zero(),sleep=false){
     const o=this.object(id)
     this.baskets.remove(id)
+    this.sleepingOn.delete(id)
     this.moved.add(id)
     o.setTranslation(xyz(p),true);o.setRotation(rot(q),true)
     if(o.isKinematic()){
@@ -900,8 +905,19 @@ export class Physics{
       [2*x*z-2*t*y,2*y*z+2*t*x,1-2*x*x-2*y*y]]
     return m.map(r=>r.reduce((n,v,i)=>n+Math.abs(v*body.size[i]*.5),0)) as Vec
   }
+  // A sleeping item on an unchanged fixed surface does not need a new
+  // manifold traversal every sensor tick. Never cache a moving support.
+  private sleepingOn=new Map<string,{floor:R.Collider;at:R.Vector;q:R.Rotation}>()
   resting(id:string,previous=false){
-    const body=this.object(id),velocity=body.linvel()
+    const body=this.object(id),sleep=body.isSleeping(),last=this.sleepingOn.get(id)
+    if(last){
+      if(sleep&&previous&&last.floor.isValid()&&last.floor.isEnabled()){
+        const a=body.translation(),q=body.rotation(),b=last.at,r=last.q
+        if(a.x===b.x&&a.y===b.y&&a.z===b.z&&q.x===r.x&&q.y===r.y&&q.z===r.z&&q.w===r.w)return true
+      }
+      this.sleepingOn.delete(id)
+    }
+    const velocity=body.linvel()
     // The first step after a checkpoint can integrate gravity before a
     // contact pair is rebuilt. Allow at most that vertical increment for a
     // previously supported prop, still requiring actual support below it.
@@ -910,21 +926,25 @@ export class Physics{
     if(body.isFixed())return true // an occupied bench is pinned at its supported pose
     const shape=this.shapes.get(id)!
     let supported=false
+    const found=(floor:R.Collider)=>{
+      supported=true
+      if(sleep&&!floor.parent())this.sleepingOn.set(id,{floor,at:body.translation(),q:body.rotation()})
+    }
     this.world.contactPairsWith(shape,other=>{
       if(supported||this.id(other)==='player')return
       this.world.contactPair(shape,other,(contact,flipped)=>{
         if(contact.normal().y*(flipped?1:-1)<.17)return
-        for(let i=0;i<contact.numContacts();i++)if(contact.contactDist(i)<=.002){supported=true;break}
+        for(let i=0;i<contact.numContacts();i++)if(contact.contactDist(i)<=.002){found(other);break}
       })
     })
-    if(!supported&&(previous||body.isSleeping())){
+    if(!supported&&(previous||sleep)){
       // A loaded sleeping body may keep no solver contacts until it wakes.
       // Check its actual support geometry, without waking or moving it.
       const at=body.translation(),r=body.rotation()
       this.world.intersectionsWithShape({x:at.x,y:at.y-.003,z:at.z},r,shape.shape,c=>{
         if(c.handle===shape.handle||this.id(c)==='player')return true
         const contact=c.contactShape(shape.shape,at,r,.002)
-        if(contact&&contact.normal1.y>.17){supported=true;return false}
+        if(contact&&contact.normal1.y>.17){found(c);return false}
         return true
       })
     }
@@ -1033,7 +1053,8 @@ export class Physics{
   private sweepContacts(){
     const stream=this.stream!
     const bounds=stream.data.shape
-    for(const {body,radius} of this.loose.values()){
+    for(const id of this.dynamic){
+      const {body,radius}=this.loose.get(id)!
       if(!body.isEnabled()||body.isSleeping()&&radius<=9)continue
       const {x,y,z}=body.translation(),v=body.linvel()
       const dx=v.x*DT,dz=v.z*DT,d=Math.max(Math.abs(dx),Math.abs(dz))
@@ -1113,7 +1134,8 @@ export class Physics{
       if((q.x!==u.x||q.y!==u.y||q.z!==u.z||q.w!==u.w)&&
         (q.x||q.z||u.x||u.z||b.numColliders()!==1||b.collider(0).shapeType()!==R.ShapeType.Capsule))return Infinity
     }
-    for(const {body,radius,round} of this.loose.values()){
+    for(const id of this.dynamic){
+      const {body,radius,round}=this.loose.get(id)!
       if(!body.isEnabled()||!body.isDynamic()||body.isSleeping())continue
       const v=body.linvel(),w=round?undefined:body.angvel()
       reach=Math.max(reach,DT*(Math.hypot(v.x,v.y,v.z)+(w?radius*Math.hypot(w.x,w.y,w.z):0)
@@ -1196,7 +1218,8 @@ export class Physics{
   private anticipate(){
     let closing:number|undefined
     this.sweptRounds.length=0
-    for(const {body,radius,half,round,held,foam} of this.loose.values()){
+    for(const id of this.dynamic){
+      const {body,radius,half,round,held,foam}=this.loose.get(id)!
       // The hand spring is already integrated once per control tick. Its
       // opposed pull against a shelf is not a free impact.
       // A live dribble retains possession while gravity and ground
@@ -1230,8 +1253,11 @@ export class Physics{
       },undefined,b.collisionGroups(),b,body)
     }
   }
-  step(hit:(a:string,b:string,strike:()=>ReturnType<Physics['strike']>)=>void){
-    if(this.stream)this.sweepContacts()
+  step(hit:(a:string,b:string,strike:()=>ReturnType<Physics['strike']>)=>void,driving=false){
+    if(this.stream){
+      this.sweepContacts()
+      this.stream.driving(driving)
+    }
     this.anticipate()
     const n=this.lastSlices=this.refinement
     this.refinement=1
