@@ -112,8 +112,9 @@ export function mapGround(def:WorldDef,input:unknown){
         const name=families[family(code)]
         offer('tree',key,name,xz&&nearby(xz,x,z),()=>{
           const width=a[i+3],height=a[i+4],base=Math.min(.32,Math.max(.067,width*.045))
+          const planted=s.saplings[i/6-h.trees]
           return {p:[round(x),round(y),round(z)],code,width:round(width),height:round(height),material:'wood',
-            source:{channel:'contact',row:i/6,recipe:'scripts/campus/roots.py',
+            source:planted?{channel:'saplings',...planted}:{channel:'contact',row:i/6,recipe:'scripts/campus/roots.py',
               ...origin&&{transplant:origin,location}},
             collision:{id:page,firstFace:j*16,faces:16,radius:round(base),topRadius:round(base*.69),
               bottom:round(y-.18),top:round(y+height*.69)},
@@ -234,7 +235,7 @@ export function mapGround(def:WorldDef,input:unknown){
     f.kind==='ground'&&!probe?'ground-point-required':hit&&!root&&!waterHit?'spatial-context-only':probe?.reason
   return structuredClone({available:true as const,version,
     origin:{source:atlas.source,contact:atlas.contact,navigation:atlas.navigation,finishes:atlas.finishes},
-    counts:{surveyTrees:h.trees,siteTrees:site?.trees.length??0,siteCrowns:crowns?.trees.length??0,
+    counts:{surveyTrees:h.trees,plantedTrees:s.saplings.length,siteTrees:site?.trees.length??0,siteCrowns:crowns?.trees.length??0,
       managedTrees:def.entities.filter(e=>grove.test(e.id)).length,
       roads:r?.meta.roads.length,bridges:r?.meta.crossings.length,waters:water.bodies.length},
     anchor:anchor&&{id:anchor.id,name:anchor.name,p:anchor.p,source:def.index[anchor.id]??planting(anchor.id)?.source},

@@ -18,6 +18,7 @@ export function trunkPaint(s:SurfaceData){
         Math.abs(a[k+4]-t.height)<.001)heights.set(t.id,t.wash)
     }
   }
+  s.saplings.forEach(({wash},i)=>{if(wash)heights.set(s.shape.trees+i,wash)})
   return heights
 }
 

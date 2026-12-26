@@ -10,9 +10,12 @@ type RootMove=[index:number,oldX:number,oldY:number,oldZ:number,x:number,y:numbe
 // Signed centimetre dimensions for replacing a baked tree with a live
 // forest instance. Rendering, shade, picking and trunks share this row.
 type TreeSize=[index:number,oldWidth:number,oldHeight:number,width:number,height:number]
+// A district may add trees in a previously bare region. Units are centimetres
+// except for the species code, as in the forest channel of the survey.
+export type Sapling=[x:number,y:number,z:number,width:number,height:number,code:number,wash:number]
 type Contact={id:string;faces:number;drop:Span[]}
 type Chunk={page:string;chunk:number;fragment:number;faces:number;drop:Span[];lower:Edit[]}
-export type SiteCut={fallback?:false;site:string;asset:string;sha256:string;retire?:string[];grid:Edit[];survey?:{road:string;grid:Edit[]};trees?:RootMove[];treeSizes?:TreeSize[];physical:Contact[];render:Chunk[]}
+export type SiteCut={fallback?:false;site:string;asset:string;sha256:string;retire?:string[];grid:Edit[];survey?:{road:string;grid:Edit[]};trees?:RootMove[];treeSizes?:TreeSize[];saplings?:Sapling[];physical:Contact[];render:Chunk[]}
 // A newer survey can already be present in the signed WSP. Its replaced
 // entrance pieces belong to source rows, never to an optional GLB.
 export type Renewal={schema:1;geometry:string;contact:string;ledger:string;
@@ -98,6 +101,14 @@ export class SiteCuts{
       check(typeof s.site==='string'&&/^[a-z][a-z0-9.-]{0,79}$/.test(s.site)&&!hosts.has(s.site)&&
         /^[a-z][a-z0-9.-]{0,79}$/.test(s.asset)&&/^[a-f0-9]{64}$/.test(s.sha256))
       hosts.add(s.site)
+      if(s.saplings!==undefined){
+        check(Array.isArray(s.saplings))
+        for(const row of s.saplings){
+          check(Array.isArray(row)&&row.length===7&&row.every(Number.isSafeInteger))
+          const [,y,,w,h,code,wash]=row
+          check(Math.abs(y)<=32767&&w>=40&&w<=2400&&h>=50&&h<=4500&&code>=0&&code<=8&&wash>=0&&wash<h)
+        }
+      }
       if(s.retire!==undefined){
         check(Array.isArray(s.retire)&&s.retire.length<=64)
         for(const id of s.retire){

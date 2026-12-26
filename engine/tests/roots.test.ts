@@ -41,10 +41,20 @@ test('survey and planter trunks meet their own ground and block at shin height',
       const landed=Array.from(a.subarray(id*6,id*6+3),n=>Math.round(100*n))
       assert.deepEqual(landed,[x,y,z],site.asset+' / '+id)
     }
-    assert.equal(a.length,16537*6)
+    assert.equal(s.shape.trees,16537)
+    assert.equal(a.length,6*(s.shape.trees+sites.reduce((n,e)=>n+(e.saplings?.length??0),0)))
+    for(const [i,source] of s.saplings.entries()){
+      const record=sites.find(site=>site.site===source.site)!
+      const [x,y,z,w,h,code,wash]=record.saplings![source.row]
+      assert.deepEqual(Array.from(a.subarray((s.shape.trees+i)*6,(s.shape.trees+i+1)*6),n=>Math.round(n*100)),
+        [x,y,z,w,h,100*code],source.site+' / '+source.row)
+      assert.equal(source.wash,wash/100)
+    }
     for(let i=0;i<a.length;i+=6){
       const id=i/6,x=a[i],y=a[i+1],z=a[i+2],bed=beds.get(id)
-      if(bed){
+      if(id>=s.shape.trees){
+        assert.ok(s.levels(x,z).some(l=>Math.abs(l.y-y)<=.1),'new planting '+JSON.stringify(s.saplings[id-s.shape.trees]))
+      }else if(bed){
         assert(relocated.has(id))
         assert(s.levels(x,z).some(l=>l.id.startsWith(bed)&&Math.abs(l.y-y)<.006),'planter '+id)
       }else assert.ok(Math.abs(y-s.height(x,z))<=.1,'survey tree '+id)
