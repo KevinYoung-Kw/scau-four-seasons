@@ -113,6 +113,10 @@ blender --factory-startup -P tools/preview_landmark.py -- exhibit
 
 希望保留独立玩法或单独维护 Fork，可以[直接参展](https://github.com/KevinYoung-Kw/scau-four-seasons/issues/new?template=showcase.yml)。贴一张图或一个链接，说说你做了什么。后续在同一条 Issue 里更新，浏览者就能看到作品的变化。
 
+## 贡献者署名
+
+[贡献者名单](README.md#contributors)列出作者和代表作。首次投稿或补登时，可在 PR 里给出希望使用的公开署名和作品链接。维护者在合入后[同步名单](tools/landing/README.md#更新贡献者)，无需提供私人邮箱。
+
 ## 遇到问题
 
 《游历五山》遇到问题时，请写明地点、怎么到达、视角和出错时的操作，附浏览器版本和截图，提交到[网页问题反馈表单](https://github.com/KevinYoung-Kw/scau-four-seasons/issues/new?template=bug.yml)。
