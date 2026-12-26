@@ -45,28 +45,49 @@ def url(ref):
     return f"{REPO}/{part}/{ref}"
 
 
+def credit_groups(rows):
+    """Keep individual work links separate. Show shared materials at the first supplier's position."""
+    groups = {}
+    for row in rows:
+        if row["work"]:
+            key = ("author", row.get("login") or row["name"])
+        else:
+            key = ("material", row["role"])
+        groups.setdefault(key, []).append(row)
+    return groups.values()
+
+
 def markdown(data):
-    lines = ["| Contributor | 参与的部分 |", "| --- | --- |"]
-    for row in data["profiles"]:
+    def author(row):
         name = row["login"]
         avatar = f'<img src="https://avatars.githubusercontent.com/u/{row["id"]}?s=56" width="26" height="26" align="absmiddle" alt="">'
+        return f'{avatar} [{name}](https://github.com/{name})'
+
+    lines = ["| Contributor | 参与的部分 |", "| --- | --- |"]
+    for group in credit_groups(data["profiles"]):
+        row = group[0]
+        authors = "、".join(map(author, group))
         work = " · ".join(f"[{label}]({url(ref)})" for label, ref in row["work"])
         if row.get("role"):
             work += ("<br>" if work else "") + row["role"]
-        lines.append(f'| {avatar} [{name}](https://github.com/{name}) | {work} |')
+        lines.append(f'| {authors} | {work} |')
     others = "、".join(f'[{row["name"]}]({url(row["work"][0][1])})' for row in data["signatures"])
     return "\n".join(lines) + f"\n\n另有未关联 GitHub 账号的提交署名 {others}。"
 
 
 def html(data):
-    def entry(row):
+    def author(row):
         name = escape(row.get("login") or row["name"])
-        author = f'<a href="https://github.com/{name}">{name}</a>' if "login" in row else name
+        return f'<a href="https://github.com/{name}">{name}</a>' if "login" in row else name
+
+    def entry(group):
+        row = group[0]
+        authors = "、".join(map(author, group))
         work = " · ".join(f'<a href="{url(ref)}">{escape(title)}</a>' for title, ref in row["work"])
         if row.get("role"):
             work += ("<br>" if work else "") + escape(row["role"])
-        return f"<dt>{author}</dt><dd>{work}</dd>"
-    return tuple("\n".join(map(entry, data[key])) for key in ("profiles", "signatures"))
+        return f"<dt>{authors}</dt><dd>{work}</dd>"
+    return tuple("\n".join(map(entry, credit_groups(data[key]))) for key in ("profiles", "signatures"))
 
 
 def audit(names):

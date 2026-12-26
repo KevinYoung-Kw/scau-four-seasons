@@ -16,6 +16,23 @@ import discovery
 
 
 class Discovery(TestCase):
+    def test_shared_material_has_one_byline_and_two_links(self):
+        profiles = [
+            {"login": "a", "id": 1, "role": "校园影像", "work": []},
+            {"login": "b", "id": 2, "role": "校园影像", "work": [["拍摄工具", 3]]},
+            {"login": "c", "id": 3, "role": "校园影像", "work": []},
+        ]
+        data = {"profiles": profiles, "signatures": []}
+        text = credits.markdown(data)
+        shared, = (line for line in text.splitlines() if '[a]' in line)
+        self.assertIn('[a](https://github.com/a)、', shared)
+        self.assertIn('[c](https://github.com/c) | 校园影像 |', shared)
+        self.assertEqual(shared.count('<img '), 2)
+        self.assertIn('[拍摄工具]', text)
+        guide = credits.html(data)[0]
+        self.assertIn('>a</a>、<a href="https://github.com/c">c</a></dt><dd>校园影像</dd>', guide)
+        self.assertEqual(guide.count('<dt>'), 2)
+
     def test_reference_credit_without_an_unrelated_commit(self):
         row = {"login": "classmate", "id": 1, "role": "提供校园影像", "work": []}
         data = {"profiles": [row], "signatures": []}
