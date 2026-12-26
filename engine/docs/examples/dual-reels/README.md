@@ -16,4 +16,4 @@ node --import tsx ../../../scripts/agent.ts lab verify < solo.json
 
 返回的 `data.assertions` 给出命中事件和来源，`data.proof` 用于核对重放。试着把第二个目标的横坐标从 4 改为 9，双挂断言应失败。不要给柱子补一个专门的飞索标签。查 `tether.missed`，先看射线打到哪里，再改场地或输入。
 
-网页的另一组示例演示发布者与订阅者分开维护。见[公开共建指南](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/main/game)。
+网页的另一组示例演示发布者与订阅者分开维护。见[公开共建指南](https://github.com/KevinYoung-Kw/scau-wushan/tree/main/game)。

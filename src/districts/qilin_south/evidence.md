@@ -69,7 +69,7 @@
 | 33 | 90,380 | 152,296 | 40 | 0 | 0 | 11 |
 | 34 | 179,916 | 240,228 | 104 | 104 | 123 | 27 |
 
-从 `scau-four-seasons` 目录运行 `python3 -B src/districts/qilin_south/test_model.py` 检查壳体、替换编号、闭合边、构件数量、楼距、柱墩接地和植被移位表。运行 `blender --background --factory-startup --python-exit-code 1 --python src/districts/qilin_south/verify_furnish.py` 在临时场景检验根节点、网格共享、玻璃和间距。按立面坐标下包围盒的分离轴估算，33 门扇与钢床架最少相隔 0.271 米。34 的窗帘含轨道，与床架、开合门、玻璃侧预留带的最小间距分别约 0.502、0.078、0.108 米。本项检查限于当前开合位置，不表示门扇全行程碰撞测试。另在本地校验面索引、同向共面覆盖、棚柱接地，并与 R74.4 的 drive、foot、paving、verge、apron、courtW/M/S/R 三角投影核对，两楼外包凸包均无交叉。全校树冠、车辆遮挡和旧对象隐藏由总装另核。
+从 `scau-wushan` 目录运行 `python3 -B src/districts/qilin_south/test_model.py` 检查壳体、替换编号、闭合边、构件数量、楼距、柱墩接地和植被移位表。运行 `blender --background --factory-startup --python-exit-code 1 --python src/districts/qilin_south/verify_furnish.py` 在临时场景检验根节点、网格共享、玻璃和间距。按立面坐标下包围盒的分离轴估算，33 门扇与钢床架最少相隔 0.271 米。34 的窗帘含轨道，与床架、开合门、玻璃侧预留带的最小间距分别约 0.502、0.078、0.108 米。本项检查限于当前开合位置，不表示门扇全行程碰撞测试。另在本地校验面索引、同向共面覆盖、棚柱接地，并与 R74.4 的 drive、foot、paving、verge、apron、courtW/M/S/R 三角投影核对，两楼外包凸包均无交叉。全校树冠、车辆遮挡和旧对象隐藏由总装另核。
 
 下表为五山米制世界坐标，包括各自地坪。使用 36 毫米传感器，横画幅 16∶10。未舍入的参数见 [status.json](status.json) 的 `localCheck.cameras`。
 

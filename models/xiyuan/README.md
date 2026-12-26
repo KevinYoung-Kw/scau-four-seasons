@@ -2,7 +2,7 @@
 
 [前往 Release](https://github.com/Qiongkura/scau-four-seasons/releases/tag/xiyuan-v11.0) · [下载离线交互版](https://github.com/Qiongkura/scau-four-seasons/releases/download/xiyuan-v11.0/Xiyuan-v11.html) · [高清宣传图](https://github.com/Qiongkura/scau-four-seasons/releases/download/xiyuan-v11.0/Xiyuan-v11-collage.jpg)
 
-西园饭堂位于华南农业大学五山校区西湖北岸，在校园清单中编号为 HS-052，地图轮廓号为 317102401。V11 以独立模型发布。另有[游戏里的西园入口](https://wushan.kw-aigc.cn/#xiyuan)，[旧版配准与接地](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/wushan-letters-archive-20261220/tools/site-geometry/README.md)由网页整合层处理。
+西园饭堂位于华南农业大学西湖北岸，在校园清单中编号为 HS-052，地图轮廓号为 317102401。V11 以独立模型发布。另有[游戏里的西园入口](https://wushan.kw-aigc.cn/#xiyuan)，[旧版配准与接地](https://github.com/KevinYoung-Kw/scau-wushan/blob/wushan-letters-archive-20261220/tools/site-geometry/README.md)由网页整合层处理。
 
 ![西园餐厅三维模型渲染，正门、餐区、湖侧与露台](../../docs/xiyuan/preview.jpg)
 

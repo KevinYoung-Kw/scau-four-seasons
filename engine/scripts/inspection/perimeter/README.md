@@ -7,7 +7,7 @@
 在 `engine/` 目录执行。已验证 Python 3.13、NumPy 2.3.4、Shapely 2.1.2。若已有解码目录，可跳过第一条命令。解码器要求上游检出与它指定的版本一致。
 
 ```sh
-node scripts/campus/decode.mjs ../scau-four-seasons
+node scripts/campus/decode.mjs ../scau-wushan
 python -m scripts.inspection.perimeter
 python -m scripts.inspection.perimeter --survey local/survey --out local/inspection/dense --step .0625 --site xy --site hs
 python -m unittest -v scripts.inspection.perimeter.test_perimeter

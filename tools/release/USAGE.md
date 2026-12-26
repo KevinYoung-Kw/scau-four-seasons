@@ -1,6 +1,6 @@
 # 给自己的校园版本发一个 Release
 
-改了一座楼、一张地图或一款小游戏，可以在自己的 Fork 发布。把源码、所需底本和复现步骤绑到一个版本，其他人就能在同一起点继续做。想让更多人看到，可以带着 Release 链接、署名和画面来[五山作品展投稿](https://github.com/KevinYoung-Kw/scau-four-seasons/issues/new?template=showcase.yml)。
+改了一座楼、一张地图或一款小游戏，可以在自己的 Fork 发布。把源码、所需底本和复现步骤绑到一个版本，其他人就能在同一起点继续做。想让更多人看到，可以带着 Release 链接、署名和画面来[五山作品展投稿](https://github.com/KevinYoung-Kw/scau-wushan/issues/new?template=showcase.yml)。
 
 ## 先决定发什么
 
@@ -37,7 +37,7 @@ python3 tools/release/blend_parts.py join parts-R1 --out check-R1
 
 ## 维护一个稳定入口
 
-- 分享当前版本用 [Releases/latest](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/latest)。程序依赖指向具体标签和 SHA-256。历史版本被其他项目引用时，保留文件和固定链接，并在旧版说明顶部指向当前版。
+- 分享当前版本用 [Releases/latest](https://github.com/KevinYoung-Kw/scau-wushan/releases/latest)。程序依赖指向具体标签和 SHA-256。历史版本被其他项目引用时，保留文件和固定链接，并在旧版说明顶部指向当前版。
 - 在 Release 说明里列出版本、依赖与许可、命令、预计空间、输出位置、验证方法和已知差异。更新前先在草稿中检查附件，再发布并设为当前正式版。五山把旧版标记为归档，使用 GitHub 的 Pre-release 标记让它们退出正式版列表。
 - 修改 Fork 时执行 `python3 wushan.py examples --checkout .`。直接运行原版启动器会取回五山固定的源码快照。要发布自己的一键启动器，先推送已验证的源码提交，再把 `wushan.py` 的仓库、快照提交、归档目录名、树摘要以及网页来源改为你的版本。完整下载还需检查 `src/campus/terrain74/download.py` 的底本来源。不要把上游启动器当成你的新版发布。
 - 维护本仓库时运行 `python3 tools/release/build_assets.py --out release-files`。它从指定文件生成启动器副本、独立示例包、游戏工具包和 SHA-256 清单。只在本地写文件，不会推送、创建标签或改变站点。发布前解压两个包，实测两个 HTML、独立建模与全套校验。详见[五山复建指南](../../docs/REBUILD.md)。

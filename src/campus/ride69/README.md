@@ -1,6 +1,6 @@
 # 早八游泳课 · 教二西侧与启林北
 
-[返回建模记录](../../../docs/progress/README.md#早上的游泳课) · [直接骑小蓝](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#gate) · [独立车模](../../../models/xiaolan/)
+[返回建模记录](../../../docs/progress/README.md#早上的游泳课) · [直接骑小蓝](https://kevinyoung-kw.github.io/scau-wushan/play.html#gate) · [独立车模](../../../models/xiaolan/)
 
 从启林北取盔、扣好插扣，再切到教二西侧。过减速带时，前轮已经爬到坡顶，后轮还在平路上。让两轮分别接触路面，车身和骑手就有了不同步的起伏。六个机位共用一次骑行动作。
 

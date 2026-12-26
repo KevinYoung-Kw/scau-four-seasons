@@ -71,7 +71,7 @@ class Launcher(unittest.TestCase):
                      ('all', '--web-zip', 'old.zip'), ('verify', '--web-zip=old.zip')]:
             with self.subTest(args=args):
                 text = self.launch(*args, error=2)
-                self.assertIn('github.com/KevinYoung-Kw/scau-four-seasons/tree/wushan-letters-archive-20261220', text)
+                self.assertIn('github.com/KevinYoung-Kw/scau-wushan/tree/wushan-letters-archive-20261220', text)
                 self.assertIn('docs/archive/letters.md', text)
                 self.assertIn('npm --prefix engine run dev', text)
                 self.assertFalse(self.out.exists())
@@ -89,7 +89,7 @@ class Launcher(unittest.TestCase):
         with zipfile.ZipFile(data, 'w') as archive:
             for path in self.code.rglob('*'):
                 if path.is_file():
-                    archive.write(path, f'scau-four-seasons-{PIN}/' + path.relative_to(self.code).as_posix())
+                    archive.write(path, f'scau-wushan-{PIN}/' + path.relative_to(self.code).as_posix())
         self.http.side_effect = [io.BytesIO(data.getvalue())]
         with patch.object(ws, 'TREE', ws.fingerprint(self.code)):
             self.launch('all', *self.blender)
@@ -100,15 +100,24 @@ class Launcher(unittest.TestCase):
             cached.write_bytes(b'modified')
             with self.assertRaises(FileExistsError):
                 self.launch('sources')
-        self.http.assert_called_once_with('https://codeload.github.com/KevinYoung-Kw/scau-four-seasons/zip/'+PIN,
+        self.http.assert_called_once_with('https://codeload.github.com/KevinYoung-Kw/scau-wushan/zip/'+PIN,
                                           timeout=90)
         self.assertFalse((self.out/'web').exists())
+
+    def test_local_archive_from_old_repository_name(self):
+        source = self.code/'src/campus/build_models.py'
+        archive = self.out.with_suffix('.zip')
+        with zipfile.ZipFile(archive, 'w') as z:
+            z.write(source, f'scau-four-seasons-{PIN}/src/campus/build_models.py')
+        extracted = ws.obtain('', self.out, tree=ws.fingerprint(self.code), local=archive)
+        self.assertEqual((extracted/'src/campus/build_models.py').read_bytes(), source.read_bytes())
+        self.http.assert_not_called()
 
     def test_untrusted_archive_rejected_before_any_model_runs(self):
         archive = self.code.parent/'bad.zip'
         for name, reason in [('wrong-version/src/model.py', '版本不符'),
-                             (f'scau-four-seasons-{PIN}/../escape.py', '不安全'),
-                             (f'scau-four-seasons-{PIN}/src/model.py', '源码校验失败')]:
+                             (f'scau-wushan-{PIN}/../escape.py', '不安全'),
+                             (f'scau-wushan-{PIN}/src/model.py', '源码校验失败')]:
             with self.subTest(name=name):
                 with zipfile.ZipFile(archive, 'w') as z:
                     z.writestr(name, b'changed')

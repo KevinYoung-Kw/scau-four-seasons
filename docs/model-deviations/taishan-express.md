@@ -1,6 +1,6 @@
 # 泰山快递服务中心的定位、装配与核验
 
-[投稿 #56](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/56) 来自 FeiYi-od。保留了[独立场景和视频对照说明](../../src/districts/taishan/express/README.md)，游戏复用主厅、取件柜、分拣钢架和寄件蓝棚。现场参照用的临时路面、草坡和树木随独立工程保存。校园沿用真实地图中的道路、树木和 18 栋。
+[投稿 #56](https://github.com/KevinYoung-Kw/scau-wushan/pull/56) 来自 FeiYi-od。保留了[独立场景和视频对照说明](../../src/districts/taishan/express/README.md)，游戏复用主厅、取件柜、分拣钢架和寄件蓝棚。现场参照用的临时路面、草坡和树木随独立工程保存。校园沿用真实地图中的道路、树木和 18 栋。
 
 ## 哪部分有资料支持
 

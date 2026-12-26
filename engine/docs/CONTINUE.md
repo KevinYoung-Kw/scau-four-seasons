@@ -1,10 +1,10 @@
 # 继续开发五山引擎
 
-在[公开主仓](https://github.com/KevinYoung-Kw/scau-four-seasons)的 `engine/` 下开发。已带运行所需的模型、地图和声音。日常编译无需下载其他项目或安装 Blender。
+在[公开主仓](https://github.com/KevinYoung-Kw/scau-wushan)的 `engine/` 下开发。已带运行所需的模型、地图和声音。日常编译无需下载其他项目或安装 Blender。
 
 ```sh
-git clone --depth 1 https://github.com/KevinYoung-Kw/scau-four-seasons.git
-cd scau-four-seasons/engine
+git clone --depth 1 https://github.com/KevinYoung-Kw/scau-wushan.git
+cd scau-wushan/engine
 npm ci
 npm run dev
 ```
@@ -20,7 +20,7 @@ npm run dev
 - 四区选点页列出 25 个地点的 80 个视角，覆盖南区、中心区、泰山和启林南。它们是全校 157 个可旅行锚点的一部分。页面只选出生点，进游戏后仍在同一个世界。直接访问 `#district.qilin40.entry` 可试 40 栋。教四、芷园、教五仍用原版。
 - 导航使用 41 段实走支路。启林南新增的 13 段负责楼梯、通廊和屋顶。骑行可继续到接触面允许的位置，建议停靠点不会自动刹车。重新测绘见 `scripts/campus/district-paths.ts`，回归见 `tests/qilin-paths.test.ts`。
 - 跨区先保留完整画面，只等附近已知的地面和楼体。普通行驶与摆荡不等待。阴影、树木和地面按同一段实机路线复核，见 [远雾](range-fog.md) 和 `scripts/qa/region-shadows.mjs`。
-- 运行时与包作者共用 `flight.landed` 和 `measure`。可从[两柱试验场](examples/dual-reels/README.md)开始，换成 [校园版本](../content/packs/campus.air.json)，再看[跨包例子](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/main/game/examples)。新活动不要把地点、衣服、手别或计分写进物理循环。
+- 运行时与包作者共用 `flight.landed` 和 `measure`。可从[两柱试验场](examples/dual-reels/README.md)开始，换成 [校园版本](../content/packs/campus.air.json)，再看[跨包例子](https://github.com/KevinYoung-Kw/scau-wushan/tree/main/game/examples)。新活动不要把地点、衣服、手别或计分写进物理循环。
 - 存档边界由 `content/campus/checkpoints.json` 明确列出。旧车辆位置存在冲突时先预演，只经玩家确认后重新停车。不要为通过加载测试改存档里的模拟指纹。验证用 `scripts/qa/checkpoints.ts` 与保留的跨版本样本，另跑未启用恢复时的拒绝路径。
 
 ## 当前试玩与复测
@@ -48,7 +48,7 @@ npm run dev
 重建校园时，先将可信的上游固定到上述版本。使用 Python 3.12、NumPy、SciPy、Pillow、Shapely 2.1。以下命令会重建派生资产，请在单独开发分支运行并审阅差异。
 
 ```sh
-node scripts/campus/decode.mjs ../scau-four-seasons
+node scripts/campus/decode.mjs ../scau-wushan
 python3 scripts/campus/mesh.py
 python3 scripts/campus/surface.py
 python3 scripts/campus/navigation.py

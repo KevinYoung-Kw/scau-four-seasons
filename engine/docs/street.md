@@ -52,7 +52,7 @@ MOBILE=1 WUSHAN_URL=http://127.0.0.1:4271/ QA_OUT=local/street-touch node script
 重建请使用独立工作树及固定的上游版本，参见 [接续说明](CONTINUE.md)。从空目录完整重建时去掉 `--reuse-pages`，分卷将直接保存完整的逻辑包。已有上游分卷时可使用下列命令。
 
 ```sh
-node scripts/campus/decode.mjs ../scau-four-seasons
+node scripts/campus/decode.mjs ../scau-wushan
 python3 scripts/campus/mesh.py --reuse-pages
 python3 scripts/campus/surface.py
 python3 scripts/campus/navigation.py

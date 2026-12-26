@@ -10,17 +10,17 @@ The data used in this project was obtained from mocap.cs.cmu.edu. The database w
 
 ## 校园购物车
 
-黑色钢丝网购物车由 FeiYi-od 设计，来源为 [校园购物车投稿 #26](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/26) 的 [建模源码](https://github.com/FeiYi-od/scau-four-seasons/blob/a917ce32c5ed279934b68af8b37f69671c7b819b/models/campus_cart/cart.py)。五山引擎于 2026 年 12 月 20 日将结构尺寸、弯管、网篮、脚轮剖面和材质整理为可编辑的 art/vehicles/campus-cart.json，按 GPL-3.0-only 提供，许可全文见同目录 GPL-3.0-only.txt。网页与离线版的来源说明收录许可全文及可编辑的 Campus-Cart JSON。场景和参考照片未随车体引入。
+黑色钢丝网购物车由 FeiYi-od 设计，来源为 [校园购物车投稿 #26](https://github.com/KevinYoung-Kw/scau-wushan/pull/26) 的 [建模源码](https://github.com/FeiYi-od/scau-four-seasons/blob/a917ce32c5ed279934b68af8b37f69671c7b819b/models/campus_cart/cart.py)。五山引擎于 2026 年 12 月 20 日将结构尺寸、弯管、网篮、脚轮剖面和材质整理为可编辑的 art/vehicles/campus-cart.json，按 GPL-3.0-only 提供，许可全文见同目录 GPL-3.0-only.txt。网页与离线版的来源说明收录许可全文及可编辑的 Campus-Cart JSON。场景和参考照片未随车体引入。
 
 前网下翻、侧栏张开和坐入车筐的演示机构为五山引擎在原作基础上的游戏交互改编。
 
 ## 五山车坊
 
-由 Qiongkura 投稿的 [校园载具 #31](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/31) 提供造型与原始建模代码，版本 [3a70d7d](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/3a70d7d46b01bb1e0be152913b00b12a4523b9a6/src/campus/addons/fleet)，按 MIT 提供，许可及版权声明见 [LICENSE-MIT](../content/campus/LICENSE-MIT)。五山引擎为驾驶适配了部件转轴、座舱、仪表与网格精度，使用校园虚构车名。改编范围与来源指纹见 [五山车坊导入记录](../docs/campus-fleet76.md) 和各车 content/vehicles/f76*.json。
+由 Qiongkura 投稿的 [校园载具 #31](https://github.com/KevinYoung-Kw/scau-wushan/pull/31) 提供造型与原始建模代码，版本 [3a70d7d](https://github.com/KevinYoung-Kw/scau-wushan/tree/3a70d7d46b01bb1e0be152913b00b12a4523b9a6/src/campus/addons/fleet)，按 MIT 提供，许可及版权声明见 [LICENSE-MIT](../content/campus/LICENSE-MIT)。五山引擎为驾驶适配了部件转轴、座舱、仪表与网格精度，使用校园虚构车名。改编范围与来源指纹见 [五山车坊导入记录](../docs/campus-fleet76.md) 和各车 content/vehicles/f76*.json。
 
 ## 校园小巴
 
-紫荆 04 与泰山 9 来自 FeiYi-od 的[投稿 #29](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/29)。保留车辆与站牌，补入转向、轮轴和座位。可编辑来源、改编与作者记录见 [zijing-shuttle.json](vehicles/zijing-shuttle.json)，按 GPL-3.0-only 提供。
+紫荆 04 与泰山 9 来自 FeiYi-od 的[投稿 #29](https://github.com/KevinYoung-Kw/scau-wushan/pull/29)。保留车辆与站牌，补入转向、轮轴和座位。可编辑来源、改编与作者记录见 [zijing-shuttle.json](vehicles/zijing-shuttle.json)，按 GPL-3.0-only 提供。
 
 ## 环境与动作声音
 

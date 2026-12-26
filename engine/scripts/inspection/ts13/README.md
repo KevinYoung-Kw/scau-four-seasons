@@ -78,7 +78,7 @@ cmp "$D/cafe/content/packs/ts13.json" content/packs/ts13.json
 node --import tsx --test tests/map-shop*.test.ts
 ```
 
-如有 R79 仓库，还可追加 `--upstream /path/to/scau-four-seasons` 核对构件脚本散列。脚本只写新目录中的家具包、来源页和 `proof.json`。来源页的 `contacts` 供 Agent 通过几何拾取、构件编号或名称查询。首次装入时请同时带上三个 `content` 文件。原 GLB、WSP、地形、导航和相邻建筑不变。
+如有 R79 仓库，还可追加 `--upstream /path/to/scau-wushan` 核对构件脚本散列。脚本只写新目录中的家具包、来源页和 `proof.json`。来源页的 `contacts` 供 Agent 通过几何拾取、构件编号或名称查询。首次装入时请同时带上三个 `content` 文件。原 GLB、WSP、地形、导航和相邻建筑不变。
 
 - 上游 `src/districts/taishan/shop_cafe.py` 的 table() 和 seating() 给出八组桌的几何与朝向。两层桌面合为离地 0.711–0.758 米的一片，保留四条横梁。每只斜腿在 0.512 米高处按原截面变化分段。透明十字屏按 1.7 毫米包边半径取厚度。桌面下方可容纳膝盖，球和脚会撞到斜腿。
 - umbrellas() 的两把伞各有高 0.068 米的底盘和宽 0.086 米的主杆。原区域高度曾把整个底盘延伸到伞顶。现在单独处理底盘、上座、杆、摇柄与伞臂。布面和小螺栓没有独立刚体。

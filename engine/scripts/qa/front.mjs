@@ -2,7 +2,7 @@
 import {launch,cleanShot} from '../chrome.mjs'
 import assert from 'node:assert/strict'
 import {mkdirSync,writeFileSync} from 'node:fs'
-const url=process.env.WUSHAN_URL||'http://127.0.0.1:4841/scau-four-seasons/'
+const url=process.env.WUSHAN_URL||'http://127.0.0.1:4841/scau-wushan/'
 const b=await launch(),out=process.env.QA_OUT||'local/front',checks=[]
 mkdirSync(out,{recursive:true})
 try {
@@ -18,9 +18,10 @@ for(const [name,width,height] of [['desktop',1440,840],['touch',390,844],['short
   p.setDefaultTimeout(65000)
   await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000})
   await p.waitForFunction(()=>document.querySelector('#landing .printed')?.naturalWidth>400)
-  assert.equal(await p.locator('#repository').getAttribute('href'),'https://github.com/KevinYoung-Kw/scau-four-seasons')
-  const guide='https://github.com/KevinYoung-Kw/scau-four-seasons/tree/main/game'
-  for(const id of ['#gameGuide','#journalGameGuide']){
+  assert.equal(await p.locator('#repository').getAttribute('href'),'https://github.com/KevinYoung-Kw/scau-wushan')
+  const guide='https://github.com/KevinYoung-Kw/scau-wushan/tree/main/game'
+  assert.equal(await p.locator('#gameGuide').getAttribute('href'),'./about.html')
+  for(const id of ['#journalGameGuide']){
     assert.equal(await p.locator(id).getAttribute('href'),guide)
     assert.equal(await p.locator(id).getAttribute('target'),'_blank')
   }

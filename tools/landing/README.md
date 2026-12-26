@@ -1,4 +1,4 @@
-# 游历五山 · 首页与出发点
+# 游历五山 · SCAU Wushan 网站
 
 [首页、四季影集和建模手记](cover/) · [出发点和缩略图](atlas/) · [游戏源码](../../engine/) · [玩法包](../../game/) · [旧版存档](../../docs/archive/letters.md)
 
@@ -27,6 +27,25 @@ python3 -m http.server 4881 --bind 127.0.0.1 --directory .wushan-parts/landing
 出发点目录按 ID 读取 [校园地点](../../engine/content/campus/locations.json) 的名称和别名，以及[校园内容包](../../engine/content/packs/)中可旅行实体的 `anchor.aliases`。例如搜「东门」去入校侧，搜「东门停车场」去车位间的通道。搜「顺丰」去蓝棚，搜「蓝色厢式轻卡」到驾驶位。两种桥名「紫荆桥东」「紫金桥东」都能到东岸。
 
 新增入口时，把专属搜索词放在实体上，保持地点 ID 稳定。共用的品牌或片区词保留在 `stops.json` 的地点简介和 `alias` 中。目录只给已登记且有预览图的出发点做快捷定位。手动选择的入口和分享链接优先。构建时读取同一次提交的引擎数据，选点时无需下载游戏。
+
+## 分享与检索
+
+首页、项目指南、出发点和游戏入口由同一次构建生成，浏览器标题、摘要、社交预览、规范地址与站点地图在 [discovery.py](discovery.py) 维护。文字介绍和作者列表无需加载地图或启用 JavaScript。游戏内容仍在打开 `play.html` 后才会下载。
+
+默认使用 GitHub Pages 的项目地址。GitHub Actions 中按 `GITHUB_REPOSITORY` 推导 Fork 的发布路径。自建站可在构建前设置 `WUSHAN_PUBLIC_URL=https://example.org/campus/` 指向自己的 HTTPS 目录。不要把临时预览地址写进主仓。发布时检查 `sitemap.xml` 中的 4 个地址、各页的规范地址和 `wushan.jpg` 是否在同一目录。
+
+## 更新贡献者
+
+[仓库首页](../../README.md#contributors)和网站的项目介绍共用 [credits.json](credits.json)。合入时用 GitHub 的[贡献记录](https://github.com/KevinYoung-Kw/scau-wushan/graphs/contributors)、已合并 PR 和原提交交叉核对，尤其注意压缩合并、共同作者和账号改名。
+
+给 `profiles` 添加 GitHub 用户名、公开数字 ID 和一到几项代表作。持续维护职责可以写进可选的 `role` 字段。每项用简短标题配已合并的 PR 编号或完整提交哈希。相同账号的其他公开提交名放在 `aliases`，无法确认账号的提交署名单列到 `signatures`。按用户名排序，不记录邮箱。即使网页换版也保留原作记录。
+
+```sh
+python3 -I tools/landing/credits.py --write
+python3 -I tools/landing/credits.py --history
+```
+
+第一条只更新 README 两个名单标记之间的内容。第二条比对完整的本地 Git 历史。浅克隆可省去 `--history`，只检查名单格式和 README 一致性。署名遗漏时，请附原始提交或 PR 链接，直接改这份名单即可。
 
 ## 浏览器复测
 

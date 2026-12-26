@@ -1,4 +1,4 @@
-# 在 Blender 里重建五山校区
+# 在 Blender 里重建华南农业大学
 
 [项目首页](../../../README.md) · [共建手册](../../../REFERENCE.md) · [小蓝骑行分场](../ride69/)
 
@@ -8,10 +8,10 @@
 
 | 类别 | 直接下载 .blend |
 | --- | --- |
-| 单体示例 | [五号楼](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.0.0/Demo-five.blend) · [五号楼分层](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.0.0/Demo-five-layers.blend) · [综合体育馆](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.0.0/Demo-arena.blend) · [教四钟楼与圆厅](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.0.0/Demo-landmark.blend) · [宁荫湖单株荷花](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.0.0/Demo-lotus.blend) |
-| 建筑和构件 | [五号楼构件拆解](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.0.0/Five-Hall-assembly.blend) · [洪泽湖惠泽亭](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.0.0/Huize-Pavilion.blend) · [教五前院与北廊桥](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.0.0/R62-Teaching-5.blend) · [教五 A702 自修室](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.0.0/R63-A702.blend) |
-| 局部空间 | [三角市超市内装](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.0.0/R62-Market.blend) · [华宏局部](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.0.0/R63-h01.blend) · [A03 独立开间](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.0.0/R63-A03.blend) |
-| 车辆 | [小蓝与骑手装配](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.0.0/R66-Bike-Rider.blend) · [小蓝与小黄转向](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.0.0/Bikes-Steering.blend) |
+| 单体示例 | [五号楼](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.0.0/Demo-five.blend) · [五号楼分层](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.0.0/Demo-five-layers.blend) · [综合体育馆](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.0.0/Demo-arena.blend) · [教四钟楼与圆厅](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.0.0/Demo-landmark.blend) · [宁荫湖单株荷花](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.0.0/Demo-lotus.blend) |
+| 建筑和构件 | [五号楼构件拆解](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.0.0/Five-Hall-assembly.blend) · [洪泽湖惠泽亭](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.0.0/Huize-Pavilion.blend) · [教五前院与北廊桥](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.0.0/R62-Teaching-5.blend) · [教五 A702 自修室](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.0.0/R63-A702.blend) |
+| 局部空间 | [三角市超市内装](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.0.0/R62-Market.blend) · [华宏局部](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.0.0/R63-h01.blend) · [A03 独立开间](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.0.0/R63-A03.blend) |
+| 车辆 | [小蓝与骑手装配](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.0.0/R66-Bike-Rider.blend) · [小蓝与小黄转向](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.0.0/Bikes-Steering.blend) |
 
 小文件下载后直接用 Blender 打开，建议使用 5.2.2 LTS。五号楼和第五教学楼是两处建筑。独立模型保留各自的编辑视角，部分场景需要通过集合追加到其他工程中。
 
@@ -52,7 +52,7 @@ python src/campus/terrain74/rebuild.py --ground-only
 
 **当前快照为 R74 地形开发版，基准 J。** 这一版直接在可编辑的 R60.1 整校工程上重建地形和道路，再把建筑、树木、湖岸和镜头放回相应高度。底本里有四季、建筑内外、人物、动画和打包的贴图，Python 源码无法单独还原这些资产。
 
-[查看 Release 和校验清单](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/tag/blender-v1.0.0)。只想直接打开底本或骑行分场，也可以单独[下载 Blender 工程小工具](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.0.0/Download-Blender.zip)。
+[查看 Release 和校验清单](https://github.com/KevinYoung-Kw/scau-wushan/releases/tag/blender-v1.0.0)。只想直接打开底本或骑行分场，也可以单独[下载 Blender 工程小工具](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.0.0/Download-Blender.zip)。
 
 以下命令在仓库根目录执行。验证环境为 macOS、Blender 5.2.2 LTS、Python 3.13。建议预留 16 GB 磁盘空间，供分卷、底本、构建缓存和成品使用。
 

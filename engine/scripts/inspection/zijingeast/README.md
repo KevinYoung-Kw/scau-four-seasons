@@ -1,6 +1,6 @@
 # 紫荆桥东引道
 
-[Fnw-quqi 的 Blender 源场景](../../../../src/districts/taishan/zijing_east/README.md)对应 [#60](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/60)。组装入口只读取独立集合。它依赖已安装的紫荆桥、原道路标高和分区补植接口，不导入参考沥青、天空、全校地形或相邻场馆。原稿保留在校园建模目录，字形来源和许可见 [OFL-Noto.txt](../../../../src/districts/taishan/zijing_east/OFL-Noto.txt)。
+[Fnw-quqi 的 Blender 源场景](../../../../src/districts/taishan/zijing_east/README.md)对应 [#60](https://github.com/KevinYoung-Kw/scau-wushan/pull/60)。组装入口只读取独立集合。它依赖已安装的紫荆桥、原道路标高和分区补植接口，不导入参考沥青、天空、全校地形或相邻场馆。原稿保留在校园建模目录，字形来源和许可见 [OFL-Noto.txt](../../../../src/districts/taishan/zijing_east/OFL-Noto.txt)。
 
 - 游戏内可传送到 `district.eastapproach.gantry`（测速架）和 `district.eastapproach.crossing`（芷园南侧斑马线）。运行模型 `eastapproach`、碰撞层和物件来源表共用摘要。每一批三角形都保留源对象与面段索引。新增树的源对象名与 `saplings` 按行对应。
 - 坐标转换为 `[X,Z-6.13,-Y]` 米。旧桥精修截至 x=559，路沿与标线在此接缝裁切。沿用现行道路纵坡，铺装在横断面上接坡，标线贴合渲染网格。瓷砖周期沿用景观库 `path.clay`。只去掉 206 个旧标线面、708 个旧灯具及灯座面和 128 个旧灯杆碰撞面。地形网格和桥体不改。

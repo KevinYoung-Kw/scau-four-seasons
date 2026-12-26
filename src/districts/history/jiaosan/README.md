@@ -4,7 +4,7 @@
 
 从空场景独立复建教三，使用局部米制坐标，X 向东，Y 向北，北门平台为零标高。整校已有 [R41 教三](../../../campus/r41/teaching.py)，本目录只供单楼复核。不要把两份楼体叠放。
 
-[游戏里的教三](https://wushan.kw-aigc.cn/#jiaosan)。旧版通过[整合层](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/wushan-letters-archive-20261220/tools/site-geometry/README.md)移除覆盖区内的旧 R41 楼体，保留原共享车位。
+[游戏里的教三](https://wushan.kw-aigc.cn/#jiaosan)。旧版通过[整合层](https://github.com/KevinYoung-Kw/scau-wushan/blob/wushan-letters-archive-20261220/tools/site-geometry/README.md)移除覆盖区内的旧 R41 楼体，保留原共享车位。
 
 ## 西入口
 

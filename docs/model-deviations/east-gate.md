@@ -1,10 +1,10 @@
 # 东门与林下停车场
 
-[从东门入校](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#district.huijinggate.entry) · [直达停车场](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#district.huijinggate.parking)
+[从东门入校](https://kevinyoung-kw.github.io/scau-wushan/play.html#district.huijinggate.entry) · [直达停车场](https://kevinyoung-kw.github.io/scau-wushan/play.html#district.huijinggate.parking)
 
 ## 来源与位置
 
-采用 FeiYi-od 的 [#57 步行实拍修订](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/57)，保留 [#32](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/32) 和更早的 TS-011 的既有对象身份。地图上的东门也叫汇景北门。搜索“东门”仍到校外，搜索“东门停车场”到车位间的通道。
+采用 FeiYi-od 的 [#57 步行实拍修订](https://github.com/KevinYoung-Kw/scau-wushan/pull/57)，保留 [#32](https://github.com/KevinYoung-Kw/scau-wushan/pull/32) 和更早的 TS-011 的既有对象身份。地图上的东门也叫汇景北门。搜索“东门”仍到校外，搜索“东门停车场”到车位间的通道。
 
 局部原点在引擎 X 955.423 米、Z 699.962 米，转角 −1.327406°。局部 +Y 入校，+X 向右。车位尺寸、数量与室内陈设为视频推估，不能作为现场测绘或实际停车指引。原始约束、材质、展示车辆和机位都在[作者工程](../../models/wushan_gates/README.md)。[来源摘要](../../engine/scripts/inspection/gates/arrival.json)包括代码、导出件和游戏底本。
 
@@ -14,7 +14,7 @@
 | --- | --- |
 | 门房、闸机、取餐架 | 导入核心 148,614 个三角面。保留 53 个关节及 9 个控制值。核对伸缩门当前轴心和实际滑移量，再计算全开姿态，防止把未折叠的模型横摆在可通车的道路上。两扇门房门保持关闭。门禁按固定姿态接入。 |
 | 广场和出入口 | 沿用 TS-011 拼花地面、树池和石碑。重复覆盖平场会掩埋原人行道。新取餐柜、雨篷、花架和黄线按真实高差贴地。取餐架和提示牌向局部 −X 平移 1 米，避开树池。黄线在花岗岩框前截断。 |
-| 行车线 | 中央道闸岛沿用已有 1.68 米平移。路中三组花槽随植株移到停车场尽端，保留 [#50](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/50) 的双减速带。入口两根石桩连同刻槽从局部 Y 16.37、20.38 米移至 14.10、22.60 米，留下转弯空间。 |
+| 行车线 | 中央道闸岛沿用已有 1.68 米平移。路中三组花槽随植株移到停车场尽端，保留 [#50](https://github.com/KevinYoung-Kw/scau-wushan/pull/50) 的双减速带。入口两根石桩连同刻槽从局部 Y 16.37、20.38 米移至 14.10、22.60 米，留下转弯空间。 |
 | 林下停车场 | 两排各 13 格，单格约 2.95 × 5.65 米，入口宽 7.5 米。停车板、标线和 52 个轮挡共用坡度采样。保留 6 盏路灯，复用校园的照明系统。移栽的树沿用编号 3263、3264、15083。12 辆展示车保留在原稿选项中，游戏车位留给可驾驶载具。 |
 | 旧进度 | 旧脚下没有障碍时保留平面位置。仅在已登记的东门固定碰撞体阻挡旧步行位置时，按固定顺序在半径 1.6 米内检查落脚、净空和手持物。新树沿用各自的邻近落脚点。正常移动不调用这套迁移逻辑。 |
 

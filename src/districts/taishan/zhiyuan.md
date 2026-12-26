@@ -29,7 +29,7 @@ R74.4 把道路和地形抬至原西阶中部。按照片机械复刻长阶会�
 在 newcampus 工作目录下运行下列命令。普通闭合及门洞检查只需标准库，附加两项检查需 NumPy 和 Shapely 2。
 
 ```sh
-python3 -B ../../scau-four-seasons/src/districts/taishan/zhiyuan_test.py --campus . --legacy facades78/index/zhiyuan.json
+python3 -B ../../scau-wushan/src/districts/taishan/zhiyuan_test.py --campus . --legacy facades78/index/zhiyuan.json
 ```
 
 - 新增 93 组、4485 个闭合实体、188340 个三角面。旧网格每个三角面的三个点均同时保留或同时退役，无切断三角面。

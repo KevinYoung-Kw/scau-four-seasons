@@ -1,17 +1,17 @@
 # 《五山来信》历史存档
 
-2026 年 12 月 20 日封存。新游戏、引擎和玩法在 [main](https://github.com/KevinYoung-Kw/scau-four-seasons) 同仓开发。[进入《游历五山》](https://kevinyoung-kw.github.io/scau-four-seasons/play.html) · [读引擎代码](../../engine/) · [写玩法](../../game/)
+2026 年 12 月 20 日封存。新游戏、引擎和玩法在 [main](https://github.com/KevinYoung-Kw/scau-wushan) 同仓开发。[进入《游历五山》](https://kevinyoung-kw.github.io/scau-wushan/play.html) · [读引擎代码](../../engine/) · [写玩法](../../game/)
 
-- [旧网页源码、开发指南和复测工具](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/wushan-letters-archive-20261220/web)
-- [完整快照](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/wushan-letters-archive-20261220) · [下载快照 ZIP](https://github.com/KevinYoung-Kw/scau-four-seasons/archive/refs/tags/wushan-letters-archive-20261220.zip)
-- [旧作离线版](https://kevinyoung-kw.github.io/scau-four-seasons/wushan-ride.zip) · [旧版署名](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/wushan-letters-archive-20261220/web/README.md#资料与署名)
+- [旧网页源码、开发指南和复测工具](https://github.com/KevinYoung-Kw/scau-wushan/tree/wushan-letters-archive-20261220/web)
+- [完整快照](https://github.com/KevinYoung-Kw/scau-wushan/tree/wushan-letters-archive-20261220) · [下载快照 ZIP](https://github.com/KevinYoung-Kw/scau-wushan/archive/refs/tags/wushan-letters-archive-20261220.zip)
+- [旧作离线版](https://kevinyoung-kw.github.io/scau-wushan/wushan-ride.zip) · [旧版署名](https://github.com/KevinYoung-Kw/scau-wushan/blob/wushan-letters-archive-20261220/web/README.md#资料与署名)
 
 归档标签 `wushan-letters-archive-20261220` 指向 `00b1688074f056768bd9d0c9e4ae43ab14434a61`，保留当时的 WebGL 客户端、旧启动器、网页测试、模型和装配脚本。旧离线包有独立版本，构建结果可能不同。
 
 ## 单独复建旧网页
 
 ```sh
-git clone --depth 1 --branch wushan-letters-archive-20261220 https://github.com/KevinYoung-Kw/scau-four-seasons.git wushan-letters
+git clone --depth 1 --branch wushan-letters-archive-20261220 https://github.com/KevinYoung-Kw/scau-wushan.git wushan-letters
 cd wushan-letters
 git rev-parse HEAD
 python3 web/pack.py
@@ -21,7 +21,7 @@ python3 web/pack.py
 
 ## 复建 12 月 18 日的四区夜骑版
 
-复查该版网格、素材或打包差异时，用 [#21 的配套启动器](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/7f229f5afcd8435738f91e2f8d394bc05c936d0c/wushan.py)。它校验建模源码 `d699161` 和历史网页包 `51e52de`，避免把其他版本的分区网格交给旧校验器。下载约 165 MB。请在含完整历史的仓库根目录执行，使用新的输出目录和 Python 3.13。
+复查该版网格、素材或打包差异时，用 [#21 的配套启动器](https://github.com/KevinYoung-Kw/scau-wushan/blob/7f229f5afcd8435738f91e2f8d394bc05c936d0c/wushan.py)。它校验建模源码 `d699161` 和历史网页包 `51e52de`，避免把其他版本的分区网格交给旧校验器。下载约 165 MB。请在含完整历史的仓库根目录执行，使用新的输出目录和 Python 3.13。
 
 ```sh
 out=$(mktemp -d)
@@ -29,7 +29,7 @@ git show 7f229f5afcd8435738f91e2f8d394bc05c936d0c:wushan.py > "$out/letters.py"
 python3.13 -IB "$out/letters.py" web --out "$out/kit"
 ```
 
-已有这两份输入时，可在最后一行加 `--source-zip <建模源码包> --web-zip <历史网页源码包>`。后者也可从[历史目录](https://kevinyoung-kw.github.io/scau-four-seasons/archive/d6991615be2b/wushan-source.zip)取得。前者按文件名和内容计算整树指纹，压缩方式不影响验证。
+已有这两份输入时，可在最后一行加 `--source-zip <建模源码包> --web-zip <历史网页源码包>`。后者也可从[历史目录](https://kevinyoung-kw.github.io/scau-wushan/archive/d6991615be2b/wushan-source.zip)取得。前者按文件名和内容计算整树指纹，压缩方式不影响验证。
 
 | 复核对象 | SHA-256 |
 | --- | --- |

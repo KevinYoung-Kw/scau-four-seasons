@@ -7,7 +7,7 @@
 
 拿到一个楼名、一块铺装、一个落脚碰撞编号或一个文件 ID，都可以从这里开始。图册、命令行和原型提取共用已装配的地图和来源记录。所有命令从引擎根目录执行。先用 `npm ci` 安装锁定依赖。
 
-[在线查找](https://kevinyoung-kw.github.io/scau-four-seasons/art/) · [华山东片原件](https://kevinyoung-kw.github.io/scau-four-seasons/art/#project.huashan.precinct) · [星湖桥装配](https://kevinyoung-kw.github.io/scau-four-seasons/art/#model.hsarch)
+[在线查找](https://kevinyoung-kw.github.io/scau-wushan/art/) · [华山东片原件](https://kevinyoung-kw.github.io/scau-wushan/art/#project.huashan.precinct) · [星湖桥装配](https://kevinyoung-kw.github.io/scau-wushan/art/#model.hsarch)
 
 [构件图册与局部试烘焙](campus-components.md) 提供单件 GLB、Blender 集合、旧包复用和按差异重建的制作流程。先从下方查地点，再按构件键或原件 SHA 定位。工程登记数和可拖入的构件数分别统计。
 
@@ -62,7 +62,7 @@ node scripts/inspection/library/shelf-check.mjs "$out" "$out/proof" --districts
 
 如果手边有上次的在线图册，在 `shelf.mjs` 命令末尾加 `--reuse-web=../../scau-pages/art`。只需复制其中的 `preview/` 目录，保留 `inputs.json`。工具对渲染程序和每个样品的实际输入一起计算指纹，再核对素材编号与图片 SHA-256。命中时沿用同一张图，减少不同显卡重复出图。任一输入改变、图片缺失或不匹配时，回到本机缓存和渲染流程。需要查看本机的独立出图时省略选项，指定新的缓存目录。
 
-加上 `--web` 后，输出目录另有独立的 `web/`。整目录放到同一站点的 `art/` 即可，预览图按需读取，游戏启动不请求图册。给 Agent 核对版本和来源可直接读取[装配清单](https://kevinyoung-kw.github.io/scau-four-seasons/art/campus.json)、[工程索引](https://kevinyoung-kw.github.io/scau-four-seasons/art/projects.json)、[文件表](https://kevinyoung-kw.github.io/scau-four-seasons/art/files.json)。离线 HTML 内嵌图片，仍可单文件打开。
+加上 `--web` 后，输出目录另有独立的 `web/`。整目录放到同一站点的 `art/` 即可，预览图按需读取，游戏启动不请求图册。给 Agent 核对版本和来源可直接读取[装配清单](https://kevinyoung-kw.github.io/scau-wushan/art/campus.json)、[工程索引](https://kevinyoung-kw.github.io/scau-wushan/art/projects.json)、[文件表](https://kevinyoung-kw.github.io/scau-wushan/art/files.json)。离线 HTML 内嵌图片，仍可单文件打开。
 
 “共建工程”从指定仓库 `src/districts/` 下受 Git 跟踪的文件读取当前工作副本。只读脚本、数据、说明和参考图的指纹与登记信息，附图只选明确的本地渲染。跳过链接、隐藏、私有及待审目录。不会执行上游脚本、下载模型或把工程加入游戏。暂未跟踪的文件不会出现在目录里。分区和子工程分别计数，文件归入一个目录。
 

@@ -3,7 +3,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body,html{margin:0;overflow:hidden;background:#17231f;height:100%;width:100%;overscroll-behavior:none}
 body{user-select:none;-webkit-user-select:none}
-button{border:0;padding:0;background:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;gap:8px;white-space:nowrap;transition:opacity .2s,background .22s,color .22s}
+button,#go{border:0;padding:0;background:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;gap:8px;white-space:nowrap;transition:opacity .2s,background .22s,color .22s}
 button:focus-visible,a:focus-visible{outline:2px solid #ffc67d;outline-offset:3px}
 i,i svg{display:block;width:21px;height:21px}
 /* The moving campus fills the frame. The title and both entrances share one horizon. */
@@ -34,7 +34,7 @@ i,i svg{display:block;width:21px;height:21px}
 .postmark{max-width:51%;min-width:0;pointer-events:none}
 /* Use the brush lettering's ink bounds for alignment. Leave the WebP untouched. */
 #letterTitle .inkTitle{width:var(--brush-width);margin-inline:calc(-.105 * var(--brush-width));flex:none}
-#letterTitle{gap:1.6vw;width:max-content;max-width:100%;filter:drop-shadow(0 3px 12px #05191637)}
+#letterTitle{margin:0;font:inherit;gap:1.6vw;width:max-content;max-width:100%;filter:drop-shadow(0 3px 12px #05191637)}
 .inkTitle{--brush-width:clamp(305px,min(31vw,54vh),716px)}
 .seal{font:600 clamp(15px,1.33vw,26px)/1.25 var(--serif);letter-spacing:.13em;border-radius:4px;writing-mode:vertical-rl;padding:.28em .12em .15em;background:#a5422b;color:#fff8df;outline:1px solid #fff0cb;outline-offset:-3px;box-shadow:0 2px 6px #0c221f30;transform:rotate(2deg)}
 .postmark p{font-size:clamp(15px,1.18vw,22px);letter-spacing:.055em;line-height:1.75;color:#fffef5;text-shadow:0 1px 7px #0018159c;margin-block-start:clamp(12px,2.3dvh,30px)}
@@ -225,18 +225,18 @@ i,i svg{display:block;width:21px;height:21px}
 /* The graphic and the caption share a continuous paper edge and a single hit area. */
 #ride .blueMark{fill:currentColor;stroke:none;width:22px;height:18px}
 #invite{gap:clamp(26px,3.1vw,70px);margin-inline-end:1.2vw;flex:none}
-#invite button{color:#163e37;display:flex;flex-direction:column;gap:0;font-size:clamp(17px,1.55vw,30px);position:relative;width:8.5em;min-width:0;background:none;isolation:isolate;filter:drop-shadow(0 6px 12px #00181147) drop-shadow(0 2px 1px #0b191c44);white-space:normal;transition:transform .35s cubic-bezier(.2,.75,.25,1)}
+#invite :is(button,a){color:#163e37;display:flex;flex-direction:column;gap:0;font-size:clamp(17px,1.55vw,30px);position:relative;width:8.5em;min-width:0;background:none;isolation:isolate;filter:drop-shadow(0 6px 12px #00181147) drop-shadow(0 2px 1px #0b191c44);white-space:normal;transition:transform .35s cubic-bezier(.2,.75,.25,1)}
 #invite .cut{position:relative;overflow:visible;flex:none;width:83%;height:auto;pointer-events:none;z-index:1;margin-block-end:-.86em}
 #invite span{text-align:center;background:var(--paper);font:700 1em/1.2 var(--serif);letter-spacing:.105em;width:100%;padding:1.05em .32em .77em;border-radius:44% 44% 16% 16% / 32% 32% 45% 45%;overflow-wrap:anywhere;position:relative}
 #invite span:after{content:"";pointer-events:none;position:absolute;inset:.17em;border:1px solid #2658433a;border-radius:inherit}
 #invite small{display:block;font:500 clamp(11px,.92vw,18px)/1.42 system-ui,"PingFang SC";color:#46655b;letter-spacing:.02em;margin-block-start:.21em}
-#invite #go{color:#073c5b}
+#invite #go{color:#073c5b;text-decoration:none}
 #go span:after{border-color:#09598038}
 #go small{color:#375a6e}
-#invite button:focus-visible{outline-offset:7px;border-radius:.68em}
+#invite :is(button,a):focus-visible{outline-offset:7px;border-radius:.68em}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
- #invite button:hover{transform:translateY(-5px)}
- #invite button:is(:hover,:focus-visible) span:after{border-color:currentColor}
+ #invite :is(button,a):hover{transform:translateY(-5px)}
+ #invite :is(button,a):is(:hover,:focus-visible) span:after{border-color:currentColor}
  #goMap:is(:hover,:focus-visible) .paperPin{animation:pinHop .54s cubic-bezier(.2,.7,.4,1)}
  #goMap:is(:hover,:focus-visible) .paperRoute{animation:traceWay .8s linear infinite}
  #go:is(:hover,:focus-visible) .cycleInk{animation:rollOut .62s both}
@@ -244,14 +244,14 @@ i,i svg{display:block;width:21px;height:21px}
 @keyframes pinHop{35%{transform:translateY(-9px)}70%{transform:translateY(1px)}}
 @keyframes traceWay{to{stroke-dashoffset:-16}}
 @keyframes rollOut{25%{transform:translate(-2px,0)}62%{transform:translate(4px,-2px)}}
-#invite button:active{transform:scale(.968)}
+#invite :is(button,a):active{transform:scale(.968)}
 @media(max-width:980px){
  #invite{gap:2.2vw;margin-inline-end:0}
- #invite button{font-size:17px;width:8.2em}
+ #invite :is(button,a){font-size:17px;width:8.2em}
 }
 @media(orientation:portrait),(max-width:710px) and (min-height:530px){
  #invite{width:100%;justify-content:space-evenly;gap:5vw;align-items:stretch}
- #invite button{font-size:clamp(17px,4.85vw,25px);width:min(41vw,9.2em)}
+ #invite :is(button,a){font-size:clamp(17px,4.85vw,25px);width:min(41vw,9.2em)}
  #invite .cut{width:min(83%,19.8dvh)}
  #invite small{font-size:clamp(11px,2.88vw,15px)}
  #invite span{padding:1em .2em .73em}
@@ -259,7 +259,7 @@ i,i svg{display:block;width:21px;height:21px}
  .album:after{background:linear-gradient(#0a1e23a3,transparent 18%,transparent 30%,#021e1729 40%,#051c1b8c 57%,#0b211faa 79%,#0619158c)}
 }
 @media(orientation:portrait) and (max-height:700px){
- #invite button{font-size:16px;width:43vw}
+ #invite :is(button,a){font-size:16px;width:43vw}
  #invite .cut{width:63%;margin-block-end:-.62em}
  #invite small{font-size:10.5px}
  .letter{padding-block-start:max(12px,env(safe-area-inset-top))}
@@ -270,24 +270,24 @@ i,i svg{display:block;width:21px;height:21px}
 }
 @media(orientation:landscape) and (max-height:570px){
  #invite{gap:2.6vw;margin:0}
- #invite button{width:clamp(112px,18vw,165px);font-size:clamp(15px,2.3vw,19px)}
+ #invite :is(button,a){width:clamp(112px,18vw,165px);font-size:clamp(15px,2.3vw,19px)}
  #invite .cut{width:min(73%,29dvh);margin-block-end:-.58em}
  #invite span{padding:.88em .19em .51em}
  #invite small{font-size:10px}
 }
 @media(orientation:landscape) and (max-width:660px){
- #invite button{width:18.4vw;font-size:clamp(12px,2.6vw,16px)}
+ #invite :is(button,a){width:18.4vw;font-size:clamp(12px,2.6vw,16px)}
  #invite small{display:none}
 }
-@media(prefers-reduced-motion:reduce){#invite button,.album>img,.album>video{transition:none}}
+@media(prefers-reduced-motion:reduce){#invite :is(button,a),.album>img,.album>video{transition:none}}
 #invite span{flex:1}
-#invite button{justify-content:flex-start}
+#invite :is(button,a){justify-content:flex-start}
 #invite{align-items:stretch}
 @media(orientation:portrait) and (max-height:700px){
  #invite span{padding:.74em .14em .59em}
 }
 .sheet{pointer-events:none}
-#invite button{pointer-events:auto}
+#invite :is(button,a){pointer-events:auto}
 @media(forced-colors:active){
  #invite span{outline:1px solid ButtonText}
 }
@@ -453,7 +453,7 @@ a{color:inherit}
 #gameGuide{display:inline-flex;min-height:44px;gap:5px;align-items:center;position:relative;font-size:15px;font-weight:550;text-decoration:none;white-space:nowrap;padding-inline-start:17px}
 #gameGuide::before{position:absolute;inset-inline-start:0;width:1px;height:15px;content:"";background:#fffffe59}
 #gameGuide span{font:16px/1 system-ui}
-#gameGuide:hover{text-decoration:underline;text-underline-offset:5px}
+@media (hover:hover) and (pointer:fine){#gameGuide:hover{text-decoration:underline;text-underline-offset:5px}}
 @media(max-width:1000px){.join p{display:none}#gameGuide{font-size:14px;padding-inline-start:12px}.join{gap:12px}}
 @media(max-width:520px){#repository span,#repository svg:last-child,#gameGuide span{display:none}#gameGuide{font-size:13px;padding-inline-start:9px}.join{gap:9px}}
 @media(max-width:375px){#gameGuide{padding-inline-start:6px}.join{gap:6px}#repository{gap:4px}.colophon{gap:4px}}

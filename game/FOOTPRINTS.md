@@ -1,6 +1,6 @@
 # 成就系统 · 五山足迹
 
-[进入游戏](https://kevinyoung-kw.github.io/scau-four-seasons/play.html)，按 **P** 或点手机图标，打开「五山足迹」。试试从「紫荆出行」叫来小蓝，靠近按 **E** 上车。首次骑上电动车会解锁「拧动电门」。在「已获得」里点开它，可以查看你当时的留影。
+[进入游戏](https://kevinyoung-kw.github.io/scau-wushan/play.html)，按 **P** 或点手机图标，打开「五山足迹」。试试从「紫荆出行」叫来小蓝，靠近按 **E** 上车。首次骑上电动车会解锁「拧动电门」。在「已获得」里点开它，可以查看你当时的留影。
 
 <p align="center">
   <img src="../docs/play/footprints-first-ride.jpg" width="74%" alt="首次骑上小蓝，屏幕上方解锁「拧动电门」">

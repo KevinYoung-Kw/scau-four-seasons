@@ -37,7 +37,7 @@
 
 ### 串接注意
 
-1. Blender 只需可逆隐藏集合「六一 · 运动场地」内原网格「六一 · 西看台」，共 912 个顶点。保留「六一 · 八道田径场与足球场」；`src/campus/fields.py` 已按 2026-12-20 实拍移除失实的「六一 · 篮球 969710162」。旧网页从 [area.bin.gz](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/wushan-letters-archive-20261220/web/source/web/assets/area.bin.gz) 经 [解码器](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/wushan-letters-archive-20261220/web/source/web/src/decoder.js) 还原后，仅第 113 组（从零计）三顶点全部落在 X（−339.1，−331.9）、Y（584.4，669.2）、Z（−0.32，9.41）的 296 个三角面是旧看台。保留其他三角面。
+1. Blender 只需可逆隐藏集合「六一 · 运动场地」内原网格「六一 · 西看台」，共 912 个顶点。保留「六一 · 八道田径场与足球场」；`src/campus/fields.py` 已按 2026-12-20 实拍移除失实的「六一 · 篮球 969710162」。旧网页从 [area.bin.gz](https://github.com/KevinYoung-Kw/scau-wushan/blob/wushan-letters-archive-20261220/web/source/web/assets/area.bin.gz) 经 [解码器](https://github.com/KevinYoung-Kw/scau-wushan/blob/wushan-letters-archive-20261220/web/source/web/src/decoder.js) 还原后，仅第 113 组（从零计）三顶点全部落在 X（−339.1，−331.9）、Y（584.4，669.2）、Z（−0.32，9.41）的 296 个三角面是旧看台。保留其他三角面。
 2. 两个场内站共用 `liuyi` 场坪。原网页基面为 0 米，R74.4 为 3.10 米。饭堂锚定 `613936879`，原网页约 9.48250 米，R74.4 为 8.77567 米。依据为 `terrain74/inventory.json` 及 R74.4 的 `model/attachment.csv`、`pads.csv`、`thresholds.csv`。两端都只对站点整体平移。
 3. [广场轮廓](plaza.json)是按实拍、路缘、门阶和树列收出的 336.28 平方米建议铺面。南口窄接现有慢行带，北沿为三级台阶留缺口。原地形在 X 为 −137 米的南北剖面上，两版相对饭堂的高差最多相差约 2 米。因此由总装分别贴合地形，分区模型没有另造水平广场。旧网页在（−136.1，642.3）、（−158.2，644.0）的两株树需要避让入口及柱廊。
 

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "upstream": "https://github.com/KevinYoung-Kw/scau-four-seasons",
+  "upstream": "https://github.com/KevinYoung-Kw/scau-wushan",
   "ref": "d6991615be2ba2b407329827e34f15ae2f6de513",
   "inventorySHA256": "e938abc23120162986787868afc4889a357df7795e57e0516084890788dacc1c",
   "buildingCount": 372,

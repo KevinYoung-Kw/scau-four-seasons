@@ -8,7 +8,7 @@
 
 ## 新手持物怎样接进来
 
-先跑[双拍节奏棒示例](../.agents/skills/wushan-item/SKILL.md)。它用独立物件包、玩法和绑定文件，在另一张地图验证拾取、配对、交替使用、计数与撤销。公开校园仓库的轻量包目前只接收[已开放字段](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/main/tools/gamekit/PACKS.md)。以下是引擎源码接口。
+先跑[双拍节奏棒示例](../.agents/skills/wushan-item/SKILL.md)。它用独立物件包、玩法和绑定文件，在另一张地图验证拾取、配对、交替使用、计数与撤销。公开校园仓库的轻量包目前只接收[已开放字段](https://github.com/KevinYoung-Kw/scau-wushan/blob/main/tools/gamekit/PACKS.md)。以下是引擎源码接口。
 
 - 实体在地图包里登记。声明动态箱体、质量、摩擦、外观、手可及距离和 `grip.tool`。普通手持用 `prop`。装配者能查询 `tool.prop`、`tool.camera`、`tool.blaster` 和 `tool.racket`。可以配对的两件物品还可通过 `pair.prop` 或 `pair.blaster` 精确绑定，必须是不同实体。普通 `grip` 只保证可以抓取。
 - `grip.sockets` 记录手掌的位置、接触面和手指方向。单手物体以右手为模板，左右换手由姿势求解器镜像。双手支撑用 `handling.stance = "long"` 和两组握点。独立双持用两件声明了 `handling.paired` 的同类单手物品。模型、交互与碰撞均以米为单位。

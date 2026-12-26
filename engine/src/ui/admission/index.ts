@@ -40,7 +40,7 @@ const locationList=(cover?:string)=>[
 ] as const
 
 const title=()=>'<div class="ad-school"></div>'+
-  '<div class="ad-title"><b>学生证</b><span>五山校区</span></div>'
+  '<div class="ad-title"><b>学生证</b><span>游历纪念</span></div>'
 function page(o:Options,alias:string){
   const stops=locationList(o.cover)
   return '<div class="ad-light"></div><div class="ad-shell">'+

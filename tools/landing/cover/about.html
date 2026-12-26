@@ -1,0 +1,56 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+@@META@@
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src @@POLICY@@; img-src 'self'; base-uri 'none'; form-action 'none'">
+<script type="application/ld+json">@@GRAPH@@</script>
+<link rel="icon" href="./favicon.svg">
+<style>@@STYLE@@</style>
+</head><body>
+<header>
+  <a href="./" class="wordmark">游历五山</a>
+  <nav aria-label="指南"><a href="#guide">玩法</a><a href="#make">建模</a><a href="#contributors">作者</a><a href="https://github.com/KevinYoung-Kw/scau-wushan" lang="en">GitHub ↗</a></nav>
+</header>
+<main>
+  <div class="mast">
+    <div class="intro">
+      <p class="folio" lang="en">SCAU 　/　 GUANGZHOU</p>
+      <h1>游历华南农业大学</h1>
+      <p>在华农牌坊下骑上小蓝，穿过紫荆桥。等朋友到齐，再去六一运动场踢一场球。</p>
+      <p>《游历五山》是一款由社区共建的开源 3D 校园游戏，手机和电脑都能在浏览器里玩。</p>
+      <div class="actions"><a class="enter" href="./play.html">进入游戏 <span aria-hidden="true">↗</span></a><a href="./explore.html">选出发点</a></div>
+    </div>
+    <a class="plate" href="./play.html#campus.gate"><img src="./wushan.jpg" width="2352" height="1008" alt="从华农牌坊出发，沿树荫骑小蓝"></a>
+  </div>
+  <section id="guide"><h2><small>01</small>从哪里开始玩</h2>
+    <div><p><a href="./explore.html">出发点图册</a>收录了@@COUNT@@。可以选一张照片出发，也可以直接去下面这些地方。</p>
+      <ul>
+        <li><a href="./play.html#campus.xy.street">西园餐厅</a><span>从正门进去，经过餐桌，去湖边找弧形楼梯。</span></li>
+        <li><a href="./play.html#campus.zijing">紫荆桥</a><span>从桥西往东骑，试试切换到第一人称。</span></li>
+        <li><a href="./play.html#liuyi.kickoff">六一运动场</a><span>走近足球自己练，或找场边的同学约一场比赛。</span></li>
+        <li><a href="./play.html#arena.point.court">综合体育馆</a><span>在球场练投篮，拿着篮球也能走出场馆。</span></li>
+      </ul>
+      <a href="https://github.com/KevinYoung-Kw/scau-wushan/tree/main/docs/play">按键、联机与更多玩法 ↗</a>
+    </div>
+  </section>
+  <section id="make"><h2><small>02</small>模型与引擎</h2>
+    <div><h3>可以用校园模型做地图吗？</h3>
+      <p>可以。从<a href="https://github.com/KevinYoung-Kw/scau-wushan/blob/main/docs/REBUILD.md">建模索引</a>查找 Blender 工程或复建脚本。发布作品时请注明《游历五山》、原作者和来源链接，保留<a href="https://github.com/KevinYoung-Kw/scau-wushan/blob/main/REFERENCE.md#使用与商用">原件要求的许可和源码</a>。</p>
+      <h3>怎样做自己的玩法？</h3>
+      <p>先拿<a href="https://github.com/KevinYoung-Kw/scau-wushan/tree/main/game">示例玩法包</a>改一张长椅的位置。需要新动作、物理或地图能力时，再看<a href="https://github.com/KevinYoung-Kw/scau-wushan/tree/main/engine">五山引擎</a>的 TypeScript 源码。引擎使用 Three.js 渲染、Rapier 模拟物理。</p>
+      <a href="https://github.com/KevinYoung-Kw/scau-wushan/blob/main/CONTRIBUTING.md">参与共建 ↗</a>
+    </div>
+  </section>
+  <section id="contributors"><h2><small>03</small>共同创作</h2>
+    <div><p>按 GitHub 用户名排列，点击作品名可查看原始投稿或提交。</p>
+      <dl>@@PROFILES@@</dl>
+      <h3>其他提交署名</h3>
+      <dl>@@SIGNATURES@@</dl>
+    </div>
+  </section>
+</main>
+<footer><p lang="en">Explore South China Agricultural University (SCAU) in Guangzhou.<br>A community-built, open-source 3D browser game.</p><a href="./">回到首页 ↑</a></footer>
+</body></html>

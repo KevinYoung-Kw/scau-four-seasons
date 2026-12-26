@@ -12,7 +12,7 @@ import tempfile
 import time
 import urllib.request
 
-URL = "https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.0.0/"
+URL = "https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.0.0/"
 BASE = json.loads(Path(__file__).with_name("base.json").read_text(encoding="utf-8"))
 
 

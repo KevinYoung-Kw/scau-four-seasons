@@ -25,6 +25,10 @@ def compile_site(target, sources, *, baseline=False, track=False):
     engine = ROOT / "engine"
     if not (engine / "node_modules/esbuild").is_dir():
         raise ValueError("需要同仓 engine/ 与 tools/landing/，请先在仓库根目录运行 npm --prefix engine ci")
+    # Game Check and pinned previews run in a sparse checkout without the landing tools.
+    sys.path.insert(0, str(ROOT / "tools/landing"))
+    from discovery import describe_player
+
     examples = ["--example-pack=" + p for p in sources if p.startswith("game/examples/")]
     if baseline and sources:
         raise ValueError("纯基础版不应包含共建包")
@@ -58,6 +62,10 @@ def compile_site(target, sources, *, baseline=False, track=False):
         release = Release(shell)
         if release.game != meta["game"] or release.script != meta["script"]:
             raise ValueError("引擎脚本和运行入口不是当前构建")
+        # Verify the original player first, then sign the web-specific metadata
+        # together with its static guide in the final release inventory.
+        describe_player(shell / "play.html")
+        release = Release(shell)
         installed = {p["id"] for p in sources.values()}
         if installed - set(release.world["packs"]):
             raise ValueError("有玩法包未进入新地图")

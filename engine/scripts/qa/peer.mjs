@@ -27,7 +27,7 @@ async function fixture(packed){
   pids.push(info.processInfo.find(x=>x.type==='browser').id)
   await dev.detach()
   const ctx=await b.newContext({serviceWorkers:'block',locale:'zh-CN'})
-  const url=packed?pathToFileURL(file).href:'https://127.0.0.1/scau-four-seasons/play.html'
+  const url=packed?pathToFileURL(file).href:'https://127.0.0.1/scau-wushan/play.html'
   const p=await ctx.newPage()
   p.setDefaultTimeout(16000)
   p.on('pageerror',e=>issues.push(e.name))

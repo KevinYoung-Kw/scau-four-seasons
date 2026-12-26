@@ -1,7 +1,7 @@
 {
   "asset": "Zijing-04 / Taishan-9",
   "author": "FeiYi-od",
-  "contribution": "https://github.com/KevinYoung-Kw/scau-four-seasons/pull/35",
+  "contribution": "https://github.com/KevinYoung-Kw/scau-wushan/pull/35",
   "source": "https://github.com/FeiYi-od/scau-four-seasons/tree/7a6eef0487b4e8c5c3d593c0b7c738619017511a/models/zijing_shuttle",
   "license": "GPL-3.0-only",
   "licenseFile": "GPL-3.0-only.txt",
@@ -582,7 +582,7 @@
   },
   "station": {
     "source": "https://github.com/FeiYi-od/scau-four-seasons/tree/709742bc77f732f4278d32e343bc9c1f0a8718ca/models/zijing_shuttle",
-    "contribution": "https://github.com/KevinYoung-Kw/scau-four-seasons/pull/29",
+    "contribution": "https://github.com/KevinYoung-Kw/scau-wushan/pull/29",
     "unchanged": true
   },
   "mounts": {

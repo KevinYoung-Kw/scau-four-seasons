@@ -1,10 +1,10 @@
 # 六一运动场 · 东看台、器材室与球场接地
 
-[现场进球门](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#liuyi.kickoff) · [看台下](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#district.liuyi.arrival) · [东南角器材室](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#district.liuyistore.arrival)
+[现场进球门](https://kevinyoung-kw.github.io/scau-wushan/play.html#liuyi.kickoff) · [看台下](https://kevinyoung-kw.github.io/scau-wushan/play.html#district.liuyi.arrival) · [东南角器材室](https://kevinyoung-kw.github.io/scau-wushan/play.html#district.liuyistore.arrival)
 
-采用 long45343 的 [#36 更新](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/36)、[#41 实地校准](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/41)及仓内已有的[燕山分区源码](../../src/districts/yanshan/model.py)。建筑细节的依据见[现场记录](../../src/districts/yanshan/evidence.md)。这一页记录分区进入游戏时的处理，尺寸均以米为单位。
+采用 long45343 的 [#36 更新](https://github.com/KevinYoung-Kw/scau-wushan/pull/36)、[#41 实地校准](https://github.com/KevinYoung-Kw/scau-wushan/pull/41)及仓内已有的[燕山分区源码](../../src/districts/yanshan/model.py)。建筑细节的依据见[现场记录](../../src/districts/yanshan/evidence.md)。这一页记录分区进入游戏时的处理，尺寸均以米为单位。
 
-[北弯小球门](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#district.liuyiprops.arrival)与[器材清单](liuyi-props.md)对应同一组实体。四座侧门立柱外移到主场边线外 0.45 米，避免在界内碰柱。计分只使用原有的两个主场球门。
+[北弯小球门](https://kevinyoung-kw.github.io/scau-wushan/play.html#district.liuyiprops.arrival)与[器材清单](liuyi-props.md)对应同一组实体。四座侧门立柱外移到主场边线外 0.45 米，避免在界内碰柱。计分只使用原有的两个主场球门。
 
 新版把旧篮球牌、沙坑和灯架的 1,052 个可见面及 92 个碰撞面从旧底图中撤下。[撤除脚本](../../engine/scripts/inspection/liuyi/withdraw.ts)按几何与碰撞指纹复核。远处卸载新模型时也保持撤除，避免旧物件突然出现。主场保留深浅交替的草带、白色主场线和两块半场的黄线，航拍和地面共用[场地轮廓](../../engine/src/view/grounds/pitchFit.ts)。
 

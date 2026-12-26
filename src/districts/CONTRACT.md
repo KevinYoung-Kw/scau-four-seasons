@@ -2,7 +2,7 @@
 
 精修已有 Blender 建筑可按[局部取件和回装](../../tools/site_patch/README.md)操作。对象锚点、楼层基面、可站立碰撞面各自记录。保留底本高程，回装已经定位的构件时不再叠加站点平移。[实测偏差和成因](../../docs/model-deviations/)随模型改动一起提交。
 
-按[五山校区十个片区](../../docs/progress/districts/README.md)找目录。例如泰山 7 栋在 [taishan/model.py](taishan/model.py)，同区超市有单独的 [shop.py](taishan/shop.py)。沿用现有的生成脚本、进度、参考资料和测试。新站点需要单独登记、试装和导出。
+按[校园的十个片区](../../docs/progress/districts/README.md)找目录。例如泰山 7 栋在 [taishan/model.py](taishan/model.py)，同区超市有单独的 [shop.py](taishan/shop.py)。沿用现有的生成脚本、进度、参考资料和测试。新站点需要单独登记、试装和导出。
 
 先读校方图、现有网格、地图，确认盯的是同一栋楼同一侧。参考不足处保留缺口。不得靠生图、文字假牌楼或猜整层楼补空。新构件为真实立体面，避免整楼叠加、贴面共面和堵路。优先补沿路在 1.6 米视野里可读的形体。数据来自公开地图、实拍或有来源的设计推定。不得拷入网络照片，链接及页码写在 evidence.md。
 

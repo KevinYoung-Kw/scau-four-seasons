@@ -30,7 +30,7 @@ echo '{"schema":1,"layer":"rooms","id":"TS-025"}' | npm run -s agent -- campus m
 
 ## 重建与核对
 
-`CAMPUS_MODELS` 指向含 34、35、36 三个目录的建模资料根目录。`SCAU_REPO` 指向本地原仓，需含 [5aaecd1](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/5aaecd112ef3d753dd4d32399678cfb34f0198be)。脚本只用 Python 标准库与 Git，省略 `--check` 可重新生成。仅做目录回归时只需第二条命令。
+`CAMPUS_MODELS` 指向含 34、35、36 三个目录的建模资料根目录。`SCAU_REPO` 指向本地原仓，需含 [5aaecd1](https://github.com/KevinYoung-Kw/scau-wushan/tree/5aaecd112ef3d753dd4d32399678cfb34f0198be)。脚本只用 Python 标准库与 Git，省略 `--check` 可重新生成。仅做目录回归时只需第二条命令。
 
 ```sh
 python3 scripts/inspection/room_sources.py --library "$CAMPUS_MODELS" --upstream "$SCAU_REPO" --check

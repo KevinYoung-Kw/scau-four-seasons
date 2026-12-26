@@ -4,7 +4,7 @@
 
 本目录从空场景复建两栋楼、圆形连廊、架空层和院子。可单独检查阳台、通道和高差。两栋楼暂按一组处理，不改整校底图、分区入口或网页。
 
-[游戏里的华山东门](https://wushan.kw-aigc.cn/#huashan)。旧版使用单独的[整合层](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/wushan-letters-archive-20261220/tools/site-geometry/README.md)。踏步、接地和植栽只在整合时调整。
+[游戏里的华山东门](https://wushan.kw-aigc.cn/#huashan)。旧版使用单独的[整合层](https://github.com/KevinYoung-Kw/scau-wushan/blob/wushan-letters-archive-20261220/tools/site-geometry/README.md)。踏步、接地和植栽只在整合时调整。
 
 ## 在仓库根目录运行
 

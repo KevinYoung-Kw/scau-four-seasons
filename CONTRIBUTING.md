@@ -10,7 +10,7 @@
 
 ## 改五山引擎
 
-先对照[共用能力清单](docs/REUSE.md)，找一个相近的成功例子。优先改数据或扩展现有接口，尽量让不同活动共用对话、输入、碰撞和事件。缺少共用能力时，先搜已有讨论，再[提交特性 Issue](https://github.com/KevinYoung-Kw/scau-four-seasons/issues/new?template=engine.yml)，附上场景、卡点和验收办法。能直接复用的改动照常提 PR。
+先对照[共用能力清单](docs/REUSE.md)，找一个相近的成功例子。优先改数据或扩展现有接口，尽量让不同活动共用对话、输入、碰撞和事件。缺少共用能力时，先搜已有讨论，再[提交特性 Issue](https://github.com/KevinYoung-Kw/scau-wushan/issues/new?template=engine.yml)，附上场景、卡点和验收办法。能直接复用的改动照常提 PR。
 
 从 [engine/](engine/README.md) 对应模块开始。给新能力提交最小复现、测试和来源说明，改动玩家操作时附键鼠和触屏结果。引擎和建模使用同一个仓库，同样向 `main` 发 PR。无需先要求维护者开放接口。
 
@@ -34,15 +34,15 @@
 
 ### 补一条校园线索
 
-记得三角市两家店的左右顺序，或知道宿舍哪一侧有坡道？[发一条线索](https://github.com/KevinYoung-Kw/scau-four-seasons/issues/new?template=campus.yml)，写清地点、大概年份和观察方向。没照片也行。有照片请去掉定位，遮住人脸、车牌和学号。想找人一起核对，也可以在 Issue 里讨论。
+记得三角市两家店的左右顺序，或知道宿舍哪一侧有坡道？[发一条线索](https://github.com/KevinYoung-Kw/scau-wushan/issues/new?template=campus.yml)，写清地点、大概年份和观察方向。没照片也行。有照片请去掉定位，遮住人脸、车牌和学号。想找人一起核对，也可以在 Issue 里讨论。
 
 ### 修改模型
 
 用 Blender 精修现有楼栋，先[单独取出这一块](tools/site_patch/README.md)，把周围道路、底座和邻楼留作锁定参照。编辑后放回同版底本的副本，复开核对改动范围。发现偏差请[写进项目](docs/model-deviations/)，标清哪处、偏了多少、为什么、怎么核实。可让 Agent 使用 [wushan-site-edit](.agents/skills/wushan-site-edit/SKILL.md)。用脚本建模的同学仍沿用原来的分区入口。
 
 1. **用大家熟悉的地名。** 标题建议写「片区 · 地点 · 改动」，例如 **泰山 · 7 栋 · 调整西入口台阶**。十区地图按标题里的片区名查找投稿。楼号拿不准就写地标，跨区改动用「五山」，例如「五山 · 骑行 · 调整过桥时的镜头」。
-2. **在自己的分支上改。** [Fork 仓库](https://github.com/KevinYoung-Kw/scau-four-seasons/fork)，从最新的 `main` 建分支，一次集中改一个地点或功能。先看所在片区的地图和现有代码，别在原楼上再叠一栋。
-3. **把分支推到自己的 Fork，向本仓库的 `main` [提 PR](https://github.com/KevinYoung-Kw/scau-four-seasons/compare)。** 还在做就选 **Create draft pull request**，写下希望大家帮忙看的地方。继续推同一分支就能更新。准备好后点 **Ready for review**，由维护者复核、合并。
+2. **在自己的分支上改。** [Fork 仓库](https://github.com/KevinYoung-Kw/scau-wushan/fork)，从最新的 `main` 建分支，一次集中改一个地点或功能。先看所在片区的地图和现有代码，别在原楼上再叠一栋。
+3. **把分支推到自己的 Fork，向本仓库的 `main` [提 PR](https://github.com/KevinYoung-Kw/scau-wushan/compare)。** 还在做就选 **Create draft pull request**，写下希望大家帮忙看的地方。继续推同一分支就能更新。准备好后点 **Ready for review**，由维护者复核、合并。
 
 <details>
 <summary>第一次用 Git？以泰山 7 栋为例</summary>
@@ -50,10 +50,12 @@
 先在 GitHub 上 Fork。把第一行的 YOUR_NAME 换成自己的 GitHub 用户名。分支名可以自取。
 
 ```sh
-git clone https://github.com/YOUR_NAME/scau-four-seasons.git
-cd scau-four-seasons
+git clone https://github.com/YOUR_NAME/scau-wushan.git
+cd scau-wushan
 git switch -c taishan/dorm-07
 ```
+
+主仓已更名为 [`scau-wushan`](https://github.com/KevinYoung-Kw/scau-wushan)。已有 Fork 可以保留原名，克隆时使用自己仓库的实际地址。已有本地副本先用 `git remote -v` 确认哪一项指向主仓，按需更新该项，保留指向自己 Fork 的远端。分享游戏请使用 [wushan.kw-aigc.cn](https://wushan.kw-aigc.cn/)。
 
 [泰山 7 栋](docs/progress/districts/audit/taishan.md)在逐栋清单里是 `TS-019`，在[泰山分区](src/districts/taishan/)里是 `ts-dorm-07`。改完后，在仓库根目录用 Python 3.13 跑下面两条命令。它们检查局部网格和泰山区的测试，无需 Blender。
 
@@ -72,7 +74,7 @@ git commit -m "泰山 · 7 栋 · 调整西入口台阶"
 git push -u origin taishan/dorm-07
 ```
 
-回到自己的 Fork，点 **Compare & pull request**，确认左侧是 `KevinYoung-Kw/scau-four-seasons` 的 `main`。想让 GitHub 正确显示你的[代码贡献](https://docs.github.com/en/repositories/viewing-activity-and-data-for-your-repository/viewing-a-projects-contributors)，提交前确认 Git 使用了关联该账号的邮箱或 GitHub 提供的 noreply 地址。
+回到自己的 Fork，点 **Compare & pull request**，确认左侧是 `KevinYoung-Kw/scau-wushan` 的 `main`。想让 GitHub 正确显示你的[代码贡献](https://docs.github.com/en/repositories/viewing-activity-and-data-for-your-repository/viewing-a-projects-contributors)，提交前确认 Git 使用了关联该账号的邮箱或 GitHub 提供的 noreply 地址。
 
 </details>
 
@@ -111,12 +113,16 @@ blender --factory-startup -P tools/preview_landmark.py -- exhibit
 
 ### 五山作品展
 
-希望保留独立玩法或单独维护 Fork，可以[直接参展](https://github.com/KevinYoung-Kw/scau-four-seasons/issues/new?template=showcase.yml)。贴一张图或一个链接，说说你做了什么。后续在同一条 Issue 里更新，浏览者就能看到作品的变化。
+希望保留独立玩法或单独维护 Fork，可以[直接参展](https://github.com/KevinYoung-Kw/scau-wushan/issues/new?template=showcase.yml)。贴一张图或一个链接，说说你做了什么。后续在同一条 Issue 里更新，浏览者就能看到作品的变化。
+
+## 贡献者署名
+
+[贡献者名单](README.md#contributors)列出作者和代表作。首次投稿或补登时，可在 PR 里给出希望使用的公开署名和作品链接。维护者在合入后[同步名单](tools/landing/README.md#更新贡献者)，无需提供私人邮箱。
 
 ## 遇到问题
 
-《游历五山》遇到问题时，请写明地点、怎么到达、视角和出错时的操作，附浏览器版本和截图，提交到[网页问题反馈表单](https://github.com/KevinYoung-Kw/scau-four-seasons/issues/new?template=bug.yml)。
+《游历五山》遇到问题时，请写明地点、怎么到达、视角和出错时的操作，附浏览器版本和截图，提交到[网页问题反馈表单](https://github.com/KevinYoung-Kw/scau-wushan/issues/new?template=bug.yml)。
 
 官网、Fork 预览和本地构建可能使用不同版本。请注明打开方式、浏览器、地点、操作和已试过的步骤。能复现时附上改动前后对比。贴日志前删掉个人路径、存档和密钥。旧《五山来信》的资料见[归档](docs/archive/letters.md)。
 
-校园模型、建筑和店面的纠错请用[校园纠错表单](https://github.com/KevinYoung-Kw/scau-four-seasons/issues/new?template=campus.yml)，不要混在网页故障里。
+校园模型、建筑和店面的纠错请用[校园纠错表单](https://github.com/KevinYoung-Kw/scau-wushan/issues/new?template=campus.yml)，不要混在网页故障里。

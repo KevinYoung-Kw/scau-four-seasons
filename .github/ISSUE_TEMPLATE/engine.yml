@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        先看[已有能力和示例](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/main/docs/REUSE.md)，再搜[现有讨论](https://github.com/KevinYoung-Kw/scau-four-seasons/issues)。有同类需求可以在原帖补充场景。能直接复用的改动欢迎直接提 PR。
+        先看[已有能力和示例](https://github.com/KevinYoung-Kw/scau-wushan/blob/main/docs/REUSE.md)，再搜[现有讨论](https://github.com/KevinYoung-Kw/scau-wushan/issues)。有同类需求可以在原帖补充场景。能直接复用的改动欢迎直接提 PR。
   - type: textarea
     id: scene
     attributes:

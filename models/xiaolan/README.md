@@ -1,10 +1,10 @@
 # 小蓝车库
 
-[对照两款车模](../README.md) · [回到五山](../../README.md) · [在浏览器里骑](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#gate) · [展示改装作品](../../docs/showcase/)
+[对照两款车模](../README.md) · [回到五山](../../README.md) · [在浏览器里骑](https://kevinyoung-kw.github.io/scau-wushan/play.html#gate) · [展示改装作品](../../docs/showcase/)
 
 ## 独立车模 · R57
 
-[下载蓝贴款 .blend](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/ride-v1.0.0/blue.blend) · [下载绿贴款 .blend](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/ride-v1.0.0/green.blend)
+[下载蓝贴款 .blend](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/ride-v1.0.0/blue.blend) · [下载绿贴款 .blend](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/ride-v1.0.0/green.blend)
 
 用 Blender 打开 [blue.blend](blue.blend) 或 [green.blend](green.blend)，也可以把「小蓝 · 哈啰」集合追加到自己的场景。蓝贴款保留车把上的小立牌，绿贴款没有立牌。两款均为独立的可编辑网格，无外部文件依赖。
 
@@ -14,7 +14,7 @@
 
 ![从网页几何导出的 R69 小蓝，隐藏骑手手臂后在 Blender 中渲染](../../docs/ride/bike.jpg)
 
-[下载骑行模型 .glb](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/ride-v1.0.0/xiaolan.glb) · [骑行建模记录](../../src/campus/ride69/README.md)
+[下载骑行模型 .glb](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/ride-v1.0.0/xiaolan.glb) · [骑行建模记录](../../src/campus/ride69/README.md)
 
 这张图用的是网页骑行模型。导入 glTF 后可分别选中车架、前后轮、车把、车篮、前叉和仪表。只想看车就隐藏 Hands、Sleeves 和 Watch。材质名以 Enamel 开头的四项对应不同深浅的车漆。
 

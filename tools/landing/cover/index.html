@@ -2,9 +2,9 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#172523"><meta name="referrer" content="no-referrer">
-<meta name="description" content="走进华南农业大学五山校区，翻阅四季影集，或进入《游历五山》。游戏引擎、玩法和校园建模源码在 GitHub 一起共建。">
+@@META@@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src @@POLICY@@; img-src 'self' data:; media-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<title>游历五山 · 华南农业大学数字校园</title>
+<script type="application/ld+json">@@GRAPH@@</script>
 <link rel="icon" href="./favicon.svg"><link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./site.webmanifest">
 <script>@@LINKS@@</script>
@@ -65,7 +65,7 @@ SOFTWARE.
  </g>
  <path d="M-40 38H40V40H-40Z"/>
 </svg>
-</div><div>华南农业大学<small>五山校区</small></div></div>
+</div><div>华南农业大学<small lang="en">SCAU</small></div></div>
    <nav class="links" aria-label="校园影像和制作">
     <button type="button" id="viewAlbum" aria-haspopup="dialog" aria-controls="fullPhoto"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.7"/><path d="m4 18 5-5 4 4 4-6 4 5"/></svg>四季影集</button>
     <button type="button" id="readJournal" aria-haspopup="dialog" aria-controls="journal"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg>建模手记</button>
@@ -84,7 +84,7 @@ SOFTWARE.
   </div>
   <div class="sheet">
    <section class="postmark" aria-labelledby="letterTitle">
-    <div id="letterTitle" role="heading" aria-level="1" aria-label="游历五山"><img class="inkTitle" src="./home/brush.webp" width="1360" height="340" alt=""><span class="seal" aria-hidden="true">四季</span></div>
+    <h1 id="letterTitle"><img class="inkTitle" src="./home/brush.webp" width="1360" height="340" alt="游历五山"><span class="seal" aria-hidden="true">四季</span></h1>
     <p>从五山出发，逛一逛记忆里的华农。</p>
    </section>
    <div id="invite" role="group" aria-label="选择探索方式">
@@ -122,7 +122,7 @@ SOFTWARE.
 
      <span>全景地图<small>选择地标，规划路线</small></span>
     </button>
-    <button id="go" type="button">
+    <a id="go" href="./play.html">
      <svg class="cut blueCut" viewBox="0 0 180 118" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
  <path fill="var(--paper)" stroke="var(--paper)" stroke-width="9" stroke-linejoin="round" d="M15 87Q14 70 35 64V39Q34 30 45 30L72 32Q83 33 82 43L79 65L81 78H101L109 52L103 42L107 15L111 7L115 6L116 14L124 17L125 23L118 37L126 43Q139 25 154 45L164 47L158 64L153 67Q170 84 160 100Q145 121 125 107L113 98L75 100L67 97L61 98Q49 117 28 110L13 100Z"/>
  <g class="cycleInk" stroke-linecap="round" stroke-linejoin="round">
@@ -168,7 +168,7 @@ SOFTWARE.
 </svg>
 
      <span>进入游戏<small id="startPlace">从体育馆广场出发</small></span>
-    </button>
+    </a>
    </div>
   </div>
   <div class="departure">
@@ -189,7 +189,7 @@ SOFTWARE.
     </div>
     <span id="shotName" aria-live="polite"></span>
    </div>
-   <div class="join"><a id="repository" href="https://github.com/KevinYoung-Kw/scau-four-seasons" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 上给项目点 Star 或参与共建，打开仓库（新标签页）"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#githubMark"/></svg><span>GitHub </span>共建<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M3 13 13 3M4 3h9v9"/></svg></a><p>给项目点个 Star</p><a id="gameGuide" href="https://github.com/KevinYoung-Kw/scau-four-seasons/tree/main/game" target="_blank" rel="noopener noreferrer" aria-label="五山引擎玩法开发指南（新标签页）">玩法开发<span aria-hidden="true">↗</span></a></div>
+   <div class="join"><a id="repository" href="https://github.com/KevinYoung-Kw/scau-wushan" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 上给项目点 Star 或参与共建，打开仓库（新标签页）"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#githubMark"/></svg><span>GitHub </span>共建<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M3 13 13 3M4 3h9v9"/></svg></a><p>给项目点个 Star</p><a id="gameGuide" href="./about.html">项目指南<span aria-hidden="true">↗</span></a></div>
   </div>
  </div>
   <dialog id="fullPhoto" aria-label="四季影集">
@@ -266,12 +266,12 @@ SOFTWARE.
    <h4>宁荫湖的荷花</h4><p>绕到花的背面，也能看到一层层花瓣。放大花心，你会发现莲蓬周围的花蕊也是一根根建出来的。</p>
    <h3>把你的玩法带到五山</h3>
    <p>用一份 JSON 就能给同学设计一条寻路任务。要让球飞过门线时记一分，可以直接改五山引擎的物理和事件代码。先在自己的 Fork 试玩，再带着复现方法来投稿。</p>
-   <a id="journalGameGuide" href="https://github.com/KevinYoung-Kw/scau-four-seasons/tree/main/game" target="_blank" rel="noopener noreferrer">创建玩法包 ↗</a>
-   <a id="engineGuide" href="https://github.com/KevinYoung-Kw/scau-four-seasons/tree/main/engine" target="_blank" rel="noopener noreferrer">查看引擎源码 ↗</a>
+   <a id="journalGameGuide" href="https://github.com/KevinYoung-Kw/scau-wushan/tree/main/game" target="_blank" rel="noopener noreferrer">创建玩法包 ↗</a>
+   <a id="engineGuide" href="https://github.com/KevinYoung-Kw/scau-wushan/tree/main/engine" target="_blank" rel="noopener noreferrer">查看引擎源码 ↗</a>
    <h3>还缺你熟悉的那一角</h3>
    <p>五号楼背面有几扇窗？宿舍和食堂之间有没有一条我们漏掉的小路？在 GitHub 留下位置和照片，就能帮我们校准模型。也欢迎拿模型去创作，带着作品回来。</p>
-   <a href="https://github.com/KevinYoung-Kw/scau-four-seasons" target="_blank" rel="noopener noreferrer"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#githubMark"/></svg>去 GitHub 看进度和参与方式 ↗</a>
-   <p class="past"><a href="https://github.com/KevinYoung-Kw/scau-four-seasons/blob/main/docs/archive/letters.md" target="_blank" rel="noopener noreferrer">旧作《五山来信》存档 ↗</a></p>
+   <a href="https://github.com/KevinYoung-Kw/scau-wushan" target="_blank" rel="noopener noreferrer"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#githubMark"/></svg>去 GitHub 看进度和参与方式 ↗</a>
+   <p class="past"><a href="./about.html#contributors">查看贡献者和他们的作品 ↗</a><br><a href="https://github.com/KevinYoung-Kw/scau-wushan/blob/main/docs/archive/letters.md" target="_blank" rel="noopener noreferrer">旧作《五山来信》存档 ↗</a></p>
   </div>
  </dialog>
 </div>

@@ -38,7 +38,7 @@
 
 ```sh
 OUT=local/relief/run01
-python -m scripts.inspection.relief --upstream ../scau-four-seasons --survey local/inspection/run01/pair --joins local/inspection/run01/mesh/joins.csv --out "$OUT"
+python -m scripts.inspection.relief --upstream ../scau-wushan --survey local/inspection/run01/pair --joins local/inspection/run01/mesh/joins.csv --out "$OUT"
 RELIEF_REPORT="$OUT/report.json" python -m unittest discover -s tests -p 'relief_test.py'
 node scripts/inspection/relief/render.mjs "$OUT"
 ```

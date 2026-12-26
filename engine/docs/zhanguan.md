@@ -4,7 +4,7 @@
 
 ## 原作与游戏版的差别
 
-感谢 **endneverend** 在 [scau-four-seasons 的 PR #22](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/22) 中贡献数学与信息学院、软件学院的首层社区空间。这里采用 [45a8cbe 的 R3.5 分件模型和印刷图集](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/45a8cbecb489ef84a6ef76cdf3997adaf8854dcb/src/campus/addons/zhanguan)。[原作建模记录](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/45a8cbecb489ef84a6ef76cdf3997adaf8854dcb/docs/progress/zhanguan-studio.md) 说明了图面、参考素材及后续版本。原建模脚本标注 GPL-3.0-only。校名、校徽、标识和图面保留原权属。游戏中的展板小字为示意。
+感谢 **endneverend** 在 [scau-wushan 的 PR #22](https://github.com/KevinYoung-Kw/scau-wushan/pull/22) 中贡献数学与信息学院、软件学院的首层社区空间。这里采用 [45a8cbe 的 R3.5 分件模型和印刷图集](https://github.com/KevinYoung-Kw/scau-wushan/tree/45a8cbecb489ef84a6ef76cdf3997adaf8854dcb/src/campus/addons/zhanguan)。[原作建模记录](https://github.com/KevinYoung-Kw/scau-wushan/blob/45a8cbecb489ef84a6ef76cdf3997adaf8854dcb/docs/progress/zhanguan-studio.md) 说明了图面、参考素材及后续版本。原建模脚本标注 GPL-3.0-only。校名、校徽、标识和图面保留原权属。游戏中的展板小字为示意。
 
 原作提供局部米制空间。游戏依据建筑开间与旧南侧入口 154 选定首层三跨，具体位置、标高和门前通道均为游戏推定，未做现场测绘。原作局部点 `[x,y,z]` 映射为世界点 `[844.83+x,-8.30+z,-263.85-y]`。室内净平面约 9 × 8.8 米。双扇玻璃门沿原铰链各打开至约 87 度，顶板下表面仍高 3.25 米，藏在二楼楼板内的顶面截到 3.27 米。门外 2.95 × 1.56 米、升高 20 厘米的石坡为游戏补建。
 
