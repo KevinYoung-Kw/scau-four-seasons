@@ -106,7 +106,7 @@ footer{padding:16px 0 26px;font-size:13px;color:var(--sub);border-top:1px solid 
 </head>
 <body>
 <header><div class="head">
-  <div class="identity"><a class="brand" href="https://kevinyoung-kw.github.io/scau-four-seasons/art/" target="_blank" rel="noopener">
+  <div class="identity"><a class="brand" href="https://kevinyoung-kw.github.io/scau-wushan/art/" target="_blank" rel="noopener">
     <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="currentColor">
       <path d="M2 25 9 8l4 10 5-15 12 22h-6L19 14l-4 11H9l-1-4-2 4Z"/><path d="M2 27h28v2H2z"/>
     </svg>五山共建</a><small>校园美术库</small></div>
@@ -155,7 +155,7 @@ footer{padding:16px 0 26px;font-size:13px;color:var(--sub);border-top:1px solid 
   </div>
   <footer>
     <span>按 10 亿字节预算 · 1 MiB = 1,048,576 字节 · 几何占比按原始 GLB 计算</span>
-    <a href="https://github.com/KevinYoung-Kw/scau-four-seasons/blob/main/docs/MAINTAINERS.md#官网容量与旧资源" target="_blank" rel="noopener">合入与清理指南 ↗</a>
+    <a href="https://github.com/KevinYoung-Kw/scau-wushan/blob/main/docs/MAINTAINERS.md#官网容量与旧资源" target="_blank" rel="noopener">合入与清理指南 ↗</a>
   </footer>
 </main>
 <script type="application/json" id="snapshot">null</script>
@@ -176,7 +176,7 @@ function el(tag,parent,value='',cls=''){
   return node
 }
 if(data){
-  $('permalink').href='https://github.com/KevinYoung-Kw/scau-four-seasons/tree/'+data.commit
+  $('permalink').href='https://github.com/KevinYoung-Kw/scau-wushan/tree/'+data.commit
   $('stamp').textContent=data.commit.slice(0,8)
   $('used').textContent=size(data.bytes)
   $('room').textContent=size(data.budget-data.bytes)
@@ -211,7 +211,7 @@ function showList(){
     const tr=el('tr',$('list'))
     tr.dataset.extra='几何 '+(100*r.geometry/r.raw).toFixed(1)+'%　内嵌图 '+size(r.textures)+' MiB　实例 '+(r.instances??'—').toLocaleString('zh-CN')
     const link=el('a',el('td',tr))
-    link.href='https://kevinyoung-kw.github.io/scau-four-seasons/art/#model.'+encodeURIComponent(r.key)
+    link.href='https://kevinyoung-kw.github.io/scau-wushan/art/#model.'+encodeURIComponent(r.key)
     link.target='_blank'
     link.rel='noopener'
     el('em',link,String(models.indexOf(r)+1).padStart(2,'0'))

@@ -4,7 +4,7 @@
 
 **能说清改了什么、怎样看见、哪里还没测，就可以开始审。** 想改一栋楼、一段校道或一个玩法，都可以直接准备 PR。无需先认领，也不用先开 Issue。独立游戏和个人改编可以留在 Fork，欢迎到[五山作品展](showcase/README.md)分享。
 
-涉及引擎、玩法和工具时，按[复用清单](REUSE.md)检查有无现成入口。共用能力缺失请[提特性 Issue](https://github.com/KevinYoung-Kw/scau-four-seasons/issues/new?template=engine.yml)或关联已有讨论，复测新旧调用方。现有能力够用时直接评审 PR。
+涉及引擎、玩法和工具时，按[复用清单](REUSE.md)检查有无现成入口。共用能力缺失请[提特性 Issue](https://github.com/KevinYoung-Kw/scau-wushan/issues/new?template=engine.yml)或关联已有讨论，复测新旧调用方。现有能力够用时直接评审 PR。
 
 ## 给其他维护者的 AI Agent
 
@@ -158,5 +158,5 @@ python3 -I tools/gamekit/capacity.py --site ../scau-pages --check
 
 1. 在可信的 `main` 版本审查新包及依赖。检查站点、署名、信息与隐私，对照 [Game Check](../.github/workflows/game-check.yml) 的结果。工作流或工具本身有变化时单独复核，避免把 PR 的脚本交给有发布权限的环境。合入后用最新干净 `main`，运行 `python3 -I tools/gamekit/build.py --check` 和 `python3 -I tools/gamekit/build.py --serve`。不加 `--example`。
 2. 用独立的干净目录检出最新 `gh-pages`。在 `main` 根目录运行 `python3 -I tools/gamekit/stage.py --pages ../scau-pages`，把末尾路径换成该目录。工具核对两端公开分支、运行版清单和来源，始终从基准图重建所有已合入的共建包。只准备 `play.html` 和一个新版本地图文件，不会自动暂存、提交或推送。重复版本或基础引擎变化会停下提示。
-3. 在该 Pages 目录启动本机 HTTP，检查首页、进入游戏、来源、路线、交互、手机与旧存档兼容性。换包会产生独立存档版本，需要先说明兼容结果。检查 `git status --short`，只暂存入口和工具列出的地图，保留旧资源。记录 `main` 版本与上一个 Pages 提交，确认授权后一并提交，正常推送 `gh-pages`。有并发变更时基于最新分支重新准备。核对部署结果及[公网入口](https://kevinyoung-kw.github.io/scau-four-seasons/play.html)。若需回退，复核并还原该次入口改动，保留已被浏览器引用的资源。
+3. 在该 Pages 目录启动本机 HTTP，检查首页、进入游戏、来源、路线、交互、手机与旧存档兼容性。换包会产生独立存档版本，需要先说明兼容结果。检查 `git status --short`，只暂存入口和工具列出的地图，保留旧资源。记录 `main` 版本与上一个 Pages 提交，确认授权后一并提交，正常推送 `gh-pages`。有并发变更时基于最新分支重新准备。核对部署结果及[公网入口](https://kevinyoung-kw.github.io/scau-wushan/play.html)。若需回退，复核并还原该次入口改动，保留已被浏览器引用的资源。
 4. 更新引擎、首页或整校底图时，先在可信的干净主分支执行 `python3 -I tools/gamekit/build.py --source --base-only --out _site`，生成不含 `game/packs` 和演示包的基础站。审核差异、浏览器实测，按前述步骤保留旧资源并发布。用已发布的干净页面副本运行 `python3 -I tools/gamekit/pin.py --source ../scau-pages` 生成 `game/runtime.lock.json` 和 `game/base.json`。再以固定运行版和源码分别验证现有包。复核这两个文件再合入，随后按上面步骤叠加已合入的共建包。避免在索引里重复收录同一包。

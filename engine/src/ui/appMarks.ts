@@ -72,7 +72,7 @@ export function projectPage(){
   const link=(path:string,icon:Icon,text:string,description:string)=>
     '<a target="_blank" rel="noopener noreferrer" href="'+esc(repository.url+path)+'">'+ico(icon)+
     '<span><b>'+text+'</b><small>'+description+'</small></span>'+ico('go')+'</a>'
-  return '<section class="project-app"><header>'+mark('github')+'<b>游历五山</b><small>KevinYoung-Kw / scau-four-seasons</small></header>'+
+  return '<section class="project-app"><header>'+mark('github')+'<b>游历五山</b><small>'+esc(repository.url.split('/').slice(-2).join(' / '))+'</small></header>'+
     link('','github','打开开源仓库','查看项目与最新版本')+
     link('/tree/main/'+repository.directory,'axes','五山引擎','运行、调试与扩展')+
     link('/tree/main/game','game','自定义玩法','创建你的第一个玩法包')+

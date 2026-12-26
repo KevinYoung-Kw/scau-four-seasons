@@ -31,7 +31,7 @@
 使用已安装项目依赖的引擎目录。准备固定修订的上游仓库、对应西园 Blender 文件、Blender 5.2、Python 3.13 与 NumPy。下列变量指向本机源文件。所有新输出进入独立目录。使用原站点提取命令生成 xy.json 和 xy.npz。若已有同版提取结果，可跳过 Blender 步骤。
 
 ```sh
-export UP=../scau-four-seasons
+export UP=../scau-wushan
 export MODEL=../models/xy.blend
 export OUT=local/fidelity/run01
 mkdir -p "$OUT/source"

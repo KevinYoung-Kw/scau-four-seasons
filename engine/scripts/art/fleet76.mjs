@@ -10,7 +10,7 @@ import {Matrix3,Matrix4,Quaternion,Vector3} from 'three'
 import {MeshoptSimplifier as opt} from 'meshoptimizer/simplifier'
 
 const revision='3a70d7d46b01bb1e0be152913b00b12a4523b9a6'
-const source='https://github.com/KevinYoung-Kw/scau-four-seasons/pull/31'
+const source='https://github.com/KevinYoung-Kw/scau-wushan/pull/31'
 const sha=b=>createHash('sha256').update(b).digest('hex')
 const round=(x,k=1e5)=>Math.round(x*k)/k
 const point=v=>v.toArray().map(x=>round(x))

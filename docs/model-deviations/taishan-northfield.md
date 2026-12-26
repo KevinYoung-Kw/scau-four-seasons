@@ -1,6 +1,6 @@
 # 泰山 · 东区运动场北侧装配与偏差
 
-[Fnw-quqi 的投稿 #59](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/59) 提供 [TS-013 独立 Blender 源码](../../src/districts/taishan/northfield/README.md) 和 [共享场地层](../../src/campus/fields.py)。投稿说明列出了 7 张照片和 169 秒步行视频。下面的尺寸以作者模型及游戏实装为准，缺少现场测绘的部分沿用投稿的估算。场地、跑道和外围墙采用仓库内 [地理底图](../../src/campus/terrain74/inputs/geo/base.json) 中的 865195423、865195424 和 865195428 至 865195430。© [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)（ODbL 1.0）。
+[Fnw-quqi 的投稿 #59](https://github.com/KevinYoung-Kw/scau-wushan/pull/59) 提供 [TS-013 独立 Blender 源码](../../src/districts/taishan/northfield/README.md) 和 [共享场地层](../../src/campus/fields.py)。投稿说明列出了 7 张照片和 169 秒步行视频。下面的尺寸以作者模型及游戏实装为准，缺少现场测绘的部分沿用投稿的估算。场地、跑道和外围墙采用仓库内 [地理底图](../../src/campus/terrain74/inputs/geo/base.json) 中的 865195423、865195424 和 865195428 至 865195430。© [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)（ODbL 1.0）。
 
 从[东区运动场北侧地图包](../../engine/content/packs/campus.northfield.json)的「健身带」出发，向北穿过西南网门即到北篮球场。另有「大屏」入口。场地沿用同一校园和角色。大屏处于息屏状态，管理牌保留投稿的留白条。器械、篮架提供接触和遮挡，未另设动作、比赛或计分。
 

@@ -104,7 +104,7 @@ export function campusInputs(options:{projectBays?:boolean}={}):Input[]{
   }
   arena.hoops.forEach((h,i)=>put({id:'arena.hoop.'+h.id,name:(i?'东':'西')+'侧篮圈',p:h.center as Vec,
     ring:{radius:h.radius,tube:h.tube,toward:h.towardCourt as Vec,accept:'basketball'}},'hoops/'+i))
-  const base:Pack={schema:1,id:'arena',map:'campus',title:'华南农业大学 · 五山校区',spawn:'arena.point.plaza',
+  const base:Pack={schema:1,id:'arena',map:'campus',title:'华南农业大学',spawn:'arena.point.plaza',
     sky:read('content/campus/sky.json'),models:{arena:'models/arena.glb.gz'},entities}
   base.paths=Object.entries(arena.paths).map(([name,points])=>{
     const id='arena.route.'+name
@@ -323,7 +323,7 @@ export function campusInputs(options:{projectBays?:boolean}={}):Input[]{
   const gate=gateObjects()
   places.push(...gate.entities)
   Object.assign(records,gate.origins)
-  const atlas:Input={file:catalog,data:{schema:1,id:'campus.world',map:'campus',title:'五山校区 · 十区',requires:['arena','campus.fixtures','campus.street'],entities:places,paths},
+  const atlas:Input={file:catalog,data:{schema:1,id:'campus.world',map:'campus',title:'华南农业大学 · 十区',requires:['arena','campus.fixtures','campus.street'],entities:places,paths},
     generated:true,origins:records,atlas:'content/campus/atlas.json',fragments:gate.fragments}
   const upgrades='content/campus/checkpoints.json'
   if(existsSync(upgrades))atlas.upgrades=checkpointRules(upgrades,entities.filter(e=>e.tags?.includes('arena.slab')).map(e=>e.id))

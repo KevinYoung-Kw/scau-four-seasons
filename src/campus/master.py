@@ -147,7 +147,7 @@ for area in b.context.screen.areas:
  if area.type=='VIEW_3D':
   v=area.spaces.active;v.clip_end=25000;v.clip_start=.2;v.overlay.show_overlays=False;v.region_3d.view_perspective='CAMERA';v.region_3d.view_location=(0,96,0);v.region_3d.view_distance=2440
   v.shading.color_type='MATERIAL';v.shading.light='STUDIO';v.shading.show_cavity=True;v.shading.cavity_type='WORLD'
-D.texts.new('先读我 · 五山.txt').write('华南农业大学 · 五山校区\n\n切换场景选择春夏秋冬。共用建筑、地形和道路，分季树冠、花木、湖面细节和天空。\nW01 全境，W02 正射，W03 综合体育馆。W00 为 122 秒连续运镜。选择相机再按 Ctrl+数字键盘 0。\n普通楼可选取，属性内记录来源与楼层推定。相机清单如下。\n\n'+'\n'.join(o.name for o in cams)+'\n\n'+s['资料']+'\n\nC11 至 C44 为四季试景，首位季节，次位景别。文本编辑器选择 wushan_panel.py，运行后按 N 展开五山。')
+D.texts.new('先读我 · 五山.txt').write('游历五山 · 华南农业大学\n\n切换场景选择春夏秋冬。共用建筑、地形和道路，分季树冠、花木、湖面细节和天空。\nW01 全境，W02 正射，W03 综合体育馆。W00 为 122 秒连续运镜。选择相机再按 Ctrl+数字键盘 0。\n普通楼可选取，属性内记录来源与楼层推定。相机清单如下。\n\n'+'\n'.join(o.name for o in cams)+'\n\n'+s['资料']+'\n\nC11 至 C44 为四季试景，首位季节，次位景别。文本编辑器选择 wushan_panel.py，运行后按 N 展开五山。')
 for fn in ['wushan_panel.py','route.py']:
  if Path(fn).exists():D.texts.load(str(root/fn),internal=True).use_module=False
 log('Pack',len(D.objects),len(D.meshes))

@@ -1,6 +1,6 @@
 # 六一运动场 · 自由练球与五人制
 
-[球门前开场](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#liuyi.kickoff) · [从东看台下出发](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#district.liuyi.arrival) · [场地配准](../../docs/model-deviations/liuyi.md) · [共建能力索引](../../docs/REUSE.md)
+[球门前开场](https://kevinyoung-kw.github.io/scau-wushan/play.html#liuyi.kickoff) · [从东看台下出发](https://kevinyoung-kw.github.io/scau-wushan/play.html#district.liuyi.arrival) · [场地配准](../../docs/model-deviations/liuyi.md) · [共建能力索引](../../docs/REUSE.md)
 
 ## 到场先踢两脚
 
@@ -53,7 +53,7 @@
 
 ## 另一个场地怎么接
 
-先看[六一的引擎内容包](../content/packs/campus.football.json)。维护引擎的作者可在 `engine/content/packs/` 定义另一个场地。共建者提交的 [game/packs](../../game/) 有独立的校验范围，不能直接把这份引擎内容包复制进去。让 JSON 投稿也能调用同一套 NPC 对话的需求见 [#39](https://github.com/KevinYoung-Kw/scau-four-seasons/issues/39)。
+先看[六一的引擎内容包](../content/packs/campus.football.json)。维护引擎的作者可在 `engine/content/packs/` 定义另一个场地。共建者提交的 [game/packs](../../game/) 有独立的校验范围，不能直接把这份引擎内容包复制进去。让 JSON 投稿也能调用同一套 NPC 对话的需求见 [#39](https://github.com/KevinYoung-Kw/scau-wushan/issues/39)。
 
 1. **复用现有场地。** 定义 `pitch` 的中心、朝向、长宽、进场锚点和球门尺寸。局部 −Z 是主队进攻方向。[球门生成](../src/content/pitch.ts)统一给出门框、球网及对应碰撞。旧球门已有碰撞时，先按来源退掉重叠层。
 2. **球只注册一次。** 使用可抓取的动态球，标记 `football`。六一使用半径 0.11 米、质量 0.435 千克的球。携带沿用[抓取](../src/systems/grip.ts)和[车辆载运](baskets.md)。已在车上的球要先取回，避免复制一个新球。

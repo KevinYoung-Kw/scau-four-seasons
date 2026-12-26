@@ -4,9 +4,9 @@
 
 ## 最终目标
 
-把华南农业大学五山校区的十个片区、道路、地形、桥梁、建筑、楼层、室内外、车辆与玩法逐步接到同一个连续的世界。第一批证明场景是南区综合体育馆竞赛馆 NQ-017 及周边。到达场馆后沿真实入口走进去，保留同一位主角、同一套物理、相机与物品状态，任何时候都能自由离开。以可玩性、空间可信度、交互手感与稳定性能作为打磨方向。用户提到起源引擎和 GMod 是希望有物理玩具、能组合规则、能自己创作的乐趣，做原创体验。当前主角单人，优先支持多人共同开发。暂不做全校 NPC 作息和多人联网。
+把华南农业大学的十个片区、道路、地形、桥梁、建筑、楼层、室内外、车辆与玩法逐步接到同一个连续的世界。第一批证明场景是南区综合体育馆竞赛馆 NQ-017 及周边。到达场馆后沿真实入口走进去，保留同一位主角、同一套物理、相机与物品状态，任何时候都能自由离开。以可玩性、空间可信度、交互手感与稳定性能作为打磨方向。用户提到起源引擎和 GMod 是希望有物理玩具、能组合规则、能自己创作的乐趣，做原创体验。当前主角单人，优先支持多人共同开发。暂不做全校 NPC 作息和多人联网。
 
-校园上游 https://github.com/KevinYoung-Kw/scau-four-seasons 。当前核对过的提交 d6991615be2ba2b407329827e34f15ae2f6de513。先读 AGENTS.md、docs/progress/districts/README.md、docs/progress/districts/buildings.csv、src/districts/CONTRACT.md、docs/REBUILD.md 和 web/CONTRIBUTING.md。原体育馆修改溯源 4f5c5a8、b29a43f。旧版《五山来信》用于核对和提取成果，保持归档边界，不改它的站点、默认分支、发布或域名。
+校园上游 https://github.com/KevinYoung-Kw/scau-wushan 。当前核对过的提交 d6991615be2ba2b407329827e34f15ae2f6de513。先读 AGENTS.md、docs/progress/districts/README.md、docs/progress/districts/buildings.csv、src/districts/CONTRACT.md、docs/REBUILD.md 和 web/CONTRIBUTING.md。原体育馆修改溯源 4f5c5a8、b29a43f。旧版《五山来信》用于核对和提取成果，保持归档边界，不改它的站点、默认分支、发布或域名。
 
 运行时代码、资源和测试都在本仓 [engine/](../)。
 

@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT
 """Build the standalone home and atlas. The engine is built separately."""
 import argparse
+from html import escape
+import sys
 import base64
 from hashlib import sha256
 import json
@@ -10,6 +12,10 @@ from shutil import copyfile
 from tempfile import TemporaryDirectory
 
 SOURCE = Path(__file__).resolve().parent
+sys.path.insert(0, str(SOURCE))
+import credits
+import discovery
+
 COVER = SOURCE / "cover"
 ATLAS = SOURCE / "atlas"
 ICONS = ("apple-touch-icon.png", "favicon-32.png", "favicon.ico", "favicon.svg",
@@ -40,8 +46,10 @@ def cover(out):
     links = read(COVER / "links.js")
     script = read(COVER / "album.js") + "\n" + read(COVER / "entry.js")
     notices = read(COVER / "OFL-Iansui.txt") + "\n" + read(COVER / "LICENSE-MIT")
+    graph = discovery.structured()
     page(COVER / "index.html", out / "index.html",
-         POLICY=digest(links) + " " + digest(script), LINKS=links,
+         META=discovery.head("", "游历华南农业大学", discovery.HOME),
+         GRAPH=graph, POLICY=" ".join(map(digest, (links, script, graph))), LINKS=links,
          STYLE=read(COVER / "cover.css"), SCRIPT=script, NOTICES=notices)
     dest = out / "home"
     dest.mkdir()
@@ -109,9 +117,25 @@ def atlas(out):
                 raise ValueError("Preview content changed: " + path)
             copyfile(f, out / path)
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-    page(ATLAS / "explore.html", out / "explore.html", STOPS=payload,
+    places = "".join(f'<li><a href="./play.html#{s["main"]}">{escape(s["name"])}</a></li>' for s in data["menu"])
+    summary = (f'用照片选择华南农业大学的出发点。浏览 {len(data["menu"])} 处地点、{len(ids)} 个入口，'
+               '从紫荆桥、六一运动场或学生宿舍开始漫游。')
+    page(ATLAS / "explore.html", out / "explore.html", STOPS=payload, PLACES=places,
+         META=discovery.head("explore.html", "校园地图与出发点 · 游历华南农业大学", summary),
          STYLE=read(ATLAS / "explore.css"), SCRIPT=read(ATLAS / "explore.js"))
     return len(data["menu"]), len(ids)
+
+
+def guide(out, places, points):
+    people, _ = credits.people()
+    profiles, signatures = credits.html(people)
+    graph = discovery.structured(guide=True)
+    page(COVER / "about.html", out / "about.html",
+         META=discovery.head("about.html", "游历五山项目指南 · 玩法、校园模型、开源引擎与作者", discovery.INTRO),
+         GRAPH=graph, POLICY=digest(graph), STYLE=read(COVER / "about.css"),
+         COUNT=f"{places} 处地点、{points} 个出发点", PROFILES=profiles, SIGNATURES=signatures)
+    copyfile(SOURCE.parents[1] / "docs/play/wushan.jpg", out / "wushan.jpg")
+    (out / "sitemap.xml").write_bytes(discovery.sitemap().encode())
 
 
 def landing(out):
@@ -123,6 +147,7 @@ def landing(out):
         stage.mkdir()
         cover(stage)
         places, points = atlas(stage)
+        guide(stage, places, points)
         if out.exists():
             out.rmdir()
         stage.rename(out)

@@ -13,7 +13,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "game"
-PROJECT = "https://github.com/KevinYoung-Kw/scau-four-seasons.git"
+PROJECT = "https://github.com/KevinYoung-Kw/scau-wushan.git"
 DIRECTORY = re.compile(r'(<script type="application/json" id="wushan-build">)([^<]+)(</script>)')
 SHELL = {"index.html", "explore.html", "play.html", ".nojekyll", "NOTICE.txt", "credits.txt",
          "favicon.svg", "favicon-32.png", "favicon.ico", "apple-touch-icon.png",
@@ -190,6 +190,10 @@ class GameIndex:
 
     def paths(self, home, atlas):
         files = set(self.hashes) | SHELL | atlas
+        # Older locks do not ship the static guide. Never derive filenames
+        # from a URL in a downloaded page, even if it appears to be relative.
+        if '<link rel="sitemap" href="./sitemap.xml" type="application/xml">' in self.html:
+            files.update({"sitemap.xml", "about.html", "wushan.jpg"})
         files.update("home/"+name for name in home if re.fullmatch(r"[a-zA-Z0-9_-]+\.(?:webp|mp4)", name))
         if len({name.lower() for name in files}) != len(files):
             raise ValueError("运行文件存在大小写冲突")

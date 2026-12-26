@@ -116,7 +116,7 @@ jobs:
     if: >-
       inputs.publish &&
       github.event.repository.fork == true &&
-      github.repository != 'KevinYoung-Kw/scau-four-seasons' &&
+      github.repository != 'KevinYoung-Kw/scau-wushan' &&
       github.repository_id != '1494771661' &&
       needs.build.outputs.default_branch == 'true'
     runs-on: ubuntu-24.04

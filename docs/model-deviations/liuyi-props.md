@@ -1,6 +1,6 @@
 # 六一运动场 · 横场球门、北弯器材与场边配套
 
-[long45343 的 #41 投稿](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/41)依据[实拍记录](../../src/districts/yanshan/evidence.md)补全场内设施。游戏直接从 [fields.py](../../src/campus/fields.py) 取几何、线径和配色，保留原模型 GPL-3.0-only 声明与 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 的 ODbL 1.0 署名。导入器和测试按 MIT 提供。原始底图中的 969710160 给出跑道中心，969710161 给出球场轴向和尺寸。
+[long45343 的 #41 投稿](https://github.com/KevinYoung-Kw/scau-wushan/pull/41)依据[实拍记录](../../src/districts/yanshan/evidence.md)补全场内设施。游戏直接从 [fields.py](../../src/campus/fields.py) 取几何、线径和配色，保留原模型 GPL-3.0-only 声明与 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 的 ODbL 1.0 署名。导入器和测试按 MIT 提供。原始底图中的 969710160 给出跑道中心，969710161 给出球场轴向和尺寸。
 
 ## 安装边界
 

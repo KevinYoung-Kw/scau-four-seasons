@@ -120,7 +120,7 @@ def main():
                 binding['evidence']+=['tests/grounds.test.ts','tests/interaction.test.ts','tests/transfers.test.ts','scripts/qa/journey.ts']
             bindings[uid]=binding
     missing=[b['编号'] for b in survey if b['建模情况'] in ['通用','专项'] and b['编号'] not in bindings]
-    links=dict(schema=1,upstream='https://github.com/KevinYoung-Kw/scau-four-seasons',ref=SOURCE_ID,
+    links=dict(schema=1,upstream='https://github.com/KevinYoung-Kw/scau-wushan',ref=SOURCE_ID,
                bindings=dict(sorted(bindings.items())),candidates=dict(sorted(candidates.items())))
     bind_corridors(plots,links,survey,catalog,json.loads((SOURCE/'corridors.json').read_bytes()))
     candidates=links['candidates'];bindings=links['bindings']

@@ -53,7 +53,7 @@ export QA_OUT=local/support/portal
 ONLY=campus.xy.stairdoor DEGREES=45 VEHICLE='' TICKS=300 STRIDE=1 node_modules/.bin/tsx scripts/qa/support-tracks.ts
 LOCAL=1 DETAIL=1 node_modules/.bin/tsx scripts/qa/support-audit.ts
 # 可选。UPSTREAM 指向含上游提交的本地 Git 仓库。
-UPSTREAM=../scau-four-seasons SITE=xy node_modules/.bin/tsx scripts/qa/support-ds01.ts
+UPSTREAM=../scau-wushan SITE=xy node_modules/.bin/tsx scripts/qa/support-ds01.ts
 ```
 
 最后一步通过 `git show` 只读指定修订，不执行上游脚本。`origin.json` 记录来源散列、越过的边和同序三顶点的匹配。单坐标误差上限 5 毫米，保留重叠匹配。核查以已发行 `site-nav.gz` 为准。只有原始布局与最终导航条目完全吻合时才关联作者名称，避免把前场编译时新增的连接片误标成原始节点。

@@ -1,6 +1,6 @@
 # 五山 · 紫荆桥实拍精修
 
-[主游戏的紫荆桥西](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#campus.zijing)采用这里的精修版。原有 [R74.3 独立桥](../build_zijing.py) 及 `bridge` 命令继续提供对照底本。桥底板和 15 座桥墩沿用底本。改桥后，从[装配与路测说明](../../../../docs/model-deviations/zijing-bridge.md#主游戏装配)复建显示、接触和路网，三者一起验证。
+[主游戏的紫荆桥西](https://kevinyoung-kw.github.io/scau-wushan/play.html#campus.zijing)采用这里的精修版。原有 [R74.3 独立桥](../build_zijing.py) 及 `bridge` 命令继续提供对照底本。桥底板和 15 座桥墩沿用底本。改桥后，从[装配与路测说明](../../../../docs/model-deviations/zijing-bridge.md#主游戏装配)复建显示、接触和路网，三者一起验证。
 
 ## 从仓库根目录复建
 

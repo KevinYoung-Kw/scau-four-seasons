@@ -4,7 +4,7 @@
 
 ## 统计口径
 
-核对基于 [上游 d6991615](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/d6991615be2ba2b407329827e34f15ae2f6de513)。原调查清单的 372 条、27 项专项、196 项通用、26 项待对号及 123 项未匹配均原样保留。下表统计引擎有证据的绑定范围，不代表现实门牌或完整室内已验收。
+核对基于 [上游 d6991615](https://github.com/KevinYoung-Kw/scau-wushan/tree/d6991615be2ba2b407329827e34f15ae2f6de513)。原调查清单的 372 条、27 项专项、196 项通用、26 项待对号及 123 项未匹配均原样保留。下表统计引擎有证据的绑定范围，不代表现实门牌或完整室内已验收。
 
 | 片区 | 清单 | 有绑定 | 未定 | 原「待对号」中仍未定的编号 |
 | --- | ---: | ---: | ---: | --- |
@@ -47,7 +47,7 @@ WUSHAN_URL=http://127.0.0.1:4187/ node scripts/qa/map-places.mjs
 
 输入 `campus.southwest-gate` 可导航或直接到达西南门外的铺装广场。`content/authoring/r79.json` 清单 NQ-020 记录西南校门和门卫室。学校的[华山运动场交通说明](https://xg.scau.edu.cn/2023/0322/c11459a354659/page.htm)将西南门与地铁三号线五山站 A 出口联系起来，[校园交通管控通知](https://bwc.scau.edu.cn/2026/0828/c786a442337/page.htm)还单列了南门（茶山牌坊门）。因此地铁 A 口可用于寻找西南门，原来的南门 `campus.gate` 仍是另一个目的地。
 
-[原校门模型](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/d6991615be2ba2b407329827e34f15ae2f6de513/src/campus/entrance.py#L325-L332)给出门轴和独立的地铁口。转换到游戏坐标后，门轴的 x、z 为 `[-683.794,487.591]`。近景页 `0a59eb1b7d8a6df2` 中两侧石页的中心缝与轴线相距 8.50、8.63 米。落点 `[-682.06,-5.6,499.48]` 在门外约 12 米，默认朝向门内。导航沿粤汉路进入，经门轴和斑马线抵达同一落点。
+[原校门模型](https://github.com/KevinYoung-Kw/scau-wushan/blob/d6991615be2ba2b407329827e34f15ae2f6de513/src/campus/entrance.py#L325-L332)给出门轴和独立的地铁口。转换到游戏坐标后，门轴的 x、z 为 `[-683.794,487.591]`。近景页 `0a59eb1b7d8a6df2` 中两侧石页的中心缝与轴线相距 8.50、8.63 米。落点 `[-682.06,-5.6,499.48]` 在门外约 12 米，默认朝向门内。导航沿粤汉路进入，经门轴和斑马线抵达同一落点。
 
 运行 `node --import tsx --test tests/southwest-gate.test.ts` 验证石页位置、干地和直接向前穿门。下列两组独立操作分别覆盖门外传送后原路折返与从广场步行、骑车导航到门外。
 

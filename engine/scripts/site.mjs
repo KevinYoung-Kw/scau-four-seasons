@@ -112,7 +112,7 @@ emit('NOTICE.txt',check('NOTICE.txt'))
 emit('credits.txt',check('NOTICE.txt'))
 emit('.nojekyll',Buffer.alloc(0))
 emit('site.webmanifest',Buffer.from(JSON.stringify({
-  id:'./',lang:'zh-CN',name:'游历五山 · 华南农业大学数字校园',short_name:'游历五山',
+  id:'./',lang:'zh-CN',name:'游历华南农业大学',short_name:'游历五山',
   start_url:'./',scope:'./',display:'standalone',theme_color:'#112a25',background_color:'#112a25',
   icons:[192,512].map(n=>({src:'./wushan-'+n+'.png',sizes:n+'x'+n,type:'image/png',purpose:n===512?'any maskable':'any'}))
 },null,2)+'\n'))

@@ -16,7 +16,7 @@
 | 复用校园模型、树木、铺装或传送底图 | [校园美术库](../engine/docs/campus-art.md) · [文件登记表](../engine/docs/art-inventory.md) · [地表装配](../engine/docs/map-assembly.md) | 按文件或地点查宿主与来源。独立工程查[共建工程索引](../engine/docs/campus-art.md#共建工程与装配版本)。旧资产退场时核对所有使用位置和替代分区 |
 | 换造型、导入模型或替换建筑 | [人物](../engine/docs/character-models.md) · [分区规范](../src/districts/CONTRACT.md) · [模型回装](../.agents/skills/wushan-site-edit/SKILL.md) | 尽量沿用骨架、挂点、坐标、来源 ID 与原有加载路径 |
 
-表中的 TypeScript 能力供引擎源码开发使用。外部 JSON 包可用的命令和事件以[玩法校验器](../tools/gamekit/packs.py)为准，例如用 JSON 调用 NPC 问答的需求在 [#39](https://github.com/KevinYoung-Kw/scau-four-seasons/issues/39) 跟踪。
+表中的 TypeScript 能力供引擎源码开发使用。外部 JSON 包可用的命令和事件以[玩法校验器](../tools/gamekit/packs.py)为准，例如用 JSON 调用 NPC 问答的需求在 [#39](https://github.com/KevinYoung-Kw/scau-wushan/issues/39) 跟踪。
 
 拿六一运动场举例，[场地与队员](../engine/content/packs/campus.football.json)由地图数据声明。球门口的约球和送餐共用对话选项，球场借用物品抓取与载运，五人制自己的规则放进[足球系统](../engine/src/systems/football/)。[用法与复测](../engine/docs/football.md)包括键盘、触控、无画面测试和 Agent 命令。
 
@@ -32,6 +32,6 @@
 
 ## 找不到合适的能力
 
-先[查已有 Issue](https://github.com/KevinYoung-Kw/scau-four-seasons/issues?q=is%3Aissue)。相同需求在原帖补充。有新的共用能力缺口，请[提引擎特性 Issue](https://github.com/KevinYoung-Kw/scau-four-seasons/issues/new?template=engine.yml)，写出场景、现有做法卡在哪、如何验证。暂时只想试玩法，可以在自己的 Fork 做实验并关联讨论。已有接口够用时直接提 PR。
+先[查已有 Issue](https://github.com/KevinYoung-Kw/scau-wushan/issues?q=is%3Aissue)。相同需求在原帖补充。有新的共用能力缺口，请[提引擎特性 Issue](https://github.com/KevinYoung-Kw/scau-wushan/issues/new?template=engine.yml)，写出场景、现有做法卡在哪、如何验证。暂时只想试玩法，可以在自己的 Fork 做实验并关联讨论。已有接口够用时直接提 PR。
 
 [返回贡献指南](../CONTRIBUTING.md) · [从源码启动](../engine/README.md) · [开发玩法包](../game/README.md)

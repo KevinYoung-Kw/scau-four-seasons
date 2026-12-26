@@ -15,7 +15,7 @@ import {removedTreads,retiredSupport} from './retired_steps.mjs'
 // or to the map build cache when capturing a pair for model review.
 const audit=process.argv[3]==='--audit-pair'
 if(process.argv[3]&&(!audit||!process.argv[4]||process.argv.length>5))throw Error('Usage: node scripts/campus/decode.mjs path/to/source [--audit-pair NEW_FOLDER]')
-const root=resolve(process.argv[2]||'../scau-four-seasons'),out=resolve(audit?process.argv[4]:'local/survey')
+const root=resolve(process.argv[2]||'../scau-wushan'),out=resolve(audit?process.argv[4]:'local/survey')
 const before=join(out,'unassembled'),rawGroups={}
 mkdirSync(out,{recursive:!audit})
 if(audit)mkdirSync(before)

@@ -1,6 +1,6 @@
 # 华山 12、13 栋六人间与圆塔接缝
 
-[Qiongkura 的 #37 投稿](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/37)替换游戏里的两翼。原设计和复建方法见[分区说明](../../src/districts/huashan/dorm_12_13/README.md)。保留原圆塔、内院、东门、周边地形与街道。以下偏移均为游戏装配选择。
+[Qiongkura 的 #37 投稿](https://github.com/KevinYoung-Kw/scau-wushan/pull/37)替换游戏里的两翼。原设计和复建方法见[分区说明](../../src/districts/huashan/dorm_12_13/README.md)。保留原圆塔、内院、东门、周边地形与街道。以下偏移均为游戏装配选择。
 
 ## 基准与偏移
 

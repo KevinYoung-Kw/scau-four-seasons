@@ -5,6 +5,7 @@ let selected=false,quality='auto';
 const tiers=[byId('qualityLow'),byId('qualityHigh')];
 function setQuality(i){
   quality=i?'clear':'auto';
+  go.href=destination(false).href;
   byId('explore').href='./explore.html'+(i?'?quality=clear':'');
   tiers.forEach((button,n)=>button.setAttribute('aria-pressed',String(i===n)));
 }
@@ -14,6 +15,7 @@ function select(i,initial=false){
   const {name,story}=choices[i].dataset;
   selected=!initial;
   stopFilm();choice=i;
+  go.href=destination(false).href;
   choices.forEach((btn,j)=>{
     btn.setAttribute('aria-pressed',String(i===j));
     shots[j].classList.toggle('printed',i===j);
@@ -23,10 +25,7 @@ function select(i,initial=false){
   byId('shotName').textContent=story;
   if(!paused)autoplayTimer=setTimeout(play,initial?480:120);
 }
-function enter(map){
-  if(starting)return;
-  starting=true;
-  suspend();
+function destination(map){
   const dest=new URL('./play.html',location.href);
   if(selected){
     dest.hash=choices[choice].dataset.place;
@@ -34,10 +33,20 @@ function enter(map){
   }
   if(map)dest.searchParams.set('open','map');
   if(quality==='clear')dest.searchParams.set('quality',quality);
-  location.assign(dest.href);
+  return dest;
 }
-go.onclick=()=>enter(false);
-goMap.onclick=()=>enter(true);
+go.onclick=e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  if(starting){e.preventDefault();return}
+  starting=true;
+  suspend();
+};
+goMap.onclick=()=>{
+  if(starting)return;
+  starting=true;
+  suspend();
+  location.assign(destination(true).href);
+};
 window.addEventListener('pageshow',e=>{
   if(e.persisted){starting=false;continueFilm()}
 });

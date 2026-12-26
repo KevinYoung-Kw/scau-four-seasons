@@ -1,17 +1,17 @@
-# 游历五山 · SCAU Wushan 共建手册
+# 游历五山 共建手册
 
 [项目首页](README.md) · [游玩指南](docs/play/) · [提交改动](CONTRIBUTING.md) · [复用与署名](#使用与商用)
 
 ## 先找一个熟悉的地方
 
-在[校园美术库](https://kevinyoung-kw.github.io/scau-four-seasons/art/)搜地名。比方说，想把星湖桥放进自己的地图，可以对照[游戏用的桥](https://kevinyoung-kw.github.io/scau-four-seasons/art/#model.hsarch)和[华山东片的建模原件](https://kevinyoung-kw.github.io/scau-four-seasons/art/#project.huashan.precinct)。前者用来看实际装配，后者能查到源文件、作者和复建方法。
+在[校园美术库](https://kevinyoung-kw.github.io/scau-wushan/art/)搜地名。比方说，想把星湖桥放进自己的地图，可以对照[游戏用的桥](https://kevinyoung-kw.github.io/scau-wushan/art/#model.hsarch)和[华山东片的建模原件](https://kevinyoung-kw.github.io/scau-wushan/art/#project.huashan.precinct)。前者用来看实际装配，后者能查到源文件、作者和复建方法。
 
 | 需要什么 | 从这里取 |
 | --- | --- |
-| 一栋能打开的楼 | [五号楼分层示例](#五号楼) · [综合体育馆工程](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.0.0/Demo-arena.blend) |
+| 一栋能打开的楼 | [五号楼分层示例](#五号楼) · [综合体育馆工程](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.0.0/Demo-arena.blend) |
 | 一辆车、一扇门或一棵树 | [小蓝与小黄](models/) · [导出独立构件](engine/docs/campus-components.md#提取和更新构件) · [树木](engine/docs/trees.md) |
 | 一段路或整座校园 | [地形、校道与桥隧](src/campus/terrain74/README.md#只建地形校道和桥隧) · [下载底本并复建](docs/REBUILD.md) |
-| 给共建者核对细节 | [发校园线索](https://github.com/KevinYoung-Kw/scau-four-seasons/issues/new?template=campus.yml) · [登记建模偏差](docs/model-deviations/) |
+| 给共建者核对细节 | [发校园线索](https://github.com/KevinYoung-Kw/scau-wushan/issues/new?template=campus.yml) · [登记建模偏差](docs/model-deviations/) |
 
 ## 用模型做点好玩的
 
@@ -39,13 +39,13 @@
 
 ### 建模进度
 
-[整校独立外模清单](docs/progress/districts/exteriors.csv)、[四区对照](docs/progress/r79/)与[游戏出发点](https://kevinyoung-kw.github.io/scau-four-seasons/explore.html)分别记录楼栋外形、底本装配和实际能去的地方。单间内景、通用楼体和试装图单列，进入游戏后还要核实可达楼层与出入口。
+[整校独立外模清单](docs/progress/districts/exteriors.csv)、[四区对照](docs/progress/r79/)与[游戏出发点](https://kevinyoung-kw.github.io/scau-wushan/explore.html)分别记录楼栋外形、底本装配和实际能去的地方。单间内景、通用楼体和试装图单列，进入游戏后还要核实可达楼层与出入口。
 
 维护整校统计时，在[整校检查脚本](src/districts/integration79/check.py)登记已核实的编号和对象，运行 `python3 -B src/districts/integration79/check.py --write`。按[统计方法](docs/progress/districts/README.md#怎么算)更新片区记录和日期，附房与待确认的别名[另列](docs/progress/districts/additional.csv)。
 
 ## 五号楼
 
-[下载分层模型 .blend](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.0.0/Demo-five-layers.blend) · [建模源码](src/campus/landmarks/landmarks.py) · [更多单体](src/campus/terrain74/README.md#先选你想改的部分)
+[下载分层模型 .blend](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.0.0/Demo-five-layers.blend) · [建模源码](src/campus/landmarks/landmarks.py) · [更多单体](src/campus/terrain74/README.md#先选你想改的部分)
 
 ![五号楼的屋面、楼体、门窗和台基，右侧是门廊一跨](docs/five.jpg)
 

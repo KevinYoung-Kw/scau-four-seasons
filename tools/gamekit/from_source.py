@@ -10,6 +10,9 @@ import tempfile
 
 from runtime import ROOT, Release, regular
 
+sys.path.insert(0, str(ROOT / 'tools/landing'))
+from discovery import describe_player
+
 
 def output_dir(target):
     if target.is_symlink() or (target.exists() and (not target.is_dir() or any(target.iterdir()))):
@@ -58,6 +61,10 @@ def compile_site(target, sources, *, baseline=False, track=False):
         release = Release(shell)
         if release.game != meta["game"] or release.script != meta["script"]:
             raise ValueError("引擎脚本和运行入口不是当前构建")
+        # Verify the original player first, then sign the web-specific metadata
+        # together with its static guide in the final release inventory.
+        describe_player(shell / "play.html")
+        release = Release(shell)
         installed = {p["id"] for p in sources.values()}
         if installed - set(release.world["packs"]):
             raise ValueError("有玩法包未进入新地图")

@@ -1,6 +1,6 @@
 # 五山作品展
 
-[逛作品展](https://github.com/KevinYoung-Kw/scau-four-seasons/issues?q=is%3Aissue%20label%3Ashowcase%20sort%3Acreated-desc) · [贴出我的作品](https://github.com/KevinYoung-Kw/scau-four-seasons/issues/new?template=showcase.yml) · [回到首页](../../README.md)
+[逛作品展](https://github.com/KevinYoung-Kw/scau-wushan/issues?q=is%3Aissue%20label%3Ashowcase%20sort%3Acreated-desc) · [贴出我的作品](https://github.com/KevinYoung-Kw/scau-wushan/issues/new?template=showcase.yml) · [回到首页](../../README.md)
 
 这里收录用华农数字校园做出来的模型、短片、截图、游戏地图和独立 Fork。每件作品都有一个带 `showcase` 标签的 Issue，按投稿时间排列。
 

@@ -84,7 +84,7 @@ jobs:
           reuse=()
           if timeout 35 git -c credential.helper= clone --single-branch --branch gh-pages \
               --quiet --filter=blob:none --depth=1 --no-tags --no-checkout \
-              https://github.com/KevinYoung-Kw/scau-four-seasons.git "$src" &&
+              https://github.com/KevinYoung-Kw/scau-wushan.git "$src" &&
               git -C "$src" sparse-checkout set --no-cone '/art/preview/' &&
               timeout 60 git -C "$src" -c credential.helper= checkout --quiet --detach HEAD &&
               test -f "$src/art/preview/inputs.json"; then
@@ -108,7 +108,9 @@ jobs:
         run: node --import tsx --test --test-concurrency=2 tests/arena-*.test.ts
       - name: 生成完整网站并检查资源清单
         id: site
-        run: python3 -I tools/gamekit/build.py --source --out "$RUNNER_TEMP/site"
+        run: |
+          python3 -I tools/landing/test_discovery.py
+          python3 -I tools/gamekit/build.py --source --out "$RUNNER_TEMP/site"
       - name: 核对网站容量与模型增量
         env:
           CATALOGUE: ${{ steps.art.outputs.catalogue }}
@@ -118,7 +120,7 @@ jobs:
           tree="$RUNNER_TEMP/official-pages.json"
           if ! curl -q --fail --silent --show-error --compressed --proto '=https' \
               --connect-timeout 5 --max-time 20 --max-filesize 25000000 \
-              'https://api.github.com/repos/KevinYoung-Kw/scau-four-seasons/git/trees/gh-pages?recursive=1' \
+              'https://api.github.com/repos/KevinYoung-Kw/scau-wushan/git/trees/gh-pages?recursive=1' \
               -o "$tree"; then
             echo '::warning::未取得 Pages 文件表，仅报告本次构建大小'
             printf '{}\n' > "$tree"

@@ -1,6 +1,6 @@
 # 五山车坊
 
-本组载具的[建模投稿](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/31)来自 Qiongkura。固定修订 3a70d7d46b01bb1e0be152913b00b12a4523b9a6，许可见 [MIT 原文](../content/campus/LICENSE-MIT)。原版中可选的外部校徽图片未引入。校园内名称、动力、停放点由本项目设定，不代表实际品牌或实车参数。
+本组载具的[建模投稿](https://github.com/KevinYoung-Kw/scau-wushan/pull/31)来自 Qiongkura。固定修订 3a70d7d46b01bb1e0be152913b00b12a4523b9a6，许可见 [MIT 原文](../content/campus/LICENSE-MIT)。原版中可选的外部校徽图片未引入。校园内名称、动力、停放点由本项目设定，不代表实际品牌或实车参数。
 
 | 车名 | 原作者源文件代号 | 游戏位置附近 |
 |---|---|---|

@@ -29,7 +29,7 @@ node --import tsx --test tests/map-models.test.ts
 
 去掉 `--check` 重新生成。脚本从本地 Git 对象读取固定提交，核验装配记录、原调查表、机位与旧对象清单，源码仅解析常量。索引在 `content/authoring`，不会加入浏览器包。新批次应先确认原始调查 ID、坐标系、旧对象隐退、新旧机位与入口再更新。没有校园资料的独立世界仍可编译。
 
-来源为 [KevinYoung-Kw / scau-four-seasons · R79](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/5aaecd112ef3d753dd4d32399678cfb34f0198be/docs/progress/r79)，保留原工程中 Qiongkura、yc5991 等作者的署名与材料说明。部分地名及轮廓 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL 1.0。见 [校园署名](../content/campus/CREDITS.md)。
+来源为 [KevinYoung-Kw / scau-wushan · R79](https://github.com/KevinYoung-Kw/scau-wushan/tree/5aaecd112ef3d753dd4d32399678cfb34f0198be/docs/progress/r79)，保留原工程中 Qiongkura、yc5991 等作者的署名与材料说明。部分地名及轮廓 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL 1.0。见 [校园署名](../content/campus/CREDITS.md)。
 
 ## 查室内构件
 

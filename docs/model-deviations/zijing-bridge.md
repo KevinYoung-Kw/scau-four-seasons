@@ -4,7 +4,7 @@
 
 ## 主游戏装配
 
-[从桥西上桥](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#campus.zijing)。FeiYi-od 的 [#51](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/51) 提供独立建模，运行版由 [install.py](../../engine/scripts/inspection/zijing/install.py) 编译。下方试装记录保留作偏差依据。
+[从桥西上桥](https://kevinyoung-kw.github.io/scau-wushan/play.html#campus.zijing)。FeiYi-od 的 [#51](https://github.com/KevinYoung-Kw/scau-wushan/pull/51) 提供独立建模，运行版由 [install.py](../../engine/scripts/inspection/zijing/install.py) 编译。下方试装记录保留作偏差依据。
 
 - 精修桥 491,355 个三角面全部保留。桥面、藤架、蓝牌字形、花槽、外栏和灯具按空间与表面属性合批，原始位置用浮点数保留。车位补面另计。压缩后的模型按地区加载。旧桥面及栏杆按三点、颜色与材质核对后退场，保留桥下道路、原板底与 15 墩。
 - 桥的两幅车行中线分别向中央收拢。引擎用每米横断面计算高程，校巴、寻路与路测共享过桥方向。桥心两侧依次是机动车道、非机动车道、步道。步道在斜向跨越米网格时取走道中心，外栏和花槽的侧向碰撞独立于地面。两侧避让空间只用于寻路，玩家仍可自由驾驶。
@@ -25,7 +25,7 @@ node --import tsx scripts/qa/shuttle-loop.ts
 
 ## 东引道与芷园路口
 
-[#60](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/60) 从东侧桥头 x = 559 米起接。桥跨、路网和原纵坡不变。检查东引道时，可在地图搜索「测速架」或「芷园斑马线」。从桥西出发，需要过桥才能看到新路段。
+[#60](https://github.com/KevinYoung-Kw/scau-wushan/pull/60) 从东侧桥头 x = 559 米起接。桥跨、路网和原纵坡不变。检查东引道时，可在地图搜索「测速架」或「芷园斑马线」。从桥西出发，需要过桥才能看到新路段。
 
 - **位置与高度**　沿用作者的平面控制点，竖向贴合校园道路。作者估计局部定位误差约 5 至 10 米，尚未逐一实测。芷园字牌随已有立面外移 15 厘米。原稿的人行道树池与树干间距不同，按树干坐标重排树池。
 - **出入口**　原挡墙返边伸到东区游泳场西南入口，墙角距原落点仅 7 厘米。将这一小段台基、压顶和草坡向路侧收回，给原通道让出净空。测速架的人行道高于车道，导航在最后 2.42 米沿路缘步行接入。

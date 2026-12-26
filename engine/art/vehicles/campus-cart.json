@@ -1,7 +1,7 @@
 {
   "asset": "Campus-Cart",
   "source": "https://github.com/FeiYi-od/scau-four-seasons/blob/a917ce32c5ed279934b68af8b37f69671c7b819b/models/campus_cart/cart.py",
-  "contribution": "https://github.com/KevinYoung-Kw/scau-four-seasons/pull/26",
+  "contribution": "https://github.com/KevinYoung-Kw/scau-wushan/pull/26",
   "author": "FeiYi-od",
   "sourceGitBlob": "84a5d4889edd5747bc7534c5845e5f5db73b79c8",
   "license": "GPL-3.0-only",

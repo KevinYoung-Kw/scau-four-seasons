@@ -67,7 +67,7 @@ Blender 的每个预览姿态都从停车点按**当前固定转角**计算后�
 - [华南农业大学发布的试运行图文](https://m.thepaper.cn/newsDetail_forward_25650057)给出四条线路。参考[4 号车及站牌](https://imagepphcloud.thepaper.cn/pph/image/282/437/218.jpg)、[空车侧面](https://imagepphcloud.thepaper.cn/pph/image/282/437/199.jpg)、[驾驶座](https://imagepphcloud.thepaper.cn/pph/image/282/437/223.jpg)以及[同款车头近景](https://imagepphcloud.thepaper.cn/pph/image/282/437/224.jpg)。4 号站序采用西南门、教六、经管学院、教四、泰山九栋。未将这份旧线路表当作现行出行指南。
 - [华农返校图文](https://m.thepaper.cn/newsDetail_forward_26464332)中的[车尾](https://imagepphcloud.thepaper.cn/pph/image/292/921/408.jpg)、[车顶和安全环](https://imagepphcloud.thepaper.cn/pph/image/292/921/406.jpg)及[车头组照](https://imagepphcloud.thepaper.cn/pph/image/292/921/402.jpg)可见开放式长椅、前后座布局、侧栏杆和灯组。参考车尾照片拍到其他线路，尾牌用本车线路重排。为避开反向排座的膝部和头部，将尾牌内容组合在车顶原有显示框内，支架移至两侧。此处是适配载客的布局估算。
 - 未获得厂家规格、准确型号和现场量测。外形参考约 5.35 米长、1.55 米车身宽、2.07 米高，后视镜伸出车身，轮距、底盘、车尾连接、座椅底箱和仪表布局均为估算。车头字样、编号与标牌是自行排版的近似表现。未分发字体、实拍照片、地图截图或标志原件。
-- 道路、站位、草地与植物用于画面展示，没有测量站点的绝对坐标。接入时应保留原校园道路，单独置入小巴及站牌。项目中[已有的校巴](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/main/src/seasons/street.py#L341-L342)为另一种较长的封闭车型。
+- 道路、站位、草地与植物用于画面展示，没有测量站点的绝对坐标。接入时应保留原校园道路，单独置入小巴及站牌。项目中[已有的校巴](https://github.com/KevinYoung-Kw/scau-wushan/blob/main/src/seasons/street.py#L341-L342)为另一种较长的封闭车型。
 
 ## 本地生成
 

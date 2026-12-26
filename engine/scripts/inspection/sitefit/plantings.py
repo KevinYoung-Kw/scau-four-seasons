@@ -103,7 +103,7 @@ def save(output,doc):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--upstream',type=Path,required=True,help='Read-only scau-four-seasons checkout at the pinned revision')
+    p.add_argument('--upstream',type=Path,required=True,help='Read-only scau-wushan checkout at the pinned revision')
     p.add_argument('--lineage',type=Path,required=True)
     p.add_argument('--out',type=Path,required=True)
     args=p.parse_args()

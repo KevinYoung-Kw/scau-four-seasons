@@ -4,7 +4,7 @@
 
 ## 作者与资料
 
-校门来自 FeiYi-od 的 [scau-four-seasons #27](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/27)，采用 [ca5112f 的模型与说明](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/ca5112f3d17bb58d0e5253da77e0744d63143694/models/wushan_gates)。东门广场沿用原有 taishan-huijinggate 工程，保留原物件身份和来源摘要。脚本、原件、底本的 SHA-256 记录在 [pins.json](../scripts/inspection/gates/pins.json)。
+校门来自 FeiYi-od 的 [scau-wushan #27](https://github.com/KevinYoung-Kw/scau-wushan/pull/27)，采用 [ca5112f 的模型与说明](https://github.com/KevinYoung-Kw/scau-wushan/tree/ca5112f3d17bb58d0e5253da77e0744d63143694/models/wushan_gates)。东门广场沿用原有 taishan-huijinggate 工程，保留原物件身份和来源摘要。脚本、原件、底本的 SHA-256 记录在 [pins.json](../scripts/inspection/gates/pins.json)。
 
 上游生成脚本采用 GPL-3.0-only。标识和参考资料权利归原权利人。地图数据 © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)，ODbL 1.0。照片和卫星图仅供上游建模参考。尺寸为外观推估，门禁、室内布置及灯具不代表实际设施。复建使用 Blender 5.2.2、关闭自动执行和本机思源黑体，保留原作文字及字形网格。竖排「华南农业大学」约高 4.44 米，花池「西门」约宽 1.23 米、高 0.59 米。原工程、原导出、字库和参考图均留在本地。引擎使用经坐标校正、重组、合批和接地的派生网格。
 
@@ -19,7 +19,7 @@
 
 **东门**与旧 TS-011 汇景北门的校道、广场和门卫位置重合。保留原站点、地砖、树池、路牌和红砂岩景墙碑等 56 件，撤下旧门岗和门禁等 90 件。按原物件范围回查碰撞三角形，在厘米量化允许的 5.1 毫米误差内逐面匹配，保留 2,784 面并移除旧设施的 1,519 面。新岗亭窄于原预留孔，沿铺地原边圈和原顶点补齐 63.27 平方米缺口，同步补碰撞。两扇关闭的侧门原本高出坡面约 32 至 55 厘米，就地补两级及三级踏步。
 
-当前东门使用 FeiYi-od 的 [#57](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/57)，在 [#32](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/32) 基础上更新门区、非机动车抬杆、取餐点和林下停车位。入口保留原广场与树池。当前核心 148,614 面，合并后 347,044 面、9 批绘制，压缩后 4,276,975 字节。[来源与底本摘要](../scripts/inspection/gates/arrival.json)
+当前东门使用 FeiYi-od 的 [#57](https://github.com/KevinYoung-Kw/scau-wushan/pull/57)，在 [#32](https://github.com/KevinYoung-Kw/scau-wushan/pull/32) 基础上更新门区、非机动车抬杆、取餐点和林下停车位。入口保留原广场与树池。当前核心 148,614 面，合并后 347,044 面、9 批绘制，压缩后 4,276,975 字节。[来源与底本摘要](../scripts/inspection/gates/arrival.json)
 
 保留 53 个原始枢轴、9 个控制值和控制件到部件的索引。构建时在原坐标系中打开人行及单车闸翼，双向车杆绕原轴抬升 88.5°。伸缩门按导出轴心校验并折叠，门房关闭。碰撞体按这套固定姿态生成，游玩时暂无开关动画。为避开旧行车线，中间道闸岛和杆件整体向右平移 1.68 米，固定接收柱留在原处。
 

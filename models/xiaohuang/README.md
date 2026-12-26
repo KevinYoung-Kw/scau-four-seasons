@@ -1,6 +1,6 @@
 # 小黄 · 紫荆出行
 
-[下载黄车模型](https://github.com/KevinYoung-Kw/scau-four-seasons/raw/refs/heads/main/models/xiaohuang/yellow.blend) · [对照两款车模](../README.md) · [返回首页](../../README.md)
+[下载黄车模型](https://github.com/KevinYoung-Kw/scau-wushan/raw/refs/heads/main/models/xiaohuang/yellow.blend) · [对照两款车模](../README.md) · [返回首页](../../README.md)
 
 用 Blender 直接打开 [yellow.blend](yellow.blend)，或追加「小黄 · 紫荆出行」集合。24 个网格共用原点，车身、前后轮、车筐等部件可以分开编辑。停放姿态下轮胎与双脚撑着地，不依赖外部文件。
 

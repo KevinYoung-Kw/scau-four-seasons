@@ -10,7 +10,7 @@
 
 ## 来源与边界
 
-基线 `f95618f01bcd53fdd6eea5b169de0c740aaf7a26`。沿用 Qiongkura [投稿 #48 的固定输入](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/349aa44bca3724ecc5faab02b5aea9ed04a2c77b)、#40 原路、引擎共享车模和原许可。三轮车从投稿的雨篷车原型重新拆轴，细节和操控空间按游戏调整。没有导入新外部模型或把整份旧预览盖回新地图。
+基线 `f95618f01bcd53fdd6eea5b169de0c740aaf7a26`。沿用 Qiongkura [投稿 #48 的固定输入](https://github.com/KevinYoung-Kw/scau-wushan/tree/349aa44bca3724ecc5faab02b5aea9ed04a2c77b)、#40 原路、引擎共享车模和原许可。三轮车从投稿的雨篷车原型重新拆轴，细节和操控空间按游戏调整。没有导入新外部模型或把整份旧预览盖回新地图。
 
 [坐标与偏差记录](../../docs/model-deviations/huashan-depot.md)列出接缝位置与可复验边界。改动从 `tools/gamekit/huashan_*.py` 的源几何开始，旧预览仍可独立生成。`hsdepot/bake.py` 只在有车位清单的游戏装配中去掉静态车壳与原来的占位碰撞。路口采用一条公共截线，向两侧输出可见面、路床和行走支撑。保留星湖桥、东西门、泰山站、其他分区、车位之外的导航数据与树号。
 

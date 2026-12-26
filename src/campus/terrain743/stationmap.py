@@ -18,7 +18,7 @@ def fig0():return plt.figure(figsize=(16,11.5),facecolor=paper)
 def tx(fig,x,y,t,size=12,c=ink,ha='left',**kw):
  return fig.text(x,y,t,fontsize=size,color=c,fontproperties=cn,ha=ha,va='center',**kw)
 def header(fig,key,title,desc):
- tx(fig,.045,.958,'华南农业大学   /   五山校区     ·     地形与校道',12,soft)
+ tx(fig,.045,.958,'华南农业大学   /   地形与校道',12,soft)
  tx(fig,.954,.958,'R74.3      /      '+key,12,soft,'right')
  tx(fig,.044,.899,title,25,ink)
  tx(fig,.954,.897,desc,12,soft,'right')

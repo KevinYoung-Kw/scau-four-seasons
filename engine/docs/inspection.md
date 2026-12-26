@@ -32,7 +32,7 @@ Node 22，Python 3.13，NumPy、Shapely，已执行 `npm ci`。命令均在 `eng
 ```sh
 export OUT=local/inspection/run01
 mkdir -p "$OUT"
-node scripts/campus/decode.mjs ../scau-four-seasons --audit-pair "$OUT/pair"
+node scripts/campus/decode.mjs ../scau-wushan --audit-pair "$OUT/pair"
 python scripts/inspection/test_geometry.py
 python scripts/inspection/shells.py "$OUT/pair" "$OUT/mesh"
 python scripts/inspection/joins.py "$OUT/pair" "$OUT/mesh"

@@ -9,7 +9,7 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-REPO = "https://github.com/KevinYoung-Kw/scau-four-seasons"
+REPO = "https://github.com/KevinYoung-Kw/scau-wushan"
 START, END = "<!-- contributors:start -->", "<!-- contributors:end -->"
 
 
@@ -22,6 +22,9 @@ def people():
             if not re.fullmatch(r"[A-Za-z0-9-]{1,39}", row["login"]) or type(row["id"]) is not int or row["id"] <= 0 or row["id"] in ids:
                 raise ValueError("GitHub 账号或头像 ID 有误")
             ids.add(row["id"])
+        role = row.get("role", "")
+        if not isinstance(role, str) or (role and ("login" not in row or not re.fullmatch(r"[\w ，。、·（）-]{1,80}", role))):
+            raise ValueError("维护职责应为简短纯文本")
         for name in [row.get("login") or row["name"], *row.get("aliases", [])]:
             if name.casefold() in names or not re.fullmatch(r"[\w .-]+", name):
                 raise ValueError(f"重复或无效署名 {name}")
@@ -47,6 +50,8 @@ def markdown(data):
         name = row["login"]
         avatar = f'<img src="https://avatars.githubusercontent.com/u/{row["id"]}?s=56" width="26" height="26" align="absmiddle" alt="">'
         work = " · ".join(f"[{label}]({url(ref)})" for label, ref in row["work"])
+        if row.get("role"):
+            work += "<br>" + row["role"]
         lines.append(f'| {avatar} [{name}](https://github.com/{name}) | {work} |')
     others = "、".join(f'[{row["name"]}]({url(row["work"][0][1])})' for row in data["signatures"])
     return "\n".join(lines) + f"\n\n另有未关联 GitHub 账号的提交署名 {others}。"
@@ -57,6 +62,8 @@ def html(data):
         name = escape(row.get("login") or row["name"])
         author = f'<a href="https://github.com/{name}">{name}</a>' if "login" in row else name
         work = " · ".join(f'<a href="{url(ref)}">{escape(title)}</a>' for title, ref in row["work"])
+        if row.get("role"):
+            work += "<br>" + escape(row["role"])
         return f"<dt>{author}</dt><dd>{work}</dd>"
     return tuple("\n".join(map(entry, data[key])) for key in ("profiles", "signatures"))
 

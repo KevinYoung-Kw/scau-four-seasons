@@ -14,7 +14,7 @@
 
 ## 比例和证据
 
-按[项目底图](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/6c6653cef66d13349e39ab5c79fb42221149d3ab/src/campus/terrain74/inputs/geo/base.json)的米制平面坐标布置。整片局部坐标加 (−655.928, −158.550) 米得到项目东、北向坐标。13 号楼局部 (0, 0)，12 号楼 (−49.224, −1.883)，经旋转近似对齐南边线。门前地坪统一暂设为 0。接入整校前须在约定版本测量原点和高差、替换旧楼体、检查台阶及门口通行。
+按[项目底图](https://github.com/KevinYoung-Kw/scau-wushan/blob/6c6653cef66d13349e39ab5c79fb42221149d3ab/src/campus/terrain74/inputs/geo/base.json)的米制平面坐标布置。整片局部坐标加 (−655.928, −158.550) 米得到项目东、北向坐标。13 号楼局部 (0, 0)，12 号楼 (−49.224, −1.883)，经旋转近似对齐南边线。门前地坪统一暂设为 0。接入整校前须在约定版本测量原点和高差、替换旧楼体、检查台阶及门口通行。
 
 - LS-011 校友之家使用 [OSM 857432476](https://www.openstreetmap.org/way/857432476) 约 26.65 × 10.06 米的轮廓作为尺度参考。依照[华农官网临湖照](https://scau.edu.cn/2025/0220/c18772a399727/page.htm)和[校友会今昔照片、屋顶说明](https://scauxyh.scau.edu.cn/14987/list.htm)建模。保留二层退进、宽窗、左侧凹口、前廊、梯步、石基、花台和绿色庑殿瓦顶。屋脊高度约 10.63 米，属于推估。脊饰简化，铭文留空。
 - 机位 7 参考 [Jukcyun 于 2020 年拍摄的 13 号楼照片](https://commons.wikimedia.org/wiki/File:华南农业大学13号楼.jpg) 的定位与等效 26 mm 焦距。按楼心以南约 22.5 米初设，拍摄高度与俯仰为估值，未做像素级配准。需要与原照比对时选 4∶3 画幅。

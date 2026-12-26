@@ -25,13 +25,13 @@ blender -b Gym.blend -P src/campus/arena/indoor/render_campus.py -- --out render
 
 当前游戏沿用[体育馆定义](../../../../engine/content/venues/arena.json)、[导入器](../../../../engine/src/adapters/arenaSource.ts)和[场馆渲染](../../../../engine/src/view/arena/)。下文的旧客户端脚本仅供[历史快照](../../../../docs/archive/letters.md)复建。
 
-旧网页数据包由 [pack_arena.py](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/wushan-letters-archive-20261220/web/source/web/pack_arena.py) 生成，客户端打包和实测见 [tools/arena](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/wushan-letters-archive-20261220/tools/arena/USAGE.md)。
+旧网页数据包由 [pack_arena.py](https://github.com/KevinYoung-Kw/scau-wushan/blob/wushan-letters-archive-20261220/web/source/web/pack_arena.py) 生成，客户端打包和实测见 [tools/arena](https://github.com/KevinYoung-Kw/scau-wushan/blob/wushan-letters-archive-20261220/tools/arena/USAGE.md)。
 
 ## 构件约定
 
 1. 在 [model.py](model.py) 登记空间。使用米制，X 向东、Y 向北、Z 向上。`origin` 依次为东、北、高和绕 Z 轴的角度。`world` 包含相对地面高差，东馆仅叠加一次。保留 `note` 说明依据与估算。
 2. 在 [kit.py](kit.py) 定义重复构件和材质，通过 `Parts.use` 引用。墙面放在 `building`，门套和导视放在 `access`，器械按独立图层组织。小构件设 `fine=True` 可在网页版省略。不要省略通行边界、场线或指引。
-3. 在 [circulation.py](circulation.py) 定义门洞、平台和楼梯。`walk` 是人物中心允许到达的范围，`target` 必须在可走地面上。楼梯按坡度连续改变高度。器材占地在网页侧 [walk.mjs](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/wushan-letters-archive-20261220/web/source/web/src/arena/walk.mjs) 里按房间描述，改场地数量或尺寸时两边要一起改，改完运行 `node tools/arena/walk-check.mjs` 确认各处仍然走得通。
+3. 在 [circulation.py](circulation.py) 定义门洞、平台和楼梯。`walk` 是人物中心允许到达的范围，`target` 必须在可走地面上。楼梯按坡度连续改变高度。器材占地在网页侧 [walk.mjs](https://github.com/KevinYoung-Kw/scau-wushan/blob/wushan-letters-archive-20261220/web/source/web/src/arena/walk.mjs) 里按房间描述，改场地数量或尺寸时两边要一起改，改完运行 `node tools/arena/walk-check.mjs` 确认各处仍然走得通。
 4. 比赛从房间内启动，不改步行坐标。放置新器材时同时维护移动范围与比赛布场。
 
 ## 哪些有资料，哪些待核实
@@ -69,6 +69,6 @@ blender -b Gym.blend -P src/campus/arena/indoor/render_campus.py -- --out render
 - 25 米训练池由 4 道 10 m 改为 6 道 12.5 m，房间和侧岸随之收窄（负一层平面图）。
 - 檐口去掉校训字样，只留馆名；门厅的“看台 · 暂未开放”改为“看台 · 二层平台”（实景照片）。
 - 网页侧的器材占地同步了羽毛球片数和训练池宽度。
-- 步行地图的寻路改为要求路线两侧各留 0.1 m 余量，修复了人在连廊内拐角处停住的问题；新增 [walk-check.mjs](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/wushan-letters-archive-20261220/tools/arena/walk-check.mjs) 检查全部房间之间的通行。
+- 步行地图的寻路改为要求路线两侧各留 0.1 m 余量，修复了人在连廊内拐角处停住的问题；新增 [walk-check.mjs](https://github.com/KevinYoung-Kw/scau-wushan/blob/wushan-letters-archive-20261220/tools/arena/walk-check.mjs) 检查全部房间之间的通行。
 
 建筑资料仅作参考，未打包原图。模型脚本采用各文件的 SPDX 声明，详见 [GPLv3](../../../../LICENSE)。

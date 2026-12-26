@@ -1,6 +1,6 @@
 # 燕山 · 天河区国家档案馆
 
-采用 Qiongkura 的 [#38 投稿](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/38)。[建模依据与原始取舍](../../src/districts/yanshan/tianhe_archives/README.md)和[原始修订记录](../../src/districts/yanshan/tianhe_archives/review.md)随源码保留。引擎的[实体与路线](../../engine/content/packs/campus.tianhe.json)以 `district.tianhe` 为前缀。紫薇路和查阅大厅仍用 `arrival`、`lobby`。二楼史实展保留 `gallery`，红棉美术展与家风展分别用 `kapok` 和 `family`。校史馆与华农档案馆的原有绑定保持不变。
+采用 Qiongkura 的 [#38 投稿](https://github.com/KevinYoung-Kw/scau-wushan/pull/38)。[建模依据与原始取舍](../../src/districts/yanshan/tianhe_archives/README.md)和[原始修订记录](../../src/districts/yanshan/tianhe_archives/review.md)随源码保留。引擎的[实体与路线](../../engine/content/packs/campus.tianhe.json)以 `district.tianhe` 为前缀。紫薇路和查阅大厅仍用 `arrival`、`lobby`。二楼史实展保留 `gallery`，红棉美术展与家风展分别用 `kapok` 和 `family`。校史馆与华农档案馆的原有绑定保持不变。
 
 ## 定位与不确定性
 

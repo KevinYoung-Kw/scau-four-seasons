@@ -67,7 +67,7 @@
 
 ## 地理与外观依据
 
-本地参考的是 [scau-four-seasons 6c6653c 底图](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/6c6653cef66d13349e39ab5c79fb42221149d3ab/src/campus/terrain74/inputs/geo/base.json) 和 [转换公式](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/main/src/campus/geo/parse_osm.py#L15-L17)。各自 JSON 文件和场景自定义属性保存了入口参考点、方向与统计。复核前不要直接覆盖整校地形。
+本地参考的是 [scau-four-seasons 6c6653c 底图](https://github.com/KevinYoung-Kw/scau-wushan/blob/6c6653cef66d13349e39ab5c79fb42221149d3ab/src/campus/terrain74/inputs/geo/base.json) 和 [转换公式](https://github.com/KevinYoung-Kw/scau-wushan/blob/main/src/campus/geo/parse_osm.py#L15-L17)。各自 JSON 文件和场景自定义属性保存了入口参考点、方向与统计。复核前不要直接覆盖整校地形。
 
 | 场景 | WGS84 参考经纬度 | 由局部换算至项目米制水平面 |
 |---|---|---|
@@ -75,7 +75,7 @@
 | 西门 | [113.3407062, 23.1660033](https://www.openstreetmap.org/node/5808417502) | 绕 Z 轴转约 −150.36°，再平移到 (−1258.885, 664.865) |
 
 - 东门即[校方交通公告](https://bwc.scau.edu.cn/2026/0828/c786a442337/page.htm)所称原汇景北门。对照[校方图集](https://www.thepaper.cn/newsDetail_forward_19891968)和[新生指南](https://gdic.scau.edu.cn/2026/0828/c11155a442315/page.htm)推估门房尺寸。弧窗半径 2.52 米、檐顶约 3.95 米，采用照片比例，两片雨棚沿不同方向伸出。保留 2022 年照片可见的雨棚，近年门禁及细部可能有变化。隔街住宅入口未并入华农校门。汇景北路只制作了临近路段，未完整复建公交总站。
-- 东门与[项目 TS-011](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/main/docs/progress/districts/additional.csv#L63)的对应关系仍需确认。表中 84.21 平方米是建筑面积，未用作平面面积约束。
+- 东门与[项目 TS-011](https://github.com/KevinYoung-Kw/scau-wushan/blob/main/docs/progress/districts/additional.csv#L63)的对应关系仍需确认。表中 84.21 平方米是建筑面积，未用作平面面积约束。
 - 西门依据[校方改造报道](https://www.scau.edu.cn/2023/0504/c17646a344833/page.htm)和[校方照片](https://m.thepaper.cn/baijiahao_22958531)。主柱顶高 6.26 米为估计值。柱体与部分砖墙由分砖网格组成，稻穗图案为程序绘制的穿孔板，校名与“西门”使用本机字形转成网格，徽章、字体、植物均为近似。未分发字体文件。校门位置与 [871201136 校道](https://www.openstreetmap.org/way/871201136)在项目收录范围的最近端点相距约 65 米，已独立建模，接入前需核对原点及路网。HS-073 登记范围只含西门值班室。
 - 植被与车位配置、窗后空间、隐蔽立面、墙体长度、周边建筑和地下高程未实测。照片日期跨年，未做摄影测量或全套室内。未制作人物、实拍贴图和碰撞体，未接入整校运行时。地图数据 © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)，ODbL 1.0。卫星图参考 Esri World Imagery，未打包或用作纹理。
 

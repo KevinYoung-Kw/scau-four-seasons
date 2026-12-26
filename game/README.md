@@ -18,17 +18,17 @@
 python3 -I tools/gamekit/build.py --example --serve
 ```
 
-打开 [本机试玩](http://127.0.0.1:4187/play.html)。首次从[本站发布分支](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/gh-pages)拉取公开游戏资源，随后复用 `.wushan-parts/gamekit-atlas/` 中的缓存。端口被占用时用 `--serve 4287`，访问终端打印的地址。
+打开 [本机试玩](http://127.0.0.1:4187/play.html)。首次从[本站发布分支](https://github.com/KevinYoung-Kw/scau-wushan/tree/gh-pages)拉取公开游戏资源，随后复用 `.wushan-parts/gamekit-atlas/` 中的缓存。端口被占用时用 `--serve 4287`，访问终端打印的地址。
 
 1. 在默认的体育馆西北广场，按 **P** 或点屏幕上的手机，依次点 **应用 → 广场小憩 → 找长椅坐下**。
 2. 顺着小地图往南走约 5 米，靠近长椅，按 **E** 或点 **坐下**。坐稳后再按 **E** 或点 **起身**。**M** 打开大地图，**Z** 隐藏或显示小地图。
 3. 试试只标记地点，或从另一个方向抵达。长椅即使不接活动也可以坐。
 
-还没有仓库，可以先 [Fork 仓库](https://github.com/KevinYoung-Kw/scau-four-seasons/fork)，然后把下方的 `YOUR-NAME` 换成自己的 GitHub 用户名。只做玩法时可以只取两个目录。
+还没有仓库，可以先 [Fork 仓库](https://github.com/KevinYoung-Kw/scau-wushan/fork)，然后把下方的 `YOUR-NAME` 换成自己的 GitHub 用户名。只做玩法时可以只取两个目录。
 
 ```sh
-git clone --depth=1 --filter=blob:none --sparse https://github.com/YOUR-NAME/scau-four-seasons.git
-cd scau-four-seasons
+git clone --depth=1 --filter=blob:none --sparse https://github.com/YOUR-NAME/scau-wushan.git
+cd scau-wushan
 git sparse-checkout set game tools/gamekit .agents/skills/wushan-game-pack
 git switch -c game/my-walk
 ```
@@ -116,18 +116,18 @@ python3 -I tools/gamekit/build.py --source --out _site --serve 4287
 
 ## 接入已有系统
 
-先看[引擎能力和复用示例](../docs/REUSE.md)，沿用现有实体 ID，跨包声明依赖。需要新动作或事件时，可以直接改同仓的 [TypeScript 源码](../engine/src/)并附上[测试](../engine/tests/)，也可以查重后[提交接口需求](https://github.com/KevinYoung-Kw/scau-four-seasons/issues/new?template=engine.yml)。
+先看[引擎能力和复用示例](../docs/REUSE.md)，沿用现有实体 ID，跨包声明依赖。需要新动作或事件时，可以直接改同仓的 [TypeScript 源码](../engine/src/)并附上[测试](../engine/tests/)，也可以查重后[提交接口需求](https://github.com/KevinYoung-Kw/scau-wushan/issues/new?template=engine.yml)。
 
 - [校园载具试玩](rides/)用 `--rides` 将 11 款车集中到西北广场，方便试骑和核对握点。测试车损、碰撞和回放用[独立试车场](rides/README.md#五山试车场)。
 - [华山路网和建筑](roads/)附有落位图和实拍。包含 `campus.hsroads` 的版本已内置地形和碰撞，`--original-roads` 只在更早的版本上能看到重建前的道路。
 
 ## 调整校园人物
 
-**捏自己的角色**　打开[五山照相馆](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#admission)，或在游戏手机的「设置 → 我的学生证」重拍。在「微调 → 嘴唇」选一个唇形后，拖动照片查看侧面，下滑参数表调整唇峰、唇线和前突。「头发」选发型和发色，「微调 → 发束」调弯度、碎发、发根和渐染。照片确认后形象才写入本机浏览器。下载的学生证是游戏纪念图片。
+**捏自己的角色**　打开[五山照相馆](https://kevinyoung-kw.github.io/scau-wushan/play.html#admission)，或在游戏手机的「设置 → 我的学生证」重拍。在「微调 → 嘴唇」选一个唇形后，拖动照片查看侧面，下滑参数表调整唇峰、唇线和前突。「头发」选发型和发色，「微调 → 发束」调弯度、碎发、发根和渐染。照片确认后形象才写入本机浏览器。下载的学生证是游戏纪念图片。
 
 **编辑 NPC**
 
-[直接打开人物工坊](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#atelier)，选一位同学，进入「五官 → 嘴唇」选择唇形。下滑可调唇线、唇峰间距、上下唇厚度比例和唇色。切到侧面和交谈动作检查轮廓。发型页提供弯度和碎发，发色页可以调发根和渐染。要比较同一张脸的不同方案，先锁定发型、身形、肤色与衣装。
+[直接打开人物工坊](https://kevinyoung-kw.github.io/scau-wushan/play.html#atelier)，选一位同学，进入「五官 → 嘴唇」选择唇形。下滑可调唇线、唇峰间距、上下唇厚度比例和唇色。切到侧面和交谈动作检查轮廓。发型页提供弯度和碎发，发色页可以调发根和渐染。要比较同一张脸的不同方案，先锁定发型、身形、肤色与衣装。
 
 右上角「⋯」可导入或导出造型 JSON。跨设备复用时保留完整造型。使用外部模型的同学还需另存并分享有权分发的模型文件。角色模型库支持 GLB、VRM 和带配套文件的 FBX、OBJ、PMX、PMD。请同时选择主文件、材质和贴图，查看导入结果里的关节数。OBJ 只做整体跟随。内置脸部滑杆仅作用于工坊头模。
 

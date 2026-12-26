@@ -18,7 +18,7 @@ python -I tools/gamekit/softbody/build.py ror out
 
 ### 华山快递站厢式轻卡
 
-底包中已有 `hsparcel42` 时直接读取。单独导入时，先在[华山快递站轻卡分支](https://github.com/KevinYoung-Kw/scau-four-seasons/pull/48)运行 `python -B tools/gamekit/truck_ride.py <新目录>`，再将本次构建进程的 `WUSHAN_PARCEL42` 设为该目录。加载其中同版的 GLB 和 JSON。试车场可用 `?car=hsparcel42&crash=64&mode=offset&overlap=50&demo` 或 `?car=su7&target=hsparcel42&crash=50&mode=opposed&overlap=50&demo`。导出文件缺少质量数据时按 3000 kg 空载试算。后双胎按同侧共用一组轮轴处理。
+底包中已有 `hsparcel42` 时直接读取。单独导入时，先在[华山快递站轻卡分支](https://github.com/KevinYoung-Kw/scau-wushan/pull/48)运行 `python -B tools/gamekit/truck_ride.py <新目录>`，再将本次构建进程的 `WUSHAN_PARCEL42` 设为该目录。加载其中同版的 GLB 和 JSON。试车场可用 `?car=hsparcel42&crash=64&mode=offset&overlap=50&demo` 或 `?car=su7&target=hsparcel42&crash=50&mode=opposed&overlap=50&demo`。导出文件缺少质量数据时按 3000 kg 空载试算。后双胎按同侧共用一组轮轴处理。
 
 ## 实时试车与复测
 

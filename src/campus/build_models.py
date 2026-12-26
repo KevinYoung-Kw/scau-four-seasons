@@ -26,7 +26,7 @@ Blender 不在 PATH 时，可加 --blender 指向可执行文件。
 校验约 3.23 GB 分卷，保留分卷以便续传。已有底本则改用 --base 文件名。
 打开 Wushan/Wushan-R74.4.blend，在巡看场景切到第 1 至 110 帧。
 landmarks 从生成的校园导出独立地标工程，可用 --campus 指定其他副本。
-网页试玩 https://kevinyoung-kw.github.io/scau-four-seasons/
+网页试玩 https://kevinyoung-kw.github.io/scau-wushan/
 """
 import argparse
 import os

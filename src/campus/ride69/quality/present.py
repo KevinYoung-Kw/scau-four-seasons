@@ -56,7 +56,7 @@ b.data.texts.new("分镜说明 · " + title).write(
     title
     + "\n\n"
     + blurb
-    + "\n\n华南农业大学五山校区骑行支线。地理数据 © OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright\n"
+    + "\n\n华南农业大学骑行支线。地理数据 © OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright\n"
 )
 out = D / "final" / name / (name + ".blend")
 out.parent.mkdir(parents=True, exist_ok=True)

@@ -539,7 +539,7 @@ if not opts.before:
             cam["依据与限制"]=room["note"]
     intro = bpy.data.texts.new("00 · 体育馆导览及建模依据.txt")
     intro.use_fake_user = True
-    intro.write("华南农业大学五山校区  /  综合体育馆\n\n"+scene["室内规范"]+"\n"+scene["校准"]+
+    intro.write("华南农业大学  /  综合体育馆\n\n"+scene["室内规范"]+"\n"+scene["校准"]+
                 "\n"+scene["布场"]+"\n"+scene["教学"]+"\n\n")
     for i,room in enumerate(model["rooms"].values()):
         intro.write(f'{i*2+1:02}–{i*2+2:02}　{room["level"]} {room["name"]}\n{room["note"]}\n\n')

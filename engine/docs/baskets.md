@@ -53,7 +53,7 @@ wushan.cargo('kit.sun.soft.1')                // 尚未发出时 state 为 store
 ]
 ```
 
-[顺路带球](https://github.com/KevinYoung-Kw/scau-four-seasons/blob/main/game/examples/carry-home.json)是可选的完整示例。用 `ERRAND=1 WUSHAN_URL=http://127.0.0.1:4187/play.html node scripts/qa/campus-errand.mjs` 复核，网页需先安装该示例。普通校园版去掉 `ERRAND` 仍能从广场一路完成同样的操作。
+[顺路带球](https://github.com/KevinYoung-Kw/scau-wushan/blob/main/game/examples/carry-home.json)是可选的完整示例。用 `ERRAND=1 WUSHAN_URL=http://127.0.0.1:4187/play.html node scripts/qa/campus-errand.mjs` 复核，网页需先安装该示例。普通校园版去掉 `ERRAND` 仍能从广场一路完成同样的操作。
 验收时用 `{"kind":"inBasket","vehicle":"fleet.blue","item":"sport.entryball","equals":true}` 查询最终物理关系。它不依赖本次是否恰巧看见一次进筐事件。读档后仍有效，不能用不存在的物体加 `false` 制造假通过。
 
 ## 复用到自己的模型

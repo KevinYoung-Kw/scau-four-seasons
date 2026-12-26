@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""五山校区 | Blender 模型复建与校验
+"""游历五山 | Blender 模型复建与校验
 
 第一次联网运行会从 GitHub 下载指定版本的公开源码及输入，校验后再运行。
 准备 Python 3.13、Blender 5.2.2 LTS。也可用 --blender 指定可执行文件。
@@ -39,7 +39,7 @@ import zipfile
 
 # Pinned release snapshot for runs without --checkout. Bump these only when
 # publishing a new release; every released tag keeps its own pins and behaviour.
-REPO = 'KevinYoung-Kw/scau-four-seasons'
+REPO = 'KevinYoung-Kw/scau-wushan'
 COMMIT = '2ea62ca32a1460809871892084d919d7891e5914'
 TREE = '556757c0d98a9fd4166de6f950e3dc9f6b5cb36f0ada0c45d4481454bfc02549'
 ARCHIVED = (
@@ -90,11 +90,13 @@ def obtain(url, dest, *, tree, local=None):
         with zipfile.ZipFile(archive) as z:
             if sum(i.file_size for i in z.infolist()) > 200_000_000:
                 raise ValueError('源码包体积异常')
+            # Keep signed local archives from before the repository rename usable.
+            prefixes = {name + '-' + COMMIT for name in (REPO.split('/')[-1], 'scau-four-seasons')}
             for item in z.infolist():
                 p = PurePosixPath(item.filename)
                 if p.is_absolute() or '..' in p.parts or '\\' in item.filename or ':' in item.filename:
                     raise ValueError('不安全的文件路径')
-                if not p.parts or p.parts[0] != 'scau-four-seasons-'+COMMIT:
+                if not p.parts or p.parts[0] not in prefixes:
                     raise ValueError('整校源码版本不符，请使用此脚本指定的提交。')
                 if item.is_dir():
                     continue

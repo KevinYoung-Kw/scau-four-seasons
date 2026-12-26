@@ -1,6 +1,6 @@
 # 怎样拿到五山校园，接着做自己的版本
 
-[引擎源码](../engine/) · [运行游戏](https://wushan.kw-aigc.cn/) · [整站构建](../tools/landing/) · [建模启动器](../wushan.py) · [Blender 发布文件](https://github.com/KevinYoung-Kw/scau-four-seasons/releases) · [共建步骤](../CONTRIBUTING.md)
+[引擎源码](../engine/) · [运行游戏](https://wushan.kw-aigc.cn/) · [整站构建](../tools/landing/) · [建模启动器](../wushan.py) · [Blender 发布文件](https://github.com/KevinYoung-Kw/scau-wushan/releases) · [共建步骤](../CONTRIBUTING.md)
 
 **想改游戏，先用 [engine/](../engine/README.md)。** 完整克隆仓库后，在根目录执行 `npm --prefix engine ci` 和 `npm --prefix engine run dev`。浏览器访问 [127.0.0.1:4187](http://127.0.0.1:4187/)。已有地图包含运行所需资源，试玩不必下载整校 Blender 底本。
 
@@ -17,9 +17,9 @@
 
 **做自己的校园活动**　用 [JSON 玩法](../game/README.md)实现一个能走到、能互动的目标。也可以[从代码增加新动作、物理或事件](../engine/README.md#给引擎加一种能力)。
 
-**想用最少文件试建模**　[下载独立建模示例](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.2.7/Wushan-Examples.zip)。解压后在含启动脚本的文件夹运行 `python3 wushan.py examples --checkout .`。安装好 Python 和 Blender 后可断网生成 13 份工程，包括单车模型和双车组合。此包只提供示例。
+**想用最少文件试建模**　[下载独立建模示例](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.2.7/Wushan-Examples.zip)。解压后在含启动脚本的文件夹运行 `python3 wushan.py examples --checkout .`。安装好 Python 和 Blender 后可断网生成 13 份工程，包括单车模型和双车组合。此包只提供示例。
 
-**直接看或改一个模型**　装好 [Blender](https://www.blender.org/download/)，下载[五号楼分层模型](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.0.0/Demo-five-layers.blend)、[综合体育馆](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/download/blender-v1.0.0/Demo-arena.blend)或[小蓝与小黄](../models/)。单体示例与整校近景的范围不同。
+**直接看或改一个模型**　装好 [Blender](https://www.blender.org/download/)，下载[五号楼分层模型](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.0.0/Demo-five-layers.blend)、[综合体育馆](https://github.com/KevinYoung-Kw/scau-wushan/releases/download/blender-v1.0.0/Demo-arena.blend)或[小蓝与小黄](../models/)。单体示例与整校近景的范围不同。
 
 **建模启动器**　使用本仓库的 [wushan.py](../wushan.py)。首次运行需联网。测试环境为 Python 3.13 和 Blender 5.2.2 LTS。Windows 可用 `py -3.13` 代替 `python3`。找不到 Blender 时在命令末尾加 `--blender "可执行文件的完整路径"`。Releases 中的旧启动器保留当时的行为。
 
@@ -78,7 +78,7 @@
 
 ## 怎样分享自己的版本
 
-能从脚本生成的模型，先分享代码和命令。手工修过、无法从代码恢复的网格和贴图要随底本一起发布。在自己的 Fork 创建 Release，把所需底本版本、输入来源、SHA-256、复建步骤和示例机位写在同一页。见[打底、分卷和发布教程](../tools/release/USAGE.md)。历史下载地址保留给依赖它们的工程，首次下载只需看[当前正式版](https://github.com/KevinYoung-Kw/scau-four-seasons/releases/latest)。
+能从脚本生成的模型，先分享代码和命令。手工修过、无法从代码恢复的网格和贴图要随底本一起发布。在自己的 Fork 创建 Release，把所需底本版本、输入来源、SHA-256、复建步骤和示例机位写在同一页。见[打底、分卷和发布教程](../tools/release/USAGE.md)。历史下载地址保留给依赖它们的工程，首次下载只需看[当前正式版](https://github.com/KevinYoung-Kw/scau-wushan/releases/latest)。
 
 ## 如何确认拿对了版本
 

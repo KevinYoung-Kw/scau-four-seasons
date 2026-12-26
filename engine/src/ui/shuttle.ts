@@ -83,7 +83,7 @@ export class ShuttlePage{
     if(!this.w.state.vehicles[id])return '<p>当前地图没有校巴服务</p>'
     const t=trip(this.w,this.index)
     this.buttons=t.actions
-    return '<section class="shuttle-app"><header><span>04</span><div><b>校园环线</b><small>五山校区</small></div>'+
+    return '<section class="shuttle-app"><header><span>04</span><div><b>校园环线</b><small>紫荆小巴</small></div>'+
       '<em>'+ico('bus')+'<strong>'+esc(t.status)+'</strong></em></header>'+
       '<div class="bus-image"><canvas class="bike-preview" aria-label="拖动查看紫荆小巴" tabindex="0"></canvas></div>'+
       '<div class="bus-line" role="group" aria-label="选择'+t.role+'">'+line.stops.map(({name},i)=>

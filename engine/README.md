@@ -74,7 +74,7 @@ WUSHAN_URL=http://127.0.0.1:4287/play.html node scripts/qa/gamepad.mjs match
 
 ## 给引擎加一种能力
 
-[先查已有实现](../docs/REUSE.md)，优先使用同一组件、命令和事件。用新旧两个调用方检查改动。缺少可复用接口时，请[提特性 Issue](https://github.com/KevinYoung-Kw/scau-four-seasons/issues/new?template=engine.yml)。
+[先查已有实现](../docs/REUSE.md)，优先使用同一组件、命令和事件。用新旧两个调用方检查改动。缺少可复用接口时，请[提特性 Issue](https://github.com/KevinYoung-Kw/scau-wushan/issues/new?template=engine.yml)。
 
 | 改动 | 源码 | 验证 |
 | --- | --- | --- |
@@ -88,11 +88,11 @@ WUSHAN_URL=http://127.0.0.1:4287/play.html node scripts/qa/gamepad.mjs match
 
 ## 引擎和第一张地图
 
-五山引擎面向建模者、玩法作者与 AI Agent 共同创作三维物理世界。以 3A 游戏的综合品质为目标。先读[长期目标与验收](docs/MISSION.md) 和[系统边界](docs/ENGINE.md)。华南农业大学五山校区是第一张大型地图。当前版本可从西北广场走进南区综合体育馆，召车、骑行、搬运和打球。独立的工坊用于验证另一位作者的内容能否复用同一内核。
+五山引擎面向建模者、玩法作者与 AI Agent 共同创作三维物理世界。以 3A 游戏的综合品质为目标。先读[长期目标与验收](docs/MISSION.md) 和[系统边界](docs/ENGINE.md)。华南农业大学是第一张大型地图。当前版本可从西北广场走进南区综合体育馆，召车、骑行、搬运和打球。独立的工坊用于验证另一位作者的内容能否复用同一内核。
 
 [接手与复测](docs/CONTINUE.md) · [设计背景](docs/CLOUD_HANDOFF.md)。全校模型按空间分块，十区共享同一世界。楼栋调查共 372 条，来源绑定与室内可进入范围分别统计。跨区实走、门厅座椅、车辆和手机操作有独立回归。
 
-[在线游玩](https://kevinyoung-kw.github.io/scau-four-seasons/play.html) · [选起点](https://kevinyoung-kw.github.io/scau-four-seasons/explore.html) · [公开玩法包](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/main/game)
+[在线游玩](https://kevinyoung-kw.github.io/scau-wushan/play.html) · [选起点](https://kevinyoung-kw.github.io/scau-wushan/explore.html) · [公开玩法包](https://github.com/KevinYoung-Kw/scau-wushan/tree/main/game)
 
 第一次接手引擎，先用[两柱小世界](docs/examples/dual-reels/README.md)验一遍人物、碰撞、双手输入、事件和成绩，再到校园换成真实楼檐。普通玩家在手机「活动」选双腕试飞即可。见[双腕飞索](docs/tether.md)。
 
@@ -128,7 +128,7 @@ LANDING_FAIL=1 node scripts/inspection/sitefit/flight-web.mjs dist local/missing
 
 ## 内容和工具
 
-- [校区清单](content/campus/README.md) 与 [上游项目](https://github.com/KevinYoung-Kw/scau-four-seasons)。旧客户端见[归档](../docs/archive/letters.md)。用 python3 scripts/campus_index.py --query NQ-017 核查场馆。
+- [校区清单](content/campus/README.md) 与 [上游项目](https://github.com/KevinYoung-Kw/scau-wushan)。旧客户端见[归档](../docs/archive/letters.md)。用 python3 scripts/campus_index.py --query NQ-017 核查场馆。
 - [工坊与 Blender 面板](docs/workshop.md)、[场馆外部](docs/grounds.md)、[主角动作](docs/avatar.md)。运行模型随 [public/models](public/models/) 一起提供。在浏览器和无画面测试中无需安装 Blender。
 - src/content 和 src/adapters 负责编译模型、玩法、来源。src/kernel、src/systems 管理固定步模拟、事件、规则与命令。src/view 和 src/ui 是表现层。content/packs 中的 JSON 是独立玩法或地图。content/examples 下的道路样例目前未挂载到应用。
 - 浏览器控制台 window.wushan 支持 data()、nearby(6)、inspect('sport.ball')、route('arena.point.court')、events(0)、command({type:'jump'})、metrics()。事件在固定步结束时发出。命令进入队列，检查 command.accepted 或 command.rejected。桌面无画面调用示例见下。
@@ -148,4 +148,4 @@ echo '{"steps":[{"cmd":{"type":"travel","id":"arena.point.lobby"}},{"cmd":{"type
 
 ## 来源
 
-校园模型、车辆和场馆源自 KevinYoung-Kw/scau-four-seasons 及其贡献者，沿用原仓各自的许可和署名，包括 [GPL 原文](content/campus/LICENSE)。原地理数据见 [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)。旧版基础人物的来源和 CC0 记录见 [基础角色](docs/avatar.md)，新角色和动作的单独说明见 [美术来源](art/NOTICE.md)。第三方依赖保留各自许可证，版本固定在 package-lock.json。
+校园模型、车辆和场馆源自 KevinYoung-Kw/scau-wushan 及其贡献者，沿用原仓各自的许可和署名，包括 [GPL 原文](content/campus/LICENSE)。原地理数据见 [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)。旧版基础人物的来源和 CC0 记录见 [基础角色](docs/avatar.md)，新角色和动作的单独说明见 [美术来源](art/NOTICE.md)。第三方依赖保留各自许可证，版本固定在 package-lock.json。
