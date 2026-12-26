@@ -176,9 +176,9 @@ function morphs(geometry:BufferGeometry,channels:Shape[]){
  * read-only morph fields. Generic or imported meshes always compute theirs. */
 export function torso(source:BufferGeometry,playable=false,pattern?:BufferGeometry){
   const channels=playable?[...shapes,collar]:shapes
-  const geometry=prepareBody(source)
-  geometry.setDrawRange(0,neckline(geometry).count)
   const key=playable?pattern:undefined
+  const geometry=prepareBody(source,key)
+  geometry.setDrawRange(0,neckline(geometry).count)
   let shared=key&&fields.get(key)
   if(!shared){
     shared=morphs(geometry,channels)

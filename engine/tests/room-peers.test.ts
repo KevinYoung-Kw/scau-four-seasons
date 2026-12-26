@@ -12,6 +12,7 @@ import type {View} from '../src/view/scene'
 import type {Assets} from '../src/app/assets'
 import type {RoomActor} from '../src/online/types'
 import {readCage} from '../src/view/atelier/cage'
+import {ShapeQueue} from '../src/view/atelier/shapeQueue'
 
 const actor=(id:string,opt:Partial<RoomActor>={}):RoomActor=>({id,name:'同学',p:[0,0,-4],yaw:0,speed:0,mode:'foot',...opt})
 const read=(file:string)=>Uint8Array.from(gunzipSync(readFileSync('public/models/'+file+'.bin.gz'))).buffer
@@ -61,6 +62,33 @@ function stage(){
   const joint=(root:Object3D,n:string)=>root.getObjectByName(n)!.getWorldPosition(new Vector3())
   return {scene,camera,view,draw,joint}
 }
+test('room / separate an asynchronous fitting from its first draw and retire a visitor who leaves between them',t=>{
+  // Simulate a completed worker job, including the local sculptor fallback.
+  const jobs=t.mock.method(ShapeQueue.prototype,'request',()=>({done:true,cancel(){}}))
+  const {scene,view,draw}=stage()
+  const a=actor('a',{look:'ning'}),b=actor('b',{look:'jun'})
+  const visible=(id:string)=>!!scene.getObjectByName('room:'+id)
+  try{
+    view.push([a],0)
+    draw(0)
+    draw(17)
+    assert.equal(visible('a'),false)
+    view.push([b],24)
+    draw(34)
+    draw(51)
+    assert.equal(visible('b'),false)
+    draw(68)
+    assert.equal(visible('a'),false)
+    assert.equal(visible('b'),true)
+    assert.equal(jobs.mock.callCount(),2)
+    // An existing player must not blink out when changing clothes.
+    view.push([{...b,attire:'relay'}],76)
+    draw(85)
+    assert.equal(visible('b'),true)
+    assert.equal(jobs.mock.callCount(),3)
+  }finally{view.dispose()}
+})
+
 test('room / one rig survives first/third person, gestures, racket and a departed teammate',()=>{
   const {view,scene,draw,camera,joint}=stage()
   const a=actor('human',{look:'ning'}),b=actor('second',{p:[-2,0,-5]})

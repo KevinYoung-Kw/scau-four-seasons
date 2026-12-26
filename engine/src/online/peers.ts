@@ -522,9 +522,13 @@ export class PeerView{
         if(peer.pending&&canFit){
           if(!peer.body.prepare(peer.pending)){spare=false;continue}
           if(!peer.pending.work||peer.pending.work.done){
+            // Keep first-time material upload and label creation out of the
+            // same frame as the asynchronous face, hair and wardrobe fit.
+            const first=!!peer.pending.work&&!peer.admitted
             peer.body.fit(peer.who,peer.pending)
             peer.pending=undefined
             spare=false
+            if(first)continue
           }
         }
         if(!peer.body.identity)continue

@@ -126,3 +126,25 @@ test('room / only immutable fields are shared; builds and precompiled shirt and 
     assert.ok(fields[0].array.length>0)
   }finally{stage.clear();a.dispose();b.dispose();copy.dispose()}
 })
+
+test('room / cached neck cuts are private even after the first owner changes shape and leaves',()=>{
+  const source=body.slice(0),lead=makeHuman(source),next=makeHuman(source)
+  const plain=makeHuman(body.slice(0))
+  const skin=(model:typeof lead)=>model.rig.hip.parent as SkinnedMesh
+  try{
+    lead.setPortrait(cage,{...p,build:1.09},true)
+    const field=skin(lead).geometry.morphAttributes.position![0]
+    for(const attr of ['position','normal','skinIndex','skinWeight']){
+      const owner=skin(lead).geometry.getAttribute(attr)
+      owner.setX(0,37)
+    }
+    lead.dispose()
+    next.setPortrait(cage,other,true);plain.setPortrait(cage,other,true)
+    assert.equal(skin(next).geometry.morphAttributes.position![0],field)
+    assert.notEqual(skin(plain).geometry.morphAttributes.position![0],field)
+    for(const name of ['position','normal','skinIndex','skinWeight']){
+      const fresh=skin(plain).geometry.getAttribute(name)
+      assert.deepEqual(skin(next).geometry.getAttribute(name).array,fresh.array)
+    }
+  }finally{lead.dispose();next.dispose();plain.dispose()}
+})

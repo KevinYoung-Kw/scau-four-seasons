@@ -106,9 +106,19 @@ function frontField(x:number,z:number){
 // 1.45 m. Refit that patch to the sternum BEFORE stitching the new jaw.
 // Keep the shirt opening and the full legacy player geometry untouched.
 // A pool needs just one copy, independent of the number of portraits.
-export function prepareBody(body:BufferGeometry){
+const fitted=['position','normal','skinIndex','skinWeight'] as const
+// Only the campus student's identical, post-grip clones supply a template.
+// Never retain a live owner's geometry: later tailoring changes its buffers.
+const cuts=new WeakMap<BufferGeometry,{rim:Rim;attributes:BufferAttribute[]}>()
+export function prepareBody(body:BufferGeometry,template?:BufferGeometry){
   const g=new BufferGeometry().setIndex(body.index)
   for(const [k,v] of Object.entries(body.attributes))g.setAttribute(k,v)
+  const cut=template&&cuts.get(template)
+  if(cut){
+    fitted.forEach((name,i)=>g.setAttribute(name,cut.attributes[i].clone()))
+    seams.set(g,{count:cut.rim.count,indices:cut.rim.indices.slice()})
+    return g
+  }
   const P=body.getAttribute('position').clone(),N=body.getAttribute('normal').clone()
   g.setAttribute('position',P);g.setAttribute('normal',N)
   // The original rim zig-zags across the shirt by as much as 59 mm
@@ -166,6 +176,10 @@ export function prepareBody(body:BufferGeometry){
   }
   recut(P,N)
   seams.set(g,rim)
+  if(template)cuts.set(template,{
+    rim:{count:rim.count,indices:rim.indices.slice()},
+    attributes:fitted.map(key=>g.getAttribute(key).clone())
+  })
   return g
 }
 
