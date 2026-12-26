@@ -43,7 +43,15 @@ async function run(portrait){
  const visit=async([x,y,z,yaw])=>{
    await page.evaluate(({p,yaw})=>wushan.command({type:'visit',p,yaw}),{p:[x,y+.06,z],yaw:yaw+Math.PI})
    await wait(([x,y,z])=>{const p=wushanNext.game().p;return p.grounded&&Math.hypot(p.x-x,p.y-y,p.z-z)<.098},[x,y,z])
-   await page.waitForTimeout(530)
+   // A visit can set the coordinates before the district and its controls
+   // are ready. Wait for simulation at the destination, even on a cold load.
+   const arrived=await page.evaluate(()=>wushanNext.game().tick)
+   await wait(tick=>{
+     const {journey,transit}=wushan.metrics()
+     const stick=document.querySelector('#stick'),box=stick?.getBoundingClientRect()
+     return wushanNext.game().tick>tick&&!journey.pending&&!transit?.active&&box&&
+       stick.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))
+   },arrived)
  }
  const stick=async()=>{
    const base=await point('#stick',1),run={...base,y:base.y-52}
@@ -55,7 +63,9 @@ async function run(portrait){
    url.searchParams.set('movement','1');url.searchParams.set('qa','1')
    await page.goto(url.href)
    await page.mouse.move(-2,-2)
-   await wait(()=>!!window.wushan?.command&&!!window.wushanNext?.game)
+   // Initial campus compilation is not a movement deadline.
+   await page.waitForFunction(()=>!!window.wushan?.command&&!!window.wushanNext?.game&&
+     !document.querySelector('#boot'),null,{timeout:60000})
    await page.locator(action('use')).waitFor({state:'visible'})
    trace.build=await page.evaluate(()=>performance.getEntriesByType('resource').map(r=>new URL(r.name).pathname).find(p=>/\/engine\.[0-9a-f]+\.js$/.test(p)))
    await visit([701.5,-.255,485.75,0])
