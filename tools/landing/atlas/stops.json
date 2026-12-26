@@ -351,6 +351,44 @@
     },
     {
       "area": "taishan",
+      "name": "东区运动场北侧",
+      "alias": "健身带 单杠 云梯 北篮球场 记分牌 大屏 TS-013",
+      "description": "沿蓝色健身带走过单杠和云梯，穿过西南角的网门，里面是三片篮球场。",
+      "points": [
+        {
+          "id": "district.northfield.fitness",
+          "label": "健身带"
+        },
+        {
+          "id": "district.northfield.court",
+          "label": "北篮球场"
+        },
+        {
+          "id": "district.northfield.board",
+          "label": "大屏"
+        }
+      ],
+      "main": "district.northfield.fitness"
+    },
+    {
+      "area": "taishan",
+      "name": "紫荆桥东引道",
+      "alias": "紫金桥东引道 测速架 芷园南路口 斑马线",
+      "description": "从测速架沿着树荫往东走，到芷园南侧的斑马线过街。",
+      "points": [
+        {
+          "id": "district.eastapproach.gantry",
+          "label": "测速架"
+        },
+        {
+          "id": "district.eastapproach.crossing",
+          "label": "芷园南侧斑马线"
+        }
+      ],
+      "main": "district.eastapproach.gantry"
+    },
+    {
+      "area": "taishan",
       "name": "东区运动场东门",
       "alias": "东区运动场东门",
       "description": "从紫荆路口穿过敞开的侧门，顺坡走到跑道东侧。",
@@ -1233,6 +1271,26 @@
     "district.tsexpress.canopy": [
       "./explore/2bdef4ea961b4b7cf58dd688.webp",
       "./explore/2e88fe993522a8e1b6f9917d.webp"
+    ],
+    "district.northfield.fitness": [
+      "./explore/3743a097aef17b480eb78f57.webp",
+      "./explore/595c9377f650b65139c0af6a.webp"
+    ],
+    "district.northfield.court": [
+      "./explore/b36a6e7feb160b7250298100.webp",
+      "./explore/9245e9d5c6f2883ebdcf8e7f.webp"
+    ],
+    "district.northfield.board": [
+      "./explore/5a5cc3f37da47c6a3c7f1d4e.webp",
+      "./explore/0190c58596a183931bc513dc.webp"
+    ],
+    "district.eastapproach.gantry": [
+      "./explore/bc062472a70d61ad8b792f43.webp",
+      "./explore/975999bf5210bc55c3f51b65.webp"
+    ],
+    "district.eastapproach.crossing": [
+      "./explore/f0347c95ba4471158cb1b910.webp",
+      "./explore/bed5152dfa14317ab9c2c77b.webp"
     ]
   },
   "game": "play.html",

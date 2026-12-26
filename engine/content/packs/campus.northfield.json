@@ -16,7 +16,7 @@
       "id": "district.northfield.fitness",
       "name": "东区运动场 · 健身带",
       "p": [608.1, 0.38, 272.2],
-      "anchor": {"travel": true, "target": [620, 1.65, 269.7], "aliases": ["东区运动场北侧", "泰山健身带", "东区单杠", "云梯"]},
+      "anchor": {"travel": true, "target": [620, 1.65, 269.7], "aliases": ["东区运动场北侧", "泰山健身带", "东区单杠", "单杠", "云梯"]},
       "tags": ["district.taishan"]
     },
     {
@@ -30,7 +30,7 @@
       "id": "district.northfield.board",
       "name": "东区运动场 · 大屏",
       "p": [640, 0.37, 280],
-      "anchor": {"travel": true, "target": [648.9, 4.85, 272.3], "aliases": ["泰山大屏", "东区记分牌"]},
+      "anchor": {"travel": true, "target": [648.9, 4.85, 272.3], "aliases": ["泰山大屏", "东区记分牌", "记分牌", "计分牌"]},
       "tags": ["district.taishan"]
     }
   ],
