@@ -946,7 +946,7 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
       }
     }
     if(ground!==undefined){
-      if(!Array.isArray(ground)||!ground.length||ground.length>32)throw Error('invalid-checkpoint-ground')
+      if(!Array.isArray(ground)||!ground.length||ground.length>64)throw Error('invalid-checkpoint-ground')
       for(const g of ground){
         if(!Array.isArray(g?.bounds)||g.bounds.length!==2||
            !g.bounds.every(v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite))||
@@ -955,7 +955,7 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
           const at=g.fallback
           const valid=typeof at==='string'?entities.get(at)?.anchor?.travel:
             Array.isArray(at)&&at.length===3&&at.every(Number.isFinite)&&g.bounds.every(v=>dist(v,at)<=2)
-          if(!valid||'layer' in g||'kind' in g||'maxShift' in g||'obstacle' in g||'refitTyres' in g)
+          if(!valid||'layer' in g||'floors' in g||'kind' in g||'maxShift' in g||'obstacle' in g||'refitTyres' in g)
             throw Error('invalid-checkpoint-ground')
           if(g.regrade!==undefined){
             // Reproject only onto an explicitly signed, single replacement
@@ -971,6 +971,17 @@ export function compile(inputs:Input[],map:string,options:{root?:string;disabled
               [0,2].some(i=>anchor[i]<g.bounds[0][i]||anchor[i]>g.bounds[1][i]))
               throw Error('invalid-checkpoint-ground')
           }
+        }else if('floors' in g){
+          const names=(a:string[],match:(key:string)=>boolean)=>Array.isArray(a)&&a.length>0&&
+            a.length<=16&&new Set(a).size===a.length&&a.every(match)
+          const floor=(k:string)=>!!layers?.get(g.layer)?.has(k)
+          // A wall cap supports standing on top but must not become a
+          // landing spot for a former sidewalk user below the cap.
+          const solid=(k:string)=>!g.floors.includes(k)&&(floor(k)||!!obstacles.get(g.layer)?.has(k))
+          if('regrade' in g||'kind' in g||'obstacle' in g||!names(g.floors,floor)||!names(g.solids,solid)||
+            !Number.isFinite(g.maxShift)||g.maxShift<=0||g.maxShift>2||!Number.isFinite(g.radius)||g.radius<0||g.radius>2||
+            g.refitTyres!==undefined&&g.refitTyres!==true)
+            throw Error('invalid-checkpoint-ground')
         }else if('regrade' in g||!layers?.get(g.layer)?.has(g.kind)||!Number.isFinite(g.maxShift)||g.maxShift<=0||g.maxShift>2)
           throw Error('invalid-checkpoint-ground')
         else if(g.refitTyres!==undefined&&(g.refitTyres!==true||g.obstacle!==undefined||g.maxShift>1))

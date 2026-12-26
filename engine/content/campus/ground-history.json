@@ -1,4 +1,22 @@
 {
+  "taishan-northfield": [
+    {
+      "bounds": [[565, -0.6, 228], [670, 1.7, 290]],
+      "layer": "northfield",
+      "floors": ["northfield-bed", "northfield-paving", "northfield-fitness-strip", "northfield-court-floor", "northfield-grate", "northfield-rim-strip"],
+      "solids": ["northfield-gym", "northfield-board", "northfield-net", "northfield-racks", "northfield-lamps", "northfield-wall"],
+      "maxShift": 0.6, "radius": 1.6, "refitTyres": true
+    }
+  ],
+  "taishan-eastapproach": [
+    {
+      "bounds": [[555, -2.6, 462], [784, 6.3, 499]],
+      "layer": "eastapproach",
+      "floors": ["eastapproach-walk", "eastapproach-bank"],
+      "solids": ["eastapproach-wood", "eastapproach-steel", "eastapproach-wall", "eastapproach-cap"],
+      "maxShift": 1.7, "radius": 1.8, "refitTyres": true
+    }
+  ],
   "parcel-bank": [
     {"bounds": [[-959, 3, -299], [-936, 4.62, -277]], "layer": "hsreal", "kind": "hsreal-lower-paving", "maxShift": 0.93, "refitTyres": true},
     {"bounds": [[-985.5, 2.72, -325.2], [-944.8, 5.5, -286.8]], "layer": "hsreal", "kind": "hsreal-lower-paving", "maxShift": 0.52},

@@ -108,3 +108,45 @@ test('TS-013 / walk and run both ways through the court gate, past the tree pit 
     }
   }finally{w.dispose()}
 })
+
+test('TS-013 / old saves settle on the same patch and only step aside for new obstructions',()=>{
+  const w=new World(d,true),initial=w.save()
+  try{
+    // Grounded feet recorded before this court was re-surveyed.
+    const cases:[Vec,number,boolean][]=[
+      [[647,.5639125,236.00009],.365,false],
+      [[626,.1721,270.5],.395,false],
+      [[609.5,.1721,270.5],.395,true],
+      [[582.5,.46736,243.5],.375,true],
+    ]
+    for(const [p,y,obstructed] of cases){
+      const old=structuredClone(initial)
+      old.version=old.compatibility='0a202b9ef03bcd8531e41cf00b3526fd53b0c5d6b5ff106c5f8dcdf1969d4dc8'
+      old.state.actor.p=[...p]
+      old.state.lastSafe.p=[...p]
+      const before=structuredClone(old)
+      assert.equal(w.resume(old),'upgrade')
+      assert.deepEqual(old,before)
+      const foot:Vec=[...w.actor.p],dx=plane(p,foot)
+      assert(obstructed?dx>.1&&dx<=1.601:dx<.001,JSON.stringify({p,foot}))
+      assert(Math.abs(foot[1]-y)<.018)
+      assert.equal(w.physics.standBlocker(foot,['player']),null)
+      w.load(w.save())
+      w.advance(12)
+      assert(w.actor.grounded&&plane(w.actor.p,foot)<.02&&Math.abs(w.actor.p[1]-y)<.03)
+    }
+  }finally{w.dispose()}
+})
+
+test('TS-013 / the save compiler rejects walls as floors and over-wide searches',()=>{
+  const inputs=loadSources('campus')
+  const row=inputs.flatMap(i=>i.upgrades??[]).flatMap(u=>u.onGroundChange??[])
+    .find(g=>'layer' in g&&g.layer==='northfield')
+  assert(row&&'floors' in row)
+  const floors=row.floors
+  row.floors=[...floors,'northfield-wall']
+  assert.throws(()=>compile(inputs,'campus'),/invalid-checkpoint-ground/)
+  row.floors=floors
+  row.radius=3
+  assert.throws(()=>compile(inputs,'campus'),/invalid-checkpoint-ground/)
+})

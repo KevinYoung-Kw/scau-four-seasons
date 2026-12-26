@@ -419,7 +419,10 @@ export type Resurfacing={base:string;layer:string;cover:string[];rise:number}
  * inside this volume can use its designated contact family or travel stop. */
 export type GroundChange={bounds:[Vec,Vec]}&(
   {fallback:string|Vec;regrade?:{layer:string;cover:string[];band:[number,number];driveway?:string}}|
-  {layer:string;kind:string;maxShift:number;refitTyres?:true;obstacle?:{kind:string;radius:number}}
+  {layer:string;kind:string;maxShift:number;refitTyres?:true;obstacle?:{kind:string;radius:number}}|
+  // A contiguous street or sports parcel can have multiple walking materials.
+  // Never allow an unlisted roof, ledge or adjacent district as a replacement.
+  {layer:string;floors:string[];solids:string[];maxShift:number;radius:number;refitTyres?:true}
 )
 /** A stationary host moved to a new post and no longer offers this activity. */
 export type RetiredRoom={anchor:string;zone:string;p:Vec;size:Vec;fallback:string}

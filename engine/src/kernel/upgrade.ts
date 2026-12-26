@@ -540,9 +540,10 @@ function regradeVehicles(w:World,data:Save,ground:GroundChange[]){
     // A reprofiled street is the same parking space. Require one signed
     // replacement at the tyre column. No search for a different address,
     // and never pull a vehicle off an intact support above the new street.
-    const exact='kind' in change&&change.refitTyres
+    const exact='layer' in change&&change.refitTyres
+    const limit=exact?Math.min(change.maxShift,1):0
     const r:Regrade|undefined=exact?{
-      layer:change.layer,cover:[change.kind],band:[foot[1]-change.maxShift,foot[1]+change.maxShift],
+      layer:change.layer,cover:'floors' in change?change.floors:[change.kind],band:[foot[1]-limit,foot[1]+limit],
     }:'regrade' in change?change.regrade:undefined
     if(!r)continue
     const faces=replacementFaces(w,r,foot)
@@ -598,8 +599,45 @@ function besideFixture(w:World,data:Save,change:Extract<GroundChange,{kind:strin
   }
 }
 
+// Try the old XZ first. Only a collision with this signed parcel or a
+// lost floor can move a pedestrian off their column. No nearest-spawn
+// fallback and no correction to a vehicle, swimming or mid-air pose here.
+function parcelFooting(w:World,data:Save,g:Extract<GroundChange,{floors:string[]}>,blocked:string|undefined,
+                       held:string[],ignore:string[]):Vec|undefined{
+  const p=w.physics,atlas=p.stream?.data,a=data.state.actor
+  if(!atlas)return
+  const [x,y,z]=a.p
+  const source=atlas.pages.get(atlas.cell(x,z))?.find(r=>r.key===blocked)
+  if(blocked&&!(source?.layer===g.layer&&(g.floors.includes(source.kind)||g.solids.includes(source.kind)))&&
+     !blocked.startsWith('surface.trunk.')&&!blocked.startsWith('surface.ground.'))return
+  const n=Math.ceil(g.radius/.2)
+  for(let i=0;i<=n;i++){
+    const samples=i===0?1:16
+    for(let j=0;j<samples;j++){
+      const d=i?i*g.radius/n:0,angle=2*Math.PI*j/samples
+      const q:Vec=[x+d*Math.cos(angle),y,z+d*Math.sin(angle)]
+      if(!groundAt([g],q))continue
+      p.ensure(q)
+      const hit=p.support(q,g.maxShift,g.maxShift,ignore)
+      if(!hit||Math.abs(hit.y+.015-y)>g.maxShift)continue
+      const row=atlas.pages.get(atlas.cell(q[0],q[2]))?.find(r=>r.key===hit.id)
+      if(!(row?.support&&row.layer===g.layer&&g.floors.includes(row.kind))&&
+         !(hit.id.startsWith('surface.ground.')||hit.id.startsWith('surface.road.')))continue
+      q[1]=hit.y+.015
+      for(let k=0;k<6&&p.standBlocker(q,ignore)===hit.id;k++)q[1]+=.004
+      if(Math.abs(q[1]-y)>g.maxShift||!groundAt([g],q)||p.waterAt(q)||p.standBlocker(q,ignore))continue
+      const move=delta(q,a.p)
+      if(held.some(id=>{
+        const o=data.objects[id]
+        return p.blocked(vadd(o.p,move),p.object(id).collider(0).shape,ignore,o.q)
+      }))continue
+      return q
+    }
+  }
+}
+
 function verifyRestore(sandbox:World,data:Save,changes?:Resurfacing[],ground?:GroundChange[]){
-  if(ground?.some(c=>'kind' in c?c.refitTyres:c.regrade))regradeVehicles(sandbox,data,ground)
+  if(ground?.some(c=>'layer' in c?c.refitTyres:c.regrade))regradeVehicles(sandbox,data,ground)
   if(changes)resurfacing(sandbox,data,changes)
   const a=data.state.actor,p=sandbox.physics
   if(!ground||!a.grounded||a.riding||a.seated||a.transition||a.tether||a.flight||a.water||a.stance||
@@ -628,7 +666,11 @@ function verifyRestore(sandbox:World,data:Save,changes?:Resurfacing[],ground?:Gr
     const [x,y,z]=a.p
     let at:Vec
     const nearby='kind' in change&&besideFixture(sandbox,data,change,blocked,held,ignore)
-    if(nearby)at=nearby
+    if('floors' in change){
+      const foot=parcelFooting(sandbox,data,change,blocked,held,ignore)
+      if(!foot)throw error
+      at=foot
+    }else if(nearby)at=nearby
     else if('fallback' in change){
       if(typeof change.fallback==='string'){
         at=sandbox.landing(sandbox.defs.get(change.fallback)!).p

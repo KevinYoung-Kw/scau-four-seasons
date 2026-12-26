@@ -20,6 +20,7 @@
       "campus/community.bin.gz": "300dbe249c8968750a421750c4aa48b1206c2b2d4b2e18ba11a3d11cb1eabd99",
       "campus/districts.bin.gz": "c0a046f3e946ae7f4eb3e2738a9605532fd105d70ce36ac4c85a0d882ae3f001",
       "campus/dorm9.bin.gz": "51deccb13f6b41e13f60ce598ed7f8c25ae45c32d2755c494291dca24c1f8cdd",
+      "campus/eastapproach.bin.gz": "827f9878c7a9c63ea92e7c4a61b9716b82d9540b888bf28a95ccf9560bc94387",
       "campus/exteriors.bin.gz": "b817552fd29afc7e29fd0c153096f722e01cbfe2c2801fb090e1cc9ca1122983",
       "campus/garden.bin.gz": "8964e780804d65574f163134be872317c23c69725a1bd3e95523873778c96919",
       "campus/gates.bin.gz": "e2e444d6e696022bfcbf8ec8acacc7aea3347dee7812a937eec27cb9cc78b816",
@@ -31,6 +32,7 @@
       "campus/liuyi.bin.gz": "610c86e0e3efda00ff6b7b8fb18ff9b85f32152ae07a90561e42d6975ec25d4f",
       "campus/liuyiprops.bin.gz": "66a8120c60b5aaf55a5150f455761210660f2b4ef4c2e25782377adefe26a4c5",
       "campus/northbank.bin.gz": "bd209b53ced0be8be0df4e602ae9fd46168f3a549cc7c76b572e2846150818ad",
+      "campus/northfield.bin.gz": "6588b0638a6105cd8f8925740c54ffd9b3454221badc7e10238d361c80309d45",
       "campus/qilin.bin.gz": "a7d90b35ba298ee2eb24e5e0208f0868800a3b141171ab95575b72856d3ee9d6",
       "campus/quay.bin.gz": "ea23831c00597f13b9d5863a30abaa1a3b068c158e4be8f1d183a36d8a574545",
       "campus/roadbed.bin.gz": "46633b73d81cdd4d757da15436ac94121c9bdfefed7e945c2d504689711d694b",
@@ -50,6 +52,7 @@
       "dingying": "564f16188d2d0989f682822ef79a34a8161e1a90c4ad45adabdc6bf89a3285ff",
       "dorm9": "d828ac8dcda1a907fc8958ce16bbab712ad0f613e6fbacba06f868b0a48b2912",
       "dulei": "976077fb618ea5323bcfffd6c4114ac8b66833f1e56a5dff170bd20518a8d072",
+      "eastapproach": "3d75e049961274978de947706c28485bd00090db7dcc18b7ae86507e60b517b6",
       "eastlab": "691166d2421f93355c056e1486cab03186346dfc99afbb7b786cef9e89399196",
       "eastpool": "6d193f6f9592d3a948aa25d0e122cf349cefda70420d7013a1c884b3fd2695a2",
       "eastwall": "240de1fe1bff14e26d65ce99461435505617de9a3ee39b148aadf9e6cd3ac376",
@@ -103,6 +106,7 @@
       "liuyiprops": "61e8af09c89633e38478f47a53f997d94c0a76732ccc0ff9a138f82fb87053b7",
       "liuyistore": "aefc0ba28a3973526906475259306417b1c451bfcf73e14cba28badf87059b38",
       "maker18": "16d4ca4b1b83cd020c8ec310f91335e2b4a20bb8a8ae2f1c2bd5abc9a745b84d",
+      "northfield": "dc10a41546bbee9aa00d14548ab935640f921b659b303082367b86a2fd1c9fde",
       "poyang": "f4d7abc9036b0907467238c182045994ff9d96095deb514d8a06b875e79c45ef",
       "qilin31": "4d7897fe6bd7e7f30d783bf1098b2b9ee9bab8cdfd14b318482e346be70aad03",
       "qilin32": "d20b63ac3eca54f04817e46366981e5537114bac5af7c7db4e801db9b45add5c",
@@ -133,10 +137,10 @@
       "fronts": "e0e5750c441c1a6c4aa389aa29d943df5db9bfc84de3ab4040e55399121cfe12",
       "gate": "cf9b16e00fa51b2cb5b70433f7b16a151c04a75e077b81ff2335d1d846e9fa16",
       "paving": "1c94bee6c6ec3b3a1bd69432ca5873858aad98bcfc9de5c19605186def2912f6",
-      "placements": "ba3d6817aae2fb34875becfdc146148309aa995c78179e12bc9ceb50e63e9f6a",
+      "placements": "3c85472bd1b3ed8fbd2547a4ff35f6d345d9c26d5ccc27955c8d13ecf2b9ffaf",
       "plantings": "c9569a83eb2c7c0f53432b6289f222e47a76e1f25513916985563d5f1b0bd727",
       "roads": "9007d5d6da7e33a9d8bcf0a665a457ecf80f7fcb8c06d1c8e47b4fd94262826a",
-      "stations": "00ea8b1211fe81c30600c1ef463c4a927d426066a42afec54275ef9b9f37516e"
+      "stations": "320c37a6d42b5fadbc80a754affeea8acf924b2fa67cb3e67b194735bcf4b7e9"
     },
     "scale": 8,
     "schema": 1,
@@ -150,7 +154,7 @@
         -864,
         -172
       ],
-      "bytes": 1148605,
+      "bytes": 1154379,
       "file": "sector--1212--536.bin.gz",
       "places": [
         "campus.hs.d10-11.lobby",
@@ -198,7 +202,7 @@
         "huashan.yard",
         "huashan.yto"
       ],
-      "sha256": "938b413601395f04c5c11e3d246778fe933a823ae61e4965d9239bdb6b90bd69"
+      "sha256": "6b3dee2f96cb07b98624162fd5ee120b656a16bd3e597091af6401dae46acfd1"
     },
     {
       "box": [
@@ -207,7 +211,7 @@
         316,
         652
       ],
-      "bytes": 737989,
+      "bytes": 738462,
       "file": "sector--12-324.bin.gz",
       "places": [
         "arena.garage.entry",
@@ -233,20 +237,21 @@
         "park.walk",
         "sport.bird.4"
       ],
-      "sha256": "09e01dce71b890407ece041b19d4b8b50c0b1ccb72104d39cd8768e5ce0f55ae"
+      "sha256": "2bed4fb2741e1c24e168d4fe588d5fd5ddc31b32df9f28069e27f29d663a70c0"
     },
     {
       "box": [
-        668,
+        656,
         352,
         1016,
         660
       ],
-      "bytes": 748797,
-      "file": "sector-668-352.bin.gz",
+      "bytes": 785644,
+      "file": "sector-656-352.bin.gz",
       "places": [
         "campus.avenue",
         "campus.ts7",
+        "district.eastapproach.crossing",
         "district.tsnorth.entry",
         "district.tsnorth.inside",
         "dorm9.balcony",
@@ -263,7 +268,7 @@
         "story.alley",
         "story.nine"
       ],
-      "sha256": "e5e1371e7ab080398faefb02895151c164c6e4fcf0f108ba97937a2b77b17824"
+      "sha256": "6267d29442bd4e7ea854f0b03d99c9365fb7a13909627fc535718bbd928efa9a"
     },
     {
       "box": [
@@ -330,7 +335,7 @@
         -964,
         -300
       ],
-      "bytes": 738888,
+      "bytes": 739021,
       "file": "sector--1296--564.bin.gz",
       "places": [
         "campus.cart",
@@ -346,7 +351,30 @@
         "huashan.watergate",
         "huashan.westgarden"
       ],
-      "sha256": "a77d4ed56518290ed0c2b38885dfa4b024ef0d8e7106fae26852020dbb27f429"
+      "sha256": "4f26de741988d51e13356ee16294a282fef10799a480dc6c7fdc3f94602ed062"
+    },
+    {
+      "box": [
+        500,
+        296,
+        844,
+        588
+      ],
+      "bytes": 690777,
+      "file": "sector-500-296.bin.gz",
+      "places": [
+        "campus.cafe",
+        "campus.east-bank",
+        "district.eastapproach.gantry",
+        "district.eastpool.deck",
+        "district.eastpool.entry",
+        "district.eastpool.hall",
+        "district.eastpool.small",
+        "district.eastpool.start",
+        "district.eastwall.entry",
+        "district.eastwall.track"
+      ],
+      "sha256": "770657775920a1c680f41158b1f47c48d4597ca2855541be9a2cfeb5f6d45677"
     },
     {
       "box": [
@@ -417,34 +445,12 @@
     },
     {
       "box": [
-        508,
-        296,
-        844,
-        588
-      ],
-      "bytes": 645262,
-      "file": "sector-508-296.bin.gz",
-      "places": [
-        "campus.cafe",
-        "campus.east-bank",
-        "district.eastpool.deck",
-        "district.eastpool.entry",
-        "district.eastpool.hall",
-        "district.eastpool.small",
-        "district.eastpool.start",
-        "district.eastwall.entry",
-        "district.eastwall.track"
-      ],
-      "sha256": "238d3ad678a700a2b9ec2965b82bb3b4532586923602bac00fedc5789f78808e"
-    },
-    {
-      "box": [
         -908,
         -272,
         -580,
         24
       ],
-      "bytes": 755676,
+      "bytes": 758433,
       "file": "sector--908--272.bin.gz",
       "places": [
         "campus.js.hall",
@@ -455,7 +461,7 @@
         "campus.js.west",
         "campus.teach1"
       ],
-      "sha256": "49cd579f06266ca3930eaf411b3b1d09cf1bbe29a5a7c111d2267fafc48e72f3"
+      "sha256": "1ce0ed6b10e405d024b5e95b29bbca99fafbf18c7cab148af05db824cc36223c"
     },
     {
       "box": [
@@ -494,6 +500,24 @@
         "liuyi.kickoff"
       ],
       "sha256": "2decb51b71beab6c11ec02186fe3d36b49a24692aed4a1532f1efe7138e77af0"
+    },
+    {
+      "box": [
+        464,
+        156,
+        744,
+        464
+      ],
+      "bytes": 592834,
+      "file": "sector-464-156.bin.gz",
+      "places": [
+        "district.northfield.board",
+        "district.northfield.court",
+        "district.northfield.fitness",
+        "district.weststand.field",
+        "district.weststand.north"
+      ],
+      "sha256": "7f8508b06d17891fb48f838e8360d9338a9cb8770d89c370c735ea118f54460f"
     },
     {
       "box": [
@@ -580,23 +604,6 @@
         "district.huijinggate.square"
       ],
       "sha256": "72dd359b4fdc49325446e216a8574858344ed5f73a4db6317877a2315ef750cb"
-    },
-    {
-      "box": [
-        464,
-        200,
-        688,
-        528
-      ],
-      "bytes": 495804,
-      "file": "sector-464-200.bin.gz",
-      "places": [
-        "district.weststand.aisle",
-        "district.weststand.field",
-        "district.weststand.north",
-        "district.weststand.south"
-      ],
-      "sha256": "241510a993748fc9f32a4818977d62047231b8d97ac5c8af7f0b31a3c6759584"
     },
     {
       "box": [
@@ -792,13 +799,13 @@
         408,
         604
       ],
-      "bytes": 396663,
+      "bytes": 396942,
       "file": "sector-160-384.bin.gz",
       "places": [
         "campus.training",
         "campus.zijing"
       ],
-      "sha256": "fe4421a83b8cfe3ac4756552f46e9febb278153342a56b47a9e4b2213dc26fe5"
+      "sha256": "2d528bcb7d1321f72a4f71719cda1f4b80ea4a8df8aae73f90dbf564ebd41078"
     },
     {
       "box": [
@@ -814,6 +821,21 @@
         "district.qilin40.east"
       ],
       "sha256": "d00901b815172c1e1d7d0dbd5217a7b55839e2b0a90c5ddb3b57e54df389e469"
+    },
+    {
+      "box": [
+        464,
+        292,
+        672,
+        528
+      ],
+      "bytes": 348021,
+      "file": "sector-464-292.bin.gz",
+      "places": [
+        "district.weststand.aisle",
+        "district.weststand.south"
+      ],
+      "sha256": "b3d1dfede4c4fd8d6949d9b6acedddb520cf7ea358cff7e8376bde05e74d5a84"
     },
     {
       "box": [
@@ -907,12 +929,12 @@
         96,
         604
       ],
-      "bytes": 252098,
+      "bytes": 251979,
       "file": "sector--112-396.bin.gz",
       "places": [
         "campus.pool"
       ],
-      "sha256": "a581b1daf70e9764befe8d587ac0de69dfb1fec6ae9d4483abf1a1f66bb6d3b4"
+      "sha256": "eafecb53400818c4cb8894ddae44e59ddd00979e2bd11fa8227030fa3ea5e4a1"
     },
     {
       "box": [
@@ -1005,12 +1027,12 @@
         -1124,
         -272
       ],
-      "bytes": 306598,
+      "bytes": 306621,
       "file": "sector--1332--480.bin.gz",
       "places": [
         "huashan.bridge"
       ],
-      "sha256": "7294e66fb4d739ef7cbcdbe2156ccb6e20711d7ac44b85bc8832c2a089701d38"
+      "sha256": "d112ace05605fdac7abe0454e96e870c8dbe219ee4bc31d1b74f0ed5f0d204ce"
     },
     {
       "box": [
