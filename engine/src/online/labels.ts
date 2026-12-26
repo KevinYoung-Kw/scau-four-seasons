@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import {ico,esc,type Icon} from '../ui/icons'
-import {defaultEndpoint,endpoint} from './link'
+import {defaultEndpoint,endpoint,sharedAddress} from './link'
 
 export const btn=(action:string,html:string,kind='',aria='')=>'<button type="button" class="'+kind+'" data-wl="'+esc(action)+'"'+(aria?' aria-label="'+esc(aria)+'"':'')+'>'+html+'</button>'
 
@@ -36,11 +36,13 @@ export const pictogram=(kind:keyof typeof sportPaths)=>
 type Origin=Pick<Location,'protocol'|'host'|'hostname'|'port'|'origin'|'pathname'>
 const local=(host:string)=>['127.0.0.1','localhost','[::1]'].includes(host)
 export function startingAddress(loc:Origin){
+  if(loc.origin==='https://kevinyoung-kw.github.io'&&loc.pathname==='/scau-wushan/play.html')return sharedAddress
   if(loc.hostname.endsWith('.github.io')||loc.hostname==='wushan.kw-aigc.cn')return ''
   return defaultEndpoint(loc)
 }
 export function place(address:string,loc:Origin){
   if(!address.trim())return '尚未连接'
+  if(address===sharedAddress)return '五山公共服务'
   try{
     const host=new URL(endpoint(address))
     if(local(host.hostname))return loc.protocol==='file:'?'本机服务':'本机试玩'
@@ -51,7 +53,7 @@ export function invitation(loc:Origin,address:string,code:string){
   // A separate LAN server may serve *only* frames. Never invent an HTTP
   // destination for it, nor send a file: path to another player's device.
   const here=(loc.protocol==='https:'?'wss://':'ws://')+loc.host+'/room'
-  const web=['http:','https:'].includes(loc.protocol)&&address===here&&address===startingAddress(loc)
+  const web=['http:','https:'].includes(loc.protocol)&&(address===here||address===sharedAddress)&&address===startingAddress(loc)
   const self=web&&local(loc.hostname)
   const value=web?loc.origin+loc.pathname+'#room='+code:code
   return {value,web,self,qr:web&&!self&&value.length<=512}

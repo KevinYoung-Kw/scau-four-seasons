@@ -6,17 +6,17 @@ import {isTopic,topicNames,topics} from './directory'
 import {Hall} from './hall'
 import {btn,fill,place,row,startingAddress} from './labels'
 import {friends,presentGathering,parcelUI} from './layout'
-import {endpoint,readInvite,type CampusLink} from './link'
+import {endpoint,readInvite,sharedAddress,type CampusLink} from './link'
 import {RoomShare} from './share'
 import {keepArt,type Page} from './shell'
 import {enrollment} from './venues'
 import type {Lobby,RoomFrame} from './types'
 
-const quickStart='https://github.com/KevinYoung-Kw/scau-four-seasons/blob/main/engine/docs/room-quickstart.md'
+const quickStart='https://github.com/KevinYoung-Kw/scau-wushan/blob/main/engine/docs/room-quickstart.md'
 const live=(page:Page)=>['room','share','manage','leave'].includes(page)
 const helpLink='<a target="_blank" rel="noopener noreferrer" href="'+quickStart+'">联机指南'+ico('go')+'</a>'
 const secure=()=>location.protocol==='https:'
-const addressTip=()=>secure()?'请填写房主提供的 wss:// 地址。':'各自打开游戏时，请填房主终端里的 ws:// 地址。'
+const addressTip=()=>startingAddress(location)===sharedAddress?'官网已提供房间服务。使用自己的服务时，请填写 wss:// 地址。':secure()?'请填写房主提供的 wss:// 地址。':'各自打开游戏时，请填房主终端里的 ws:// 地址。'
 const startHelp=()=>'<strong>和朋友在同一个 Wi-Fi 下玩</strong>'+
   '<p>房主打开联机包，选择「局域网发链接」，从终端给出的网址进入校园。</p>'+
   '<p>创建好友房，再点「邀请朋友」。朋友用浏览器扫码就能加入。</p>'+
@@ -106,6 +106,10 @@ export class RoomPanel{
     this.page=next
     if(!live(next))this.reveal()
     const panel=this.get('panel')
+    if(next==='home'||next==='public'){
+      const heading=panel.querySelector<HTMLElement>('[data-sheet="'+next+'"] .wl-kicker')!
+      heading.textContent=this.address===sharedAddress?'在线联机':this.address.startsWith('wss:')?'自建联机':'局域网联机'
+    }
     panel.dataset.page=next
     panel.dataset.mode=live(next)?'live':'entry'
     for(const sheet of panel.querySelectorAll<HTMLElement>('[data-sheet]'))sheet.hidden=sheet.dataset.sheet!==next

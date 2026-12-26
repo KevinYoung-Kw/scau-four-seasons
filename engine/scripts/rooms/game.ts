@@ -5,6 +5,7 @@ import type {IncomingMessage, ServerResponse} from 'node:http'
 import {networkInterfaces} from 'node:os'
 import {pipeline} from 'node:stream/promises'
 import type {ServerOptions} from './server'
+import {serviceLimits} from './traffic'
 
 function privateV4(ip: string) {
   const [a,b] = ip.split('.').map(Number)
@@ -33,7 +34,7 @@ export function serverOptions(args: string[], env: NodeJS.ProcessEnv, adapters =
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid ROOM_PORT')
   const configured = env.ROOM_HOST
   if (!game && !files) return {
-    host: configured ?? '127.0.0.1', port,
+    ...serviceLimits(env), host: configured ?? '127.0.0.1', port,
     origins: env.ROOM_ORIGINS?.split(',').map(s => s.trim())
   }
   const bind=(host:string):ServerOptions=>files?{host,port,origins:['null']}:{host,port,game:true}

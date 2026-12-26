@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: MIT
 import type {RoomFrame,RoomInput,LobbyAction,Topic} from './types'
 import {isLobby,isTopic} from './directory'
+import {expandDelta,motion} from './stream'
+import {helloFields,packHint,type Rules} from './packs'
+
+export const sharedAddress='wss://game.kw-aigc.cn/wushan/room'
 
 const codePattern=/^[A-Za-z0-9_-]{32}$/
 export function readInvite(s:string){
@@ -15,6 +19,7 @@ export function defaultEndpoint(loc:Pick<Location,'protocol'|'host'|'hostname'|'
   return (loc.protocol==='https:'?'wss://':'ws://')+loc.host+'/room'
 }
 export function endpoint(text:string){
+  if(text.trim()===sharedAddress)return sharedAddress
   const url=new URL(text.trim())
   if(url.username||url.password||url.search||url.hash||!['/','/room'].includes(url.pathname))throw Error('请填房间服务的地址，路径为 /room')
   if(url.protocol!=='wss:'&&(url.protocol!=='ws:'||!(/^(localhost|\[::1\]|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2[0-9]|3[01])\.\d+\.\d+)$/.test(url.hostname))))
@@ -22,7 +27,7 @@ export function endpoint(text:string){
   return url.origin+'/room'
 }
 const errors:Record<string,string>={
-  gone:'房间已关闭或转为好友房，请刷新大厅。',locked:'房主已暂停加入，稍后再试。',version:'联机版本不同，请使用同一个游戏包',world:'地图或规则版本不同，请使用同一个游戏包',
+  quota:'今日联机流量已用完，可用局域网继续。',gone:'房间已关闭或转为好友房，请刷新大厅。',locked:'房主已暂停加入，稍后再试。',version:'联机版本不同，请使用同一个游戏包',world:'地图或规则版本不同，请使用同一个游戏包',
   invite:'邀请已失效，请让朋友重新发一次',resume:'原座位已释放，请用邀请重新加入',
   active:'这个座位仍在线',full:'六个位置都有人了',busy:'房间服务暂时满了',
   rate:'操作太频繁，请稍后重试',input:'此操作与房间版本不兼容',timeout:'连接超时，请检查房间地址'
@@ -71,7 +76,10 @@ export class CampusLink{
   private last=-1
   private listing?:string
   private make?:Topic
-  constructor(readonly world:string){}
+  private sentPose=''
+  private sentLook=''
+  private fullAt=-Infinity
+  constructor(readonly world:string,readonly mods:Rules=[]){helloFields(world,mods)}
   connect(address:string,invite?:string,opening?:{listing:string}|{make:Topic}){
     if(opening&&invite)throw Error('请只选择一个房间')
     if(opening&&('listing' in opening?!/^[A-Za-z0-9_-]{16}$/.test(opening.listing):!isTopic(opening.make)))throw Error('请重新选择房间')
@@ -108,6 +116,8 @@ export class CampusLink{
     let ws:WebSocket
     try{ws=new WebSocket(this.endpoint)}catch{return this.fail('无法连接，请检查房间地址或改用 wss://')}
     this.ws=ws
+    this.sentPose=this.sentLook='';this.fullAt=-Infinity
+    let base:RoomFrame|undefined
     const watch=()=>{
       this.lastPacket=performance.now()
       window.clearTimeout(this.timer)
@@ -119,7 +129,7 @@ export class CampusLink{
     }
     watch()
     ws.onopen=()=>{
-      if(this.ws===ws)ws.send(JSON.stringify({type:'hello',v:1,world:this.world,listing:this.listing,make:this.make,invite:this.invite||undefined,resume:this.resume||undefined}))
+      if(this.ws===ws)ws.send(JSON.stringify({type:'hello',...helloFields(this.world,this.mods),listing:this.listing,make:this.make,invite:this.invite||undefined,resume:this.resume||undefined}))
     }
     ws.onmessage=e=>{
       if(this.ws!==ws)return
@@ -128,7 +138,7 @@ export class CampusLink{
       try{msg=JSON.parse(e.data)}catch{return this.fail('无法读取房间数据')}
       if(msg?.type==='error'){
         if(msg.code==='active'&&this.resume)return this.lost(ws)
-        return this.fail(Object.hasOwn(errors,msg.code)?errors[msg.code]:'连接中断，请重新加入')
+        return this.fail(packHint(msg.code,msg.pack)??(Object.hasOwn(errors,msg.code)?errors[msg.code]:'连接中断，请重新加入'))
       }
       if(msg?.type==='welcome'&&this.state!=='online'&&/^p[0-9a-z]{1,16}$/.test(msg.id)&&codePattern.test(msg.invite)&&codePattern.test(msg.resume)){
         if(this.invite&&msg.invite!==this.invite||this.id&&this.id!==msg.id)return this.fail('房间身份不一致')
@@ -136,10 +146,14 @@ export class CampusLink{
         this.id=msg.id;this.invite=msg.invite;this.resume=msg.resume
         this.attempt=this.until=0;this.state='online';watch();this.onChange();return
       }
-      if(msg?.type==='frame'&&this.state==='online'&&validFrame(msg.frame)){
-        watch()
-        if(msg.frame.tick>this.last){this.last=msg.frame.tick;this.onFrame(msg.frame)}
-        return
+      if(this.state==='online'){
+        const frame=msg?.type==='frame'?msg.frame:expandDelta(base,msg)
+        if(validFrame(frame)){
+          watch()
+          base=frame
+          if(frame.tick>this.last){this.last=frame.tick;this.onFrame(frame)}
+          return
+        }
       }
       this.fail('房间数据无效，请确认游戏版本')
     }
@@ -148,7 +162,7 @@ export class CampusLink{
   private lost(ws:WebSocket){
     if(this.ws!==ws)return
     this.ws=undefined;window.clearTimeout(this.timer);ws.close()
-    if(!this.resume)return this.fail('房间未连通，请先启动房间服务，再核对地址')
+    if(!this.resume)return this.fail(this.endpoint===sharedAddress?'暂时连不上公共服务，请稍后重试。':'房间未连通，请先启动房间服务，再核对地址')
     const now=Date.now()
     if(!this.until)this.until=now+26000
     if(this.until<=now)return this.fail('重连超时，请重新加入')
@@ -176,6 +190,16 @@ export class CampusLink{
     // a silent network break, even when the OS still reports 'online'.
     if(this.down||performance.now()-this.lastPacket>900)return false
     if(ws.bufferedAmount>49152&&(input.op==='pose'||input.op==='play'&&!input.key))return false
+    if(input.op==='pose'){
+      const now=performance.now(),coords=[...motion(input),input.mode]
+      const pose=coords.join('|'),look=JSON.stringify([input.look,input.hair,input.attire,input.height,input.dye])
+      if(look===this.sentLook && now-this.fullAt<2200){
+        if(this.sentPose!==pose)ws.send(JSON.stringify(['p',++this.seq,...coords]))
+        this.sentPose=pose
+        return true
+      }
+      this.sentLook=look;this.sentPose=pose;this.fullAt=now
+    }else if(input.op==='play')this.sentPose=''
     ws.send(JSON.stringify({type:'input',seq:++this.seq,input}))
     return true
   }

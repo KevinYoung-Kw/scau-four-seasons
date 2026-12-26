@@ -76,7 +76,8 @@ export class MatchHUD{
       return
     }
     if(p.hit('view'))this.help()
-    if(!this.paused)this.controls.controller(p)
+    // MatchControls samples the live actor guard, including disconnected peers.
+    this.controls.controller(p)
   }
   show(on:boolean,watching:boolean,game?:LiveMatch){
     this.spectating=watching;this.paused=this.finished=this.waiting=this.holding=false
