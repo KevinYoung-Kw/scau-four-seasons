@@ -31,7 +31,7 @@ root.addEventListener('click',e=>{
 document.execCommand=()=>false
 Object.defineProperty(navigator,"clipboard",{value:undefined})
 `,resolveDir:process.cwd()},bundle:true,write:false})
-const style=['src/app/style.css','src/online/rooms.css','src/online/hall.css'].map(n=>readFileSync(n,'utf-8')).join('\n')
+const style=['src/app/style.css','src/online/rooms.css','src/online/hall.css','src/online/student.css'].map(n=>readFileSync(n,'utf-8')).join('\n')
 const doc='<!DOCTYPE html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+style+'</style><body><script>'+script.outputFiles[0].text+'</script>'
 const browser=await launch()
 const ip='http://192.168.42.21:4188/',errors=[]

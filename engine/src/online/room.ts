@@ -3,6 +3,7 @@ import type {Vec} from '../content/schema'
 import {dist} from '../kernel/math'
 import {RATE,type MatchEngine,type RoomFrame,type RoomEvent,type Offer,type RoomActor,type RoomInput,type Parcel,type Say} from './types'
 import {ShuttleMatch} from './shuttles'
+import {availableNick,validNick} from './names'
 import {Soccer} from './soccer'
 import {stops,venues,capacity,enrollment,invitationLine} from './venues'
 
@@ -33,6 +34,8 @@ export class RoomGame {
   private serial=0
   private visitors=new Map<string,RoomActor>()
   private posed=new Set<string>()
+  private requests=new Map<string,string>()
+  private pending=new Map<string,string>()
   private events:RoomEvent[]=[]
   private cooldown=new Map<string,number>()
   private offer?:Offer
@@ -50,7 +53,23 @@ export class RoomGame {
     const inUse=new Set([...this.visitors.values()].map(a=>a.name))
     const name=names.find(n=>!inUse.has(n))??'同学'
     this.visitors.set(id,{id,name,p:[0,0,0],yaw:0,speed:0,mode:'foot'})
-    this.say('arrival',name+'来了',undefined,id)
+  }
+  // The seat owns the name. A rejoin keeps the same suffix, even if the
+  // other person has left. Repeated edits only queue the latest spelling.
+  student(id:string,name:unknown){
+    const actor=this.visitors.get(id)
+    if(!actor||this.missing.has(id)||!validNick(name))return false
+    if(this.requests.get(id)===name){this.pending.delete(id);return true}
+    if(this.posed.has(id)&&!this.allow(id,'name',RATE*2)){
+      this.pending.set(id,name)
+      return true
+    }
+    this.pending.delete(id)
+    this.requests.set(id,name)
+    actor.name=availableNick(name,[...this.visitors.values()].filter(a=>a!==actor).map(a=>a.name))
+    const playing=this.match?.actors.find(a=>a.id===id)
+    if(playing)playing.name=actor.name
+    return true
   }
   // A lost socket keeps its reserved seat, team and parcel. Pause only the
   // affected match; spectators and unrelated errands continue normally.
@@ -78,9 +97,11 @@ export class RoomGame {
     const a=this.visitors.get(id)
     if(!a)return
     this.withdraw(id)
-    this.visitors.delete(id);this.posed.delete(id)
+    this.visitors.delete(id)
+    this.pending.delete(id);this.requests.delete(id)
+    const visible=this.posed.delete(id)
     for(const key of this.cooldown.keys())if(key.startsWith(id+'/'))this.cooldown.delete(key)
-    this.say('arrival',a.name+'离开了',undefined,id)
+    if(visible)this.say('arrival',a.name+'离开了',undefined,id)
   }
   private withdraw(id:string){
     if(this.offer&&(this.offer.host===id||this.offer.guest===id)){
@@ -175,6 +196,9 @@ export class RoomGame {
           if(this.allow(id,'look',RATE*2)){
             a.look=v.look;a.hair=v.hair;a.dye=v.dye;a.height=v.height;a.attire=v.attire
           }
+          // Wait for the first pose so the optional student name arrives
+          // before any visible character or greeting.
+          if(!this.posed.has(id))this.say('arrival',a.name+'来了',undefined,id)
           this.posed.add(id)
           if(o?.ready.includes(id)&&!this.atVenue(a,o))this.unready(id)
         }
@@ -229,6 +253,9 @@ export class RoomGame {
   }
   step(){
     this.tick++
+    for(const [id,name] of this.pending){
+      if(!this.missing.has(id)&&this.tick>=(this.cooldown.get(id+'/name')??0))this.student(id,name)
+    }
     if(this.offer&&this.tick>=this.offer.ends){this.offer=undefined;this.say('line','约球超时，等人齐再约。')}
     if(this.offer?.lockAt)this.tryStart(this.offer)
     if(this.parcel){

@@ -13,6 +13,7 @@ import { WebSocket, WebSocketServer } from 'ws'
 /** No client-provided player IDs, scene state, scripts or game assets cross this boundary. */
 export interface RoomSimulation {
   add(id: string): void
+  student?(id:string,name:unknown):boolean
   remove(id: string): void
   suspend?(id: string): void
   resume?(id: string): void
@@ -311,7 +312,8 @@ export async function startServer(options: ServerOptions = {}) {
     }
     // A short-lived traffic shortage must not destroy an existing reservation.
     const nextToken=token()
-    const welcome=JSON.stringify({type: 'welcome', id: seat.id, invite:room.invite, resume: nextToken})
+    const welcome=JSON.stringify({type: 'welcome', id: seat.id, invite:room.invite, resume: nextToken,
+      ...(client.compact && room.game.student && {student:true})})
     if(!traffic.take(charge(welcome)))return reject(client,traffic.exhausted()?'quota':'busy')
     clearTimeout(seat.expires)
     seat.expires = undefined
@@ -355,7 +357,10 @@ export async function startServer(options: ServerOptions = {}) {
     client.seq = seq
     const {room, seat} = client.member
     const command = msg.input
-    if (command && typeof command === 'object' && 'op' in command && command.op === 'lobby') {
+    if (command && typeof command==='object' && 'op' in command && command.op==='student') {
+      if(!client.compact || Object.keys(command).length!==2 || !('name' in command) ||
+        !room.game.student?.(seat.id,command.name))reject(client,'input')
+    } else if (command && typeof command === 'object' && 'op' in command && command.op === 'lobby') {
       if (!room.lobby.control(seat.id, command)) reject(client, 'input')
     } else if (!room.game.input(seat.id, command)) reject(client, 'input')
     else if (client.compact && command && typeof command==='object' && 'op' in command && command.op==='pose') {
