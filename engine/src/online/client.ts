@@ -8,6 +8,7 @@ import {canSeparateOnJoin,roomLanding} from './placement'
 import {RoomStage} from './stage'
 import {CampusLink,readInvite} from './link'
 import {RoomPanel} from './panel'
+import {roomOccupancy} from './labels'
 import {MatchHUD} from './match'
 import {buildDom} from './shell'
 import {MatchControls} from './input'
@@ -369,7 +370,7 @@ export class CampusRoom{
     const display=!this.panel&&this.hud.availableForInvitation
     const line=this.dialogue.update(prompt,now,display)
     this.hud.invite(line)
-    this.hud.roomShortcut(linked&&f?f.actors.filter(a=>!a.bot).length:0,l.state==='retry',!!prompt?.invite&&!line)
+    this.hud.roomShortcut(linked&&f?roomOccupancy(f):'',l.state==='retry',!!prompt?.invite&&!line)
     if(f&&linked&&this.panel)this.lounge.sync(f,p)
     const g=f?.game,me=this.star??(this.watching?f?.actors.find(a=>a.team===0):undefined)
     if(!this.active||!g||!me||!f)return

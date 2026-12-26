@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {invitation,place,startingAddress} from '../src/online/labels'
+import {invitation,place,roomOccupancy,startingAddress} from '../src/online/labels'
 import {friends,gathering,parcelUI} from '../src/online/layout'
 import {PassingDialogue,passingPrompt} from '../src/online/dialogue'
 import {roomCue} from '../src/online/audio'
@@ -13,6 +13,18 @@ const key='a'.repeat(32)
 const host:RoomActor={id:'p1',name:'榕风',p:stops.west.point,yaw:0,speed:0,mode:'foot'}
 const guest:RoomActor={...host,id:'p2',name:'木棉'}
 const frame=():RoomFrame=>({actors:[host,guest],events:[],tick:0})
+
+test('room shortcut follows advertised capacity, excludes bots and hides on leaving',()=>{
+  const f=frame()
+  assert.equal(roomOccupancy(f),'2 / 6')
+  f.actors.push({...host,id:'coach',bot:true})
+  f.lobby={owner:host.id,title:'东区北场',topic:'walk',locked:false,open:true,capacity:4}
+  assert.equal(roomOccupancy(f),'2 / 4')
+  f.lobby.capacity=3
+  assert.equal(roomOccupancy(f),'2 / 3')
+  f.actors=f.actors.filter(a=>a.bot)
+  assert.equal(roomOccupancy(f),'')
+})
 
 test('room UI / a scannable invite always points to the same playable origin, with a fresh fragment',()=>{
   const lan=new URL('http://192.168.1.10:5500/?debug=1#campus.main')
