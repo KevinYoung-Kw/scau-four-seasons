@@ -55,6 +55,12 @@ export async function controls(name,{place,vehicles=[],mobile=process.env.MOBILE
     return row
   }
   const turn=async(yaw,pitch=row.pitch)=>{
+    // WASD may have enabled relative look. Release it like a player before
+    // dragging with absolute pointer coordinates, or recentring turns twice.
+    if(!mobile&&await p.evaluate(()=>!!document.pointerLockElement)){
+      await p.keyboard.press('l')
+      await p.waitForFunction(()=>!document.pointerLockElement)
+    }
     for(let i=0;i<48;i++){
       const u=wrap(yaw-row.yaw),v=pitch-row.pitch
       if(Math.abs(u)<.009&&Math.abs(v)<.009)return

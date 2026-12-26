@@ -11,6 +11,19 @@
 
 引擎、玩法和校园建模都在本仓库的 **[`main`](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/main)** 分支。请从这里 Fork，向同一个仓库提交 PR。[`gh-pages`](https://github.com/KevinYoung-Kw/scau-four-seasons/tree/gh-pages) 存放网页发布文件。本项目由社区制作，非学校官方产品。
 
+## 源码试玩 · 东区运动场和载具物理
+
+在仓库根目录安装依赖，构建到一个新目录。
+
+```sh
+npm --prefix engine ci
+python3 -I tools/gamekit/build.py --source --track --out ./local-physics --serve 8765
+```
+
+- [运动场北侧](http://127.0.0.1:8765/explore.html#district.northfield.fitness)可选健身带、北篮球场和大屏。穿过球场西南角的网门就能走回跑道。
+- [校园驾驶](http://127.0.0.1:8765/play.html#campus.js.north)中，每辆车分别记录碰撞和损伤。按 **P** 打开「紫荆出行」查看车况、维修当前车辆。
+- [载具试车场](http://127.0.0.1:8765/track/)可以切换车型、试驾、回看碰撞。只玩校园时可省略 `--track`。新增车型或调整碰撞行为，请看[载具物理指南](engine/docs/physics.md)。
+
 ## 成就系统 · 五山足迹
 
 [进入游戏](https://kevinyoung-kw.github.io/scau-four-seasons/play.html#arena-garage)，按 **P** 或点手机图标，打开 **五山足迹**。校园里有 17 枚成就，其中 4 枚隐藏。想拿第一枚，去「紫荆出行」叫一辆小蓝，靠近按 **E** 上车，就能解锁「拧动电门」。
