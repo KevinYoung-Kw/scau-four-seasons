@@ -78,6 +78,15 @@ registerLayer('campus',({world:w,scene,renderer,sky,weather,compact,software,par
   // these material clones and before any change of the mesh topology.
   function building(root:T.Object3D,asset:string){
     const hash=w.def.models[asset].sha256
+    if(asset==='eastapproach'){
+      street.model(root)
+      root.traverse(o=>{
+        if(o instanceof T.Mesh&&o.material.name==='eastapproach_paint'){
+          o.castShadow=false
+          Object.assign(o.material,{polygonOffset:true,polygonOffsetFactor:-.45,polygonOffsetUnits:-1})
+        }
+      })
+    }
     const finish=campusTiles[hash]
     if(finish&&!software)tileFinish(root,finish,grounds.noise)
     dressDecks(root,asset,hash,decks,stream?.finishes,grounds.noise)

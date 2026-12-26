@@ -43,7 +43,8 @@ export function modelLamps(root:T.Object3D,emit:Sink){
     const promenade=o.name==='NQ · promenade'
     const plaza=o.parent?.name==='plaza'&&o.material.name==='gym-warm'
     const foyer=o.parent?.name==='foyer'&&o.material.name==='gym-led'
-    if(!promenade&&!plaza&&!foyer)return
+    const east=o.name==='eastapproach_0_diffuser'&&o.material.name==='eastapproach_diffuser'
+    if(!promenade&&!plaza&&!foyer&&!east)return
     const g=o.geometry as T.BufferGeometry,p=g.getAttribute('position'),c=g.getAttribute('color')
     const index=g.index,count=index?.count??p.count
     const groups:{box:T.Box3;face:number}[]=[]
@@ -64,6 +65,15 @@ export function modelLamps(root:T.Object3D,emit:Sink){
     for(const {box,face} of groups){
       box.getSize(size)
       const w=Math.min(size.x,size.z),h=Math.max(size.x,size.z)
+      if(east){
+        // The east-arm lenses are 190 x 440 mm. The sign's five camera
+        // strobes use a different batch and must never illuminate the road.
+        if(!near(w,.19)||!near(h,.44))continue
+        box.getCenter(point)
+        emit({x:point.x,y:box.min.y,z:point.z,source:'road',role:point.z<481?2:-2,
+          ref:'eastapproach.glb#'+o.name+':'+face})
+        continue
+      }
       let source:Source
       if(promenade&&near(w,.357)&&near(h,.735))source='promenade'
       else if(plaza&&near(w,.306)&&near(h,.306)&&near(size.y,.38))source='lantern'

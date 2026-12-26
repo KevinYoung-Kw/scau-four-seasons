@@ -19,11 +19,14 @@ test('survey and planter trunks meet their own ground and block at shin height',
     beds.set(13462,'surface.central-zhuyuan-floor.')
     beds.set(7504,'surface.tsexpress-bed.')
     beds.set(15335,'surface.tsexpress-tent.')
+    const east=[2969,2970,2991,2992,3033,7034,7059,7060,7061,7089,14677,14714,14715,14716,
+      14717,14718,14748,14750,14815,14816,14817,14818,14862,14863,14864]
+    for(const id of east)beds.set(id,'surface.eastapproach-bank.')
     const relocated=new Set(s.layers!.cuts!.sites.flatMap(site=>site.trees?.map(t=>t[0])??[]))
     // Lock each signed transplant by owner. A count alone let a missing
     // row and a duplicate cancel out, and broke on every new contributor.
     const expected:Record<string,number[]>={
-      huijinggate:[3263,3264,15083],
+      eastapproach:east,huijinggate:[3263,3264,15083],
       tsexpress:[3492,7504,7592,15335,15336,15337,15338],
       maker18:[3444,3445,7499,7551,11127],poyang:[1601,1603,9470,16075,16468],
       ruyuan:[1438,5489,5490,5491,9306,13134,13217,16442,16445,16446,16447],

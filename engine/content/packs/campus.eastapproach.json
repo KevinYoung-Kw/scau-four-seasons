@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "campus.eastapproach",
+  "map": "campus",
+  "title": "紫荆桥东引道 · 测速架至芷园",
+  "requires": [
+    "campus.zijing",
+    "campus.taishan"
+  ],
+  "models": {
+    "eastapproach": "models/eastapproach.glb.gz"
+  },
+  "entities": [
+    {
+      "id": "district.eastapproach.street",
+      "name": "紫荆桥东引道 · 测速架至芷园",
+      "p": [
+        670,
+        0,
+        481
+      ],
+      "view": {
+        "kind": "model",
+        "asset": "eastapproach"
+      }
+    },
+    {
+      "id": "district.eastapproach.gantry",
+      "name": "紫荆桥东引道 · 测速架",
+      "p": [
+        602.0,
+        2.85,
+        473.58
+      ],
+      "anchor": {
+        "travel": true,
+        "target": [
+          588.64,
+          6.85,
+          477.96
+        ],
+        "aliases": [
+          "紫荆桥东引道",
+          "测速识别区"
+        ]
+      },
+      "tags": [
+        "district.taishan"
+      ]
+    },
+    {
+      "id": "district.eastapproach.crossing",
+      "name": "芷园南侧 · 斑马线",
+      "p": [
+        758.9,
+        -1.159,
+        472.82
+      ],
+      "anchor": {
+        "travel": true,
+        "target": [
+          747.0,
+          0.41,
+          477.5
+        ],
+        "aliases": [
+          "芷园南路口"
+        ]
+      },
+      "tags": [
+        "district.taishan"
+      ]
+    }
+  ]
+}

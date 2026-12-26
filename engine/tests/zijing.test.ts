@@ -31,7 +31,7 @@ test('Zijing / replace the old bridge once, keep the underpass, the western crow
   assert.equal(levels.filter(a=>a.y>8).length,1)
   assert(levels.some(a=>a.id.startsWith('surface.ground.')&&Math.abs(a.y-.90)<.01))
   const humps=speedHumpsFor(campus)
-  assert.equal(humps.length,3)
+  assert.equal(humps.length,5)
   assert(humps.every(h=>h.existingArt))
   const hump=humps.find(h=>h.id==='surface.hump.zijing-west')!
   assert(Math.abs(hump.center[1]-2.79)<.01)

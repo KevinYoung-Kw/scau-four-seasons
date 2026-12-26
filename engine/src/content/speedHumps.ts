@@ -8,6 +8,8 @@ export type SpeedHump={
   id:string;kind:'large'|'small';center:Vec;along:[number,number]
   halfLength:number;halfWidth:number;height:number;taper:number
   existingArt?:boolean
+  // Raised table with a straight approach on each end, in metres.
+  rampLength?:number
   ground?:(x:number,z:number)=>number
 }
 
@@ -35,6 +37,7 @@ function profile(h:SpeedHump,s:number,t:number){
   if(x>=h.halfLength||inside<=0)return 0
   const q=h.taper>0?Math.min(1,inside/h.taper):1
   const fade=q*q*q*(10+q*(-15+6*q))
+  if(h.rampLength)return fade*h.height*Math.min(1,(h.halfLength-x)/h.rampLength)
   if(h.kind==='small'){
     // East gate moulded rubber: circular segment through both toes and crown.
     const r=(h.halfLength**2+h.height**2)/(2*h.height)
@@ -109,5 +112,17 @@ export function speedHumpsFor(def:WorldDef):readonly SpeedHump[]{
       center:[gx,ground(gx,gz),gz],along:[c,s],halfLength:width/2,halfWidth:.79,
       height,taper:.134,ground}
   }
-  return [bridge,gate(7.68,.318,.039),gate(9.205,.327,.043)]
+  const humps=[bridge,gate(7.68,.318,.039),gate(9.205,.327,.043)]
+  // The east survey has five sets of yellow lines but just two raised
+  // tables. Their transverse limits are inset 2.55 m from either curb.
+  if(integrated&&def.models.eastapproach){
+    const ground=(x:number,z:number)=>surface.roadHeight(x,z)
+    for(const [x,north,south] of [[628,476.85,484.85],[746.8,476.3584,484.85]]){
+      const z=(north+south)/2
+      humps.push({id:'surface.hump.zijing-east.'+x,kind:'large',existingArt:true,ground,
+        center:[x,ground(x,z),z],along:[1,0],halfLength:1.4,halfWidth:(south-north)/2,
+        height:.036,rampLength:.45,taper:.10})
+    }
+  }
+  return humps
 }

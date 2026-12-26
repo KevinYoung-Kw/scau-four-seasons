@@ -62,7 +62,7 @@ export class StreetLights{
         !['gym-metal','gym-wall','gym-terrazzo'].includes(m.name)))return
       this.materials.add(m)
       const base=m.onBeforeCompile,cache=m.customProgramCacheKey()
-      const ground=o.name==='NQ · landscape',lamp=o.name==='NQ · promenade'
+      const ground=o.name==='NQ · landscape',lamp=o.name==='NQ · promenade'||m.name==='eastapproach_diffuser'
       const motion=!arena&&!o.name.startsWith('NQ · ')
       const pane=arena&&cache==='hall-front'&&o.geometry.hasAttribute('facadeFinish')
       m.customProgramCacheKey=()=>cache+'-street-'+Number(ground)+Number(lamp)+Number(motion)
