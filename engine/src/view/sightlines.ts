@@ -49,6 +49,7 @@ const mask=`
 type Copy={layers:Map<number,Material>;version:number}
 class Screen{
   cover={value:0}
+  prepared=false
   constructor(readonly identity:string){}
   last=-Infinity
   copies=new Map<Material,Copy>()
@@ -155,11 +156,29 @@ export class Sightlines{
     }
     this.mask(root,screen)
   }
+  /** Prepare only passengers already fitted for the opening view. Their
+   * first fade can happen when driving away, long after the first draw. */
+  prepareHorizon(root:Object3D,compile:(objects:Group)=>void){
+    if(!root.visible)return
+    let screen=this.screens.get(root)
+    if(screen?.prepared)return
+    if(!screen)this.screens.set(root,screen=new Screen(root.name))
+    try{
+      if(!screen.copies.size)screen.warm(root,compile)
+      screen.prepared=screen.copies.size>0
+    }catch{this.release(root,screen)}
+  }
   /** Distance transition uses the same pixel mask for a body, its glass
    * and its occupants. No ghost limbs or blending through the chassis. */
   horizon(root:Object3D,distance:number,range:number){
-    if(!root.visible||distance<=range-32)return
+    if(!root.visible)return
     let screen=this.screens.get(root)
+    if(screen&&screen.identity!==root.name){this.release(root,screen);screen=undefined}
+    if(distance<=range-32){
+      // Keep the program alive only while this same rider is mounted.
+      if(screen?.prepared){this.active.add(root);screen.last=this.time}
+      return
+    }
     if(!screen)this.screens.set(root,screen=new Screen(root.name))
     this.active.add(root)
     screen.cover.value=smooth((distance-(range-32))/28)

@@ -143,7 +143,8 @@ export function createWater(scene:T.Scene,w:World,sky:Sky,weather:Precipitation,
     bed?.update(eye,visible>0||throughWater)
     drops.update(entries,tick,height,eye)
   }
-  return {update,receiver,get near(){return near},get submerged(){return submerged},get throughWater(){return throughWater},
+  // One shared surface program, independent of basin depth and visibility.
+  return {update,receiver,surface:sheets[0]?.mesh,get near(){return near},get submerged(){return submerged},get throughWater(){return throughWater},
     render(renderer:T.WebGLRenderer,camera:T.PerspectiveCamera){underwater(renderer,scene,camera,waterline)},
     get metrics(){
     const probe=sheets.find(s=>s.body===selected)?.guard

@@ -82,6 +82,48 @@ function platform(){
   return {scene,crew,state,bindings}
 }
 
+test('A departing camera reuses the waiting riders’ prepared fade layers until they leave the scene',()=>{
+  const {scene,crew,state,bindings}=platform(),prepared:T.Group[]=[]
+  const prepare=()=>crew.prepareApproach(group=>prepared.push(group))
+  const draw=(x:number)=>{
+    state.actor.p=[x,0,0]
+    crew.update(state,1/60,bindings)
+    crew.cover(state,bindings)
+  }
+  try{
+    prepare()
+    assert.equal(prepared.length,0)
+    draw(0);crew.restore()
+    const people=scene.children.slice(),base=people.map(a=>skin(a).material)
+    prepare();prepare()
+    assert.equal(prepared.length,people.length)
+    assert.equal(people.length,2)
+    const masks=prepared.map((group,i)=>{
+      const mesh=group.children.find(o=>o instanceof T.SkinnedMesh&&o.geometry===skin(people[i]).geometry) as T.SkinnedMesh
+      assert.ok(mesh)
+      assert.notEqual(mesh.material,base[i])
+      return mesh.material as T.Material
+    })
+    let released=0
+    for(const layer of masks)layer.addEventListener('dispose',()=>released++)
+    for(const [distance,fading] of [[0,false],[78,false],[92,true],[76,false],[98,true]] as const){
+      draw(distance)
+      assert.equal(scene.children.length,2)
+      for(const [i,body] of people.entries()){
+        assert.equal(body.parent,scene)
+        assert.equal(body.visible,true)
+        assert.equal(skin(body).material,fading?masks[i]:base[i])
+      }
+      crew.restore()
+      for(const [i,body] of people.entries())assert.equal(skin(body).material,base[i])
+      assert.equal(released,0)
+    }
+    draw(300);crew.restore()
+    assert.equal(scene.children.length,0)
+    assert.equal(released,2)
+  }finally{crew.dispose();disposePigment(cage)}
+})
+
 test('A covered shuttle arrival publishes only fitted people. Skipping resumes the in-progress rig and eviction releases it',()=>{
   const {crew,scene,state,bindings}=platform()
   const lead=makeHuman(data)

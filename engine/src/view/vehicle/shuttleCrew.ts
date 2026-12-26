@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import {Object3D,Scene,Vector3} from 'three'
+import {type Group,Object3D,Scene,Vector3} from 'three'
 import type {Entity,Vec} from '../../content/schema'
 import {resolvePortrait} from '../../content/portrait'
 import {clamp,delta,look,plane,vadd,wave} from '../../kernel/math'
@@ -50,6 +50,9 @@ const portraits=[
 export class ShuttleCrew{
   private people=new Map<number,Model>()
   private sight=new Sightlines()
+  prepareApproach(compile:(objects:Group)=>void){
+    for(const {root} of this.people.values())this.sight.prepareHorizon(root,compile)
+  }
   cover(state:TravelState,bindings:ReadonlyMap<string,Binding>){
     this.sight.begin(0)
     const [x,,z]=state.actor.p

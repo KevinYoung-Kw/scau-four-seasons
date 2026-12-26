@@ -253,7 +253,14 @@ export class View{
   // Start nearby performances behind the arrival screen. Club equipment
   // and the shared base skin need no external character assets.
   warmApproach(){
-    return this.shared?.prepareApproach(mesh=>this.warmPrograms(mesh,false))
+    const jobs:Promise<unknown>[]=[]
+    if(this.shared)jobs.push(this.shared.prepareApproach(mesh=>this.warmPrograms(mesh,false)))
+    // The chase camera sees water on boarding and fades the existing
+    // queue on departure. Use the same render target before handing over.
+    const prepare=(mesh:T.Object3D)=>{jobs.push(this.warmPrograms(mesh,false))}
+    if(this.water?.surface)prepare(this.water.surface)
+    this.shuttle.prepareApproach(prepare)
+    return Promise.all(jobs)
   }
   warmCast(){
     // Start the shared depth probe behind the loading screen. Its first

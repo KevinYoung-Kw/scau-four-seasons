@@ -99,4 +99,6 @@ node next/tools/record.mjs idle bridge planter drive rear ground rail taishan dr
 node next/tools/record.mjs runAgain sideEast runThrough runCourt stairs stairsSide terraces
 ```
 
-[显示采样](src/presentation.ts) 在 90 Hz 世界时钟和 60 Hz 动作时钟之间保留两个快照，按显示时刻插值。cadence 记录每次绘制的角色和镜头位移以及帧间隔。地图扫描只统计被实体挡住且有站位的采样点，六种接近方式分别计数。未选中路线的点包括不可攀登的物体。需要核查的是有合理支点却没有选中，或选中后没有安全到达的路线。
+[显示采样](src/presentation.ts) 在 90 Hz 世界时钟和 60 Hz 动作时钟之间保留两个快照，按显示时刻插值。[连续性检查](tools/cadence.mjs) 单独记录上车和起步期间的最长帧，然后检查稳定移动时人物、镜头的位移和帧间隔。用全新浏览器会话分别跑 `drive` 和 `cabin`，留意泳池首次入镜、经过成排小蓝小黄、教四站乘客淡出这三个时刻。若出现长帧，可用报告里的 `approach.where` 或 `slowestDraw` 复现，结合原始记录中的 `programs` 核对是否刚编译了新材质。
+
+地图扫描只统计被实体挡住且有站位的采样点，六种接近方式分别计数。未选中路线的点包括不可攀登的物体。需要核查的是有合理支点却没有选中，或选中后没有安全到达的路线。
