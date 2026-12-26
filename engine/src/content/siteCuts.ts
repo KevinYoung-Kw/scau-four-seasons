@@ -11,8 +11,9 @@ type RootMove=[index:number,oldX:number,oldY:number,oldZ:number,x:number,y:numbe
 // forest instance. Rendering, shade, picking and trunks share this row.
 type TreeSize=[index:number,oldWidth:number,oldHeight:number,width:number,height:number]
 // A district may add trees in a previously bare region. Units are centimetres
-// except for the species code, as in the forest channel of the survey.
-export type Sapling=[x:number,y:number,z:number,width:number,height:number,code:number,wash:number]
+// except for the species code. Forest instances use crown radius in the
+// width channel, just like TreeSize on the original survey.
+export type Sapling=[x:number,y:number,z:number,radius:number,height:number,code:number,wash:number]
 type Contact={id:string;faces:number;drop:Span[]}
 type Chunk={page:string;chunk:number;fragment:number;faces:number;drop:Span[];lower:Edit[]}
 export type SiteCut={fallback?:false;site:string;asset:string;sha256:string;retire?:string[];grid:Edit[];survey?:{road:string;grid:Edit[]};trees?:RootMove[];treeSizes?:TreeSize[];saplings?:Sapling[];physical:Contact[];render:Chunk[]}

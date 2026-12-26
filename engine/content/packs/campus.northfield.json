@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "campus.northfield",
+  "map": "campus",
+  "title": "泰山 · 东区运动场北侧",
+  "requires": ["campus.world", "campus.taishan"],
+  "models": {"northfield": "models/northfield.glb.gz"},
+  "entities": [
+    {
+      "id": "district.northfield.ground",
+      "name": "东区运动场 · 北侧运动带",
+      "p": [618, 0, 265],
+      "view": {"kind": "model", "asset": "northfield"}
+    },
+    {
+      "id": "district.northfield.fitness",
+      "name": "东区运动场 · 健身带",
+      "p": [608.1, 0.38, 272.2],
+      "anchor": {"travel": true, "target": [620, 1.65, 269.7], "aliases": ["东区运动场北侧", "泰山健身带", "东区单杠", "云梯"]},
+      "tags": ["district.taishan"]
+    },
+    {
+      "id": "district.northfield.court",
+      "name": "东区运动场 · 北篮球场",
+      "p": [606, 0.36, 259],
+      "anchor": {"travel": true, "target": [632.7, 2.15, 244.5], "aliases": ["泰山篮球场", "东区篮球场", "北侧篮球场"]},
+      "tags": ["district.taishan"]
+    },
+    {
+      "id": "district.northfield.board",
+      "name": "东区运动场 · 大屏",
+      "p": [640, 0.37, 280],
+      "anchor": {"travel": true, "target": [648.9, 4.85, 272.3], "aliases": ["泰山大屏", "东区记分牌"]},
+      "tags": ["district.taishan"]
+    }
+  ],
+  "paths": [
+    {
+      "id": "walk.district.northfield.court",
+      "destination": "district.northfield.court",
+      "walkOnly": true,
+      "site": "northfield",
+      "points": [
+        [608.1, 0.38, 272.2],
+        [607.68, 0.38, 271.8],
+        [607.65, 0.36, 267.8],
+        [605.95, 0.37, 266.5],
+        [605.95, 0.37, 264.4],
+        [605.95, 0.35, 263.45],
+        [605.95, 0.36, 262.1],
+        [606, 0.36, 259]
+      ]
+    }
+  ]
+}
