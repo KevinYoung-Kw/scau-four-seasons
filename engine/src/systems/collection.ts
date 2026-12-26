@@ -72,8 +72,9 @@ function pose(p:Physics,id:string,at:Vec,yaw:number,pitch=0,roll=0){
 const binBox=new R.Cuboid(.321,.5355,.321)
 const halfTurn=Math.PI/2
 // The two branches of the bridle run from the rear eye to the handle.
-// In side view solve the taut line above the rolling axle. The handle
-// sits 933 mm above and 95 mm ahead of that axle in the upright bin.
+// Solve the taut line from the outboard side of the rope binding,
+// 933 mm above and 95 mm ahead of the upright axle. Moving the palm
+// support inside the binding must not change the train's clearance.
 export const eyeHeight=1.015
 export const leadReach=.69
 function slingPitch(eye:number){

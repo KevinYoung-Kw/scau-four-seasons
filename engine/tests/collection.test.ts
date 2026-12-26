@@ -16,6 +16,10 @@ import {bike,patrol,startCollection,fallenInReach} from '../src/systems/collecti
 import {driveLane,driver} from '../scripts/qa/cabin-lane'
 import {createAvatar,type AvatarFrame} from '../src/view/avatar'
 import {binPose} from '../src/view/vehicle/binPose'
+import {binFloorDepth,binHandle} from '../src/systems/binGeometry'
+import {TowView} from '../src/view/vehicle/tow'
+import {readCage} from '../src/view/atelier/cage'
+import {resolvePortrait} from '../src/content/portrait'
 
 await ready()
 const campus=compile(loadSources('campus'),'campus')
@@ -203,24 +207,105 @@ test('the bin has an open mouth, solid walls and a floor. A saved game resumes o
     assert(!w.binRide.target())
   }finally{w.dispose()}
 })
-test('the tucked shoes, knees and elbows stay inside the tapered well while looking around',()=>{
+test('bin riders brace on the front crossbar, look ahead and shift weight without sliding their hands',()=>{
   const avatar=createAvatar(Uint8Array.from(gunzipSync(readFileSync('public/models/player.bin.gz'))).buffer)
   try{
     const skin=avatar.root.getObjectByName('player-skin') as T.SkinnedMesh,v=new T.Vector3()
     const f:AvatarFrame={dt:1/60,time:5,pitch:0,speed:0,strafe:0,vertical:0,grounded:true,action:'free',
       charge:0,release:0,steer:0,carry:null,ride:null,held:null}
-    for(const yaw of [0,-1,1]){
-      binPose(f,[0,0,0],{yaw:0,pitch:0,roll:0},yaw)
-      for(let i=0;i<8;i++)avatar.update(f)
+    const {handL,handR,head}=avatar.rig
+    const standing={...f}
+    const pose=(x:number,z:number,pitch:number,roll:number,look=0)=>{
+      binPose(f,[x,0,z],{yaw:0,pitch,roll},look,'clean.bin0')
+      f.time+=f.dt
+      avatar.update(f)
+      // In world space the rider should still be looking along the road.
+      const forward=new T.Vector3(0,0,-1).applyQuaternion(head.quaternion).applyEuler(new T.Euler(pitch,0,roll,'YXZ'))
+      assert(forward.z<-.92&&Math.abs(forward.y)<.16,'gaze '+forward.toArray())
+      for(const side of ['L','R'] as const){
+        const elbow=avatar.rig[`elbow${side}`].position,wrist=avatar.rig[`hand${side}`].position
+        const forearm=v.subVectors(wrist,elbow)
+        const palm=avatar.rig[`fingers${side}`].position.clone().sub(wrist)
+        assert(forearm.angleTo(palm)<.35,'keep the wrist in line with the forearm')
+      }
+      return head.position.clone()
+    }
+    function clearance(){
       avatar.root.updateMatrixWorld(true);skin.skeleton.update()
+      const contacts=[Infinity,Infinity,Infinity,Infinity]
       for(let i=0;i<skin.geometry.attributes.position.count;i++){
         skin.getVertexPosition(i,v)
+        const z=v.z-binHandle.z,x=Math.abs(v.x)
+        const gap=Math.hypot(v.y-binFloorDepth-binHandle.y,z)-binHandle.radius
+        if(x<.256&&gap<.012){
+          assert(gap>0,'crossbar penetration at '+v.toArray())
+          assert(x<binHandle.tieX-.03,'rope binding at '+v.toArray())
+          const k=Number(v.x>0)*2+Number(z>0)
+          contacts[k]=Math.min(contacts[k],gap)
+        }
         if(v.y>.926)continue
         const half=Math.min(.276,.259+.021*v.y)
         assert(v.y>.005&&Math.abs(v.x)<half&&Math.abs(v.z)<half,'outside at '+v.toArray())
       }
+      assert(contacts.every(d=>d<.004),'each hand must straddle the bar: '+contacts)
+    }
+    pose(0,0,0,0)
+    const left=handL.position.clone(),right=handR.position.clone()
+    for(const look of [0,-1,1]){
+      pose(0,0,0,0,look)
+      clearance()
+    }
+    const neutral=pose(0,0,-.72,0)
+    for(const [ax,az] of [[0,6],[0,-8],[7,0],[-7,0],[7,-8],[-7,6]]){
+      let at=neutral
+      for(let i=0;i<=42;i++){
+        const t=i*f.dt
+        at=pose(ax*t*t/2,az*t*t/2,-.72,Math.sign(ax)*.23)
+        assert(handL.position.distanceTo(left)<.001&&handR.position.distanceTo(right)<.001)
+      }
+      if(ax)assert((at.x-neutral.x)*Math.sign(ax)<-.035,'lean out of the turn')
+      if(az)assert((at.z-neutral.z)*Math.sign(az)<-.035,'shift against acceleration')
+      clearance()
+    }
+    const cage=readCage(Uint8Array.from(gunzipSync(readFileSync('public/models/atelier.bin.gz'))).buffer)
+    const palmLengths=()=>{
+      avatar.root.updateMatrixWorld(true)
+      return (['L','R'] as const).map(side=>avatar.rig[`hand${side}`].getWorldPosition(v)
+        .distanceTo(avatar.rig[`fingers${side}`].getWorldPosition(new T.Vector3())))
+    }
+    for(const bodyFrame of [0,.5,1]){
+      avatar.setPortrait(cage,resolvePortrait({model:'atelier',look:'ning',bodyFrame,height:176}),true)
+      for(let i=0;i<10;i++){standing.time+=standing.dt;avatar.update(standing)}
+      const free=palmLengths()
+      for(let i=0;i<10;i++)pose(0,0,-.72,0)
+      const held=palmLengths()
+      assert(held.every((d,i)=>Math.abs(d-free[i])<.001),'palm length changed on contact: '+free+' -> '+held)
+      clearance()
     }
   }finally{avatar.dispose()}
+})
+test('an oblique pickup keeps the near line and only spans both knots once clear of the hands',()=>{
+  const w=mount(),scene=new T.Scene(),tow=new TowView(scene,new ArrayBuffer(0),undefined,2)
+  try{
+    const ids=[bike,'clean.bin0','clean.bin1']
+    const bindings=new Map(ids.map(id=>[id,{e:w.defs.get(id)!,mesh:new T.Group()}]))
+    const c=w.state.collection!
+    c.owner=bike;c.train=ids.slice(1)
+    const ropes=scene.getObjectByName('Collection.Tethers') as T.InstancedMesh
+    bindings.get(bike)!.mesh.position.set(0,0,-1.65)
+    const tail=bindings.get(ids[2])!.mesh
+    for(const x of [-.8,.8,0]){
+      tail.position.set(x,-.1,.77)
+      tow.update(w.state,1/60,bindings)
+      assert.equal(ropes.count,x?18:24)
+      if(x){
+        const last=new T.Matrix4()
+        ropes.getMatrixAt(ropes.count-1,last)
+        const end=new T.Vector3(0,.5,0).applyMatrix4(last)
+        assert(Math.abs(end.x-(x-Math.sign(x)*binHandle.tieX))<.002)
+      }
+    }
+  }finally{w.dispose()}
 })
 test('every distinct campus rig pulls and releases a physical bin at speed',()=>{
   const bin=campus.entities.find(e=>e.id==='clean.bin0')!

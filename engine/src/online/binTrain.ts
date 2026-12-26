@@ -180,7 +180,7 @@ export class BinTrain{
   }
   pose(who:string,frame:AvatarFrame){
     for(const [id,b] of this.rows)if(b.rider===who)
-      return binPose(frame,this.w.position(id),this.w.state.collection!.bins[id],frame.yaw??0)
+      return binPose(frame,this.w.position(id),this.w.state.collection!.bins[id],frame.yaw??0,id)
   }
   project(save:Save){
     for(const [id,old] of this.originals){

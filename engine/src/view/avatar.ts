@@ -9,6 +9,9 @@ import { StridePose } from './avatar/stridePose'
 import { PalmClearance } from './avatar/clearance'
 import {socialGestures} from './avatar/socialGestures'
 import { RiderBalance } from './avatar/rider'
+import { BinBalance } from './vehicle/binBalance'
+import { binFloorDepth,binHandle } from '../systems/binGeometry'
+import { forearmTrim,frameWeight } from './atelier/figure'
 import {BasketMotion,type BasketSeat} from './avatar/cartSeat'
 import {CartPush,type CartContact} from './avatar/cartPush'
 import {LegFrame} from './avatar/legFrame'
@@ -77,7 +80,7 @@ export interface AvatarFrame {
   side?:number
   /** Contact for a shared seat. Other riders and regular chairs keep their own grips. */
   passengerHands?:'waist'|'lap'
-  inBin?:boolean
+  inBin?:{id:string;center:Point;yaw:number;pitch:number;roll:number}
   still?:number
   /** Absolute support points transformed into the current actor frame. */
   transfer?:{via:Point;dock:Point;stage:number;gear?:number;rolling?:number;equipped?:boolean}
@@ -153,10 +156,13 @@ export function createAvatar(playerData:ArrayBuffer){
   const {root,rig,foldStrap,saddleHelmet,firstPerson,fitEye,dispose:releaseHuman,sizes,mountModel:mount,setModel:changeModel,personalHelmet,setPortrait:fitPortrait,posePortrait,setOutfit,setComplexion,setLine,setMask,setEyes,setWet,setPocket,strain,grip:shapeGrip,ready}=makeHuman(playerData)
   // The lap support follows the fitted trouser thickness. A queued torso
   // is still offstage, so retain the previous support until it is worn.
-  let lapHeight=.131
+  let lapHeight=.131,frameFit=0
   const setPortrait:typeof fitPortrait=(source,p,fine,stage)=>{
     fitPortrait(source,p,fine,stage)
-    if(stage!=='torso')lapHeight=source&&p ? .131+.11*(p.build-1)-.016*(1-p.bodyFrame) : .131
+    if(stage!=='torso'){
+      frameFit=source&&p?frameWeight(p.bodyFrame):0
+      lapHeight=source&&p ? .131+.11*(p.build-1)-.016*frameFit : .131
+    }
   }
   const matrix=new Matrix4(),angles=new Euler()
   // Pose scratch space belongs to this actor. There are no shared animation clocks.
@@ -243,6 +249,7 @@ export function createAvatar(playerData:ArrayBuffer){
   const soles=[new SoleMotion(),new SoleMotion()] as const
   let hail:ReturnType<typeof socialGestures>|undefined
   const rider=new RiderBalance(),push=new CartPush(),basketPose=new BasketMotion()
+  let binBalance:BinBalance|undefined
   const water=new WaterMotion()
   const exit=new Departure()
   let focus:Aim|undefined
@@ -292,6 +299,9 @@ export function createAvatar(playerData:ArrayBuffer){
     flightTime=inFlight?f.time:undefined
     pi=qi=0
     const dt=clamp(f.dt,0,.08),ride=f.action==='ride'?f.ride:null
+    const bin=f.inBin
+    if(!bin)binBalance=undefined
+    const binSway=bin?(binBalance??=new BinBalance()).sample(bin.id,bin.center,bin.yaw,f.suspended?0:f.dt):undefined
     const seat=f.sitting,weight=f.contact??1,transfer=f.transfer,stage=transfer?.stage??1
     const basket=f.basketSeat?basketPose:undefined
     const door=ride?.cabin?.door
@@ -331,7 +341,7 @@ export function createAvatar(playerData:ArrayBuffer){
     if(action!==last||handling.changed){
       enter=last!==undefined&&!!transfer&&entering<.24
       if(enter)for(const {bone,p,q} of entry){p.copy(bone.position);q.copy(bone.quaternion)}
-      fade=last===undefined||mount&&!enter&&!leavingCabin?1:0
+      fade=bin||last===undefined||mount&&!enter&&!leavingCabin?1:0
       for(const s of sides){
         const hand=rig[`hand${sideKey(s)}`]
         armOrigin[s<0?0:1].copy(rig[`elbow${sideKey(s)}`].position)
@@ -451,7 +461,7 @@ export function createAvatar(playerData:ArrayBuffer){
     // feet. Keeping the heels flat would pull the thighs through the planks.
     const perch=seat?clamp((seat.height-.389)/.131):0
     if(f.basketSeat)basketPose.sample(f.basketSeat,stage,pelvis)
-    else if(f.inBin)pelvis.set(0,.563,.11)
+    else if(bin)pelvis.set(0,.563,.079)
     else if(seat)pelvis.lerp(v(0,seat.height+.101+.026*perch,.012-.085*perch),settle)
     pelvis.y-=.211*duck
     if(aisle&&seat?.desk?.brace)pelvis.z-=clearBack(stage)
@@ -745,7 +755,7 @@ export function createAvatar(playerData:ArrayBuffer){
       rig[`foot${k}`].position.copy(base)
     }
 
-    const landLean=f.inBin?-.30:-.158*brace-.12*duck+(seat?-.147*weight-(seat.desk?.228:.366)*shiftUp+.186*roundPost:car?car.lean:boarding?
+    const landLean=-.158*brace-.12*duck+(seat?-.147*weight-(seat.desk?.228:.366)*shiftUp+.186*roundPost:car?car.lean:boarding?
       -.045-.211*ease(stage/.2)+.034*boarding.settle:ride?
       ((ride.deck?-.095:-.222)-.016*Math.min(6,Math.abs(f.speed))+.009*(f.acceleration??0))*weight-(rolling?.143:ride.deck?.033:.303)*shiftUp
       +rider.lean-.702*bow-(rolling?.027*(1-weight):0):
@@ -786,6 +796,13 @@ export function createAvatar(playerData:ArrayBuffer){
       +.52*((hipTurn-reference.hips)-(twist-reachYaw-reference.yaw))
     const lowerSpine=q(lean-foldWaist-.029*hipHinge+rhythm*(reference.lumbarPitch-reference.pitchCycle),
       twist-.68*reachYaw+rhythm*lumbar,lateral+rhythm*(reference.lumbarRoll-.68*reference.roll))
+    if(bin&&binSway){
+      // The hips stay inside the taper. Most of the counter-rotation and
+      // weight transfer belongs above the lip, where the shoulders are free.
+      const {back,side}=binSway,tilt=clamp(-bin.pitch,0,.8)
+      lowerSpine.copy(q(-.13-.091*tilt+.016*back,0,-.022*side))
+      chest.copy(q(.025+.26*tilt+(.133+.12*tilt)*back,.029*side,-.175*side-.16*clamp(bin.roll,-.27,.27)))
+    }
     if(landing){
       chest.slerp(entry[1].q,landing)
       lowerSpine.slerp(entry[1].q,landing)
@@ -814,6 +831,13 @@ export function createAvatar(playerData:ArrayBuffer){
     gaze.slerp(q(-.66,.01,0),bow)
     if(recover)gaze.slerp(q(righting.look,-.159*recover.barSide,0),righting.weight)
     if(landing)gaze.slerp(entry[2].q,landing)
+    if(bin&&binSway){
+      // Undo roll then pitch in bin space, so the eyes track the road.
+      // A small nod and bank remain when braking or cornering.
+      gaze.copy(q(0,0,-clamp(bin.roll,-.29,.29)))
+        .multiply(q(-bin.pitch))
+        .multiply(q(-.036+.105*binSway.back+.009*breath,(seat?.yaw??0)*.72,-.09*binSway.side))
+    }
     const neck=torsoPoint(0,sizes.neck,.001)
     const cervical=q().slerpQuaternions(chest,gaze,.414)
     // Add only the neck's measured departure from the interpolated
@@ -1120,11 +1144,28 @@ export function createAvatar(playerData:ArrayBuffer){
         pole=v(.448*s,-1,.42)
       }else if(basket){
         basket.hand(s,wrist,aim,right,pole,pelvis,rig[`knee${k}`].position)
-      }else if(f.inBin){
-        wrist.set(s*.097,.908,-.116)
-        aim.set(-s*.74,.43,-.26).normalize()
-        right.set(.016,s,.07)
-        pole.set(-s*.06,-1,.18)
+      }else if(bin){
+        // Brace on the front crossbar between its two rope bindings.
+        // Curl the four fingers over the tube while the thumb stays
+        // behind it, clear of the narrow space above the front lip.
+        const rise=Math.sin(.6),reach=Math.cos(.6)
+        aim.set(-s*.22,rise,-reach).normalize()
+        right.set(-.25,s*reach,s*rise)
+        wrist.set(s*.101,binHandle.y+binFloorDepth-.001+.004*frameFit,binHandle.z+.086-.008*frameFit)
+        gripWeight=.76-.01*frameFit
+        unhook=v(0,0,.012+.009*frameFit)
+        // Pivot the shoulder around a tucked elbow. This keeps the wrist
+        // in line with the forearm while the chest pitches and banks.
+        shoulder.x=s*clamp(s*shoulder.x,.184,.197)
+        const trim=forearmTrim*frameFit,span=sizes.sleeve-trim
+        const dx=s*.21-wrist.x,dz=-.038-wrist.z
+        const elbow=v(dx,-Math.sqrt(Math.max(0,span*span-dx*dx-dz*dz)),dz).add(wrist)
+        const arm=v().subVectors(shoulder,elbow).normalize()
+        shoulder.copy(elbow).addScaledVector(arm,sizes.arm)
+        // The IK solver uses the base lengths. Undo the frame's wrist
+        // inset here so the final fit lands on the bar at natural scale.
+        wrist.lerp(elbow,-trim/span)
+        pole.subVectors(elbow,shoulder)
       }else if(seat&&f.passengerHands==='lap'){
         // In low cabins the knees sit well above the hips. Rest the hands
         // along each solved thigh, even when looking out a side window.
@@ -1431,7 +1472,7 @@ export function createAvatar(playerData:ArrayBuffer){
       let curl=f.badminton&&(action==='free'||f.badminton.tool)?(s>0?.87*handling.reach:.19):ride?.052+.728*gripWeight+holding*.105:
         grasp?gripCurl*handling.reach-.152*Math.sin(Math.PI*handling.reach):restingCurl
       if(tool)curl=socketFit?.shape==='support'?.24:socketFit?.84*handling.reach:f.badminton?.serving?.17:restingCurl
-      if(seat&&f.passengerHands==='lap')curl=-.04
+      if(seat&&(f.passengerHands==='lap'||bin))curl=-.04
       if(heldLight)curl+=(.89-curl)*heldLight
       if(handoff)curl=passing.fingers(restingCurl,curl)
       if(refill)curl+=(supply.curl-curl)*refill
@@ -1463,7 +1504,7 @@ export function createAvatar(playerData:ArrayBuffer){
       if(touch)tips.position.addScaledVector(v(-s*.0018,-.0024,0).applyQuaternion(gripQ),touch)
       tips.quaternion.multiplyQuaternions(fingers.quaternion,q(0,0,-s*(b+touch*(1.02-.03*girth+.13*thin-b))))
       // Keep a fitted body's hand anchored while the arm narrows.
-      const load=Math.max(f.passengerHands?1:0,gripWeight,rimContact,lifting,holding,heldLight,basket?.load??0,
+      const load=bin?0:Math.max(f.passengerHands?1:0,gripWeight,rimContact,lifting,holding,heldLight,basket?.load??0,
         cast?.influence??0,pointing,device?1-handset.free:0,1-handling.recovery,
         grasp||socketFit||f.badminton&&(s>0||f.badminton.serving)?clasp:0)
       if(s<0)leftLoad=load

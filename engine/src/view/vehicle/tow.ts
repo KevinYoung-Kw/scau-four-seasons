@@ -2,6 +2,7 @@
 import * as T from 'three'
 import type {Entity,Vec} from '../../content/schema'
 import {patrol,bike,eyeHeight} from '../../systems/collection'
+import {binHandle} from '../../systems/binGeometry'
 import {HZ,type TravelState} from '../../kernel/protocol'
 import {towBracket} from './collection'
 import {resolvePortrait} from '../../content/portrait'
@@ -17,6 +18,8 @@ const segments=6
 export class TowView{
   private rider?:ReturnType<typeof createAvatar>
   private ropes:T.InstancedMesh
+  private lateral=new T.Vector3()
+  private span=new T.Vector3()
   private link=new T.Object3D()
   private brackets=new Map<string,ReturnType<typeof towBracket>>()
   constructor(private scene:T.Scene,private data:ArrayBuffer,private cage:Cage|undefined,count:number){
@@ -73,9 +76,17 @@ export class TowView{
       for(const [i,key] of train.entries()){
         const bin=bindings.get(key)!
         if(!bin?.mesh.visible)break
+        const across=this.lateral.set(1,0,0).applyQuaternion(bin.mesh.quaternion)
+        const centre=point(b,i?[0,.446,.321]:[0,eyeHeight,eyeZ])
+        const near=centre.sub(bin.mesh.position).dot(across)<0?-1:1
         for(const side of [-1,1]){
           const eye=i?point(b,[side*.19,.446,.321]):point(b,[side*(rack ? .085 : .034),eyeHeight,eyeZ])
-          this.rope(eye,point(bin,[side*.19,.529,-.303]))
+          const knot=point(bin,[side*binHandle.tieX,binHandle.y+.015,binHandle.z-.012])
+          // An oblique pickup loads the near strand first. Pay out the
+          // opposite strand once its line clears the fingers on the bar.
+          const span=this.span.subVectors(eye,knot)
+          if(side!==near&&-side*span.dot(across)>Math.max(binHandle.tieX,.58*span.length()))continue
+          this.rope(eye,knot)
         }
         b=bin
       }

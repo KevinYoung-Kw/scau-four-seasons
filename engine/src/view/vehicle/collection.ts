@@ -5,6 +5,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import type {Entity,Vec} from '../../content/schema'
 import {delta} from '../../kernel/math'
 import {hitch,eyeHeight} from '../../systems/collection'
+import {binHandle} from '../../systems/binGeometry'
 
 // Batch each rigid part separately, keeping axle and fork pivots in metres.
 const tyre=0x23262a, chrome=0xbdc8c7, mint=0x95cead, cream=0xfff2d4, trim=0x205450
@@ -286,12 +287,13 @@ export function wheelieBin(green:boolean){
   b.box([0,.452,.302],[.22,.044,.036],rim,.012)
   b.box([0,-.427,.278],[.157,.103,.021],tyre,.008)
   b.box([0,-.445,.292],[.126,.022,.052],chrome,.009)
-  b.rod([-.256,.514,-.291],[.256,.514,-.291],.018,tyre)
+  const {y,z,radius,tieX}=binHandle
+  b.rod([-.256,y,z],[.256,y,z],radius,tyre)
   for(const side of [-1,1])for(let i=-2;i<=2;i++){
-    b.add(new T.TorusGeometry(.022,.005,6,14).rotateY(Math.PI/2),0xd99c4e,[side*.19+i*.01,.514,-.291])
+    b.add(new T.TorusGeometry(.022,.005,6,14).rotateY(Math.PI/2),0xd99c4e,[side*tieX+i*.01,y,z])
   }
   for(const s of [-1,1]){
-    b.rod([s*.226,.459,-.263],[s*.226,.514,-.291],.018,rim)
+    b.rod([s*.226,.459,-.286],[s*.226,y,z],radius,rim)
     b.box([s*.245,.199,.29],[.02,.355,.025],paint,.008,.021)
     b.rod([s*.271,-.419,-.196],[s*.306,-.419,-.196],.101,tyre)
     b.rod([s*.302,-.419,-.196],[s*.311,-.419,-.196],.057,0x65696a)

@@ -696,7 +696,7 @@ export class View{
         halfHeight:size?size[1]/2:radius,halfDepth:size?size[2]/2:radius,
         turn:new T.Euler().setFromQuaternion(this.bindings.get(held.id)!.mesh.quaternion,'YXZ').y-angle}:null})
     const binId=w.binRide.seat?.id
-    const guest=binId?binPose(playerFrame,p.p(binId),s.collection!.bins[binId],a.yaw):this.sharedRoom?.rides?.local(playerFrame)
+    const guest=binId?binPose(playerFrame,p.p(binId),s.collection!.bins[binId],a.yaw,binId):this.sharedRoom?.rides?.local(playerFrame)
     if(guest){
       root.position.fromArray(guest.p)
       root.rotation.set(guest.pitch,guest.yaw,guest.roll,'YXZ')
@@ -1212,13 +1212,15 @@ export class View{
         // past one shoulder instead of staring into the driver's helmet.
         const bike=!w.binRide.seat&&!w.defs.get(guestSeat.id)?.ride?.cabin
         const look=wave(yaw-guestSeat.yaw),ahead=Math.max(0,Math.cos(look))
-        const anchor=vector(guestSeat.eye)
+        // A bin passenger holds the crossbar and keeps their eyes level as
+        // the shell tips. Follow the animated head through the weight shift.
+        const anchor=w.binRide.seat?this.player.rig.head.localToWorld(new T.Vector3(0,.079,-.097)):vector(guestSeat.eye)
         if(bike){
           const lean=.275*ahead*ahead-.161*Math.sin(look)
           anchor.add(vector([lean,.105+.023*ahead,.054-.088*Math.sin(look)**2])
             .applyQuaternion(this.player.root.quaternion))
         }
-        seatUp=up.clone().applyQuaternion(this.player.root.quaternion)
+        seatUp=w.binRide.seat?up:up.clone().applyQuaternion(this.player.root.quaternion)
         anchor.toArray(pos)
       }
       // The fitted jacket has a taller open collar than the base rig.
