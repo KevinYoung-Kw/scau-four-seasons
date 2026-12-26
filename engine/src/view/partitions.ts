@@ -11,7 +11,7 @@ export function partitionSource(g:T.BufferGeometry){
   const ref=cutFrom.get(g)
   return ref&&g.index===ref.draw?ref.source:undefined
 }
-type Batch={mesh:T.Mesh;parkedMask?:number;detailScale:number;signs:boolean;cells:Cell[];draw:T.BufferAttribute;count:number}
+type Batch={mesh:T.Mesh;parkedMask?:number;detailScale:number;cells:Cell[];draw:T.BufferAttribute;count:number}
 export type InstanceDetail={geometry:T.BufferGeometry;material?:T.Material|T.Material[];enter:number;leave:number;sourceOrdinal?:boolean;reflectOriginal?:boolean}
 type Near={mesh:T.InstancedMesh;enter2:number;leave2:number;selected:Uint8Array;ordinal?:T.InstancedBufferAttribute}
 type SiteBands={near:number;reach:number;faces:number[];rooms?:number[][]}
@@ -188,6 +188,14 @@ export class Partitions{
   }
   private *cluster(mesh:T.Mesh):Generator<void,void>{
     const g=mesh.geometry as T.BufferGeometry,idx=g.index!,p=g.getAttribute('position')
+    // A tiled floor is a single skin even when a joint splits it into
+    // millimetre-wide triangles. Omitting those faces exposes the layer
+    // beneath. Keep one index list per cell for opted-in skins and glyphs.
+    // GLTFLoader puts extras on the parent of multi-primitive nodes.
+    const continuous=(mesh.userData.keepSurface??mesh.parent?.userData.keepSurface)===true
+    const signs=mesh.userData.siteZone==='sign'&&mesh.userData.keepGlyphs===true||
+      !Array.isArray(mesh.material)&&mesh.material.name==='gym-sign'
+    const levels=continuous||signs?1:cuts.length
     const bins=new Map<number,{box:T.Box3;lists:number[][]}>()
     const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3()
     for(let i=0;i<idx.count;i+=3){
@@ -198,10 +206,12 @@ export class Partitions{
       c.fromBufferAttribute(p,z).applyMatrix4(mesh.matrixWorld)
       const key=Math.floor((a.x+b.x+c.x)/21)*1048576+Math.floor((a.z+b.z+c.z)/21)*1024+Math.floor((a.y+b.y+c.y)/13.5)
       let block=bins.get(key)
-      if(!block){block={box:new T.Box3(),lists:cuts.map(()=>[])};bins.set(key,block)}
+      if(!block){block={box:new T.Box3(),lists:Array.from({length:levels},()=>[])};bins.set(key,block)}
       block.box.expandByPoint(a);block.box.expandByPoint(b);block.box.expandByPoint(c)
+      block.lists[0].push(x,y,z)
+      if(levels===1)continue
       const area=b.sub(a).cross(c.sub(a)).length()*.5
-      for(let j=0;j<cuts.length&&area>=cuts[j];j++)block.lists[j].push(x,y,z)
+      for(let j=1;j<levels&&area>=cuts[j];j++)block.lists[j].push(x,y,z)
     }
     const Type=idx.array instanceof Uint32Array?Uint32Array:Uint16Array
     const cells=Array.from(bins.values(),({box,lists})=>({
@@ -219,11 +229,7 @@ export class Partitions{
     // tiny fittings. The distance test still uses each full triangle box.
     const hint=mesh.userData.siteDetailScale
     const detailScale=Number.isFinite(hint)&&hint>=1&&hint<=6?hint:1
-    // A lettering batch can lose whole strokes at a distance. Preserve
-    // only explicitly marked sign geometry, still subject to culling.
-    const signs=mesh.userData.siteZone==='sign'&&mesh.userData.keepGlyphs===true||
-      !Array.isArray(mesh.material)&&mesh.material.name==='gym-sign'
-    this.batches.push({mesh,detailScale,signs,cells,draw,count:0})
+    this.batches.push({mesh,detailScale,cells,draw,count:0})
   }
   update(camera:T.PerspectiveCamera){
     const eye=camera.position,dims=camera.aspect+camera.fov*10
@@ -248,7 +254,7 @@ export class Partitions{
           return p.distanceToPoint(this.point)>=-guard*d
         })
         if(!visible)level=-1
-        else if(!b.signs){
+        else if(item.levels.length>1){
           const scaled=d*weight*b.detailScale
           // Moving back and forth over a threshold must not alternately
           // discard and restore whole batches of small triangles.

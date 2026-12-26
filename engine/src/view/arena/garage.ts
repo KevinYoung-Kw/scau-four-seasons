@@ -166,7 +166,12 @@ function passage(root:T.Group,entities:Entity[],compact:boolean){
       works.block(x,h,z,w,d,l,0xc4cdca)
       works.block(x,h+d/2,z,w+.04,.065,l+.04,0x526770)
       if(l>w){
-        if(x<holes[1].left-.22)works.block(x,.32,z,.245,.34,l,teal)
+        // Wrap the raised band around both ends with the same reveal as
+        // on its sides. A flush end shared the parapet's whole front face.
+        if(x<holes[1].left-.22){
+          const reveal=.0125
+          works.block(x,.32,z,w+2*reveal,.34,l+2*reveal,teal)
+        }
         for(let s=z-l/2+.3;s<z+l/2;s+=2.3)works.block(x,.94,s,.246,.1,.3,amber)
       }
     }else if(/\.wall\.(left|right|start)/.test(e.id)){

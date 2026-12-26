@@ -107,6 +107,32 @@ test('small strokes survive distance filtering only on flagged signs, with ordin
   assert.equal(flagged.geometry.drawRange.count,0)
 })
 
+test('continuous surfaces keep their seams through LOD changes and still cull out of view',()=>{
+  for(const software of [false,true]){
+    const group=new T.Group(),parent=new T.Group()
+    const cell=(owner:T.Group,flag?:unknown)=>{
+      const mesh=new T.Mesh(new T.PlaneGeometry(.6,.6,40,40))
+      if(flag!==undefined)mesh.userData.keepSurface=flag
+      owner.add(mesh)
+      return mesh
+    }
+    group.add(parent)
+    parent.userData.keepSurface=true
+    const floor=cell(group,true),multi=cell(parent),standard=cell(group),invalid=cell(group,'true'),detail=cell(parent,false)
+    const eye=new T.PerspectiveCamera(65,1,.05,200),parts=new Partitions(software,true)
+    parts.add(group)
+    for(const z of [1.5,37,99,37,1.5]){
+      eye.position.z=z;eye.updateMatrixWorld();parts.update(eye)
+      for(const mesh of [floor,multi])assert.equal(mesh.geometry.drawRange.count,40*40*6)
+      for(const mesh of [standard,invalid,detail])assert.equal(mesh.geometry.drawRange.count,z<2?40*40*6:0)
+    }
+    eye.position.z=99;eye.rotateY(Math.PI);eye.updateMatrixWorld();parts.update(eye)
+    for(const mesh of [floor,multi])assert.equal(mesh.geometry.drawRange.count,0)
+    eye.rotateY(-Math.PI);eye.updateMatrixWorld();parts.update(eye)
+    for(const mesh of [floor,multi])assert.equal(mesh.geometry.drawRange.count,40*40*6)
+  }
+})
+
 test('empty index cells suppress the draw, preserve child layers and restore only the original mask',()=>{
   const group=new T.Group(),eye=new T.PerspectiveCamera(56,1,.05,125)
   const mesh=new T.Mesh(new T.PlaneGeometry(4,4,40,40))
