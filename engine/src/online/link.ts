@@ -80,10 +80,18 @@ export class CampusLink{
   private localOnly=false
   nickname=''
   supportsStudent=false
+  private pendingName=false
+  // A profile edit persists through a brief stall. Only keep the last value,
+  // never the pose or match inputs that were suppressed at the same time.
+  private publishName(){
+    this.pendingName=this.state==='online'&&this.supportsStudent&&validNick(this.nickname)&&
+      !this.send({op:'student',name:this.nickname})
+  }
   chooseName(name:string){
     if(!validNick(name))return false
     this.nickname=name
-    return this.state!=='online'||!this.supportsStudent||this.send({op:'student',name})
+    this.publishName()
+    return true
   }
   /** For reviewed single-player activities. Installation alone has no effect.
    * Keep the reservation during retries. Never leave a room behind the player's back. */
@@ -168,13 +176,14 @@ export class CampusLink{
         // Older v2 services do not accept a name input. Wait for a positive
         // capability before sending it, ahead of the first pose.
         this.supportsStudent=msg.student===true
-        if(this.supportsStudent&&validNick(this.nickname))this.send({op:'student',name:this.nickname})
+        this.publishName()
         this.onChange();return
       }
       if(this.state==='online'){
         const frame=msg?.type==='frame'?msg.frame:expandDelta(base,msg)
         if(validFrame(frame)){
           watch()
+          if(this.pendingName)this.publishName()
           base=frame
           if(frame.tick>this.last){this.last=frame.tick;this.onFrame(frame)}
           return
@@ -202,7 +211,7 @@ export class CampusLink{
     const old=this.ws;this.ws=undefined
     if(old?.readyState===WebSocket.OPEN)old.send('{"type":"bye"}')
     this.listing=this.make=undefined
-    this.supportsStudent=false
+    this.supportsStudent=this.pendingName=false
     old?.close();this.id=this.invite=this.resume=this.error=''
     this.seq=this.attempt=this.until=0;this.last=-1;this.down=false
   }

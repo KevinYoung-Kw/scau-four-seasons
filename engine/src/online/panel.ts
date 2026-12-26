@@ -264,7 +264,7 @@ export class RoomPanel{
     const key=users.map(u=>u.id+':'+u.name).join('.')+'-'+lobby?.owner+'-'+f.missing?.join('.')
     const now=performance.now()
     if(!this.lastRoster||now-this.lastRoster>500||this.rosterKey!==key){
-      this.student.show(true,users.find(a=>a.id===id)?.name)
+      this.student.show(true)
       fill(this.get('friends'),friends(f,id,p));this.lastRoster=now;this.rosterKey=key
     }
     const share=this.action('share')
