@@ -11,7 +11,8 @@ import {MeshoptSimplifier} from 'meshoptimizer'
 const [input,output,report,stationDir=input]=process.argv.slice(2)
 if(!report)throw Error('shuttle76.mjs <source-directory> <fresh-output-directory> <report.json> [r1-station-directory]')
 const source='7a6eef0487b4e8c5c3d593c0b7c738619017511a'
-const author='FeiYi-od',upstream='https://github.com/KevinYoung-Kw/scau-wushan/pull/35'
+// The historical upstream URL is embedded in the hashes of the exported GLBs.
+const author='FeiYi-od',upstream='https://github.com/KevinYoung-Kw/scau-four-seasons/pull/35'
 const info={author,upstream,source,parts:{},anchors:{}}
 await MeshoptSimplifier.ready
 const hash=b=>createHash('sha256').update(b).digest('hex')

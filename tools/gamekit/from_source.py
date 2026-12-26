@@ -10,9 +10,6 @@ import tempfile
 
 from runtime import ROOT, Release, regular
 
-sys.path.insert(0, str(ROOT / 'tools/landing'))
-from discovery import describe_player
-
 
 def output_dir(target):
     if target.is_symlink() or (target.exists() and (not target.is_dir() or any(target.iterdir()))):
@@ -28,6 +25,10 @@ def compile_site(target, sources, *, baseline=False, track=False):
     engine = ROOT / "engine"
     if not (engine / "node_modules/esbuild").is_dir():
         raise ValueError("需要同仓 engine/ 与 tools/landing/，请先在仓库根目录运行 npm --prefix engine ci")
+    # Game Check and pinned previews run in a sparse checkout without the landing tools.
+    sys.path.insert(0, str(ROOT / "tools/landing"))
+    from discovery import describe_player
+
     examples = ["--example-pack=" + p for p in sources if p.startswith("game/examples/")]
     if baseline and sources:
         raise ValueError("纯基础版不应包含共建包")
