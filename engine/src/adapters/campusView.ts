@@ -28,6 +28,7 @@ import {Skyline} from '../view/lighting/skyline'
 import {facade,indirectGeometry} from '../view/arena/facade'
 import {arenaBoard} from '../view/arenaBoard'
 import {interiorFinish} from '../view/arena/interior'
+import {foyerStairs} from '../view/arena/stairs'
 import {lockerView} from '../view/arena/lockers'
 import {seatFinish} from '../view/arena/seating'
 import {finishCourt} from '../view/arena/court'
@@ -147,6 +148,7 @@ registerLayer('campus',({world:w,scene,renderer,sky,weather,compact,software,par
       }
       if(entity.view?.asset!=='arena'){street.bind(mesh);return}
       hall=mesh
+      foyerStairs(mesh)
       street.model(mesh)
       arenaSource(mesh)
       mesh.traverse(node=>{

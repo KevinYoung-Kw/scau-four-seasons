@@ -9,6 +9,7 @@ import {garage,holes} from '../src/adapters/arenaGarage'
 import {campusInputs} from '../src/adapters/campus'
 import type {Pack} from '../src/content/schema'
 import {furniture} from '../src/view/grounds/furniture'
+import {foyerStairs} from '../src/view/arena/stairs'
 import {terrainGeometry} from '../src/view/grounds/terrain'
 import type {XYZ} from '../src/view/grounds/shape'
 import grounds from '../content/venues/grounds.json'
@@ -18,18 +19,20 @@ const boxes=grounds.boxes
 const box=(id:string)=>{const body=boxes.find(b=>b.id===id);assert.ok(body,id);return body}
 const top=(q:typeof boxes[number])=>q.center[1]+q.size[1]/2
 const objects=new Map<string,T.Mesh[]>()
+let hall:T.Group
 const ground=new T.Mesh(terrainGeometry(),new T.MeshBasicMaterial({side:T.DoubleSide}))
 const ray=new T.Raycaster()
 before(async()=>{
   // Read the published, quantized mesh with the same loader used in the browser.
   // Substitute two-sided untextured materials only. Node has no ImageBitmap API.
   const bytes=gunzipSync(readFileSync('public/models/arena.glb.gz'))
-  const loader=new GLTFLoader().register(()=>({
+  const loader=new GLTFLoader().register(parser=>({
     name:'WS_geometry_test',
-    loadMaterial:async()=>new T.MeshBasicMaterial({side:T.DoubleSide}),
+    loadMaterial:async(i:number)=>new T.MeshBasicMaterial({side:T.DoubleSide,name:parser.json.materials[i].name}),
   }))
   const {scene}=await loader.parseAsync(Uint8Array.from(bytes).buffer,'')
   scene.updateMatrixWorld(true)
+  hall=scene
   scene.traverse(m=>{
     if(!(m instanceof T.Mesh))return
     const group=m.parent!.name
@@ -56,6 +59,38 @@ function sample(group:string,p:XYZ,d:XYZ,tolerance:number,label:string){
   const result=hits(group,start,d,tolerance*2)
   assert.ok(result.length,label+' at '+p.join(',')+' has no visible '+group+' within '+tolerance+' m')
 }
+
+test('Foyer switchbacks meet once and each run has proud nosings on its downhill edge',()=>{
+  const copy=hall.clone()
+  copy.updateMatrixWorld(true)
+  const foyer=copy.getObjectByName('foyer')!
+  assert.deepEqual(foyerStairs(copy),{treads:48,sides:2})
+  assert.equal(foyerStairs(copy),undefined)
+  for(const x of [136.01,172.99]){
+    for(const [y,z] of [[3.04,526.39],[2.48,526.13],[3.43,526.13]]){
+      const eye:XYZ=[x-.011,y,z]
+      ray.set(new T.Vector3(...eye),new T.Vector3(1,0,0))
+      ray.far=.022
+      const source=ray.intersectObject(hall.getObjectByName('foyer')!)
+      const joined=ray.intersectObject(foyer)
+      assert.equal(source.length,y===3.04?2:1)
+      assert.equal(joined.length,1)
+    }
+  }
+  for(const [lower,upper] of [[136.86,134.75],[171.75,173.86]]){
+    for(let i=0;i<24;i++){
+      const z=522.8254+(i<12?i:23-i)*.317+(i<12?.018:.301)
+      const x=i<12?lower:upper
+      ray.set(new T.Vector3(x,.101+(i+1)*.201+.045,z),new T.Vector3(0,-1,0))
+      ray.far=.09
+      const hits=ray.intersectObject(foyer)
+      assert(hits.length>=2)
+      assert.equal((hits[0].object as T.Mesh<T.BufferGeometry,T.Material>).material.name,'gym-metal')
+      const rise=hits[1].distance-hits[0].distance
+      assert(rise>.004&&rise<.009,'exposed nosing '+x+'/'+i)
+    }
+  }
+})
 
 test('Promenade planters have a single exposed rim on all four sides',()=>{
   const planters=boxes.filter(b=>b.id.startsWith('basin-'))
