@@ -1003,6 +1003,40 @@
       "note": "树池沿用原始种植土几何，迁入与地坪冲突的原有树木，林下叶丛为游戏配植。"
     },
     {
+      "id": "taishan-eastapproach",
+      "name": "紫荆桥东引道 · 测速架至芷园",
+      "area": "taishan",
+      "codes": [],
+      "collection": "TS_ZE · 紫荆桥东引道沿街精修",
+      "asset": "eastapproach",
+      "owner": "district.eastapproach.street",
+      "anchors": [
+        "district.eastapproach.gantry",
+        "district.eastapproach.crossing"
+      ],
+      "source": "Fnw-quqi / scau-four-seasons #60 · src/districts/taishan/zijing_east",
+      "status": "installed",
+      "parcel": null,
+      "note": "沿用紫荆桥、支路与现行纵坡。测速架及设施按作者相对位置布置，树池对齐树根。点位未经实地测绘。",
+      "objects": 84,
+      "bytes": 9766,
+      "digest": "0204f073f49d571dc6bb95fef6e082526271cdbc6573645df2f3695dbddf8d38",
+      "glbSHA256": "3d75e049961274978de947706c28485bd00090db7dcc18b7ae86507e60b517b6",
+      "sha256": "9b1ad484a974a6cba635cb9af86915de519176c2c36b72cb432faa9c418f9d9f",
+      "bounds": [
+        [
+          557.9400024414062,
+          -4.93794991607666,
+          464.6000061035156
+        ],
+        [
+          784.0,
+          12.116875262451174,
+          501.3999938964844
+        ]
+      ]
+    },
+    {
       "id": "taishan-eastpool",
       "name": "东区游泳场",
       "area": "taishan",
