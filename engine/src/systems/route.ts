@@ -732,6 +732,42 @@ export class Navigation{
     if(!arrival||dist(goal,arrival.points[1])>.08)return
     return {...arrival.path,points:arrival.points.reverse().slice(0,-1)}
   }
+  /** A one metre road mask can close a whole footway when a scooter
+   * stops on the last waypoint. Test the four corners of that live vehicle
+   * before sending the walker to a distant gap in the railing. */
+  private aroundVehicle(start:Vec,goal:Vec){
+    const p=this.w.physics,ignore=this.ignoredAtRuntime
+    const hit=p.traceWalk(start,goal,ignore)
+    if(!hit)return
+    const v=this.w.state.vehicles[hit.id]
+    if(!v||v.coast||Math.abs(v.speed)>.1)return
+    const box=p.contactBox(hit.id)
+    if(!box)return
+    const occupied=p.standBlocker(goal,ignore)===hit.id
+    const corners:Vec[]=[]
+    for(const i of [-1,1])for(const j of [-1,1]){
+      const q=vadd(vadd(box.p,right(v.yaw),i*(box.half[0]+.49)),forward(v.yaw),j*(box.half[2]+.49))
+      q[1]=start[1]
+      const floor=p.support(q,.23,.23,ignore)
+      if(!floor||floor.id===hit.id)continue
+      q[1]=floor.y
+      if(!p.dryEdge(q)&&!p.standBlocker(q,ignore))corners.push(q)
+    }
+    const open=(a:Vec,b:Vec)=>this.fits(a,b,this.halfWidth(false))&&this.clear(a,b)&&!!this.walkProfile(a,b)
+    const exits=corners.filter(q=>occupied?
+      dist(q,goal)<1.15&&[.5,1.35].every(y=>!p.cast(vadd(q,[0,y,0]),vadd(goal,[0,y,0]),.13,ignore)):
+      open(q,goal))
+    let best:Itinerary|undefined
+    for(const a of corners){
+      if(!open(start,a))continue
+      for(const b of exits){
+        if(a!==b&&!open(a,b))continue
+        const trial=occupied?finish([start,a,b],[],{approach:true}):finish([start,a,b,goal],[])
+        if(!best||trial.distance<best.distance)best=trial
+      }
+    }
+    return best
+  }
   private longTrip(start:Vec,goal:Vec,mode:RouteMode,e?:Entity):Itinerary{
     const w=this.w,road=this.outdoor!
     if(e?.plot?.entries.length){
@@ -750,6 +786,10 @@ export class Navigation{
     if(!e?.plot&&dist(start,goal)<10&&this.clear(start,goal)&&this.fits(start,goal,width)&&
       (e||this.supported(goal)))
       return finish([start,goal],[])
+    if(!riding&&e?.anchor&&!e.plot&&dist(start,goal)<6){
+      const nearby=this.aroundVehicle(start,goal)
+      if(nearby)return nearby
+    }
     if(endPath&&departure&&departure.path.site===endPath.site){
       const a=departure.path.points,b=endPath.points,j=departure.index
       let i=0
@@ -801,7 +841,8 @@ export class Navigation{
     const chassis=riding&&w.actor.riding&&w.defs.get(w.actor.riding)?.body
     const sweep=chassis&&chassis.shape==='box'&&this.fittings.length?
       this.fittingMask(Math.hypot(chassis.size[0],chassis.size[2])*.5):undefined
-    const options={avoid,sweep,riding,walkClearance:!riding,radius,outline:!!e?.plot,startRadius:4.25,acceptStart:(q:Vec)=>connects(leave??from,q)}
+    const wide=riding&&width>.5
+    const options={avoid,sweep,riding,wide,walkClearance:!riding,radius,outline:!!e?.plot,startRadius:4.25,acceptStart:(q:Vec)=>connects(leave??from,q)}
     const external=road.route(leave??from,arrive??to,options,loose.size?stable:undefined)
     if(!external)return this.failure(start,goal,'road.gap')
     const end=external.points.at(-1)!,driveEnd=length(exit.points)+(leave?dist(from,leave):0)+external.startGap+external.distance
@@ -825,7 +866,11 @@ export class Navigation{
       const grade=this.steepAt(route.points)
       const limit=setback?Math.max(0,driveEnd-setback):Math.min(grade,
         endPath&&Number.isFinite(grade)?driveEnd:Infinity)
-      const risk=approach&&!this.fits(end,to,width)?
+      // A signed footway may turn straight over a kerb from a level
+      // road. End the driving leg at the approach if the destination
+      // cannot fit a car. Keep the entire path for walking or manual use.
+      const footway=wide&&endPath?.walkOnly&&!approach&&!road.parking(goal)
+      const risk=footway||(approach&&!this.fits(end,to,width))?
         {code:'route.clearance',at:end,run:external.distance}:e?.plot&&road.approachWarning(external.points)
       const before=risk&&driveEnd-external.distance+risk.run
       if(risk&&before!==undefined&&before<limit){

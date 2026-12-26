@@ -10,7 +10,10 @@ import {compile} from '../src/content/compiler'
 import {loadSources} from '../src/content/load'
 import {surfaceFor} from '../src/content/surface'
 import {humpHeight,nearHump,speedHumpsFor} from '../src/content/speedHumps'
-import {dist,look} from '../src/kernel/math'
+import {dist,look,plane} from '../src/kernel/math'
+import type {Cmd} from '../src/kernel/protocol'
+import type {Vec} from '../src/content/schema'
+import {AutoDrive} from '../src/systems/autodrive'
 import {driver} from '../scripts/qa/path-driver'
 import {footSpace} from '../src/systems/transfer'
 import {World} from '../src/kernel/world'
@@ -135,5 +138,49 @@ test('Zijing east / walk over the kerb and past the terrace return to the old po
         assert.ok(w.actor.grounded&&dist(w.actor.p,points.at(-1)!)<.2,id)
       }
     }
+  }finally{w.dispose()}
+})
+
+for(const [id,x,z,dest] of [
+  ['fleet.so7',547,482,'district.eastapproach.crossing'],
+  ['fleet.so7',764,480,'district.eastapproach.gantry'],
+  ['fleet.yellow',546,485.6,'district.eastapproach.gantry'],
+  ['fleet.yellow',627,475.85,'campus.zijing']
+] as const)test('Zijing east / drive, dismount and walk from '+id+' to '+dest,async()=>{
+  await ready()
+  const w=new World(campus,true),a=w.actor,drive=new AutoDrive()
+  const go=(cmd:Cmd,ticks=1)=>{
+    w.request(cmd,'agent')
+    for(let i=0;i<ticks;i++)for(const e of w.step())
+      if(['actor.blocked','actor.recovered','vehicle.scraped','vehicle.impact','transfer.cancelled','command.rejected'].includes(e.type))
+        assert.fail(JSON.stringify(e))
+  }
+  try{
+    const goal=w.position(dest),start:Vec=[x,s.roads!.upper(x,z)??s.roadHeight(x,z),z]
+    go({type:'visit',p:start,yaw:look(start,goal)},14)
+    go({type:'summon',id},10)
+    go({type:'ride',id})
+    go({type:'move',forward:0,right:0},a.transition!.duration+13)
+    go({type:'mark',id:dest},2)
+    const plan=w.space.route({id:dest},'ride')
+    assert(plan.reachable&&plan.allowed)
+    assert.equal(!!plan.parking,id==='fleet.so7')
+    assert.equal(drive.start(w,a.destination),undefined)
+    for(let tick=0;drive.active&&tick<6500;tick++){
+      const input=drive.sample(w,a.destination,false)
+      if(input)go({type:'move',...input})
+    }
+    assert(!drive.active&&a.riding===id&&Math.abs(w.state.vehicles[id].speed)<.02)
+    assert(plane(a.p,plan.parking??goal)<1.6)
+    go({type:'dismount'})
+    go({type:'move',forward:0,right:0},a.transition!.duration+4)
+    const walk=w.space.route({id:dest},'walk')
+    assert(!a.riding&&walk.reachable&&!walk.parking)
+    // A bike across a waypoint used to send walkers to the far end
+    // of the bridge, or back through the same bike on the signed path.
+    assert(walk.distance<(plan.parking?24:6))
+    driver(w,id,go).walk(walk.points)
+    assert(a.grounded&&plane(a.p,goal)<(walk.approach?1.15:.2))
+    assert(w.space.progress(walk).arrived)
   }finally{w.dispose()}
 })

@@ -54,11 +54,13 @@ const cycleLane=(side:-1|1)=>[254,296,307,559].map(x=>{
 })
 const way:Vec[]=[
   pt(103,476),pt(110,483.6),pt(117,486.3),pt(185,486.7),pt(240,486.7),
-  ...cycleLane(1),pt(602,483.81),
-  ...Array.from({length:9},(_,i)=>{
-    const t=(i+1)/9*Math.PI
-    return pt(602+2.95*Math.sin(t),480.86+2.95*Math.cos(t))
-  }),...cycleLane(-1).reverse(),pt(201,479.43),
+  // Stay outside both rows of planters. Turn through the opening between
+  // x=592.20 and x=602.50, then rejoin the north cycle lane on the span.
+  ...cycleLane(1),pt(567,486.09),pt(594.4,486.11),
+  ...Array.from({length:12},(_,i)=>{
+    const t=(i+1)/12*Math.PI
+    return pt(594.4+5.025*Math.sin(t),481.085+5.025*Math.cos(t))
+  }),pt(567,476.13),...cycleLane(-1).reverse(),pt(201,479.43),
   pt(163,478.9),pt(153.5,479.1),pt(149,480.9),pt(146.5,485),pt(146.5,498.75)
 ]
 function pedal(){

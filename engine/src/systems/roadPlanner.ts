@@ -5,8 +5,8 @@ import type {SurfaceData} from '../content/surface'
 import {StreetWalls,streetFurniture} from './streetWalls'
 import {plane,dist,vadd,delta,look,wave} from '../kernel/math'
 
-type Options={riding?:boolean;walkClearance?:boolean;direct?:boolean;outline?:boolean;radius?:number;startRadius?:number;avoid?:Set<number>;sweep?:ReadonlySet<number>;acceptStart?:(q:Vec)=>boolean}
-const KNOWN=1,BLOCKED=2,FOOTPATH=4,CAUTION=8,STEEP=16,WALL=32,WALK_BLOCK=64
+type Options={riding?:boolean;wide?:boolean;walkClearance?:boolean;direct?:boolean;outline?:boolean;radius?:number;startRadius?:number;avoid?:Set<number>;sweep?:ReadonlySet<number>;acceptStart?:(q:Vec)=>boolean}
+const KNOWN=1,BLOCKED=2,FOOTPATH=4,CAUTION=8,STEEP=16,WALL=32,WALK_BLOCK=64,TIGHT=128
 const horizon=41,pairedBudget=24000
 const riskCache=new WeakMap<SurfaceData,{flags:Uint8Array;walls?:StreetWalls}>()
 const KEY=0x1000000
@@ -105,7 +105,15 @@ export class RoadPlanner{
     let risk=riskCache.get(data)
     if(!risk){
       const flags=new Uint8Array(this.roads.cost.length)
-      const walls=data.layers?new StreetWalls(data,k=>{flags[k]|=WALL},k=>{flags[k]|=WALK_BLOCK}):undefined
+      const walls=data.layers?new StreetWalls(data,k=>{
+        flags[k]|=WALL
+        // A thin rail can be half a metre from the centre of the next
+        // cell. Cache the shoulder once with the wall, across tile seams.
+        if(k%w>0)flags[k-1]|=TIGHT
+        if(k%w<w-1)flags[k+1]|=TIGHT
+        if(k>=w)flags[k-w]|=TIGHT
+        if(k+w<flags.length)flags[k+w]|=TIGHT
+      },k=>{flags[k]|=WALK_BLOCK}):undefined
       riskCache.set(data,risk={flags,walls})
     }
     this.flags=risk.flags
@@ -207,7 +215,10 @@ export class RoadPlanner{
       if(opt.walkClearance&&!survey&&(flags&WALK_BLOCK||(this.furniture??=streetFurniture(this.data,this.entities)).has(k)))return 0
       return opt.direct?Math.min(cost,13+Math.floor(cost/9)):cost
     }
-    return cost+(flags&STEEP?240:flags&FOOTPATH?160:flags&CAUTION?32:0)+(opt.sweep?.has(k)?160:0)
+    // Prefer the carriageway for a chassis wider than a cell. This
+    // remains a cost, so a narrow entrance can still be the only way in.
+    const caution=opt.wide?(CAUTION|TIGHT):CAUTION
+    return cost+(flags&STEEP?240:flags&FOOTPATH?160:flags&caution?32:0)+(opt.sweep?.has(k)?160:0)
   }
   allowed(k:number,opt:Options={}){
     return this.weight(k,opt)!==0
