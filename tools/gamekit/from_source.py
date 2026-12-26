@@ -20,7 +20,7 @@ def output_dir(target):
     return dest
 
 
-def compile_site(target, sources, *, baseline=False):
+def compile_site(target, sources, *, baseline=False, track=False):
     dest = output_dir(target)
     engine = ROOT / "engine"
     if not (engine / "node_modules/esbuild").is_dir():
@@ -69,7 +69,11 @@ def compile_site(target, sources, *, baseline=False):
             to = staged / name
             to.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(regular(shell, name), to)
-        Release(staged).verify(report)
+        checked = Release(staged)
+        checked.verify(report)
+        if track:
+            from track import install
+            install(checked)
         if dest.exists():
             dest.rmdir()
         staged.rename(dest)

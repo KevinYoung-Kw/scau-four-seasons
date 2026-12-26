@@ -5,6 +5,7 @@
 import {neutral,portraitChoices,portraitRanges} from '../content/portrait'
 import type {WorldDef} from '../content/schema'
 import type {Origin} from './events'
+import {damageFaces,damageLevels} from '../physics/vehicleDamage'
 // Omit origins when producers have mixed or evolving sources. A cause
 // can have a different origin: e.g. an agent drops an item, physics
 // reports the impact and a rule emits a custom signal.
@@ -158,6 +159,9 @@ export const catalog:Readonly<Record<string,Descriptor>>={
   'tow.tipped':event('vehicle','entity','count','speed'),'tow.righted':event('player','entity'),
   'vehicle.summoned':event('vehicle','player','odometer','close'),'vehicle.mounted':event('player','vehicle','side'),
   'vehicle.recovered':input('vehicle','player','close'),
+  'vehicle.repaired':{...input('vehicle','player','previous'),numbers:['previous']},
+  'vehicle.damaged':{...physics('vehicle','collider','face','deltaV','previous','peak','level'),
+    numbers:['deltaV','previous','peak'],values:{face:damageFaces,level:damageLevels}},
   'vehicle.dismounted':event('player','vehicle','side','speed','odometer','airborne','vertical'),
   'vehicle.caught':event('player','vehicle','speed'),'equipment.stowed':event('player','vehicle'),
   'cargo.loading':event('vehicle','item','board'),'cargo.interrupted':event('vehicle','item','reason'),

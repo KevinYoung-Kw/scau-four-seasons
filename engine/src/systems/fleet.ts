@@ -16,7 +16,16 @@ export class VehicleIndex{
   private table=new Map<string,Row>()
   private cells=new Map<number,Set<Row>>()
   readonly displaced=new Set<string>()
+  // A pinned vehicle can be dented without changing its parking transform.
+  // This index invalidates drawing only. Sensors use parkingRevision.
+  readonly damaged=new Set<string>()
   revision=0
+  parkingRevision=0
+  noteDamage(id:string,damaged:boolean){
+    if(damaged)this.damaged.add(id)
+    else this.damaged.delete(id)
+    this.revision++
+  }
   register(e:Entity,p:Vec){
     const key=address(cell(p[0]),cell(p[2]))
     const row:Row={e,p,key,initial:vehicleQ(e.yaw??0,e.ride?.parkPitch??0)}
@@ -42,8 +51,10 @@ export class VehicleIndex{
     row.p=p
     const init=row.initial
     const align=Math.abs(init[0]*q[0]+init[1]*q[1]+init[2]*q[2]+init[3]*q[3])
+    const count=this.displaced.size
     if(dist(p,row.e.p)>.003||align<.999999)this.displaced.add(id)
     else this.displaced.delete(id)
+    if(count!==this.displaced.size)this.parkingRevision++
     this.revision++
   }
   near(p:Vec,radius:number){

@@ -31,6 +31,8 @@ npm run dev
 
 开发服务器、`npm run build` 和命令行 Agent 默认读取同仓 [game/packs/](../game/packs/)。[加载器](src/content/community.ts) 会保留文件路径和可追溯的 JSON 指针。示例只在明确选择时加入。要从本分支构建带封面、选点和游戏的完整站点，回仓库根目录运行 `python3 -I tools/gamekit/build.py --source --serve`。详见[整站构建](../tools/landing/README.md)。
 
+车辆碰撞、车损、维修和独立试车场归入[物理引擎](docs/physics.md)。在这里执行 `npm run test:physics` 可复测碰撞和不同车型的损伤。普通校园无需启动试车场。
+
 包清单中的 `private: true` 防止误发 npm。这个目录的 TypeScript 源码、工具和测试可以直接从公开仓库克隆。各类文件的使用条件见[代码与素材许可](LICENSING.md)。
 
 ## 西北广场载具

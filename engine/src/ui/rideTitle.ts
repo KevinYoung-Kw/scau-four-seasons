@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: MIT
 import type {Entity} from '../content/schema'
-import {HZ} from '../kernel/protocol'
+import {HZ,type Vehicle} from '../kernel/protocol'
+import {damageLevel,peakDamage} from '../physics/vehicleDamage'
+
+const condition={minor:'轻损',moderate:'受损',heavy:'重损'}
+export function damageCaption(v:Pick<Vehicle,'damage'>){
+  const peak=peakDamage(v)
+  return peak?condition[damageLevel(peak)]:''
+}
 
 /** A vehicle's model is stable across all of its assigned parking bays.
  * Keep access, number and geographic labels for the phone and search. */

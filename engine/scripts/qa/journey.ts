@@ -45,13 +45,20 @@ function finish(){
   assert.equal(a.transition,null)
 }
 const pt=(x:number,z:number):Vec=>[x,0,z]
+// Follow the measured cycle lanes through the planters on the west bank
+// and the columns on the span. See scripts/inspection/zijing/routes.ts.
+const cycleLane=(side:-1|1)=>[254,296,307,559].map(x=>{
+  const approach=x<307
+  const mid=approach?483.663+(x-282)*.008733:483.97322-(x-307)*.011971
+  return pt(x,mid+side*(approach?5.2:4.55))
+})
 const way:Vec[]=[
   pt(103,476),pt(110,483.6),pt(117,486.3),pt(185,486.7),pt(240,486.7),
-  pt(311.48,487.34),pt(554.998,483.81),pt(602,483.81),
+  ...cycleLane(1),pt(602,483.81),
   ...Array.from({length:9},(_,i)=>{
     const t=(i+1)/9*Math.PI
     return pt(602+2.95*Math.sin(t),480.86+2.95*Math.cos(t))
-  }),pt(555.55,478.21),pt(310.95,480.49),pt(201,479.43),
+  }),...cycleLane(-1).reverse(),pt(201,479.43),
   pt(163,478.9),pt(153.5,479.1),pt(149,480.9),pt(146.5,485),pt(146.5,498.75)
 ]
 function pedal(){
