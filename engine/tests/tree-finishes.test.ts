@@ -16,7 +16,8 @@ import {sourcePages} from '../scripts/inspection/library/catalog'
 test('tree kit / paint follows the two measured trunks and the rebuilt verge is free of faceted duplicates',()=>{
   const {surface}=compileAtlas('content/campus/atlas.json')
   const painted=trunkPaint(surface)
-  assert.deepEqual([...painted],[[542,1.337],[604,1.337]])
+  assert.deepEqual([...painted],[[542,1.337],[604,1.337],
+    ...surface.saplings.flatMap(({wash},i)=>wash?[[surface.shape.trees+i,wash]]:[])])
   const model=survey('public/models/hsparcel.glb.gz')
   assert.deepEqual(model.review,[])
   const kit=profiles.forest[0]

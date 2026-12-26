@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {SiteCuts,type SiteCut} from '../src/content/siteCuts'
 import {ContactLayers} from '../src/content/contactLayers'
-import type {Page,ContactRow} from '../src/content/surface'
+import {SurfaceData,type Page,type ContactRow} from '../src/content/surface'
 import type {WorldDef} from '../src/content/schema'
 
 const key='f'.repeat(16),sha='a'.repeat(64),id='surface.wall.0.0'
@@ -130,4 +130,35 @@ test('placement / grading updates both live tree indexes and keeps the signed re
   assert.deepEqual(cuts.sites[0].trees,[[3,0,130,20,42,120,40],[7,10,95,25,50,94,40]])
   assert.equal(cuts.sites[0],cuts.all[0])
   assert.deepEqual(input,before)
+})
+
+test('placement / local nursery uses shared trunk cells and preserves the signed survey slots',()=>{
+  function pack(h:object,body=Buffer.alloc(0)){
+    const header=Buffer.from(JSON.stringify(h)),size=Buffer.alloc(4)
+    size.writeUInt32LE(header.length)
+    return Buffer.concat([size,header,body])
+  }
+  const ref={path:'campus/park.bin.gz',sha256:sha,bytes:100}
+  const source={pages:[page],geometry:{...ref,path:'mesh'},contact:{...ref,path:'land'},layers:[ref],textures:[]}
+  const data=Buffer.alloc(18+2+1+12) // 3×3 grid, wet, gaps, one old tree
+  ;[10,20,10,300,555,0].forEach((v,i)=>data.writeInt16LE(v,21+2*i))
+  const raw=pack({schema:1,x:0,z:0,width:8,height:8,tile:4,step:4,trees:1,pages:[]},data)
+  const copies=Buffer.from(raw),one=[201,-2,120,490,905,1,115],two=[430,6,570,370,605,5,0]
+  function plant(rows:number[][]){
+    const layer=pack({schema:1,geometry:sha,contact:sha,name:'park',pages:[],supports:[],
+      placements:[{...sample(),physical:[],grid:[],saplings:rows}]})
+    return new SurfaceData(raw,undefined,undefined,undefined,new ContactLayers(source,[layer]))
+  }
+  const s=plant([one,two])
+  assert.equal(s.shape.trees,1)
+  assert.deepEqual(s.trees,new Float32Array([1,.2,1,3,5.55,0,2.01,-.02,1.2,4.9,9.05,1,4.3,.06,5.7,3.7,6.05,5]))
+  assert.deepEqual(s.forest.get(s.cell(1,1)),[0,6])
+  assert.deepEqual(s.forest.get(s.cell(4.3,5.7)),[12])
+  assert.deepEqual(s.saplings,[{site:'survey',asset:'shop',row:0,wash:1.15},{site:'survey',asset:'shop',row:1,wash:0}])
+  for(const entry of [one,[99,0,101,380,770,2,0],[-3,0,128,400,900,1,0],two.slice(1),
+    [380,0,120,400,800,9,0],[380,0,120,410,800,2,800],[380,0,120,410.5,800,2,0]]){
+    assert.throws(()=>plant([one,entry]),/Invalid/)
+  }
+  assert.deepEqual(plant([]).trees,new SurfaceData(raw).trees)
+  assert.deepEqual(raw,copies)
 })

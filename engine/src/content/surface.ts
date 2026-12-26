@@ -30,7 +30,10 @@ export function unpack<T>(bytes:Uint8Array){
 export class SurfaceData{
   readonly alignRoad?:ReturnType<typeof roadProfile>
   readonly grid:Int16Array
+  // The original tree count stays in the signed header. Appended rows share
+  // the same six-float layout, physics pages, canopy batches and shade grid.
   readonly trees:Float32Array
+  readonly saplings:{site:string;asset:string;row:number;wash:number}[]=[]
   readonly pages=new Map<number,ContactPage[]>()
   readonly forest=new Map<number,number[]>()
   private roadPages?:Map<number,ContactPage[]>
@@ -101,13 +104,38 @@ export class SurfaceData{
     layers?.roadbed?.mount(this.grid,this.trees,this)
     layers?.cuts?.projected(this.grid,forest,layers.roadbed?.file?.sha256)
     // Index the final roots, including trees resited in authored planters.
-    for(let i=0;i<forest.length;i+=6){
-      const key=this.cell(forest[i],forest[i+2])
+    const indexTree=(i:number)=>{
+      const key=this.cell(this.trees[i],this.trees[i+2])
       if(!this.forest.has(key))this.forest.set(key,[])
       this.forest.get(key)!.push(i)
     }
+    for(let i=0;i<forest.length;i+=6)indexTree(i)
     layers?.mount(h.tile,h.pages,attach)
     layers?.fit?.mount(this)
+    // Resolve all edits to the old survey *before* adding new rows. Existing
+    // transplants and size changes must never index a later district's trees.
+    const sites=layers?.cuts?.sites??[]
+    const additions=sites.reduce((n,s)=>n+(s.saplings?.length??0),0)
+    if(additions){
+      if(h.trees+additions>=1e6)throw Error('Invalid forest size')
+      const key=(x:number,z:number)=>Math.round(x*10)+'.'+Math.round(z*10)
+      const occupied=new Set<string>()
+      for(let i=0;i<forest.length;i+=6)occupied.add(key(forest[i],forest[i+2]))
+      for(const {spec} of layers?.fit?.frontages??[])
+        for(const [,x,,z] of spec.transplants??[])occupied.add(key(x/100,z/100))
+      this.trees=new Float32Array(forest.length+6*additions)
+      this.trees.set(forest)
+      let i=forest.length
+      for(const {site,asset,saplings} of sites)if(saplings)for(const [row,[x,y,z,w,h,code,wash]] of saplings.entries()){
+        this.trees.set([x/100,y/100,z/100,w/100,h/100,code],i)
+        const id=key(this.trees[i],this.trees[i+2])
+        if(!this.inBounds(this.trees[i],this.trees[i+2])||occupied.has(id))throw Error('Invalid planting at '+site+': '+id)
+        occupied.add(id)
+        this.saplings.push({site,asset,row,wash:wash/100})
+        indexTree(i)
+        i+=6
+      }
+    }
     if(layers?.viaduct)roads!.replaceDeck(layers.viaduct)
     this.alignRoad=roadProfile(this)
   }
