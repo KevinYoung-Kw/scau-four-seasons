@@ -234,7 +234,7 @@ class DistrictChecks(unittest.TestCase):
         self.assertEqual(json.loads(values["manual"]),
                          ["history/jiaosan", "huashan/dorm_12_13", "taishan/eastpool",
                           "taishan/express", "taishan/maker18", "taishan/shop_super62",
-                          "taishan/weststand",
+                          "taishan/weststand", "taishan/zijing_east",
                           "yanshan/hospital"])
         self.assertEqual(json.loads(values["uncovered"]), [])
         self.assertGreater(int(values["ran"]), 0)
