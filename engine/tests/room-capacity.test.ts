@@ -66,3 +66,31 @@ test('two independent public rooms of four keep rejoin priority and refuse overf
   await once(returned.ws,'close')
   assert.equal((await open({invite})).ack.type,'welcome')
 })
+
+test('hosted rooms reserve a silent seat within two 4s heartbeat windows, even without a close event',{timeout:13000},async t=>{
+  const server=await startServer({port:0,compactOnly:true,seatsPerRoom:4,maxRooms:2,kbps:384})
+  t.after(()=>server.close())
+  const address='ws://127.0.0.1:'+server.port+'/room'
+  async function join(options:{invite?:string,resume?:string}={},autoPong=true){
+    const ws=new WebSocket(address,{autoPong})
+    const messages=on(ws,'message',{close:['close']})
+    const next=async()=>JSON.parse(String((await messages.next()).value[0]))
+    await once(ws,'open')
+    ws.send(JSON.stringify({type:'hello',v:2,world:'room-heartbeat',mods:[],...options}))
+    const ack=await next()
+    assert.equal(ack.type,'welcome')
+    return {ack,ws}
+  }
+  const host=await join()
+  const guest=await join({invite:host.ack.invite},false)
+  const {id,invite,resume}=guest.ack
+  const ping=once(guest.ws,'ping')
+  const closed=once(guest.ws,'close')
+  await ping
+  assert.equal(guest.ws.readyState,WebSocket.OPEN)
+  await closed
+  assert.equal(host.ws.readyState,WebSocket.OPEN)
+  const again=await join({invite,resume})
+  assert.equal(again.ack.id,id)
+  assert.notEqual(again.ack.resume,resume)
+})
