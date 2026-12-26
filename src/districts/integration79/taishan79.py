@@ -84,24 +84,12 @@ def _assemble(parent, ground):
     checks, views = {}, []
     for package, shots in SHOTS.items():
         with _module(package) as builder:
-            if package == "northfield":
-                # TS-013 is a light-weight field package with a direct geometry
-                # entry point. It deliberately leaves the existing OSM courts
-                # and their collision surfaces in place.
-                north_root = bpy.data.collections.new("TS13 · 东区运动场北侧设施")
-                parent.children.link(north_root)
-                root = builder.build_geometry(north_root)
-                verify_mod = import_module("verify")
-            else:
-                root = builder.install_geometry(parent)
-                verify_mod = builder.verify_mod
+            root = builder.install_geometry(parent)
             bpy.context.view_layer.update()
-            if package in ("weststand", "northfield"):
-                checks[package] = verify_mod.run_checks(root)
-            else:
-                checks[package] = verify_mod.run_checks(
-                    root, check_terrain=ground is not None, ground_bvh=ground
-                )
+            args = {} if package == "weststand" else {"ground_bvh": ground}
+            checks[package] = builder.verify_mod.run_checks(
+                root, check_terrain=ground is not None, **args
+            )
             shot_map = shots or {
                 key: f"东区运动场北侧 · {key}" for key in builder.C.CAMERAS
             }
