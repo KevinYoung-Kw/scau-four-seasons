@@ -140,7 +140,7 @@ export class Controls{
   if(!drive||game.trip||!game.companion)this.invite=''
   else if(game.tick%6<2||!this.invite)this.invite=rear?game.chauffeur.label:game.guest.label
   const m=game.mount,position=el('#position')
-  const choices=m&&!game.onBoard&&!p.seat&&!p.carry?game.choices(p):[]
+  const choices=m&&!game.parked&&!game.onBoard&&!p.seat&&!p.carry?game.choices(p):[]
   const selected=choices.includes(game.preferred)?game.preferred:choices[0]
   position.hidden=choices.length<2
   if(choices.length>1&&m){
@@ -148,8 +148,8 @@ export class Controls{
     if(position.textContent!==label)position.textContent=label
     position.onclick=()=>{game.preferred=choices[(choices.indexOf(selected)+1)%choices.length];this.last=''}
   }
-  const hint=game.hint(),choice=m?choices.length>0&&!!game.canEnter(p):hint==='驾驶'&&game.canEnter(p,true)!==undefined
-  const other=m&&choices.length?seatName(m,selected):'后排'
+  const hint=game.hint(),choice=game.parked?game.parked.driver&&game.parked.rear:m?choices.length>0&&!!game.canEnter(p):hint==='驾驶'&&game.canEnter(p,true)!==undefined
+  const other=game.parked?'乘车':m&&choices.length?seatName(m,selected):'后排'
   const door=game.nearDoor!==undefined,leaving=!!game.trip&&!game.trip.enter&&game.hinged&&!game.trip.bail
   const s=hint+door+leaving+other+choice+rear+this.first+drive+this.kit+p.low+this.invite+this.closet
   let where='东实南院'

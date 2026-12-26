@@ -6,6 +6,8 @@ import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js'
 import R from '@dimforge/rapier3d-compat'
 import type {SurfaceData} from '../../src/content/surface'
 import type {Box} from './ground'
+import type {World} from '../../src/kernel/world'
+import {Parking} from './parking'
 import {vehicleView,disposeVehicle} from './fleet/view'
 import {attachments} from './fleet/rider'
 import type {Mount} from './fleet/schema'
@@ -26,7 +28,7 @@ import {performer,fetchMotions} from './performance'
 import {seatHipY} from './pose'
 import {Setting,props,light} from './setting'
 
-type Host={student:CampusBody,scene:T.Scene,renderer:T.WebGLRenderer,data:SurfaceData,boxes:Box[]}
+type Host={w:World,student:CampusBody,scene:T.Scene,renderer:T.WebGLRenderer,data:SurfaceData,boxes:Box[]}
 export async function createMovement(host?:Host){
 const start=performance.now()
 const audio=new Foley(),input=new Controls(audio)
@@ -138,12 +140,24 @@ async function run(){
    carShadow.scale.set(m?m.width*.51:1,1,m?m.length*.209:1)
  }
  resizeShadow()
+ let home=car
+ function initParking(){
+   return host?new Parking(host.w,ground,catalog,s,home,model=>{
+     car=model;scene.add(car.root);resizeShadow()
+     input.invite=input.last='';input.preferred=-1
+   }):undefined
+ }
+ let parking=initParking()
+ const restart=()=>{
+   parking?.reset();car=home;s=fresh();parking=initParking();resizeShadow()
+   input.invite=input.last='';input.preferred=-1
+ }
  input.fleet(catalog,mount,async next=>{
    const model=await vehicleView(next)
-   disposeVehicle(car.root)
-   mount=next;car=model
+   if(parking)parking.dispose();else disposeVehicle(car.root)
+   mount=next;home=car=model
    scene.add(car.root)
-   s=fresh();resizeShadow()
+   s=fresh();parking=initParking();resizeShadow()
    input.yaw=s.p.yaw;input.pitch=.225;input.first=false;input.held.clear();input.action=[]
    input.invite=input.last='';input.lastLook=-10;input.preferred=-1
    const url=new URL(location.href)
@@ -242,16 +256,16 @@ async function run(){
    camera.aspect=canvas.width/canvas.height
    cameraView(s,dt)
    setting?.update(camera.position);sunlight?.(camera.position)
-   audio.update({...s.p,transferring:!!s.trip,index:s.seatIndex,yaw:input.yaw,car:c,inside:s.ride&&(!mount||mount.kind==='car'||mount.kind==='bus'),indoor:s.p.z<546&&s.p.z>493||Math.abs(s.p.x-site.depot[0])<5})
+   audio.update({...s.p,transferring:!!s.trip,index:s.seatIndex,yaw:input.yaw,car:c,inside:s.ride&&(!s.mount||s.mount.kind==='car'||s.mount.kind==='bus'),indoor:s.p.z<546&&s.p.z>493||Math.abs(s.p.x-site.depot[0])<5})
    if(!host)renderer.render(scene,camera)
  }
  const stats=()=>({ready,frames,timing,cpu,bad,errors:setting?.errors??[],calls:renderer.info.render.calls,tri:renderer.info.render.triangles,render:renderer.getContext().getParameter(7937)})
  const snapshot=()=>({time:s.time,p:s.p.point(),yaw:s.p.yaw,car:s.car,ride:s.ride,rear:s.rear,seat:s.seatIndex,pilot:s.chauffeur.driver?.id,pilotPhase:s.chauffeur.phase,trip:s.trip?.progress,ball:s.ball,events:s.events,guest:s.guest.guest?.id,guestState:s.guest.phase,hint:s.hint(),first:input.first,npc:s.others.map(a=>[a.x,a.z,a.intent.reason])})
  const step=()=>{
    if(input.restart){
-     s=fresh();input.restart=false;input.first=false;input.yaw=s.p.yaw;input.pitch=.225;input.lastLook=-10
+     restart();input.restart=false;input.first=false;input.yaw=s.p.yaw;input.pitch=.225;input.lastLook=-10
    }
-   if(!paused)s.step(input.input(s))
+   if(!paused){const i=input.input(s);parking?.input(s,i);s.step(i);parking?.sync()}
  }
  const frame=(now:number)=>{
    const begin=performance.now(),elapsed=Math.max(0,now-last)
@@ -280,7 +294,7 @@ async function run(){
  if(!host)loader.loadAsync('ning-varsity.glb').then(model=>{
    wardrobe[1]=rig(model.scene,0);wardrobe[1].anchor.visible=false
  })
- return {game:()=>s,camera,input,step,frame:(dt:number)=>{draw(dt);frames++},restart:()=>{s=fresh()}}
+ return {game:()=>s,camera,input,step,frame:(dt:number)=>{draw(dt);frames++},restart}
 }
 return run()
 }

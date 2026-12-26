@@ -483,10 +483,11 @@ export class View{
     const angle=this.sharedRoom?.exchangeYaw??sample.bodyYaw
     let stroke:[ReturnType<typeof pedalPose>,ReturnType<typeof pedalPose>]|undefined
     this.shared?.update(s,this.witness?.eye??this.camera.position.toArray())
+    const borrowed=w.movement?.vehicle?.()
     let hailAge:number|undefined
     for(const [id,b] of this.bindings){
       const {mesh,e}=b,pos=this.presentation.position(id,p.p(id)),body=e.body!
-      mesh.visible=!p.stored.has(id)&&(s.vehicles[id]?.service||s.vehicles[id]?.curb?.relief?plane(a.p,pos)<serviceRange:dist(a.p,pos)<(e.ride?(this.software?41:102):160))
+      mesh.visible=id!==borrowed&&!p.stored.has(id)&&(s.vehicles[id]?.service||s.vehicles[id]?.curb?.relief?plane(a.p,pos)<serviceRange:dist(a.p,pos)<(e.ride?(this.software?41:102):160))
       if(!mesh.visible){if(b.shadow)b.shadow.visible=false;continue}
       mesh.position.fromArray(pos);mesh.quaternion.fromArray(this.presentation.rotation(id,p.q(id)))
       if(e.view?.offset)mesh.position.add(vector(e.view.offset).applyQuaternion(mesh.quaternion))

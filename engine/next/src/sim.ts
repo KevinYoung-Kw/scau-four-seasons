@@ -61,6 +61,14 @@ export class Game{
  walkers(){
    return this.practice?this.others.filter(a=>!(a===this.chauffeur.driver&&this.chauffeur.occupied||a===this.guest.guest&&this.guest.occupied)):this.residents()
  }
+ vehicleId?:string
+ parked?:{id:string,label:string,rear:boolean,driver:boolean}
+ get mount(){return this.car.mount}
+ select(car:Motor,doors:Doors,id?:string){
+   this.car=car;this.doors=doors;this.vehicleId=id
+   this.side=1;this.rear=false;this.chosen=0;this.preferred=-1
+   this.lastCar={x:car.x,y:car.y,z:car.z,yaw:car.yaw}
+ }
  get hinged(){return !this.mount||this.mount.kind==='car'}
  get nearDoor(){
    return this.onBoard||this.p.seat||this.p.climb||!this.p.grounded||this.shutting||this.ball.held||Math.abs(this.car.speed)>.25?undefined:this.doors.nearest(this.p)
@@ -72,7 +80,7 @@ export class Game{
  tick=0;time=0;ride=false;trip?:Trip;side=1;horn=0;buffer=0
  events:{tick:number,name:string,who:number}[]=[]
  lastCar={x:this.car.x,z:this.car.z,y:h,yaw:this.car.yaw}
- constructor(public g:Ground,private sound:Sound=()=>{},readonly mount?:Mount,readonly practice=true){
+ constructor(public g:Ground,private sound:Sound=()=>{},mount?:Mount,readonly practice=true){
    this.others=practice?site.pupils.map(([x,z,a],i)=>new Person(i+1,x,z,a)):[]
    this.seats=practice?furniture.map(s=>({...s})):[]
    if(mount){
@@ -168,6 +176,7 @@ export class Game{
    if(this.ride)return this.exit(this.side,this.rear,this.chosen)?'下车':'门受阻'
    if(p.seat)return '起身'
    if(this.ball.held)return '放球'
+   if(this.parked)return this.parked.label
    if(this.canEnter(p))return this.mount?seatName(this.mount,0):'驾驶'
    if(this.canEnter(p,true))return this.mount?seatName(this.mount,this.passengerIndex(p)):'后排'
    if(this.nearbySeat(p))return '坐下'

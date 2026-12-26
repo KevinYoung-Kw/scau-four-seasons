@@ -211,7 +211,7 @@ export class FleetViews<T extends Binding>{
   }
   update(s:TravelState,eye:Vec=s.actor.p){
     const {w}=this,a=s.actor,p=w.physics
-    const rider=a.riding??a.transition?.host??a.righting?.id
+    const rider=w.movement?.vehicle?.()??a.riding??a.transition?.host??a.righting?.id
     const hint=a.preferred??a.helmet
     // The same body, same stream and no spatial change need no work. Still
     // react to a restore, a summoned unit or a locator ping while idle.

@@ -8,6 +8,7 @@ import type {BodyRig} from '../../src/view/avatar/identity'
 import type {Cage} from '../../src/view/atelier/cage'
 import {basePortrait,type Portrait} from '../../src/content/portrait'
 import type {PoseFrame} from './pose'
+import {rig} from './hardpoints'
 import controls from '../data/controls.json'
 
 export type CampusBody={body:ArrayBuffer,atelier?:Cage}
@@ -28,6 +29,11 @@ const kits=['mist','pine','kapok','relay','scholar','court','varsity','sprig','t
 const size=.91655
 const frame=new Quaternion(0,1,0,0)
 const down=new Vector3(0,-1,0)
+// So7 column axis and wheel plane in the receiving (-Z forward) frame.
+const column=new Vector3(...rig.controls.axis).applyQuaternion(frame).normalize()
+const ratio=rig.limits.handwheelRatio
+const handles=rig.controls.grips.map(p=>new Vector3(...p).sub(new Vector3(...rig.controls.center)).applyQuaternion(frame))
+const wheelPlane=new Quaternion().setFromAxisAngle(new Vector3(1,0,0),Math.atan2(column.z,column.y))
 export function campusSkin(model:Group,data:CampusBody,id:number){
  const human=makeHuman(data.body)
  const rig:BodyRig=human.rig
@@ -72,6 +78,12 @@ export function campusSkin(model:Group,data:CampusBody,id:number){
    }
    const curl=new Vector3(0,0,i?-1:1)
    const delta=new Vector3(),sign=i?1:-1
+   // Mint's thumb faces the hub. Bias the heel of the hand to follow
+   // the curved tube, so the little finger can close behind the rim.
+   const rest=wheelPlane.clone().multiply(q.setFromAxisAngle(curl,.036))
+     .multiply(q.setFromAxisAngle(delta.set(1,0,0),.143))
+     .multiply(q.setFromAxisAngle(delta.set(0,sign,0),.122))
+   const roll=new Quaternion(),wrap=new Quaternion()
    const lateral=new Vector3(0,0,sign),sleeve=new Quaternion()
    // Fit the Mint heel (-39 mm) and toe (+213 mm) to the contact hull
    // of the gait. Shift the skin in bind space, leaving both the ankle
@@ -96,6 +108,22 @@ export function campusSkin(model:Group,data:CampusBody,id:number){
      upper.position.addScaledVector(delta,1-.20*load)
      fore.position.addScaledVector(delta,.74-.38*load)
      palm.position.addScaledVector(delta,.44*(1-load))
+     // The steering control drives a wrist, while the skin closes around
+     // a grip between the thumb pad and middle finger. Fit that centre
+     // to the rim in column space, including the twist of the wheel.
+     let touch=0
+     if(f.driving&&!f.passenger&&!f.rear&&!f.openMount&&!f.mountHands&&f.wheel){
+       const t=Math.min(1,Math.max(0,((f.transfer??1)-.80)/.17))
+       const door=-sign===(f.side??1)?f.closeWeight:f.reachWeight
+       touch=t*t*(3-2*t)*f.sit*(1-(door??0))
+       roll.setFromAxisAngle(column,f.steer*ratio)
+       wrap.multiplyQuaternions(roll,rest)
+       axes.copy(handles[i]).applyQuaternion(roll)
+         .add(delta.fromArray(f.wheel).applyQuaternion(frame)).divideScalar(size)
+       axes.sub(delta.set(-sign*.0364,-.0655,0).applyQuaternion(wrap))
+       palm.position.lerp(axes,touch)
+       palm.quaternion.slerp(wrap,touch)
+     }
      align(upper,fore,human.sizes.arm);align(fore,palm,human.sizes.sleeve)
      // A half-way slerp flips at overhead reach. Sweep the sleeve seam
      // around the outside of the chest, leaving the arm twist in the arm.
@@ -124,10 +152,12 @@ export function campusSkin(model:Group,data:CampusBody,id:number){
      const grip=Math.min(1,Math.max(f.carry,f.passenger?0:f.driving?f.sit:0,f.vault>0?.36:0))
      const finger=rig[`fingers${k}`],tips=rig[`tips${k}`]
      finger.position.set(0,-.081,0).applyQuaternion(palm.quaternion).add(palm.position)
-     finger.quaternion.copy(palm.quaternion).multiply(q.setFromAxisAngle(curl,.12+.68*grip))
+     finger.quaternion.copy(palm.quaternion).multiply(q.setFromAxisAngle(curl,.12+.68*grip-.139*touch))
      tips.position.set(0,-.033,0).applyQuaternion(finger.quaternion).add(finger.position)
-     tips.quaternion.copy(finger.quaternion).multiply(q.setFromAxisAngle(curl,.12+.87*grip))
-     human.grip[i](grip,false,f.dt,palm.position,palm.quaternion)
+     tips.quaternion.copy(finger.quaternion).multiply(q.setFromAxisAngle(curl,.12+.87*grip-.008*touch))
+     const thumb=touch?delta.set(-sign*.0017,.0047,0).multiplyScalar(touch).applyQuaternion(palm.quaternion):undefined
+     human.grip[i](grip,false,f.dt,palm.position,palm.quaternion,undefined,thumb)
+     return touch
    }
  })
  let kit=0,first=false,shape=''
@@ -159,9 +189,10 @@ export function campusSkin(model:Group,data:CampusBody,id:number){
    neckBone.position.set(0,.302,.001).applyQuaternion(thorax.quaternion).add(thorax.position)
    const skull=write('head',head)
    skull.position.set(0,.105,-.014).applyQuaternion(neckBone.quaternion).add(neckBone.position)
-   for(const link of sides)link(f)
+   const left=sides[0](f),right=sides[1](f)
    const blink=Math.max(0,1-Math.abs((f.time+id*.79)%4.3-2.4)*11)
    human.setEyes(-.12*f.look,0,blink)
-   human.posePortrait(f.time,0,0,0)
+   // Prevent the wardrobe's body fit from shortening a loaded forearm.
+   human.posePortrait(f.time,left,right,0)
  }}
 }

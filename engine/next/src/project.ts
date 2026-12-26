@@ -51,7 +51,7 @@ export async function connect(w:World,view:View,student:CampusBody){
    const b=e.body
    if(b?.mode==='fixed'&&b.shape==='box')boxes.push([e.id,...e.p,...b.size,b.rotation??e.yaw??0])
  }
- const runtime=await createMovement({scene:view.scene,renderer:view.renderer,data:surfaceFor(w.def)!,boxes,student})
+ const runtime=await createMovement({w,scene:view.scene,renderer:view.renderer,data:surfaceFor(w.def)!,boxes,student})
  // Query only existing residents. Their identity, itinerary and renderer
  // stay with World.society and View.neighbours.
  const neighbours=()=>Object.values(w.state.social?.people??{}).map(a=>({
@@ -73,7 +73,7 @@ export async function connect(w:World,view:View,student:CampusBody){
    return delta
  }
  write(true)
- w.movement={tick:(travelled)=>{
+ w.movement={vehicle:()=>runtime.game().vehicleId,tick:(travelled)=>{
    if(travelled){
      const a=w.actor
      runtime.restart()
