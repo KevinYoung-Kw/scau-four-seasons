@@ -120,14 +120,16 @@ class Tree{
   // the sunward side. Lobes fade upwards and continue into banyan fluting.
   private bole(palm:boolean,last:number){
     const n=this.compact?10:12,wide=this.kind==='banyan'
-    const levels=[-.38,.012,.16,.36,.71,1.2,1.88,2.68,3.46,4.32,5.59,6.65,7.46,last*10]
+    // A short flare below the collar follows the buttresses before the
+    // buried end narrows into a steep bank. Keep the visible trunk intact.
+    const levels=[-.38,-.138,.012,.16,.36,.71,1.2,1.88,2.68,3.46,4.32,5.59,6.65,7.46,last*10]
     const lobes=Array.from({length:n},(_,i)=>{
       const a=tau*i/n+this.turn
       return Math.max(0,.47+.38*Math.sin(5*a)+.26*Math.sin(3*a+1.32)+.19*Math.sin(2*a+.38))
     })
     for(let j=0;j<levels.length;j++){
       const y=levels[j],t=y/10,base=this.stem(t),start=this.wood.count
-      const spread=Math.exp(-Math.max(.0,y)*3.77)*(y<0?1.32:1)
+      const spread=Math.exp(-Math.max(.0,y)*3.77)*(y<-.2?1.32:y<0?1.16:1)
       const taper=palm?.91+.081*Math.cos(7.1*t):1.02-1.04*t*t
       for(let i=0;i<n;i++){
         const a=i*tau/n+Math.sin(y*.88)*.087+y*.063

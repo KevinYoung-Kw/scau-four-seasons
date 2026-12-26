@@ -43,6 +43,21 @@ export function status(value:number,message:string){
     el.querySelector('em')!.textContent=next+'%'
   }
 }
+// The opening camera is known only after the first draw. Give the work it
+// selected a chance to finish before input starts. Optional content may
+// continue streaming, but cannot hold the loading screen indefinitely.
+export async function coverOpening(work:(cover:AbortSignal)=>Promise<unknown>,limit=2500){
+  const controller=new AbortController()
+  let timer:ReturnType<typeof setTimeout>|undefined
+  try{
+    await Promise.race([work(controller.signal),new Promise<void>(resolve=>{
+      timer=setTimeout(resolve,limit)
+    })])
+  }finally{
+    clearTimeout(timer)
+    controller.abort()
+  }
+}
 export function handOver(immediate:boolean){
   const el=document.getElementById('boot')
   if(!el||failed)return

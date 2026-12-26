@@ -6,6 +6,7 @@ import {
 } from 'three'
 import type {Portrait} from '../../content/portrait'
 import type {Cage} from '../atelier/cage'
+import type {HeadParts} from '../atelier/shapesWire'
 import {complexion} from '../atelier/fibre'
 import {playerPortrait} from '../playerPortrait'
 import {sockets} from './sockets'
@@ -231,7 +232,11 @@ function skin(data:ArrayBuffer){
   return {g,bind,jpeg:data.slice(cursor)}
 }
 
-export function makeHuman(data:ArrayBuffer){
+// The lead, shuttle and fitting room can use the very same verified bytes.
+// Keep a rest pattern, never the first person's fitted or re-indexed mesh.
+// Only the immutable albedo belongs to all live borrowers.
+const patterns=new WeakMap<ArrayBuffer,ReturnType<typeof pattern>>()
+function pattern(data:ArrayBuffer){
   const {g,bind,jpeg}=skin(data)
   const map=new Texture()
   map.colorSpace=SRGBColorSpace;map.flipY=false;map.anisotropy=4
@@ -250,14 +255,6 @@ export function makeHuman(data:ArrayBuffer){
     image.onerror=()=>{release();reject(new Error('主角材质解码失败，请校验 player.bin.gz'))}
     image.src=url
   })
-  const {material,depth,printed,fibreMap,setOutfit:tailor,setSeparates,setComplexion,setEyes,setWet,setPocket,strain:shirt}=outfit(map)
-  const mesh=new SkinnedMesh(g,material)
-  mesh.customDepthMaterial=depth
-  mesh.name='player-skin';mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false
-  const bones=parts.map(name=>{const b=new Bone();b.name=name;mesh.add(b);return b})
-  const hands=fitHands(mesh,bones,parts.map(name=>bind[name]??new Matrix4()))
-  const skeleton=new Skeleton(hands.bones,hands.bind)
-  mesh.bind(skeleton,new Matrix4())
   // First person keeps the real limbs, including knees and footwear when
   // looking down. Partition once so toggling views never reallocates indices.
   // The shadow pass always receives the complete silhouette.
@@ -277,13 +274,37 @@ export function makeHuman(data:ArrayBuffer){
   }
   const nearCount=near.length,maskedCount=nearCount+yoke.length
   whole.array.set(near);whole.array.set(yoke,nearCount);whole.array.set(upper,maskedCount)
+  return {g,bind,map,ready,nearCount,maskedCount,edge:Array.from(rim),users:0,release(){
+    cancelDecode?.()
+    map.dispose();g.dispose()
+  }}
+}
+
+export function makeHuman(data:ArrayBuffer){
+  let source=patterns.get(data)
+  if(!source){source=pattern(data);patterns.set(data,source)}
+  const base=source,{map,ready,nearCount,maskedCount,edge}=base
+  // fitHands writes joint weights. Each body also owns its draw range.
+  // Inverse binds can later be edited by the portrait's frame rig.
+  const g=base.g.clone()
+  base.users++
+  let released=false
+  const {material,depth,dispose:releaseCloth,fibreMap,setOutfit:tailor,setSeparates,setComplexion,setEyes,setWet,setPocket,strain:shirt}=outfit(map)
+  const mesh=new SkinnedMesh(g,material)
+  mesh.customDepthMaterial=depth
+  mesh.name='player-skin';mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false
+  const bones=parts.map(name=>{const b=new Bone();b.name=name;mesh.add(b);return b})
+  const hands=fitHands(mesh,bones,parts.map(name=>base.bind[name]?.clone()??new Matrix4()))
+  const skeleton=new Skeleton(hands.bones,hands.bind)
+  mesh.bind(skeleton,new Matrix4())
+  const whole=g.index!,rest=g.getAttribute('position')
   let count=whole.count
   let model:AvatarModel='human',custom:ModelAdapter|null=null,nearView=false
   function personalHelmet(){return model==='kite'}
   // The woven hood supplies its own closed head silhouette in mirrors
   // and the shadow atlas as well as the main view. Keep the original
   // facial animation running under it so removal is instantaneous.
-  let portrait:ReturnType<typeof playerPortrait>|undefined
+  let portrait:ReturnType<typeof playerPortrait>|undefined,fitting:typeof portrait
   let shape:Portrait|undefined,cage:Cage|undefined,detail=false
   const visibleBody=()=>portrait||kit.covered()?maskedCount:whole.count
   const body=()=>portrait?mesh.geometry:g
@@ -311,10 +332,11 @@ export function makeHuman(data:ArrayBuffer){
     hats.view(first,covered||cycling)
     portrait?.view(first,kit.covered(),hats.tucked)
   }
-  function fitPortrait(){
+  function fitPortrait(parts?:HeadParts){
     if(model==='human'&&cage&&shape){
-      portrait??=playerPortrait(mesh,rig,helmet)
-      portrait.fit(cage,shape,detail)
+      portrait??=fitting??playerPortrait(mesh,rig,helmet,base.g)
+      fitting=undefined
+      portrait.fit(cage,shape,detail,parts)
       setComplexion(complexion(shape))
     }else if(portrait){
       portrait.dispose();portrait=undefined
@@ -324,10 +346,16 @@ export function makeHuman(data:ArrayBuffer){
     kit.setHair(!!portrait||hats.explicit)
     firstPerson(nearView)
   }
-  function setPortrait(source:Cage|undefined,p?:Portrait,fine=true){
+  function setPortrait(source:Cage|undefined,p?:Portrait,fine=true,stage?:'torso'|HeadParts){
+    // Build the fitted torso separately while a shuttle rider is offstage.
+    // Keep it private until fit() has also attached the face and hair.
+    if(stage==='torso'){
+      if(source&&p&&!portrait)fitting??=playerPortrait(mesh,rig,helmet,base.g)
+      return
+    }
     if(cage===source&&shape===p&&detail===fine)return
     cage=source;shape=p;detail=fine
-    if(portrait||cage&&p)fitPortrait()
+    if(portrait||cage&&p)fitPortrait(stage)
   }
   function setMask(value:boolean,style:'silk'|'visor'='silk'){
     kit.setMask(value,style)
@@ -374,7 +402,6 @@ export function makeHuman(data:ArrayBuffer){
     if(!portrait&&hats.explicit)headView(nearView)
     if(custom?.root.visible)custom.update?.(rig)
   }}
-  const edge=Array.from(rim)
   const point=v(),plane=v()
   // The open collar must stay below the bottom frustum plane. Test the
   // actual deformed boundary in world space, including roll on a moving
@@ -441,11 +468,13 @@ export function makeHuman(data:ArrayBuffer){
       if(custom?.root.visible)custom.setExpression?.(gaze)
     },
     setWet,setPocket,strain,grip:hands.grip,dispose(){
+    if(released)return
+    released=true
     mountModel(null)
-    portrait?.dispose()
+    fitting?.dispose();portrait?.dispose()
     hats.dispose();kit.dispose()
-    cancelDecode?.()
-    g.dispose();material.dispose();depth.dispose();map.dispose();printed.dispose();fibreMap.dispose();skeleton.dispose()
+    if(--base.users===0){patterns.delete(data);base.release()}
+    g.dispose();releaseCloth();skeleton.dispose()
     extras.helmet.dispose();fittings.dispose()
   }}
 }

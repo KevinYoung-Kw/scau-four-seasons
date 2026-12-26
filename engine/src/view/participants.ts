@@ -65,6 +65,8 @@ function pattern(source:SkinnedMesh){
   return {skin,patch,bind,map:(source.material as MeshStandardMaterial).map!}
 }
 
+const digits=[63,6,91,79,102,109,125,7,127,111]
+
 // A chevron for jade, paired bars for amber. The same marks wrap the
 // sleeves, so a side view reads even with the arms across the bib.
 function vest(material:MeshStandardMaterial){
@@ -122,7 +124,7 @@ function vest(material:MeshStandardMaterial){
       #include <roughnessmap_fragment>`)
   }
   return (row:Participant)=>{
-    const number=row.sport?.number??0,digits=[63,6,91,79,102,109,125,7,127,111]
+    const number=row.sport?.number??0
     football.value.set(number,Number(!!row.sport?.keeper),digits[number<10?number:Math.floor(number/10)],digits[number%10])
     const hit=clamp(1-(row.tag??1)/.39),pulse=clamp(1-(row.fire??1)/.18)
     signal.value.set(row.team==='jade'?1:row.team==='amber'?-1:0,
@@ -269,7 +271,7 @@ function actor(source:ReturnType<typeof pattern>,rack:ToyRack,field:FieldCloth,p
     },
     dispose(){
       story?.dispose();portrait.dispose();root.removeFromParent();kit.dispose();skeleton.dispose()
-      cloth.material.dispose();cloth.depth.dispose();cloth.printed.dispose();cloth.fibreMap.dispose()
+      cloth.dispose()
       frames?.geometry.dispose();frames?.material.dispose()
       shade?.geometry.dispose();shade?.material.dispose()
     }
@@ -279,7 +281,8 @@ function actor(source:ReturnType<typeof pattern>,rack:ToyRack,field:FieldCloth,p
 /** Entering the near band turns on PCF shadows. These use the same lights
  * but no fog. Compile the draped shirt, plain skinned layers and rigid kit
  * without moving a live lamp or uploading a second copy of the geometry. */
-export function warmParticipantShadows(objects:Group,map:Texture,scene:Scene,compile:(pass:Scene)=>void){
+export function warmParticipantShadows(objects:Group,map:Texture,scene:Scene,compile:(pass:Scene)=>void,
+  student?:{shirt:BufferGeometry;hair:BufferGeometry}){
   const skin=objects.getObjectByName('participant-skin')
   if(!(skin instanceof SkinnedMesh)||!(skin.customDepthMaterial instanceof MeshDepthMaterial))return
   const cloth=skin.customDepthMaterial,plain=new MeshDepthMaterial({side:BackSide})
@@ -290,6 +293,7 @@ export function warmParticipantShadows(objects:Group,map:Texture,scene:Scene,com
   // A morph-enabled, skinned shadow is a distinct shader variant.
   const face=objects.getObjectByName('atelier-face')
   if(face instanceof SkinnedMesh)pass.add(new SkinnedMesh(face.geometry,plain))
+  if(student)pass.add(new SkinnedMesh(student.shirt,cloth),new Mesh(student.hair,plain))
   const side=cloth.side,albedo=cloth.map
   try{
     cloth.side=BackSide;cloth.map=map
@@ -307,6 +311,12 @@ export class ParticipantView{
   private field=new FieldCloth()
   private pool=new Map<string,ReturnType<typeof actor>>()
   private reserved=new Set<string>()
+  // Keep indices, never references to a previous snapshot or its floor
+  // callback. Stable insertion preserves row order at equal distance.
+  private chosen=Array.from({length:10},()=>({index:0,d2:0,score:0}))
+  private parked:string[]=[]
+  private standby:string[]=[]
+  private mounted=false
   private closed=false
   constructor(private scene:Scene,player:{rig:BodyRig},private compact:boolean,cage?:Cage,bodies?:import('../app/bodyLibrary').ModelSource,
     defs?:ReadonlyMap<string,Entity>){
@@ -314,7 +324,7 @@ export class ParticipantView{
     this.portraits=new PortraitRack(cage,compact,bodies)
     this.source=player.rig.hip.parent as SkinnedMesh
   }
-  private get capacity(){return this.compact?6:10}
+  private get capacity(){return this.compact?6:this.chosen.length}
   private create(){return actor(this.shared??=pattern(this.source),this.rack,this.field,this.portraits)}
   /** Prepare local heads, clothes and equipment. The actors stay parked and
    * do not enter the scene during this pass. */
@@ -335,29 +345,37 @@ export class ParticipantView{
     try{compile(stage,this.shared!.map)}finally{stage.clear()}
   }
   update(observer:Readonly<Vec>,tick:number,dt:number,rows:readonly Participant[]){
-    if(this.closed)return
-    const range=this.compact?32:50,limit=rows.some(r=>r.sport)?Math.max(9,this.capacity):this.capacity
-    const chosen:{row:Participant;d2:number;score:number}[]=[]
-    for(const row of rows){
+    if(this.closed||!rows.length&&!this.mounted)return
+    const range=this.compact?32:50,limit=this.compact&&rows.some(r=>r.sport)?9:this.capacity
+    const {chosen,parked,standby}=this
+    let count=0
+    for(let index=0;index<rows.length;index++){
+      const row=rows[index]
       const x=row.p[0]-observer[0],y=row.p[1]-observer[1],z=row.p[2]-observer[2]
-      const d2=x*x+y*y+z*z,live=!!this.pool.get(row.id)?.root.parent
-      if(!row.sport&&d2>(range+(live?3:0))**2)continue
+      const d2=x*x+y*y+z*z
+      if(!row.sport&&d2>(range+3)**2)continue
+      const live=!!this.pool.get(row.id)?.root.parent
+      if(!row.sport&&!live&&d2>range**2)continue
       const score=row.sport?d2-36000:d2*(live?.91:1)*(row.team==='none'&&row.returnBall===undefined?1:.68)
-      if(chosen.length===limit&&score>=chosen[limit-1].score)continue
-      let i=chosen.length
-      while(i&&chosen[i-1].score>score)i--
-      chosen.splice(i,0,{row,d2,score})
-      if(chosen.length>limit)chosen.pop()
+      if(count===limit&&score>=chosen[limit-1].score)continue
+      let i=count<limit?count++:limit-1
+      const entry=chosen[i]
+      while(i&&chosen[i-1].score>score){chosen[i]=chosen[i-1];i--}
+      entry.index=index;entry.d2=d2;entry.score=score
+      chosen[i]=entry
     }
-    const parked:string[]=[],standby:string[]=[]
-    for(const [id,slot] of this.pool){
-      if(chosen.some(c=>c.row.id===id))continue
+    if(!count&&!this.mounted)return
+    this.mounted=count>0
+    parked.length=standby.length=0
+    pool:for(const id of this.pool.keys()){
+      for(let i=0;i<count;i++)if(rows[chosen[i].index].id===id)continue pool
+      const slot=this.pool.get(id)!
       if(slot.root.parent)slot.park()
       if(this.reserved.has(id))standby.push(id)
       else parked.push(id)
     }
-    let rank=0
-    for(const {row,d2} of chosen){
+    for(let rank=0;rank<count;rank++){
+      const {index,d2}=chosen[rank],row=rows[index]
       let slot=this.pool.get(row.id)
       if(!slot){
         // Do not throw out a prebuilt team for the first passer-by.
@@ -370,12 +388,13 @@ export class ParticipantView{
         this.pool.set(row.id,slot)
       }
       // Focus fitted accessories and moving mechanisms on the nearest few.
-      const close=rank++<(this.compact?3:4)&&d2<(this.compact?9:13)**2
+      const close=rank<(this.compact?3:4)&&d2<(this.compact?9:13)**2
       slot.place(row,observer,tick,dt,close,d2<(this.compact?7:11)**2)
       if(!slot.root.parent)this.scene.add(slot.root)
     }
   }
   visitMounted(visit:(root:Group,id:string)=>void){
+    if(!this.mounted)return
     for(const [id,slot] of this.pool)if(slot.root.parent)visit(slot.root,id)
   }
   dispose(){

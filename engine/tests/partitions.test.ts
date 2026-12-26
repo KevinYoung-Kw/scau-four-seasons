@@ -179,3 +179,147 @@ test('a second camera sees the full instance envelope even after the first camer
     assert.equal(sourceInstance(mesh,12),x?62:12)
   }
 })
+
+test('zoom and clipping changes at a stationary eye refresh both cells and instances',()=>{
+  const group=new T.Group(),eye=new T.PerspectiveCamera(60,1,.05,100)
+  const sign=new T.Mesh(new T.PlaneGeometry(1,1,30,30))
+  sign.userData.keepSurface=true
+  const row=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),100)
+  group.add(sign,row)
+  group.position.set(24,0,-30)
+  const p=new Partitions(false,true)
+  p.add(group)
+  const check=(zoom:number,far:number,visible:boolean)=>{
+    eye.zoom=zoom;eye.far=far;eye.updateProjectionMatrix();eye.updateMatrixWorld()
+    p.update(eye)
+    assert.equal(sign.geometry.drawRange.count,visible?5400:0)
+    assert.equal(row.count,visible?100:0)
+  }
+  check(1,100,false)
+  check(.5,100,true)
+  check(.5,10,false)
+  check(.5,100,true)
+  check(1,100,false)
+})
+
+test('unchanged draw slots need no upload, pending matrix, colour and ID edits survive hidden frames',()=>{
+  const row=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),5)
+  const z=[-7,-2,-8,-3,-9]
+  for(let i=0;i<z.length;i++){
+    row.setMatrixAt(i,new T.Matrix4().makeTranslation(0,0,z[i]))
+    row.setColorAt(i,new T.Color(i/8,.5,.25))
+  }
+  registerInstanceDetail(row,{geometry:new T.BoxGeometry(),enter:5,leave:5.25,sourceOrdinal:true})
+  const p=new Partitions(false,false),eye=new T.PerspectiveCamera()
+  p.add(row)
+  const near=row.children[0] as T.InstancedMesh
+  const ordinal=near.geometry.getAttribute('sourceOrdinal') as T.InstancedBufferAttribute
+  const buffers=[row.instanceMatrix,row.instanceColor!,near.instanceMatrix,near.instanceColor!,ordinal]
+  const at=(d:number,main:number[],fine:number[])=>{
+    eye.position.z=d;eye.updateMatrixWorld();p.update(eye)
+    for(const [m,ids] of [[row,main],[near,fine]] as const){
+      assert.equal(m.count,ids.length)
+      ids.forEach((id,i)=>{
+        assert.equal(sourceInstance(m,i),id)
+        assert.equal(m.instanceMatrix.array[i*16+14],z[id])
+        assert.equal(m.instanceColor!.getX(i),id/8)
+        if(m===near)assert.equal(ordinal.getX(i),id)
+      })
+    }
+  }
+  at(0,[0,2,4],[1,3])
+  for(const b of buffers)b.clearUpdateRanges()
+  const versions=buffers.map(b=>b.version)
+  at(.5,[0,2,4],[1,3])
+  assert.deepEqual(buffers.map(b=>b.version),versions)
+  at(2.5,[0,2,3,4],[1])
+  assert.deepEqual(row.instanceMatrix.updateRanges,[{start:32,count:32}])
+  assert.deepEqual(row.instanceColor!.updateRanges,[{start:6,count:6}])
+  assert.equal(ordinal.version,versions[4])
+  at(-2.2,[2,4],[0,1,3])
+  assert.deepEqual(row.instanceMatrix.updateRanges,[{start:0,count:64}])
+  assert.deepEqual(row.instanceColor!.updateRanges,[{start:0,count:12}])
+  assert.deepEqual(ordinal.updateRanges,[{start:0,count:3}])
+})
+
+test('changing the visible tail of an indexed assembly preserves the existing prefix',()=>{
+  const geometry=new T.BufferGeometry(),positions:number[]=[],index:number[]=[]
+  for(const z of [-5,-20,-50]){
+    const id=positions.length/3
+    positions.push(0,0,z,1,0,z,0,1,z)
+    for(let j=0;j<500;j++)index.push(id,id+1,id+2)
+  }
+  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+  geometry.setIndex(index)
+  const mesh=new T.Mesh(geometry),eye=new T.PerspectiveCamera(55,1,.05,100),p=new Partitions(false,false)
+  p.add(mesh)
+  const draw=mesh.geometry.index!
+  function check(far:number,n:number){
+    eye.far=far;eye.updateProjectionMatrix();eye.updateMatrixWorld();p.update(eye)
+    assert.equal(mesh.geometry.drawRange.count,n)
+    assert.deepEqual([...draw.array.slice(0,n)],index.slice(0,n))
+  }
+  check(100,4500)
+  draw.clearUpdateRanges()
+  const version=draw.version
+  check(30,3000)
+  assert.equal(draw.version,version)
+  check(100,4500)
+  assert.deepEqual(draw.updateRanges,[{start:3000,count:1500}])
+  eye.position.z=32
+  check(100,4500)
+  assert.equal(draw.version,version+1)
+})
+
+test('a hidden building defers work but refreshes alongside a visible neighbour without further camera motion',()=>{
+  const p=new Partitions(false,false),eye=new T.PerspectiveCamera()
+  function building(){
+    const root=new T.Group()
+    const face=new T.Mesh(new T.PlaneGeometry(2,2,30,30))
+    face.userData.keepSurface=true
+    const row=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),100)
+    root.position.z=-350
+    root.add(face,row)
+    p.add(root)
+    return {root,row,face}
+  }
+  const hall=building(),other=building()
+  eye.updateMatrixWorld();p.update(eye)
+  assert.equal(hall.row.count,100)
+  hall.root.visible=false
+  eye.position.x=1;eye.updateMatrixWorld();p.update(eye)
+  eye.rotateY(Math.PI);eye.updateMatrixWorld();p.update(eye)
+  assert.equal(other.face.geometry.drawRange.count,0)
+  assert.equal(other.row.count,0)
+  assert.equal(hall.face.geometry.drawRange.count,5400)
+  assert.equal(hall.row.count,100)
+  hall.root.visible=true
+  p.update(eye)
+  assert.equal(hall.face.geometry.drawRange.count,0)
+  assert.equal(hall.row.count,0)
+  hall.root.visible=false
+  eye.position.x=2;eye.updateMatrixWorld();p.update(eye)
+  eye.rotateY(-Math.PI);eye.updateMatrixWorld();p.update(eye)
+  assert.equal(other.row.count,100)
+  assert.equal(hall.row.count,0)
+  hall.root.visible=true
+  p.update(eye)
+  assert.equal(hall.face.geometry.drawRange.count,5400)
+  assert.equal(hall.row.count,100)
+})
+
+test('a building returning from a distant view does not inherit the old near tier',()=>{
+  const root=new T.Group(),eye=new T.PerspectiveCamera(),p=new Partitions(false,false)
+  const mesh=new T.Mesh(new T.PlaneGeometry(16,16,32,32))
+  root.add(mesh);p.add(root)
+  function view(z:number,visible:boolean){
+    root.visible=visible
+    eye.position.z=z;eye.updateMatrixWorld();p.update(eye)
+    return mesh.geometry.drawRange.count
+  }
+  assert.equal(view(100,true),6144)
+  view(400,false)
+  view(360,false)
+  assert.equal(view(235,true),0)
+  assert.equal(view(210,true),6144)
+})

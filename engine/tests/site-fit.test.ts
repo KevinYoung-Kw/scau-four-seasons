@@ -19,10 +19,19 @@ const frame=(u:number,v:number,h:number)=>{
 }
 
 test('site fit / both lips and 58 graded forecourt strips stay continuously supported at survey resolution',()=>{
-  let n=0,paved=0
+  let n=0,paved=0,taper=0
   function probe(u:number,v:number,h:number){
     const [x,y,z]=frame(u,v,h)
-    const levels=s.levels(x,z)
+    // Check the exposed surface and the actual parent independently.
+    // A shallow new apron should never add a second landing below it.
+    const levels=s.levels(x,z,1.76,true),live=s.levels(x,z)
+    const current=live.at(-1),prior=levels.at(-1)
+    if(current?.id.startsWith('surface.relief-kerb.')){
+      assert.ok((v===-14.05||v===-13.95)&&x>-1125.16&&x<-1112.5)
+      assert.ok(prior&&current.y>prior.y&&current.y-prior.y<=.095)
+      assert.equal(live.length,1)
+      taper++
+    }else assert.deepEqual(live,levels)
     // The new bend follows the graded bank on the outside of the
     // terrace. Its paving is a separate contact above the clipped land.
     if(v===-14.05&&x>-1124){
@@ -38,6 +47,7 @@ test('site fit / both lips and 58 graded forecourt strips stay continuously supp
   for(let i=0;i<579;i++)probe(72,-.25+.05*i,.003)
   assert.equal(n,1821)
   assert.equal(paved,71)
+  assert.equal(taper,203)
   const [x,y,z]=d.entities.find(e=>e.id==='campus.xy.street')!.p
   assert.ok(s.levels(x,z).some(q=>Math.abs(y-q.y)<.005&&q.id.startsWith('surface.floor.')))
 })

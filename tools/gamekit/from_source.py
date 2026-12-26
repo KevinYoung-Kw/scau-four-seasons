@@ -9,6 +9,7 @@ import sys
 import tempfile
 
 from runtime import ROOT, Release, regular
+import campus_release
 
 
 def output_dir(target):
@@ -20,7 +21,7 @@ def output_dir(target):
     return dest
 
 
-def compile_site(target, sources, *, baseline=False, track=False):
+def compile_site(target, sources, *, baseline=False):
     dest = output_dir(target)
     engine = ROOT / "engine"
     if not (engine / "node_modules/esbuild").is_dir():
@@ -66,6 +67,7 @@ def compile_site(target, sources, *, baseline=False, track=False):
         # together with its static guide in the final release inventory.
         describe_player(shell / "play.html")
         release = Release(shell)
+        campus_release.check(release)
         installed = {p["id"] for p in sources.values()}
         if installed - set(release.world["packs"]):
             raise ValueError("有玩法包未进入新地图")
@@ -77,11 +79,7 @@ def compile_site(target, sources, *, baseline=False, track=False):
             to = staged / name
             to.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(regular(shell, name), to)
-        checked = Release(staged)
-        checked.verify(report)
-        if track:
-            from track import install
-            install(checked)
+        Release(staged).verify(report)
         if dest.exists():
             dest.rmdir()
         staged.rename(dest)

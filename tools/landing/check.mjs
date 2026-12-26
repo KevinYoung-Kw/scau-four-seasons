@@ -110,6 +110,8 @@ try{
       ['华山15栋','华山 15 栋',['campus.hs.d15.court'],'yard'],
       ['新学活','新学活',['huashan.activity'],''],
       ['东区运动场北侧','东区运动场北侧',['district.northfield.fitness','district.northfield.court','district.northfield.board'],'northfield'],
+      ['紫金桥东引道','紫荆桥东引道',['district.eastapproach.gantry'],''],
+      ['测速龙门架','紫荆桥东引道',['district.eastapproach.gantry'],''],
       ['紫荆桥东引道','紫荆桥东引道',['district.eastapproach.gantry','district.eastapproach.crossing'],'eastramp'],
       ['华山运动场','华山田径场',['huashan.stands'],'track']
     ]){

@@ -6,11 +6,14 @@ import {HZ} from '../../kernel/protocol'
 import type {World} from '../../kernel/world'
 import {wakeLifetime} from '../../systems/wake'
 import type {Precipitation} from '../precipitation'
+import {forestReach,setRangeFog,terrainReach} from '../lighting/rangeFog'
 import {ReceiverVisibility} from '../lighting/receiver'
 import {planarReflection} from '../reflection'
 import type {Sky} from '../sky'
 import {medium} from './medium'
+import {cornerScale} from '../projection'
 import {basinBed} from './bed'
+import {WaterFootprint} from './footprint'
 import {waterFragment,waterVertex} from './material'
 import {spray} from './spray'
 import {slopes} from './waves'
@@ -37,28 +40,40 @@ export function createWater(scene:T.Scene,w:World,sky:Sky,weather:Precipitation,
   const water=w.physics.water
   if(!water.bodies.length)return
   const small=compact||software
+  const terrain=terrainReach(compact,software),forest=forestReach(small)
+  // Software streams less land than forest. Draw up to the bank's limit
+  // so the surface never disappears before the shared haze covers it.
+  const reach=software?terrain:compact?175:238
+  const veil=new T.Vector4()
+  setRangeFog(veil,sky.outdoorFog,terrain,forest)
   const map=slopes(),day={value:1}
   const land=w.physics.stream?.data
   const bed=land&&water.floor?basinBed(land,water.floor,map,day,weather.uniforms.weatherTime):undefined
   const count=software?5:compact?9:16
   const shared={
-    ...weather.uniforms,day,cloud:{value:0},veil:{value:.0062},waveMap:{value:map},
+    ...weather.uniforms,day,cloud:{value:0},veil:{value:veil},waveMap:{value:map},
     lightPower:{value:1},lightColor:{value:sky.sun.color},sunDir:{value:new T.Vector3()},zenith:{value:sky.zenith},
     bedMap:{value:bed?.info??map},bedUV:{value:bed?.uv??new T.Vector4()}
   }
   const underwater=medium(map,day,shared.weatherTime,shared.sunDir)
   const drops=spray(shared.skyTint,small)
+  // Each body owns its depth material, but the program is shared. Offer
+  // one real receiver to warm the cache without an extra depth draw.
+  let receiver:T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined
   const root=new T.Group()
   root.name='地表水';root.add(drops.mesh)
   if(bed)root.add(bed.mesh)
   scene.add(root)
   let selected:Basin|undefined
+  const footprint=new WaterFootprint()
   const sheets=water.bodies.map(body=>{
     const {g,box,parts}=basinShape(body)
     const flat=box.max.y-box.min.y<.025
     const guard=flat&&!software?new ReceiverVisibility():undefined
     const reflection=planarReflection({height:(box.max.y+box.min.y)*.5,compact,software,maxSize:compact?292:650,
-      active:()=>selected===body&&!guard?.hidden,include:o=>o!==root&&o.userData.reflect!==false})
+      active:()=>selected===body&&!guard?.hidden,
+      prepare:mirror=>footprint.prepare(mirror,g,reflection.uniforms.reflectionTexel.value),
+      include:o=>o!==root&&o.userData.reflect!==false&&footprint.include(o)})
     const uniforms={
       ...T.UniformsUtils.clone(T.UniformsLib.lights),...shared,...reflection.uniforms,
       flow:{value:new T.Vector2(...body.flow)},depth:{value:body.depth},carved:{value:body.carve&&bed?1:0},
@@ -73,12 +88,12 @@ export function createWater(scene:T.Scene,w:World,sky:Sky,weather:Precipitation,
     mesh.renderOrder=-4
     root.add(mesh)
     reflection.bind(mesh)
-    guard?.bind(mesh,()=>selected===body)
+    const depth=guard?.bind(mesh,()=>selected===body)
+    if(depth&&!receiver)receiver=new T.Mesh(g,depth)
     return {body,box,parts,mesh,flat,uniforms,guard}
   })
   const frustum=new T.Frustum(),clip=new T.Matrix4()
   let visible=0,active=0,near=false,submerged=0,waterline=0,throughWater=false
-  const reach=software?139:compact?175:238
   const mirrorRange=compact?36:73
   function update(camera:T.PerspectiveCamera,height:number){
     const eye=camera.position,tick=w.state.tick,entries=w.wakes.samples
@@ -86,13 +101,13 @@ export function createWater(scene:T.Scene,w:World,sky:Sky,weather:Precipitation,
     // A partly wet near plane needs the same optical calculation as a
     // submerged lens. The actual depth remains zero until the eye crosses.
     const signed=hit?hit.level-eye.y:-Infinity
-    const tan=Math.tan(camera.fov*Math.PI/360)
-    const bound=camera.near*Math.hypot(1,tan,tan*camera.aspect)
+    const bound=camera.near*cornerScale(camera)
     throughWater=!!hit&&signed>=-bound-.014&&signed<=hit.body.depth+.015
     waterline=throughWater?signed:0
     submerged=Math.max(0,waterline)
     frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-    day.value=sky.day;shared.cloud.value=sky.overcast;shared.veil.value=sky.outdoorFog
+    day.value=sky.day;shared.cloud.value=sky.overcast
+    setRangeFog(veil,sky.outdoorFog,terrain,forest)
     shared.sunDir.value.subVectors(sky.sun.position,sky.sun.target.position).normalize()
     shared.lightPower.value=sky.outdoorSun*.39
     visible=active=0;near=false;selected=undefined
@@ -106,7 +121,7 @@ export function createWater(scene:T.Scene,w:World,sky:Sky,weather:Precipitation,
       let distance=Infinity
       for(const part of parts)if(frustum.intersectsBox(part))distance=Math.min(distance,part.distanceToPoint(eye))
       if(distance>reach)continue
-      if(flat&&!software&&distance<closest&&eye.y>box.max.y+.003){
+      if(flat&&!software&&distance<closest&&eye.y>box.max.y+.003&&footprint.inView(frustum,mesh.geometry)){
         selected=body;closest=distance
       }
       mesh.visible=true;visible++
@@ -128,7 +143,7 @@ export function createWater(scene:T.Scene,w:World,sky:Sky,weather:Precipitation,
     bed?.update(eye,visible>0||throughWater)
     drops.update(entries,tick,height,eye)
   }
-  return {update,get near(){return near},get submerged(){return submerged},get throughWater(){return throughWater},
+  return {update,receiver,get near(){return near},get submerged(){return submerged},get throughWater(){return throughWater},
     render(renderer:T.WebGLRenderer,camera:T.PerspectiveCamera){underwater(renderer,scene,camera,waterline)},
     get metrics(){
     const probe=sheets.find(s=>s.body===selected)?.guard

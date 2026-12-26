@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import {Mesh,type Object3D,type Material,type Vector3} from 'three'
+import {Group,Mesh,SkinnedMesh,type Object3D,type Material,type Vector3} from 'three'
 import {clamp} from '../kernel/math'
 import type {Vec} from '../content/schema'
 
@@ -46,16 +46,35 @@ const mask=`
   vec2 wsPixel=floor(gl_FragCoord.xy);
   if(fract(52.98294*fract(dot(wsPixel,vec2(.06711056,.00583715)))) < screenCover) discard;
 `
-type Copy={material:Material;version:number}
+type Copy={layers:Map<number,Material>;version:number}
 class Screen{
   cover={value:0}
-  identity=''
-  last=0
+  constructor(readonly identity:string){}
+  last=-Infinity
   copies=new Map<Material,Copy>()
-  variant=(src:Material)=>{
-    const old=this.copies.get(src)
-    if(old?.version===src.version)return old.material
-    old?.material.dispose()
+  private invalidate=({target}:{target:Material})=>this.drop(target)
+  private drop(src:Material){
+    src.removeEventListener('dispose',this.invalidate)
+    const copy=this.copies.get(src)
+    if(copy)for(const material of copy.layers.values())material.dispose()
+    this.copies.delete(src)
+  }
+  // Three polls only the last program compiled per material. A resident
+  // can wear the very same fabric on a rigid accessory and a skinned layer.
+  layers(mesh:Mesh){
+    const kind=(mesh instanceof SkinnedMesh?1:0)+(mesh.geometry.morphAttributes.position?2:0)
+    const src=mesh.material
+    return Array.isArray(src)?src.map(m=>this.variant(m,kind)):this.variant(src,kind)
+  }
+  private variant(src:Material,kind:number){
+    let copy=this.copies.get(src)
+    if(copy?.version!==src.version){
+      if(copy)this.drop(src)
+      this.copies.set(src,copy={layers:new Map(),version:src.version})
+      src.addEventListener('dispose',this.invalidate)
+    }
+    const old=copy.layers.get(kind)
+    if(old)return old
     const variant=src.clone(),key=src.customProgramCacheKey()
     variant.customProgramCacheKey=()=>key+':screen-cover'
     const tailor=src.onBeforeCompile
@@ -65,12 +84,23 @@ class Screen{
       shader.fragmentShader='uniform float screenCover;\n'+shader.fragmentShader
         .replace('#include <clipping_planes_fragment>',mask)
     }
-    this.copies.set(src,{material:variant,version:src.version})
+    copy.layers.set(kind,variant)
     return variant
   }
+  // Compile only the layers a turn could expose. Three's compile pass
+  // visits hidden children too, so give it detached, childless meshes.
+  // Geometry, textures and the actual masking materials are shared.
+  warm(root:Object3D,compile:(objects:Group)=>void){
+    const group=new Group()
+    root.traverseVisible(o=>{
+      if(!(o instanceof Mesh)||'isInstancedMesh'in o||'isBatchedMesh'in o)return
+      const material=this.layers(o)
+      group.add(o instanceof SkinnedMesh?new SkinnedMesh(o.geometry,material):new Mesh(o.geometry,material))
+    })
+    if(group.children.length)compile(group)
+  }
   dispose(){
-    for(const {material} of this.copies.values())material.dispose()
-    this.copies.clear()
+    for(const src of this.copies.keys())this.drop(src)
   }
 }
 
@@ -83,28 +113,44 @@ export class Sightlines{
   private time=0
   private hidden:Object3D[]=[]
   private active=new Set<Object3D>()
-  begin(dt:number){
+  private warm?:(objects:Group)=>void
+  private nearby?:Object3D
+  private candidate?:Object3D
+  private distance2=0
+  begin(dt:number,warm?:(objects:Group)=>void){
+    this.warm=warm
+    this.candidate=undefined
+    this.distance2=6*6
     this.active.clear()
     this.time+=dt
   }
   apply(root:Object3D,eye:Point,hero:Vec,first:boolean,dt:number,ball?:Vec,low=false){
     if(!root.visible)return
+    if(this.warm){
+      // Keep one nearby body ready for the next camera turn. A 20% bias
+      // avoids alternating between two walkers at similar distances.
+      const p=root.position,x=p.x-hero[0],y=p.y-hero[1],z=p.z-hero[2]
+      const d2=(x*x+y*y+z*z)*(root===this.nearby ? .64 : 1)
+      if(d2<this.distance2){this.candidate=root;this.distance2=d2}
+    }
     const top=root.userData.stature?root.userData.stature*.01:root.scale.y*1.76
     const target=obstruction(eye,root.position,top,hero,first,ball,low)
     let screen=this.screens.get(root)
+    if(screen&&screen.identity!==root.name){
+      this.release(root,screen)
+      screen=undefined
+    }
     if(!screen&&!target)return
-    if(!screen)this.screens.set(root,screen=new Screen())
+    if(!screen)this.screens.set(root,screen=new Screen(root.name))
     this.active.add(root)
     const prev=screen.cover.value
     // Fade out fast enough for a runner cutting in. Ease back more slowly.
     const elapsed=dt>0?dt:0
-    const mix=screen.identity!==root.name||this.time-screen.last>.3||target===1?1:
+    const mix=this.time-screen.last>.3||target===1?1:
       1-Math.exp(-(target>prev?36:15)*elapsed)
-    screen.identity=root.name
     screen.cover.value=prev+mix*(target-prev)
     if(screen.cover.value<.012){
       screen.cover.value=0
-      if(this.time-screen.last>4)this.release(root,screen)
       return
     }
     this.mask(root,screen)
@@ -114,7 +160,7 @@ export class Sightlines{
   horizon(root:Object3D,distance:number,range:number){
     if(!root.visible||distance<=range-32)return
     let screen=this.screens.get(root)
-    if(!screen)this.screens.set(root,screen=new Screen())
+    if(!screen)this.screens.set(root,screen=new Screen(root.name))
     this.active.add(root)
     screen.cover.value=smooth((distance-(range-32))/28)
     this.mask(root,screen)
@@ -129,7 +175,7 @@ export class Sightlines{
     root.traverseVisible(o=>{
       if(!(o instanceof Mesh))return
       this.restore.set(o,o.material)
-      o.material=Array.isArray(o.material)?o.material.map(screen.variant):screen.variant(o.material)
+      o.material=screen.layers(o)
     })
   }
   end(){
@@ -137,15 +183,29 @@ export class Sightlines{
     this.restore.clear()
     for(const root of this.hidden)root.visible=true
     this.hidden.length=0
+    const next=this.candidate,warm=this.warm
+    this.warm=this.candidate=undefined
+    if(next&&warm&&next!==this.nearby){
+      let screen=this.screens.get(next)
+      if(!screen)this.screens.set(next,screen=new Screen(next.name))
+      // A visible mask has already compiled its variants on this draw.
+      if(!screen.copies.size){
+        try{screen.warm(next,warm)}
+        catch{screen.dispose()} // The normal draw can still prepare the mask.
+      }
+    }
+    this.nearby=next
     for(const [root,screen] of this.screens){
-      if(!this.active.has(root))this.release(root,screen)
+      if(root!==next&&(!this.active.has(root)||this.time-screen.last>4))this.release(root,screen)
     }
     this.active.clear()
   }
   private release(root:Object3D,screen:Screen){
+    if(root===this.nearby)this.nearby=undefined
     screen.dispose();this.screens.delete(root)
   }
   dispose(){
+    this.warm=this.candidate=undefined
     this.end()
     for(const screen of this.screens.values())screen.dispose()
     this.screens.clear()

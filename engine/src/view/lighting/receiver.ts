@@ -120,5 +120,6 @@ export class ReceiverVisibility{
       }
     }
     mesh.material.addEventListener('dispose',()=>{guard.dispose();depth.dispose()})
+    return depth
   }
 }

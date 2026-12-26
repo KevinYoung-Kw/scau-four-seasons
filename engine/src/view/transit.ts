@@ -13,6 +13,8 @@ import {FlightPlate,type Sector,type TileRead} from './flightPlate'
 type Trip={
   clock:FlightClock;command:Cmd;tick?:number;lift:T.PerspectiveCamera;roof:number
   rejected:boolean;frames:number;path:FlightPath;settle?:number;prepared?:boolean;programs?:'queued'|'pending'|'ready'
+  crew?:Map<number,Generator<void,void>>;crewTail:number
+  linked?:NonNullable<T.WebGLRenderer['info']['programs']>
   textures?:T.Texture[];landing?:LandingPages;quiet:boolean
 }
 
@@ -59,7 +61,7 @@ export class Transit{
     start.yaw=Math.atan2(-right.z,right.x)
     const path=new FlightPath(start,structuredClone(dest),camera.aspect)
     this.trip={clock:new FlightClock(path),command:cmd,path,landing,quiet,lift:new T.PerspectiveCamera().copy(camera,false),
-      roof:w.physics.roof(start.p)?.height??Infinity,rejected:false,frames:0}
+      roof:w.physics.roof(start.p)?.height??Infinity,rejected:false,frames:0,crewTail:0}
     this.capture(true)
     if(quiet)return true
     this.plate.select(start.p,dest.p)
@@ -67,6 +69,15 @@ export class Transit{
     return true
   }
   skip(){if(this.trip)this.trip.clock.skip=true}
+  // Only the first covered destination update can enqueue a missing
+  // identity. A skip resumes the same fitting through the live pose path.
+  get stagingCrew(){return !!this.trip?.crew&&!this.trip.clock.skip}
+  stageCrew(index:number,build:Generator<void,void>){
+    const t=this.trip
+    if(!t?.crew||t.clock.skip||t.programs!=='queued')return false
+    t.crew.set(index,build)
+    return true
+  }
   private finish(t:Trip,failed=false){
     t.landing?.release()
     this.trip=undefined;this.alpha=0;this.over=undefined
@@ -99,7 +110,11 @@ export class Transit{
       if(stepped&&!staging){this.finish(t);return false}
       return true
     }
-    const {submit,high,cross,end}=t.clock.advance(dt,stepped&&!staging,state!=='loading')
+    // A slow landing read can commit the move at the very end of the
+    // crossing. Keep the existing plate up during a bounded fitting tail.
+    // Skipping always bypasses the tail, never the actual world move.
+    const fitting=!t.clock.skip&&(!t.programs||!!t.crew?.size)
+    const {submit,high,cross,end}=t.clock.advance(dt,stepped&&!staging&&!fitting,state!=='loading')
     if(submit){
       t.tick=w.state.tick
       w.request(t.command)
@@ -111,12 +126,32 @@ export class Transit{
     // Cross the opaque part of the roof behind the relief. Never open
     // a room, disable a wall or move the collision capsule to do this.
     this.alpha=indoors?range(high,.105,.57):range(high,.756,.995)
-    // One hidden pass after the critical tiles arrive gets the actual
-    // destination shaders, lights, lens and camera obstruction state ready
-    // before they can become visible. No intermediate camera streams.
-    if(this.alpha>=1&&!t.prepared&&stepped&&!staging&&!t.clock.skip&&cross>.12){
-      if(!t.programs){t.programs='queued';return false}
-      if(t.programs==='ready'&&(!t.textures?.length||cross>.68)&&cross>.33){t.prepared=true;return false}
+    if(this.alpha>=1&&!t.prepared&&stepped&&!t.clock.skip){
+      // The accepted destination already fixes service visibility. Start
+      // fitting now, even while Journey is still assembling nearby sites.
+      const left=(1-cross)*t.clock.path.duration,frame=Math.min(.1,Math.max(0,dt))
+      if(!t.programs){
+        t.programs='queued'
+        t.crew=new Map()
+        // A driver and a waiting passenger take three steps apiece. Only
+        // a command accepted too late to fit both may borrow extra frames.
+        if(left<6*frame||t.clock.phase==='wait')t.crewTail=6
+        return false
+      }
+      if(t.programs==='queued'){
+        // Reserve time for compilation and a covered draw on short trips.
+        // Never wait on a timer, a texture, or a shader for crew staging.
+        if(t.crew?.size&&(staging||left>2*frame||t.crewTail>0)){
+          if(t.crewTail>0)t.crewTail--
+          const [index,build]=t.crew.entries().next().value!
+          if(build.next().done)t.crew.delete(index)
+          return true
+        }
+        if(staging||cross<=.12)return true
+        t.crew=undefined
+        return false
+      }
+      if(!staging&&t.programs==='ready'&&(!t.textures?.length||cross>.68)&&cross>.33){t.prepared=true;return false}
     }
     return this.alpha>=1
   }
@@ -126,32 +161,56 @@ export class Transit{
   prime(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.PerspectiveCamera,linear:boolean){
     const t=this.trip
     if(t?.programs!=='queued')return false
+    if(t.crew?.size)return true
+    t.crew=undefined
     t.programs='pending'
-    const previous=renderer.getRenderTarget()
+    const previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),level=renderer.getActiveMipmapLevel()
     const target=linear?new T.WebGLRenderTarget(1,1,{depthBuffer:false}):undefined
     const subset=new T.Group()
+    // compile() otherwise traverses children of each borrowed draw a
+    // second time, including hidden props under the skeleton.
+    subset.traverse=subset.traverseVisible=visit=>{for(const node of subset.children)visit(node)}
     // Borrow mesh references for compilation only. The scene graph and
     // material assignments stay untouched, including instanced trees.
     const maps=new Set<T.Texture>()
+    const lights:T.Light[]=[]
+    let caster:T.SkinnedMesh|undefined
     scene.traverseVisible(o=>{
+      if(o instanceof T.Light)lights.push(o)
       if(!(o instanceof T.Mesh||o instanceof T.Points||o instanceof T.Line||o instanceof T.Sprite))return
+      if(!o.layers.test(camera.layers)||o.geometry.drawRange.count===0||o instanceof T.InstancedMesh&&!o.count)return
       subset.children.push(o)
+      if(!caster&&renderer.shadowMap.enabled&&o instanceof T.SkinnedMesh&&o.castShadow&&o.name==='player-skin'&&
+        o.customDepthMaterial&&!renderer.properties.has(o.customDepthMaterial))caster=o
       const materials=Array.isArray(o.material)?o.material:[o.material]
       for(const m of materials){
         const texture='map' in m?m.map:undefined
         if(!(texture instanceof T.Texture)||texture.isRenderTargetTexture)continue
         const image=texture.image as {width:number;height:number}|undefined
-        if(image&&image.width*image.height>512*512)maps.add(texture)
+        if(image&&image.width*image.height>512*512&&!renderer.properties.has(texture))maps.add(texture)
       }
     })
     t.textures=[...maps]
     const done=()=>{t.programs='ready'}
     try{
       if(target)renderer.setRenderTarget(target)
+      const programs=renderer.info.programs,first=programs?.length??0
+      // The first fitted shuttle rider can introduce a new morph-enabled
+      // clothing shadow. WebGLShadowMap renders this pass without fog.
+      if(caster&&caster.customDepthMaterial instanceof T.MeshDepthMaterial&&caster.material instanceof T.MeshStandardMaterial&&
+        lights.some(l=>l.castShadow)){
+        const pass=new T.Scene(),cloth=caster.customDepthMaterial,{side,map}=cloth
+        pass.children.push(...lights,new T.SkinnedMesh(caster.geometry,cloth))
+        try{
+          cloth.side=T.BackSide;cloth.map=caster.material.map
+          renderer.compile(pass,camera)
+        }finally{cloth.side=side;cloth.map=map;pass.children.length=0}
+      }
       void renderer.compileAsync(subset,camera,scene).then(done,done)
+      if(programs&&renderer.extensions.has('KHR_parallel_shader_compile'))t.linked=programs.slice(first)
     }finally{
       subset.children.length=0
-      renderer.setRenderTarget(previous)
+      renderer.setRenderTarget(previous,face,level)
       target?.dispose()
     }
     return true
@@ -194,7 +253,14 @@ export class Transit{
     // the queue on a slow device or skip, never extend a trip for it.
     if(t.programs==='ready'&&!t.prepared&&this.alpha===1&&!t.clock.skip&&t.clock.phase==='cross'){
       const texture=t.textures?.pop()
-      if(texture)renderer.initTexture(texture)
+      if(texture){renderer.initTexture(texture);return}
+      // Three defers uniform and attribute discovery to first use. Only
+      // visit new programs after parallel linking has actually completed.
+      // Never force completion on drivers without the readiness extension.
+      for(let i=0;i<2&&t.linked?.length;i++){
+        const program=t.linked?.pop()
+        if(program?.program&&'isReady' in program&&typeof program.isReady==='function'&&program.isReady())program.getUniforms()
+      }
     }
   }
 }

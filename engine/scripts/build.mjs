@@ -215,11 +215,24 @@ if(tile){
 // The HTTP transfer codec below then augments its own directory only.
 const nativeDirectory=compact||preview?directory(preview):''
 const worker=compact?await (await import('./contactDelivery.mjs')).contactDelivery(manifest,emit,out,hash):''
+// The same typed-array placement routine is included in the standalone
+// and web clients. File hosts without workers use the cooperative path.
+const partitionWorker=spatial&&models?(await build({
+  entryPoints:['src/view/partitionWorker.ts'],bundle:true,platform:'browser',
+  format:'iife',write:false,minify:!dev,target:['es2022','safari17','chrome118']
+})).outputFiles[0].text:''
+// Use Three's geometry exports only. The background sculptor does not own
+// a renderer, shader programs or a second WebGL context.
+const portraitWorker=maps.includes('campus')&&models?(await build({
+  entryPoints:['src/view/atelier/shapesWorker.ts'],bundle:true,platform:'browser',
+  format:'iife',write:false,minify:!dev,target:['es2022','safari17','chrome118'],
+  alias:{three:'three/src/Three.Core.js'}
+})).outputFiles[0].text:''
 const client=(decoder='')=>build({
   inject:maps.includes('campus')?['src/adapters/campusView.ts']:[],
   entryPoints:['src/app/index.ts'],bundle:true,platform:'browser',format:'iife',outdir:'dist',write:false,
   target:['es2022','safari17','chrome118'],minify:!dev,charset:'utf8',legalComments:'external',metafile:true,
-  define:{__MOVEMENT__:String(movement),__FOOTPRINT_TILE__:JSON.stringify(tile),__HANDSET_ICONS__:JSON.stringify('data:image/webp;base64,'+readFileSync('art/handset/apps.webp','base64')),__CONTACT_DECODER__:JSON.stringify(decoder),__BUILTIN_AVATARS__:String(process.argv.includes('--builtin-avatars')),__HAS_CAST__:String(!!manifest.characters?.length),__VEHICLE_RIG__:String(vehicleRig),__SPATIAL__:String(spatial),__GLB__:String(models)},loader:{'.woff2':'dataurl'}
+  define:{__MOVEMENT__:String(movement),__PORTRAIT_WORKER__:JSON.stringify(portraitWorker),__PARTITION_WORKER__:JSON.stringify(partitionWorker),__FOOTPRINT_TILE__:JSON.stringify(tile),__HANDSET_ICONS__:JSON.stringify('data:image/webp;base64,'+readFileSync('art/handset/apps.webp','base64')),__CONTACT_DECODER__:JSON.stringify(decoder),__BUILTIN_AVATARS__:String(process.argv.includes('--builtin-avatars')),__HAS_CAST__:String(!!manifest.characters?.length),__VEHICLE_RIG__:String(vehicleRig),__SPATIAL__:String(spatial),__GLB__:String(models)},loader:{'.woff2':'dataurl'}
 })
 const {outputFiles,metafile}=await client(worker)
 const js=outputFiles.find(f=>f.path.endsWith('.js')).text

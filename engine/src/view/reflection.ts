@@ -29,6 +29,7 @@ export type ReflectionOptions={
 }
 
 const receivers=new WeakSet<T.Object3D>()
+export const isReflectionReceiver=(node:T.Object3D)=>receivers.has(node)
 const passes=new WeakMap<T.WebGLRenderer,{busy:boolean;frame:number}>()
 
 const up=new T.Vector3(0,1,0)

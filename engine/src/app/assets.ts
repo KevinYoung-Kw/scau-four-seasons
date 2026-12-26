@@ -13,7 +13,7 @@ import {activeModels} from '../content/modelRefs'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type {Group} from 'three'
 import {createResources,type Fingerprint} from './resources'
-import {siteInflate} from './siteInflate'
+import {canInflateSite,siteInflate} from './siteInflate'
 import {decodeTransfer,type ContactTransfer} from './contactTransport'
 type Installation={title:string;roomProtocol?:number;mods?:import('../online/packs').Rules;overflight?:string;sectors?:{box:number[];path:string}[];version:string;guestBodies?:Record<string,string>;path:string;portraits?:boolean;paths:Record<string,string>;details:Record<string,string>
   practicals?:Record<string,string>;presentation?:Record<string,string>;vehicleDetails?:string[];regions?:ModelRegion[];lighting?:LightPage[];surface?:{contact:string;navigation?:string;cover?:string;finishes?:string;layers?:string[]}}
@@ -27,9 +27,10 @@ function open(){
   try{
     const manifest=JSON.parse(document.getElementById('wushan-build')!.textContent!) as Manifest
     if(manifest.schema!==1||!manifest.player||!Object.keys(manifest.maps).length)throw Error()
-    const sites=new Set(Object.values(manifest.maps).flatMap(m=>m.regions?.map(r=>m.paths[r.asset])??[]))
+    const sitePaths=__GLB__&&__SPATIAL__?new Set(Object.values(manifest.maps)
+      .flatMap(m=>m.regions?.map(r=>m.paths[r.asset])??[]).filter(path=>canInflateSite(manifest.files[path]?.bytes))):undefined
     const resources=createResources(manifest.files,{packed:window.__packed,transfers:manifest.transfer,available:window.__wushanContacts,decodeTransfer,complete:path=>progress?.decoded(path),
-      inflateSite:__GLB__&&__SPATIAL__?(path,payload,signal)=>sites.has(path)?siteInflate(payload,signal):undefined:undefined,
+      sitePaths,inflateSite:__GLB__&&__SPATIAL__?(_path,payload,signal)=>siteInflate(payload,signal):undefined,
       payload:id=>document.getElementById(id)?.textContent??null})
     return {manifest,resources}
   }catch(error){

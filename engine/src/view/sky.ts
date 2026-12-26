@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {atmosphere} from './lighting/atmosphere'
+import {clearNightDensity} from './lighting/rangeFog'
 import {ShadowGrid} from './stability'
 import type {Season,Weather} from '../systems/weather'
 import {solar,type Site} from '../systems/solar'
@@ -30,6 +31,25 @@ function clouds(){
   return tex
 }
 const c=(code:number)=>new T.Color(code)
+// A running clock changes the sun every frame. Decode each colour stop
+// once, then write straight into the existing light and uniform colours.
+function ramp(night:number,noon:number,dusk=noon){
+  const a=c(night),b=c(noon),low=dusk===noon?b:c(dusk)
+  return (out:T.Color,day:number,amber=0)=>out.copy(a).lerp(b,day).lerp(low,amber)
+}
+const tint={
+  zenith:ramp(0x091729,0x2769b4,0x3f5591),
+  horizon:ramp(0x465b78,0xc9e3f4,0xffac69),
+  cloud:ramp(0x273949,0xfffdfa,0xffc49d),
+  slate:ramp(0x1e2e45,0x9bafbc),
+  rain:ramp(0x283a4c,0xc6d1d3),
+  mist:ramp(0x556278,0xe2e9e6,0xe7d1b8),
+  sky:ramp(0x809bc9,0xe9f2ff,0xffe7d0),
+  ground:ramp(0x858999,0xbbad9e,0xaa98a7),
+  sun:ramp(0x99c9ff,0xffefd5,0xffa75e),
+  clearHorizon:c(0xadd4f2),greySky:c(0xc9e0fa),wetGround:c(0x87909d),greySun:c(0xdceaff)
+}
+const nightKey=new T.Vector3(.55,.82,-.13)
 export type {Season} from '../systems/weather'
 export class Sky{
   private readonly shadowGrid=new ShadowGrid()
@@ -37,7 +57,7 @@ export class Sky{
   sun=new T.DirectionalLight(0xffedcf,2.2)
   sky=new T.HemisphereLight(0xfff9ee,0xafb7c6,1.8)
   fill=new T.DirectionalLight(0xfff6e7,.48)
-  fog=new T.FogExp2(0xe3eced,.006)
+  fog=new T.FogExp2(0xe3eced,clearNightDensity)
   private uniforms={
     topColor:{value:c(0x6eb3df)},horizon:{value:c(0xe4ecec)},cloud:{value:c(0xfff8ed)},
     sunDir:{value:new T.Vector3()},t:{value:0},overcast:{value:0},mist:{value:0},night:{value:0},noiseMap:{value:clouds()}}
@@ -65,6 +85,9 @@ export class Sky{
   // lights follow the local actors and props, including under a roof.
   outdoorSun=this.sun.intensity
   outdoorFog=this.fog.density
+  private roomFog=this.outdoorFog
+  private readonly rainHaze=new T.Color()
+  private readonly blend=new T.Color()
   private readonly skyColor=new T.Color()
   private readonly groundColor=new T.Color()
   private readonly ceiling=c(0xfff4e4)
@@ -95,28 +118,35 @@ export class Sky{
       const {direction:[east,elevation,south]}=solar(hour,season,site)
       const day=this.daylight=clamp((elevation+.107)*3.35)
       const amber=clamp((.48-elevation)*2.2)*day
-      const color=(night:number,dayColor:number,dusk:number)=>c(night).lerp(c(dayColor),day).lerp(c(dusk),amber)
-      u.topColor.value.copy(color(0x091729,0x2769b4,0x3f5591))
-      u.horizon.value.copy(color(0x465b78,0xc9e3f4,0xffac69))
-      u.cloud.value.copy(color(0x273949,0xfffdfa,0xffc49d))
       u.night.value=1-day
-      const slate=c(0x1e2e45).lerp(c(0x9bafbc),day)
-      const rainHaze=c(0x283a4c).lerp(c(0xc6d1d3),day)
-      u.horizon.value.lerp(rainHaze,cloud).lerp(color(0x556278,0xe2e9e6,0xe7d1b8),mist*.87)
-      u.topColor.value.lerp(slate,cloud).lerp(u.horizon.value,mist*.5)
-      u.cloud.value.lerp(rainHaze,cloud*.78).multiplyScalar(1-.26*rain)
+      const rainHaze=tint.rain(this.rainHaze,day)
+      // A high, unobscured sun leaves a blue horizon. Retain the low sun
+      // palette and the original cloud deck at full overcast (.86).
+      const blue=T.MathUtils.smoothstep(elevation,.3,.58)*(1-T.MathUtils.smoothstep(cloud,0,.86))*(1-mist)
+      tint.horizon(u.horizon.value,day,amber).lerp(tint.clearHorizon,blue)
+        .lerp(rainHaze,cloud).lerp(tint.mist(this.blend,day,amber),mist*.87)
+      tint.zenith(u.topColor.value,day,amber).lerp(tint.slate(this.blend,day),cloud).lerp(u.horizon.value,mist*.5)
+      tint.cloud(u.cloud.value,day,amber).lerp(rainHaze,cloud*.78).multiplyScalar(1-.26*rain)
       this.fog.color.copy(u.horizon.value)
-      this.skyColor.copy(color(0x809bc9,0xe9f2ff,0xffe7d0))
-      this.groundColor.copy(color(0x858999,0xbbad9e,0xaa98a7))
-      this.sun.color.copy(color(0x99c9ff,0xffefd5,0xffa75e))
-      this.skyColor.lerp(c(0xc9e0fa),cloud*day*.81)
-      this.groundColor.lerp(c(0x87909d),rain*.74)
-      this.sun.color.lerp(c(0xdceaff),cloud*.89)
+      // Overcast and rain already carry .08 and .22 mist in the simulation.
+      // Only stronger mist should reach the dense fog curve. Follow the
+      // continuously blended amounts, including a retargeted weather change.
+      const dense=T.MathUtils.smoothstep(mist,.22,1)
+      // Keep the low golden sun clear. Ease into the night density across
+      // twilight, from roughly 4 degrees above the horizon to 6 below.
+      const clearDay=T.MathUtils.smoothstep(day,0,.6)*(1-dense)
+      const haze=T.MathUtils.lerp(.0007*cloud+.00135*rain+.0125*mist,
+        .0024*cloud+.0051*rain+.022*mist,dense)
+      this.outdoorFog=T.MathUtils.lerp(clearNightDensity,.0016,clearDay)+haze
+      this.roomFog=T.MathUtils.lerp(.00292,.0011,clearDay)+.16*haze
+      tint.sky(this.skyColor,day,amber).lerp(tint.greySky,cloud*day*.81)
+      tint.ground(this.groundColor,day,amber).lerp(tint.wetGround,rain*.74)
+      tint.sun(this.sun.color,day,amber).lerp(tint.greySun,cloud*.89)
       u.sunDir.value.set(east,elevation,south)
       // Keep a soft key after sunset without reflecting a second sun into
       // the sky or throwing infinitely long shadows across a streaming tile.
       this.light.set(east,Math.max(.14,elevation),south).normalize()
-      this.light.lerp(new T.Vector3(.55,.82,-.13),1-day).normalize()
+      this.light.lerp(nightKey,1-day).normalize()
     }
     const day=this.daylight
     this.shelter=interior
@@ -135,9 +165,7 @@ export class Sky{
     this.outdoorSun=(.31+3.23*day)*(1-cloud*.87)*(1-mist*.63)
     this.sun.intensity=this.outdoorSun*(1-shade*.83)
     this.fill.intensity=.104+shade*(.72+.22*(1-day)+.095*rain)
-    const haze=.0051*rain+.0024*cloud+.022*mist
-    this.outdoorFog=.00424+haze
-    this.fog.density=(.00424-.00132*enclosed)+haze*(1-enclosed*.84)
+    this.fog.density=T.MathUtils.lerp(this.outdoorFog,this.roomFog,enclosed)
     this.shadowGrid.follow(this.sun,eye,this.light)
   }
 }

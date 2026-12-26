@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {cleanNick,maxNick,validNick} from '../content/studentName'
 import {genderOf,lookbook} from '../content/portraitPresets'
 import {portraitVariation,regions} from '../content/portraitVariation'
 import {portraitRanges,type Portrait} from '../content/portrait'
@@ -38,11 +39,11 @@ export function shufflePrint(current:ContactPrint,seed:number):ContactPrint{
   return {model:student(portraitVariation(current.model,seed,'cast',1,{gender}))}
 }
 
-/** Nicknames stay in this browser. Keep a short neutral fallback and avoid
- * line breaks, invisible controls or partially cut emoji in the print. */
+// Accept a legacy character name without creating a second room identity.
 export function nickname(raw:string){
-  const clean=raw.normalize('NFC').replace(/[\p{Cc}\p{Cf}]/gu,'').trim().replace(/\s+/g,' ')
-  return [...clean].slice(0,8).join('')||'五山同学'
+  const trimmed=cleanNick(raw.replace(/[\p{Cc}\p{Cf}<>]/gu,''))
+  const value=Array.from(trimmed).slice(0,maxNick).join('').trim()
+  return validNick(value)?value:'五山同学'
 }
 export function printNumber(p:Portrait){
   let sum=2166136261

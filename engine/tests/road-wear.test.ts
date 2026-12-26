@@ -54,3 +54,18 @@ test('no passenger-car tread on steps, a trail, a malformed segment, or a map wi
   assert(asphalt.includes(0x797b77))
   assert(slabs.includes(0xb5ad99))
 })
+
+test('row shifts, reversals and long jumps match cold road textures in both resolutions',()=>{
+  const ways:Way[]=[way,junction,['diagonal','',10,'service',[[-120,-100],[160,115],[210,160]]],
+    ['south','',8,'residential',[[80,-160],[60,50],[-15,60]]]]
+  for(const compact of [false,true]){
+    const rolling=new RoadWear(ways,compact)
+    for(const [x,z] of [[0,0],[0,16],[0,-16],[16,0],[0,16],[-16,0],[16,-16],[-48,-48],[-32,-48],
+      [-48,-48],[0,0],[80,80],[0,0],[96,0],[96,-96],[210,160],[-96,-80],[0,0]]){
+      const cold=new RoadWear(ways,compact)
+      const eye=new Vector3(x,0,z)
+      rolling.update(eye);cold.update(eye)
+      assert.deepEqual(rolling.uniforms.roadWear.value.image.data,cold.uniforms.roadWear.value.image.data)
+    }
+  }
+})

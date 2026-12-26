@@ -22,10 +22,6 @@ export class PendingSurfaces extends Set<R.Collider>{
     if(Number.isFinite(x+right+z+back))this.bounds.set(c,{x,z,right,back})
     this.add(c)
   }
-  box(c:R.Collider,p:Vec,r:number){
-    this.bounds.set(c,{x:p[0]-r,z:p[2]-r,right:p[0]+r,back:p[2]+r})
-    this.add(c)
-  }
   override add(c:R.Collider){this.window=undefined;return super.add(c)}
   override delete(c:R.Collider){this.window=undefined;this.bounds.delete(c);return super.delete(c)}
   override clear(){this.window=undefined;super.clear()}
@@ -55,7 +51,6 @@ export class PendingSurfaces extends Set<R.Collider>{
 type Mount=(id:string,shape:R.ColliderDesc)=>R.Collider
 type Unmount=(id:string,c:R.Collider)=>void
 type Resident={c:R.Collider;seen:number;faces:number}
-type Fixture={c:R.Collider;seen:number;p:Vec;r:number}
 
 /** Synchronous, bounded contacts. Render streaming can lag behind without
  * removing floors. Keep tiles supporting loose cargo, even off camera. */
@@ -63,49 +58,6 @@ export class ContactStream{
   readonly active=new Map<string,Resident>()
   readonly pending=new PendingSurfaces()
   private generation=0
-  // Only immutable cuboids in dense streamed maps are eligible. Keep
-  // identities and transforms intact, including the original collider IDs.
-  private fixtures=new Map<number,Fixture[]>()
-  private awake=new Set<Fixture>()
-  private quiet=new Set<Fixture>()
-  private checked=-1
-  registerBox(c:R.Collider,p:Vec,size:Vec){
-    const tile=this.data.shape.tile,r=norm(size)*.5
-    if(r>tile*2)return
-    // Enclose every rotation plus a complete vehicle and an extra step of
-    // travel. A box spanning two tiles is covered from either side.
-    const pad=r+12,box={c,p,r,seen:0}
-    this.awake.add(box)
-    for(let i=Math.floor((p[0]-pad)/tile);i<=Math.floor((p[0]+pad)/tile);i++)
-      for(let j=Math.floor((p[2]-pad)/tile);j<=Math.floor((p[2]+pad)/tile);j++){
-        const key=i*65536+j
-        let list=this.fixtures.get(key)
-        if(!list)this.fixtures.set(key,list=[])
-        list.push(box)
-      }
-  }
-  // Run immediately before Rapier incorporates changes. The regular
-  // stream already follows remote shuttles, airborne cargo and loose frames.
-  wakeFixtures(){
-    if(!this.quiet.size)return false
-    for(const box of this.quiet){box.c.setEnabled(true);this.awake.add(box)}
-    this.quiet.clear()
-    this.checked=-1
-    return true
-  }
-  driving(active:boolean){
-    if(!active){this.wakeFixtures();return}
-    if(this.checked===this.generation)return
-    // Spread initial deactivation across ticks. Reactivation is synchronous.
-    let remaining=192
-    for(const box of this.awake){
-      if(box.seen>=this.generation-2)continue
-      box.c.setEnabled(false)
-      this.awake.delete(box);this.quiet.add(box)
-      if(!--remaining)return
-    }
-    this.checked=this.generation
-  }
   private touched=new Set<number>()
   faces=0
   loads=0
@@ -211,13 +163,6 @@ export class ContactStream{
         const k=i*65536+j
         if(this.touched.has(k))continue
         this.touched.add(k)
-        const row=this.fixtures.get(k)
-        if(row)for(const box of row){
-          box.seen=this.generation
-          if(!this.quiet.delete(box))continue
-          this.awake.add(box);box.c.setEnabled(true)
-          this.pending.box(box.c,box.p,box.r)
-        }
         const ground='surface.ground.'+i+'.'+j,trunk='surface.trunk.'+i+'.'+j
         if(!this.marked(ground)){
           const g=this.land(i,j)

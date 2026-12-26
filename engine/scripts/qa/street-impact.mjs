@@ -16,8 +16,7 @@ const transfer=async()=>{
 try{
   await shot('01-north')
   const first=c.row.objects[target].p
-  // Allow the seven-metre approach at normal keyboard walking pace.
-  await walk([-687.6,0,-115.76],.18,540)
+  await walk([-687.6,0,-115.76])
   await walk(owner.approach)
   await turn(look(c.row.p,owner.p),-.31)
   await step(51)
@@ -38,30 +37,6 @@ try{
   const displaced=c.row.objects[target]
   assert.equal(displaced.fall,'down')
   assert.ok(Math.abs(displaced.roll)>1&&distance(first,displaced.p)>.9,JSON.stringify(displaced))
-  if(process.env.FILM!=='1'){
-    const tap=async name=>{
-      const button=c.p.locator('#modal button[data-action="'+name+'"]:visible').first()
-      if(process.env.MOBILE==='1')await button.tap()
-      else await button.click()
-    }
-    const damage=key=>c.p.evaluate(k=>wushan.data().state.vehicles[k].damage,key)
-    assert.ok(await damage(id))
-    const other=await damage(target)
-    await action('p','phone','#play')
-    await c.p.waitForFunction(()=>document.querySelector('#modal').style.getPropertyValue('--lift')==='1.0000')
-    await tap('garage');await shot('05a-conditions')
-    await tap('ride-reset');await shot('05b-service')
-    assert.ok(await c.p.evaluate(()=>{
-      const b=document.querySelector('#modal .phone-body')
-      return b&&b.scrollWidth<=b.clientWidth+1
-    }))
-    await tap('ride-repair:'+id)
-    await step(12)
-    assert.equal(await damage(id),undefined)
-    assert.deepEqual(await damage(target),other)
-    assert.equal(c.row.riding,id)
-    await shot('05c-repaired')
-  }
   await transfer();assert.ok(!c.row.riding)
   await shot('06-off')
   const z=displaced.p[2]

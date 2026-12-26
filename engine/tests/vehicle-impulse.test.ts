@@ -62,10 +62,3 @@ test('traffic / slides across a stationary axle, rotates around offset impacts, 
     }finally{copy.dispose();w.dispose()}
   }
 })
-
-test('traffic / reversing with a segmented boot moves a bike away instead of trapping it in a second impact',()=>{
-  const reverse=trafficTrial('sedan','blue',0,0,false,-1)
-  assert.ok(reverse.travel>1)
-  assert.equal(reverse.events.filter(e=>e.type==='vehicle.displaced').length,1)
-  assert.ok(!reverse.events.some(e=>e.type==='vehicle.impact'&&e.subject==='target'&&e.target==='driver'))
-})

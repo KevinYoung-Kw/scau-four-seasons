@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import * as T from 'three'
-import {earth} from './ground'
+import {soilHeight} from './ground'
 import {pathRoots} from './pathRoots'
 import {finishes} from '../../content/landscape'
 import type {ContactPage,SurfaceData} from '../../content/surface'
@@ -29,11 +29,17 @@ const scramble=(a:number)=>{
 export class GrassGrid{
   private startX=0
   private startZ=0
+  private cellX=Infinity
+  private cellZ=Infinity
+  private soil:Float64Array
+  private active:Uint32Array
+  private count=0
   private x:Float32Array
   private z:Float32Array
   private h:Float32Array
   private grades:Int8Array
   private covered:Uint8Array
+  private outside:Uint8Array
   private readonly masks:T.Mesh[]=[]
   private readonly paths:ReturnType<typeof pathRoots>
   private seed:Float32Array
@@ -49,21 +55,39 @@ export class GrassGrid{
     this.h=new Float32Array(m)
     this.grades=new Int8Array(m*2)
     this.seed=new Float32Array(m)
+    this.soil=new Float64Array(m)
     this.covered=new Uint8Array(m)
     const d=(k:number)=>(k%n-(n-1)*.5)**2+(Math.floor(k/n)-(n-1)*.5)**2
     this.order=Array.from({length:m},(_,i)=>i).sort((a,b)=>d(a)-d(b)).filter(i=>d(i)<m*.25)
+    this.active=new Uint32Array(this.order.length)
+    this.outside=new Uint8Array(m).fill(1)
+    for(const k of this.order)this.outside[k]=0
   }
   reset(eye:T.Vector3){
     const n=this.n,step=this.step
     const u=Math.round(eye.x/step)-n/2,v=Math.round(eye.z/step)-n/2
+    const dx=u-this.cellX,dz=v-this.cellZ
+    this.cellX=u;this.cellZ=v
     this.startX=u*step;this.startZ=v*step
-    this.h.fill(-Infinity);this.covered.fill(0);this.masks.length=0
-    for(let j=0,k=0;j<n;j++)for(let i=0;i<n;i++,k++){
+    this.h.fill(-Infinity);this.covered.set(this.outside);this.masks.length=0;this.count=0
+    // Jitter, survey height and fixed exclusions belong to world cells.
+    // Slide only those fields. Always resample the streamed ground, slopes
+    // and hard surfaces, even on a page update at the same camera position.
+    if(!dx&&!dz)return
+    const shift=dx+n*dz
+    if(Math.abs(dx)<n&&Math.abs(dz)<n){
+      for(const values of [this.x,this.z,this.seed,this.soil])
+        values.copyWithin(Math.max(0,-shift),Math.max(0,shift))
+    }
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+      if(i+dx>=0&&i+dx<n&&j+dz>=0&&j+dz<n)continue
+      const k=j*n+i
       const x=i+u,z=j+v
       const key=Math.imul(x,1720416353)^Math.imul(z,83492791)
       this.x[k]=(x+.05+.9*scramble(key))*step
       this.z[k]=(z+.05+.9*scramble(key^33197))*step
       this.seed[k]=scramble(key^2178937)
+      this.soil[k]=NaN
     }
   }
   sample(mesh:T.Mesh,coverOnly=false){
@@ -110,9 +134,14 @@ export class GrassGrid{
         if(pad&&(u<lo-pad||u>hi+pad||v<near-pad||v>far+pad))continue
         const h=y0+f*dy+g*rise
         if(!soil){
-          const offset=h-this.data.height(u,v)
+          const offset=h-this.soil[k]
           if(offset>-.091&&offset<.25)this.covered[k]=1
-        }else if(h>this.h[k]&&Math.abs(h-this.data.height(u,v))<=.09){
+        }else if(h>this.h[k]){
+          // Preserve the survey's double precision at the 9 cm cut.
+          // NaN means unknown and -Infinity rules out this world cell.
+          if(Number.isNaN(this.soil[k]))
+            this.soil[k]=this.paths?.(u,v)?-Infinity:soilHeight(this.data,u,v)??-Infinity
+          if(!(Math.abs(h-this.soil[k])<=.09))continue
           this.h[k]=h
           // Record the tangent of the actual visible triangle. At 14 cm
           // across a tuft that can amount to over ten cm of height change.
@@ -155,14 +184,13 @@ export class GrassGrid{
     this.paving=next
   }
   finish(){
+    // Preserve near-to-far order once, so turning never scans bare cells.
     let any=false
+    let count=0
     for(const i of this.order){
-      if(this.covered[i]===2)continue
-      if(!Number.isFinite(this.h[i])||this.paths?.(this.x[i],this.z[i])||
-         earth(this.data,this.x[i],this.h[i],this.z[i])===undefined){
-        this.h[i]=-Infinity
-        this.covered[i]=1
-      }else any=true
+      if(!Number.isFinite(this.h[i])){this.covered[i]=1;continue}
+      this.active[count++]=i
+      if(this.covered[i]!==2)any=true
     }
     if(any){
       for(const mesh of this.masks){
@@ -171,16 +199,22 @@ export class GrassGrid{
           attributes.ink.array as Uint8Array)
       }
       this.overlays()
-      for(const i of this.order)if(this.covered[i]===1)this.h[i]=-Infinity
+      let keep=0
+      for(let j=0;j<count;j++){
+        const i=this.active[j]
+        if(this.covered[i]!==1)this.active[keep++]=i
+      }
+      count=keep
     }else this.paving.clear()
+    this.count=count
     this.masks.length=0
   }
   collect(out:T.InstancedBufferAttribute,frustum:T.Frustum,eye:T.Vector3,grade?:T.InstancedBufferAttribute){
     let count=0
     const sphere=this.probe
-    for(const k of this.order){
+    for(let j=0;j<this.count;j++){
+      const k=this.active[j]
       const h=this.h[k]
-      if(!Number.isFinite(h))continue
       sphere.center.set(this.x[k],h,this.z[k])
       if(Math.abs(h-eye.y)>this.radius*.62||!frustum.intersectsSphere(sphere))continue
       out.setXYZW(count,this.x[k],h,this.z[k],this.seed[k])

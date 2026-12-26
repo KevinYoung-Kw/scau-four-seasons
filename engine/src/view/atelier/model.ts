@@ -9,6 +9,7 @@ import {fibre} from './fibre'
 import {sway} from './sway'
 import {hairLod} from './hairLod'
 import {coiffure} from './hair'
+import type {HeadParts} from './shapesWire'
 
 const clamp=(x:number)=>Math.min(1,Math.max(0,x))
 export function eyelids(time:number,seed:number){
@@ -21,15 +22,15 @@ export function eyelids(time:number,seed:number){
   const amount=start===6.21?.62:1
   return amount*(ramp(u,0,.087)-ramp(u,.112,.297))
 }
-export function bindHead(c:Cage,p:Portrait,rig:BodyRig,skin:SkinnedMesh,fine:boolean,preview=false,dimensions=proportion(p),rise=0){
+export function bindHead(c:Cage,p:Portrait,rig:BodyRig,skin:SkinnedMesh,fine:boolean,preview=false,dimensions=proportion(p),rise=0,parts?:HeadParts){
   const {ratio,vertical,lift}=dimensions
-  const surface=attachNeck(faceSurface(c,p),c,skin.geometry,ratio,vertical,lift,rise)
+  const surface=attachNeck(parts?.face??faceSurface(c,p),c,skin.geometry,ratio,vertical,lift,rise)
   const fibreSet=fibre(p,pigment(c)),{material}=fibreSet
   const head=new SkinnedMesh(surface,material)
   head.bind(skin.skeleton,new Matrix4())
   head.name='atelier-face'
   head.boundingSphere=new Sphere(new Vector3(0,1.54,0),.51)
-  const hair=new Mesh(coiffure(p,fine,c),material)
+  const hair=new Mesh(parts?.hair??coiffure(p,fine,c),material)
   hair.name='atelier-hair'
   hair.position.fromArray(headOffset)
   hair.scale.set(ratio*.001,vertical*.001,ratio*.001)

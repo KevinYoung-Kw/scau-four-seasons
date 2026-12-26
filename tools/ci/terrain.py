@@ -23,6 +23,7 @@ TESTS = (
     "site-planting", "map-ground", "water", "map-ascent-qilin", "map-gates",
     "zijing", "taishan-express", "pathing", "fleet",
     "map-shore", "map-threshold", "footpath-assembly", "garage-overhead", "botany", "tree-finishes",
+    "survey-road-support", "shore-assembly", "west-street", "relief-restore", "tree-stands",
 )
 
 
@@ -186,6 +187,9 @@ def drive(node, folder, env, version):
 
 
 def world():
+    # Only the standard library is installed here. Do not fetch survey files
+    # or require the native rasterizer to exercise cache invalidation.
+    subprocess.run([sys.executable, "-IB", "tests/test_flight_cache.py"], cwd=ENGINE, check=True)
     with tempfile.TemporaryDirectory(prefix="wushan-terrain-") as tmp:
         folder = Path(tmp)
         env = dict(os.environ, QA_OUT=tmp)

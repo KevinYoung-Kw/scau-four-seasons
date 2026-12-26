@@ -6,6 +6,7 @@ import {digest} from '../authoring/storage'
 import {PackSchema,type Vec,type WorldDef} from '../content/schema'
 import type {XZ} from '../content/roads'
 import {surfaceFor} from '../content/surface'
+import {treeID,treeOrigins,treePoint} from './treeIdentity'
 import {WaterField} from '../content/water'
 import {spraysFor,crownCode} from './siteSprays'
 import {plantingFor} from './sitePlantings'
@@ -31,7 +32,6 @@ type Detail={p?:Vec;xz?:XZ;source:object;links?:string[];material?:string;collis
   reason?:string;[field:string]:unknown}
 type Row={id:string;kind:Kind;name:string;distance?:number;detail:()=>Detail}
 const normalize=(s:string)=>s.normalize('NFKC').toLowerCase()
-const treeID=(x:number,z:number)=>'ground.tree.'+Math.round(x*10)+'.'+Math.round(z*10)
 const nearby=(at:XZ,x:number,z:number)=>Math.hypot(at[0]-x,at[1]-z)
 const grove=/^grounds\.grove-(\d+)$/
 const batch=/^五山 · ([a-z]+) [012]#\d+$/
@@ -61,7 +61,11 @@ export function mapGround(def:WorldDef,input:unknown){
   ensure([hit,around,f.point,f.xz].filter(Boolean).length<=1&&!(hit&&f.id),'multiple-ground-locators')
   const site=plantingFor(atlas),crowns=spraysFor(atlas)
   const planting=(key:string)=>site?.byId.get(key)??crowns?.byId.get(key)
-  const anchor=typeof center==='string'?(def.entities.find(e=>e.id===center)??planting(center)):undefined
+  const atTree=(id:string)=>{
+    const p=treePoint(s,id)
+    return p&&{p,id,name:'树木'}
+  }
+  const anchor=typeof center==='string'?(def.entities.find(e=>e.id===center)??planting(center)??atTree(center)):undefined
   if(typeof center==='string')ensure(anchor,'not-spatial',{id:center})
   const at=hit?.point??f.point??(typeof center==='string'?anchor!.p:center)
   const root=hit?.treeRoot,draw=hit?.instance&&batch.exec(hit.instance)
@@ -69,7 +73,7 @@ export function mapGround(def:WorldDef,input:unknown){
   const target=f.id??(waterHit?waterHit.id:undefined)
   const lookup=target&&!at&&!f.xz?target:undefined
   const fixed=lookup&&def.entities.find(e=>e.id===lookup&&e.body?.mode==='fixed'&&e.body.shape==='box'&&!grove.test(e.id))
-  const planted=lookup&&planting(lookup)
+  const planted=lookup&&(planting(lookup)??atTree(lookup))
   const pageOnly=fixed?horizontal(fixed.p):planted?horizontal(planted.p):lookup?pageSample(s,lookup):undefined
   const xz=at?horizontal(at):f.xz??pageOnly??(lookup?sampleXZ(lookup):undefined),radius=around?.radius??24
   const probe=xz&&groundProbe(def,s,water,xz,at?.[1])
@@ -92,9 +96,7 @@ export function mapGround(def:WorldDef,input:unknown){
     const a=s.trees,t=h.tile
     // Preserve the catalogue identity a contributor saved before a verge
     // was rebuilt. The new position is also a valid alias within its cell.
-    const transplants=new Map((s.layers?.fit?.frontages??[]).flatMap(({spec})=>
-      (spec.transplants??[]).map(([i,x,y,z])=>[i,{id:treeID(x/100,z/100),from:[x/100,y/100,z/100],
-        owner:'apron.'+spec.id,source:spec.source}] as const)))
+    const transplants=treeOrigins(s)
     const group=draw?draw[1]:undefined
     const valid=(x:number,y:number,z:number,code:number)=>{
       if(group&&families[family(code)]!==group)return false
@@ -108,14 +110,14 @@ export function mapGround(def:WorldDef,input:unknown){
         const i=ids[j],x=a[i],y=a[i+1],z=a[i+2],code=a[i+5]
         const origin=transplants.get(i/6),location=treeID(x,z)
         const key=origin?.id??location,page='surface.trunk.'+Math.floor(x/t)+'.'+Math.floor(z/t)
-        if(target&&target!==key&&target!==location&&target!==page||!valid(x,y,z,code))continue
+        if(target&&target!==key&&target!==location&&target!==origin?.alias&&target!==origin?.earlier&&target!==page||!valid(x,y,z,code))continue
         const name=families[family(code)]
         offer('tree',key,name,xz&&nearby(xz,x,z),()=>{
           const width=a[i+3],height=a[i+4],base=Math.min(.32,Math.max(.067,width*.045))
           const planted=s.saplings[i/6-h.trees]
           return {p:[round(x),round(y),round(z)],code,width:round(width),height:round(height),material:'wood',
             source:planted?{channel:'saplings',...planted}:{channel:'contact',row:i/6,recipe:'scripts/campus/roots.py',
-              ...origin&&{transplant:origin,location}},
+              ...origin&&{transplant:{...origin,from:[...origin.from]},location}},
             collision:{id:page,firstFace:j*16,faces:16,radius:round(base),topRadius:round(base*.69),
               bottom:round(y-.18),top:round(y+height*.69)},
             capabilities:['render','trunk-contact'],reason:'shared-trunk-page'}
@@ -123,7 +125,10 @@ export function mapGround(def:WorldDef,input:unknown){
       }
     }
     if(stem)tile(s.forest.get(+stem[1]*65536+Number(stem[2])))
-    else if(single)tile(s.forest.get(s.cell(+single[1]/10,+single[2]/10)))
+    else if(single){
+      const pos=treePoint(s,single[0])
+      if(pos)tile(s.forest.get(s.cell(pos[0],pos[2])))
+    }
     else if(!target){
       const focus=root?horizontal(root):xz
       if(focus){

@@ -7,9 +7,9 @@ import {SiteBudget} from '../src/view/siteBudget'
 
 const turn=()=>new Promise<void>(resolve=>queueMicrotask(resolve))
 const empty=function*(){}
-function fixture(){
+function fixture(prime?:(root:T.Group)=>Promise<unknown>){
   const scene=new T.Scene(),eye=new T.PerspectiveCamera(),root=new T.Group()
-  const budget=new SiteBudget(scene,new WorkQueue(1),64)
+  const budget=new SiteBudget(scene,new WorkQueue(1),64,prime)
   const geometry=new T.BufferGeometry()
   const color=new T.InterleavedBuffer(new Float32Array(12),4)
   geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(24),3))
@@ -101,5 +101,83 @@ test('A heavy partition generator yields to a displayed frame and closes on canc
   a.abort()
   await assert.rejects(job,{name:'AbortError'})
   assert.equal(closed,true)
+  fresh()
+})
+
+test('Site warm-up overlaps partitioning and visible vertex uploads, but handover waits for program readiness',async()=>{
+  const marks:string[]=[]
+  let done!:()=>void
+  const {root,frame,budget,fresh}=fixture(model=>{
+    assert.equal(model,root)
+    marks.push('compile')
+    return new Promise<void>(resolve=>{done=resolve})
+  })
+  function* partition(){marks.push('partition')}
+  await frame()
+  const job=budget.prepare(root,partition(),new AbortController().signal).then(()=>marks.push('shown'))
+  await frame()
+  await frame()
+  fresh()
+  assert.equal(budget.metrics.uploads,2)
+  assert.deepEqual(marks,['compile','partition'])
+  assert.equal(budget.metrics.programFrames,1)
+  done()
+  await turn()
+  await frame()
+  await job
+  assert.deepEqual(marks,['compile','partition','shown'])
+})
+
+test('An abort and a travel drain both break a pending link, and the old link cannot wake its replacement',async()=>{
+  const release:(()=>void)[]=[]
+  const {root,frame,budget,fresh}=fixture(()=>new Promise<void>(resolve=>release.push(resolve)))
+  root.clear()
+  const abort=new AbortController()
+  await frame()
+  const job=budget.prepare(root,empty(),abort.signal)
+  abort.abort()
+  await assert.rejects(job,{name:'AbortError'})
+  let shown=false
+  const next=budget.prepare(root,empty(),new AbortController().signal).then(()=>{shown=true})
+  release[0]()
+  await turn()
+  await frame()
+  assert.equal(shown,false)
+  await budget.drain(next)
+  assert.equal(shown,true)
+  assert.equal(release.length,2)
+  release[1]()
+  fresh()
+})
+
+test('Warm-up failure leaves regular material compilation available on first render',async()=>{
+  for(const prime of [()=>{throw new Error('no renderer')},()=>Promise.reject(new Error('driver lost'))]){
+    const {root,frame,budget,fresh}=fixture(prime)
+    await frame()
+    const job=budget.prepare(root,empty(),new AbortController().signal)
+    await frame()
+    await frame()
+    await job
+    fresh()
+    assert.equal(budget.metrics.uploads,2)
+  }
+})
+
+test('an expired arrival cannot bypass uploads or release a later arrival twice',async()=>{
+  const {root,frame,budget,fresh}=fixture(),first=new AbortController(),second=new AbortController()
+  const live=new AbortController().signal
+  let done!:()=>void,done2!:()=>void
+  const a=budget.drain(new Promise<void>(r=>{done=r}),first.signal)
+  const b=budget.drain(new Promise<void>(r=>{done2=r}),second.signal)
+  first.abort()
+  done();await a
+  await frame()
+  await budget.prepare(root,empty(),live)
+  assert.equal(budget.metrics.uploads,0)
+  second.abort()
+  const job=budget.prepare(root,empty(),live)
+  assert.equal(budget.metrics.uploads,1)
+  done2();await b
+  await budget.drain(job)
   fresh()
 })

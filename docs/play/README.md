@@ -32,6 +32,8 @@
 | [泰山九栋站](https://kevinyoung-kw.github.io/scau-wushan/play.html#shuttle.taishan9) | 面向驶来的[紫荆小巴](../../engine/docs/zijing-loop.md)按 **E** 招手，靠近右侧踏步按 **F** 上车。手机也可以「呼叫小八」。 |
 | [六一运动场](https://kevinyoung-kw.github.io/scau-wushan/play.html#liuyi.kickoff) | 球旁按 **1** 试踢，按 **2 / 3** 练点球或任意球，**X** 退出练习。找门边的阿潘按 **E** 约一场[五人制](../../engine/docs/football.md)。 |
 | [体育馆四楼](https://kevinyoung-kw.github.io/scau-wushan/play.html#sport.bird.4) | 在场边找阿澄按 **E** 约[羽毛球](../../engine/docs/badminton-singles.md)。**J** 发长球，**R** 发短球，**K** 扣杀。 |
+| [紫荆桥东引道](https://kevinyoung-kw.github.io/scau-wushan/play.html#district.eastapproach.gantry) | 从测速架往西上桥，沿藤廊到[西岸](https://kevinyoung-kw.github.io/scau-wushan/play.html#campus.zijing)。往东穿过林荫道，就到[芷园南路口](https://kevinyoung-kw.github.io/scau-wushan/play.html#district.eastapproach.crossing)。 |
+| [东区运动场北侧](https://kevinyoung-kw.github.io/scau-wushan/play.html#district.northfield.court) | 从北篮球场沿着围网往南走，去看[大屏](https://kevinyoung-kw.github.io/scau-wushan/play.html#district.northfield.board)和[健身带](https://kevinyoung-kw.github.io/scau-wushan/play.html#district.northfield.fitness)。 |
 | [西北广场](https://kevinyoung-kw.github.io/scau-wushan/play.html#clean.start) | 骑上[清运车](../../engine/docs/collection.md)，按 **T** 接桶，**Y** 逐个松开。也可以从[地库入口](https://kevinyoung-kw.github.io/scau-wushan/play.html#arena.garage.entry)开下去找 D57 车位。 |
 | [华山快递站](https://kevinyoung-kw.github.io/scau-wushan/play.html#huashan.driver) | 到蓝色厢式轻卡旁按 **E** 上车，或从[华山下院](https://kevinyoung-kw.github.io/scau-wushan/play.html#huashan.shedwalk)沿台阶走上校道。 |
 | [创客空间](https://kevinyoung-kw.github.io/scau-wushan/play.html#district.maker18.door) | 点手机顶部的天气卡片切到夜晚，试着从第一人称看展厅灯光。[同机位光影对照](https://kevinyoung-kw.github.io/scau-wushan/studies/) |
@@ -48,6 +50,6 @@
 
 - [紫荆桥东引道](../model-deviations/zijing-bridge.md#东引道与芷园路口)从东桥头延伸到芷园。搜「测速架」，往东走过分隔花箱和两组减速丘，到「芷园南侧 · 斑马线」。
 - [东区运动场北侧](../model-deviations/taishan-northfield.md)有健身带、篮球场和四柱大屏。穿过球场西南角的网门可以走回跑道。
-- 从教三北门换乘几辆车，在「紫荆出行」分别查看车况、维修。[独立试车场](../../engine/docs/physics.md#可选试车场)可以回放碰撞，试验结果不会写入校园存档。
+- 从教三北门换乘几辆车。在手机的「紫荆出行」里找到停放的车辆，沿导航走过去试骑。
 
 [反馈问题](../../CONTRIBUTING.md#遇到问题) · [官网运行版本](../../game/runtime.lock.json) · [历史版本](https://github.com/KevinYoung-Kw/scau-wushan/tags) · [旧作《五山来信》](../archive/letters.md)

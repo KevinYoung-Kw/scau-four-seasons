@@ -431,7 +431,7 @@ export type CastUpdate={newPlayers?:string[];repost?:Record<string,Vec[]>}
 /** A passenger seat can keep its entrance while its number or cushion moves.
  * Each address is local to a single host, pinned by both checkpoint digests. */
 export type Refit=Record<string,Record<string,{slot:string;at?:Vec}>>
-export type CheckpointUpgrade=CastUpdate&{bridgeRefit?:'zijing';refit?:Refit;from:string[];introduced?:string[];parked?:string[];repark?:Record<string,Vec>;resurfaced?:Resurfacing[];retiredOffer?:RetiredOffer;retiredRoom?:RetiredRoom;onGroundChange?:GroundChange[]}
+export type CheckpointUpgrade=CastUpdate&{relief?:string;bankOnly?:true;terracesOnly?:true;bridgeRefit?:'zijing';refit?:Refit;from:string[];introduced?:string[];parked?:string[];repark?:Record<string,Vec>;resurfaced?:Resurfacing[];retiredOffer?:RetiredOffer;retiredRoom?:RetiredRoom;onGroundChange?:GroundChange[]}
 export type WorldDef={schema:1;upgrades?:CheckpointUpgrade[];sky?:Pack['sky'];compatibility?:string;milestones?:MilestoneSpec[];apps?:PhoneApp[];atlas?:import('./surface').Atlas;id:string;version:string;spawn:string;title:string;packs:string[];
   entities:Entity[];rules:Rule[];actions:Activity[];index:Record<string,SourceRef>;
   paths:NonNullable<Pack['paths']>;models:Record<string,Asset>;refs:Record<string,string[]>}

@@ -22,7 +22,13 @@ export const row=(key:string,symbol:Icon,title:string,detail='',cls='')=>btn(key
   ico(symbol)+'<strong>'+esc(title)+'</strong>'+(detail?'<small>'+esc(detail)+'</small>':'')+ico('more'),'wl-option '+cls)
 
 export const emblems:Record<string,Icon>={'榕风':'trees','木棉':'flower','青禾':'wheat','晚樱':'bloom','知夏':'leaf','照野':'evening'}
-export const seal=(name:string)=>ico(Object.hasOwn(emblems,name)?emblems[name]:'person')
+const motifs=Object.values(emblems)
+export const seal=(name:string)=>{
+  if(Object.hasOwn(emblems,name))return ico(emblems[name])
+  let seed=0
+  for(const c of name)seed=(seed*31+c.codePointAt(0)!)>>>0
+  return ico(motifs[seed%motifs.length])
+}
 
 // All references are fixed SVGs. No asset path or attribute comes from the network.
 const sportPaths={

@@ -24,8 +24,7 @@ import {advanceTraffic,reliefSlot} from '../systems/shuttleFoot'
 import {hailPoint} from '../systems/shuttleCall'
 import {boardService,dispatch,journey,services,startService,stopAt,requestPickup,cancelPickup,borrowWheel,returnWheel} from '../systems/shuttleService'
 import {advanceChassis,parkingPose} from '../systems/chassis'
-import {crush,peakDamage} from '../physics/vehicleDamage'
-import {slideChassis,strike,strikeLoose,type Crash} from '../physics/vehicleImpact'
+import {slideChassis,strike,strikeLoose,type Crash} from '../systems/vehicleImpact'
 import {bikeAngles,calm,imbalance} from '../systems/balance'
 import {liftDuration,planRighting,rightingSample,sideParking,type LiftBike} from '../systems/rightBike'
 import {pushRoom} from '../systems/cargo'
@@ -512,15 +511,6 @@ export class World{
         unload(s,this.emit.bind(this))
         return
       case 'recoverRide':return this.recoverRide(c.id)
-      case 'repairRide':{
-        const vehicle=s.vehicles[c.id],previous=peakDamage(vehicle)
-        if(previous){
-          delete vehicle.damage
-          this.physics.fleet.noteDamage(c.id,false)
-          this.emit('vehicle.repaired',c.id,'player',{previous})
-        }
-        return
-      }
       case 'bell':{
         const id=c.id??a.riding
         if(!id)return 'not-riding'
@@ -2098,14 +2088,6 @@ export class World{
         Math.abs(c*x-s*t)<hx+bx*C+bz*S&&Math.abs(s*x+c*t)<hz+bx*S+bz*C
     })
   }
-  private dent(target:string,cause:number|undefined,...hit:Parameters<typeof crush>){
-    const data=crush(...hit)
-    if(data){
-      this.physics.fleet.noteDamage(hit[0].id,true)
-      this.emit('vehicle.damaged',hit[0].id,target,data,cause)
-    }
-    return data
-  }
   private trafficContact(a:Entity,id:string,incoming:Vec,occupied:boolean,cause?:number){
     const b=this.defs.get(id)
     if(!b?.ride||this.state.vehicles[id]?.service||this.actor.riding===id||this.actor.seated?.host===id||this.actor.transition?.host===id||id===a.id)return false
@@ -2122,14 +2104,11 @@ export class World{
           const {a,b}=request
           const cause=loose.fall.phase==='loose'&&this.state.tick-loose.fall.since<36?loose.fall.cause:
             this.emit('vehicle.displaced',b.id,a.id,data,request.cause).id
-          this.dent(b.id,cause,a,vehicles[a.id],this.physics.p(a.id),data.normal,data.impulse/data.sourceMass,data.at)
-          this.dent(a.id,cause,b,loose,this.physics.p(b.id),mul(data.normal,-1),data.impulse/data.mass,data.at)
           loose.fall={phase:'loose',since:this.state.tick,cause,quiet:0}
         }
         continue
       }
-      const result=strike(this.physics,vehicles,request,(...hit)=>
-        this.dent(hit[0]===request.a?request.b.id:request.a.id,request.cause,...hit))
+      const result=strike(this.physics,vehicles,request)
       if(!result)continue
       const {a,b,cause}=request
       const next=vehicles[b.id],last=next.coast?.slide
@@ -2180,9 +2159,7 @@ export class World{
       if(hit&&hit.impulse>body.mass()*.235&&s.tick-(this.impacts[id]??-16)>9){
         const at=hit.at??point
         this.impacts[id]=s.tick
-        const arm=delta(at,point),distance=norm(arm)
-        const link=this.emit('vehicle.clattered',id,hit.target,{at,impulse:hit.impulse,mass:body.mass(),surface:this.surfaceAt(hit.target,at)},fall.cause).id
-        if(distance>.01)this.dent(hit.target,link,e,v,point,mul(arm,1/distance),hit.impulse/body.mass(),at)
+        this.emit('vehicle.clattered',id,hit.target,{at,impulse:hit.impulse,mass:body.mass(),surface:this.surfaceAt(hit.target,at)},fall.cause)
       }
       v.odometer+=norm(d);v.wheelTravel+=travel;v.frontTravel+=travel
       Object.assign(v,bikeAngles(p.q(id)))
@@ -2223,8 +2200,7 @@ export class World{
       const speed=norm(velocity)
       const cause=speed>2.25?this.emit('vehicle.impact',id,blocked,{speed,
         surface:e.body?.surface??'metal',otherSurface:this.surfaceAt(blocked)},link).id:link
-      if(!this.trafficContact(e,blocked,velocity,false,cause)&&speed>1.45&&!blocked.startsWith('edge.')&&blocked!=='road.edge'&&!e.ride?.noRide?.includes(blocked))
-        this.dent(blocked,cause,e,v,this.physics.p(id),mul(velocity,1/speed),speed)
+      this.trafficContact(e,blocked,velocity,false,cause)
     }
     if(stop){
       delete v.coast;delete v.axles;delete v.engine
@@ -2285,12 +2261,10 @@ export class World{
     }
     if(scrape){
       const {id:target,speed,normalSpeed,normal,at,wheel}=scrape
-      if(this.state.tick-(v.lastScrape??-HZ)>12){
-        const link=this.emit('vehicle.scraped',id,target,{speed,normalSpeed,normal,at,
+      if(this.state.tick-(v.lastScrape??-HZ)>12)
+        this.emit('vehicle.scraped',id,target,{speed,normalSpeed,normal,at,
           surface:wheel===undefined?e.body?.surface??'metal':'rubber',otherSurface:this.surfaceAt(target,at),
-          ...wheel!==undefined&&{wheel}},cause).id
-        this.dent(target,link,e,v,vehicleBody(foot,spec,v.yaw,v.pitch,v.roll),mul(normal,-1),Math.abs(normalSpeed),at)
-      }
+          ...wheel!==undefined&&{wheel}},cause)
       v.lastScrape=this.state.tick
     }
     if(blocked){
@@ -2305,19 +2279,6 @@ export class World{
             normalSpeed:Math.max(0,-speed*dot(forward(v.yaw,v.pitch),contact.normal))}},cause).id
       }
       const pushed=kind==='contact'&&!t&&this.trafficContact(e,blocked.id,mul(forward(v.yaw),speed),occupied,link)
-      if(!pushed&&kind==='contact'&&Math.abs(speed)>1.45){
-        const hit=blocked.contact,dir=forward(v.yaw,v.pitch)
-        const out=hit?mul(hit.normal,-1):mul(dir,Math.sign(speed))
-        const dv=speed*dot(dir,out)
-        this.dent(blocked.id,link,e,v,vehicleBody(foot,spec,v.yaw,v.pitch,v.roll),out,dv,hit?.at)
-        // In-service and occupied vehicles cannot be sent sliding. They
-        // still take the opposite impulse at the same point of contact.
-        const other=this.state.vehicles[blocked.id]
-        if(other&&dv>1.45){
-          const target=this.defs.get(blocked.id)!
-          this.dent(id,link,target,other,this.physics.p(blocked.id),mul(out,-1),dv*chassisMass(e,occupied)/chassisMass(target,true),hit?.at)
-        }
-      }
       if(occupied&&!service&&!pushed)this.obstruction(blocked.id,kind)
     }else if(occupied&&!service)this.blocked=null
     if(!occupied){
@@ -2391,13 +2352,9 @@ export class World{
     const reduced=other?mass*other/(mass+other):mass
     const hit=strike(),normal=hit.normal&&(flip?mul(hit.normal,-1):hit.normal)
     const normalSpeed=normal?Math.abs(dot(relative,normal)):speed,at=hit.at??this.physics.p(id)
-    const link=this.emit('body.impact',id,target,{speed,normalSpeed,energy:reduced*speed*speed*.5,
+    this.emit('body.impact',id,target,{speed,normalSpeed,energy:reduced*speed*speed*.5,
       at,...(normal?{normal}:{}),impulse:hit.impulse,
-      surface:this.surfaceAt(id,at),otherSurface:this.surfaceAt(target,at)},this.causes.items[id]??machine?.coast?.cause).id
-    if(machine&&other&&hit.impulse>other*1.45){
-      const point=this.physics.p(target),arm=delta(at,point),d=norm(arm)
-      if(d>.01)this.dent(id,link,this.defs.get(target)!,machine,point,mul(arm,1/d),hit.impulse/other,at)
-    }
+      surface:this.surfaceAt(id,at),otherSurface:this.surfaceAt(target,at)},this.causes.items[id]??machine?.coast?.cause)
   }
   private posture(){
     const a=this.actor,s=a.stance,p=this.physics
@@ -2633,21 +2590,6 @@ export class World{
   }
   private sensorList?:string[]
   private clearParking=new Set<string>()
-  private sensorRevision=-1
-  private subjects:string[]=[]
-  // The campus has hundreds of parked subjects. Cache only a broad phase,
-  // never membership or resting state. A move beyond the padding or a
-  // restore does one complete sweep so even remote exits keep their order.
-  private sensorBounds=new Map<string,{origin:Vec;near:Entity[]}>()
-  private nearbyZones(subject:string,pos:Vec){
-    if(this.zones.length<12)return this.zones
-    const row=this.sensorBounds.get(subject)
-    if(row&&Math.abs(pos[0]-row.origin[0])<2&&Math.abs(pos[1]-row.origin[1])<2&&Math.abs(pos[2]-row.origin[2])<2)
-      return row.near
-    const near=this.zones.filter(z=>inBox(pos,z.p,z.zone!.size,2.04))
-    this.sensorBounds.set(subject,{origin:[...pos],near})
-    return this.zones
-  }
   private sensors(){
     const s=this.state,p=this.physics
     const next:string[]=[],rested:string[]=[]
@@ -2668,20 +2610,13 @@ export class World{
       prior.add(key.slice(cut+1))
     }
     const settled=new Set(s.settled)
-    // Rebuild only when a chassis enters or leaves its original bay.
-    // One complete pass observes outstanding exits, also after a load.
-    let scan=this.subjects
-    if(this.sensorRevision!==p.fleet.parkingRevision){
-      this.sensorRevision=p.fleet.parkingRevision
-      this.subjects=this.sensorList.filter(id=>!this.clearParking.has(id)||p.fleet.displaced.has(id))
-      scan=this.sensorList
-    }
-    for(const subject of scan){
+    for(const subject of this.sensorList){
+      // Stowing an item or returning to a parking bay can still owe an exit.
       const prior=occupied.get(subject),stored=p.stored.has(subject)
-      if(!prior&&(stored||scan===this.sensorList&&this.clearParking.has(subject)&&!p.fleet.displaced.has(subject)))continue
+      if(!prior&&(stored||this.clearParking.has(subject)&&!p.fleet.displaced.has(subject)))continue
       const pos=subject==='player'?playerSensorPoint(this.actor.p):this.position(subject)
       let resting:Vec|null|undefined
-      for(const z of this.nearbyZones(subject,pos)){
+      for(const z of this.zones){
         const was=prior?.has(z.id)
         if(!stored&&inBox(pos,z.p,z.zone!.size,was?.025:0)){
           const k=subject+'/'+z.id
@@ -2991,7 +2926,7 @@ export class World{
         const body=p.object(target)
         const relative=delta(velocity,speeds.get(target)??(body?.isKinematic()?vec(body.linvel()):zero()))
         this.impact(id,target,relative,strike,i!==id)
-      },!!a.riding&&!a.transition)
+      })
       if(frames)this.fallen(frames)
       if(a.riding&&!a.transition){
         const v=s.vehicles[a.riding]
@@ -3135,11 +3070,8 @@ export class World{
     if(old)p.reserve(old,false)
     if(this.actor.held)p.hold(this.actor.held,false)
     if(this.actor.device?.offhand)p.hold(this.actor.device.offhand.id,false)
-    this.sensorBounds.clear();this.sensorRevision=-1
     this.rhythm.active=undefined
     this.state=s;this.queue=[];this.collisions.length=0;this.steering=undefined
-    p.fleet.damaged.clear()
-    for(const e of this.rides)if(peakDamage(s.vehicles[e.id]))p.fleet.noteDamage(e.id,true)
     this.causes=data.transient?.causes??{items:{}}
     this.blocked=data.transient?.blocked??null;this.impacts=data.transient?.impacts??{}
     this.jam=data.transient?.jam??0;this.ruleFault=data.transient?.ruleFault??null

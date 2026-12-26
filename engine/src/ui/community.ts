@@ -182,7 +182,8 @@ export class CommunityHud{
     }else this.exchange.show(passing||undefined)
     if(!s)return this.subtitles.clear()
     const goal=q?this.w.society.objective():this.w.society.coaching??this.w.society.errands.cue()??this.w.society.stories.note()
-    lead.hidden=!goal||!!r;board.hidden=!b
+    lead.toggleAttribute('hidden',!goal||!!r)
+    board.toggleAttribute('hidden',!b)
     if(goal){
       const errand=goal.phase==='errand'||goal.phase==='story'
       lead.setAttribute('aria-label',q?'圆廊对抗赛':errand?'校园委托':'投篮练习')
@@ -204,7 +205,7 @@ export class CommunityHud{
       set(signal.querySelector('span')!,signal.hidden?'':goal.label)
     }
     const speech=this.get('courtside')
-    speech.hidden=!b?.call||t-b.call.tick>2.8*HZ||!!r
+    speech.toggleAttribute('hidden',!b?.call||t-b.call.tick>2.8*HZ||!!r)
     if(r&&s.reply)this.subtitles.show(r.id,r.name,r.text,'dialogue',s.reply.cause,t)
     else if(!speech.hidden&&b?.call){
       const who=b.call.who
@@ -235,7 +236,7 @@ export class CommunityHud{
         hit.style.opacity=Math.min(1,(62-t+tag.at)/22).toFixed(2)
       }else hit.hidden=true
     }
-    end.hidden=!result||t-result.at>=HZ*(result.reason==='completed'?5:1.5)||!!(r||b||q)
+    end.toggleAttribute('hidden',!result||t-result.at>=HZ*(result.reason==='completed'?5:1.5)||!!(r||b||q))
     if(!end.hidden&&result){
       const label=result.winner==='draw'?'平局':result.winner==='jade'?'青队获胜':'橙队获胜'
       set(end.querySelector('strong')!,result.reason==='completed'?label:'已退出对局')

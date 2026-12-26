@@ -41,8 +41,8 @@ export function roadFit(p:Physics,s:Spec,foot:Vec,base:Vec,yaw:number,
       local[0]+=Math.sin(turn)*s.cart.trail
       local[2]+=(Math.cos(turn)-1)*s.cart.trail
     }
-    const from=vadd(foot,toVehicle(local,v.yaw,v.pitch,v.roll))
-    const to=vadd(base,toVehicle(local,yaw,v.pitch,v.roll))
+    const hub=toVehicle(local,yaw,v.pitch,v.roll)
+    const to=vadd(base,hub)
     if(park){
       const hit=p.support(to,s.cart?.195:.045,r+.64)
       if(!hit||Math.abs(hit.y-base[1])>.58)return 'road.edge'
@@ -62,17 +62,21 @@ export function roadFit(p:Physics,s:Spec,foot:Vec,base:Vec,yaw:number,
       const vertical=old?.falling?.[i]||(old&&(old.air&(i<2?1:2))?(i<2?old.front:old.rear):descent)
       const section=tyreSection(s,i,yaw,v.pitch,v.roll,steer)
       const heading=yaw+(section||s.cart?cornerSteer(s,steer,i):i<2?steer:0)
-      let hit=tyre(p,to,r,heading,from[1]-r,speed,vertical,dt,.024,section)
+      // Yaw leaves hub height unchanged. Only the kerb retry needs the
+      // previous horizontal position as well.
+      const bottom=foot[1]+hub[1]-r
+      let hit=tyre(p,to,r,heading,bottom,speed,vertical,dt,.024,section)
       // A stationary hub ray can sit below a kerb already under the
       // tread's shoulder. Resolve that existing compression separately
       // from the tiny first rolling step in either direction. Never give
       // a new obstacle the extra travel, or lift an airborne axle.
       if(typeof hit==='string'&&hit!=='road.edge'&&speed&&Math.abs(speed)<.6&&!old?.air){
-        const rest=tyre(p,from,r,heading,from[1]-r,0,0,dt,stroke,section)
+        const from=vadd(foot,toVehicle(local,v.yaw,v.pitch,v.roll))
+        const rest=tyre(p,from,r,heading,bottom,0,0,dt,stroke,section)
         if(typeof rest!=='string'&&!rest.loose){
           const compression=rest.y+r-from[1]
           if(compression>.024&&compression<=stroke)
-            hit=tyre(p,to,r,heading,from[1]-r,speed,vertical,dt,compression,section)
+            hit=tyre(p,to,r,heading,bottom,speed,vertical,dt,compression,section)
         }
       }
       if(typeof hit==='string')return hit

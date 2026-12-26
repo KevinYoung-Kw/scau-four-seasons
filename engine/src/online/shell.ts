@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: MIT
 import {ico} from '../ui/icons'
+import {studentButton,studentPage} from './student'
 import {btn,pictogram,row} from './labels'
 
-export type Page='home'|'join'|'public'|'connection'|'dial'|'room'|'share'|'manage'|'leave'
+export type Page='student'|'home'|'join'|'public'|'connection'|'dial'|'room'|'share'|'manage'|'leave'
 const title=(text:string)=>'<h2>'+text+'</h2>'
 const kicker=(text:string)=>'<div class="wl-kicker">'+text+'</div>'
 const field=(id:string,label:string,max:number,hint:string)=>'<label for="wl-'+id+'">'+label+'</label>'+
   '<input id="wl-'+id+'" placeholder="'+hint+'" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="'+max+'">'
 const pages:Record<Page,string>={
+  student:studentPage,
   home:kicker('局域网联机')+'<h1>五山同行</h1>'+
     '<div class="wl-nav">'+row('create','invite','创建好友房','最多 6 人')+
     row('enter','ticket','加入好友房')+row('public','friends','公共大厅')+'</div>',
@@ -54,7 +56,7 @@ function menu(){
     '<div class="wl-glow"></div><img id="wl-duo" alt="" decoding="async"><div class="wl-grain"></div></div>'+
    '<div class="wl-shade"></div>'+
    '<header class="wl-head"><div class="wl-mark"><img id="wl-script" alt="游历五山"><span>游历五山</span></div>'+
-    '<span id="wl-state" role="status"></span></header>'+
+    '<span id="wl-state" role="status"></span>'+studentButton+'</header>'+
    '<div id="wl-content">'+all+'</div>'+
    '<footer class="wl-foot"><div id="wl-utilities">'+btn('settings',ico('settings')+'房间服务','wl-text')+btn('leave',ico('leave')+'退出房间','wl-text')+
     '</div><div class="wl-key-guide" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd id="wl-key-ok">Enter</kbd> 确认</span></div>'+

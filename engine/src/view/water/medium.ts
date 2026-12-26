@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import * as T from 'three'
+import {screenProjection} from '../projection'
 
 // Optical path length must end on the first visible surface, including the
 // air / water interface. Applying a flat screen tint leaves a bright horizon
@@ -7,12 +8,12 @@ import * as T from 'three'
 const scattering=/*glsl*/`
 varying vec2 vFilm;
 uniform sampler2D depthMap,source,slopeMap;
-uniform vec2 clipPlanes,tangent;
+uniform vec2 clipPlanes,tangent,principal;
 uniform vec3 eye,sun;
 uniform mat3 basis;
 uniform float day,elapsed,cover;
 void main(){
-  vec3 beam=basis*vec3((vFilm*2.-1.)*tangent,-1.);
+  vec3 beam=basis*vec3((vFilm*2.-1.+principal)*tangent,-1.);
   vec3 ray=normalize(beam);
   float z=texture2D(depthMap,vFilm).r;
   float dist=clipPlanes.x*clipPlanes.y/max(.00001,clipPlanes.y-z*(clipPlanes.y-clipPlanes.x))*length(beam);
@@ -53,7 +54,7 @@ void main(){
 /** One full-screen pass only while the lens crosses or is below water. Reuse the same color/depth
  * buffers across dives. No CPU readback or second geometry render. */
 export function medium(waves:T.Texture,day:{value:number},elapsed:{value:number},sun:{value:T.Vector3}){
-  const size=new T.Vector2(),clip=new T.Vector2(),tangent=new T.Vector2(),eye=new T.Vector3()
+  const size=new T.Vector2(),clip=new T.Vector2(),tangent=new T.Vector2(),principal=new T.Vector2(),eye=new T.Vector3()
   const basis=new T.Matrix3(),cover={value:0}
   const view=new T.OrthographicCamera(-1,1,1,-1,0,1)
   const depth=new T.DepthTexture(1,1,T.UnsignedIntType)
@@ -63,7 +64,7 @@ export function medium(waves:T.Texture,day:{value:number},elapsed:{value:number}
   plane.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3))
   const pass=new T.Mesh(plane,new T.ShaderMaterial({
     depthTest:false,depthWrite:false,uniforms:{depthMap:{value:depth},source:{value:target.texture},
-      slopeMap:{value:waves},clipPlanes:{value:clip},tangent:{value:tangent},basis:{value:basis},eye:{value:eye},day,elapsed,sun,cover},
+      slopeMap:{value:waves},clipPlanes:{value:clip},tangent:{value:tangent},principal:{value:principal},basis:{value:basis},eye:{value:eye},day,elapsed,sun,cover},
     vertexShader:'varying vec2 vFilm;void main(){vFilm=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader:scattering
   }))
@@ -71,8 +72,8 @@ export function medium(waves:T.Texture,day:{value:number},elapsed:{value:number}
   return (renderer:T.WebGLRenderer,scene:T.Scene,camera:T.PerspectiveCamera,depthBelow:number)=>{
     renderer.getDrawingBufferSize(size)
     target.setSize(size.x,size.y)
-    const f=Math.tan(camera.fov*Math.PI/360)/camera.zoom
-    tangent.set(f*camera.aspect,f);clip.set(camera.near,camera.far)
+    screenProjection(camera,tangent,principal)
+    clip.set(camera.near,camera.far)
     cover.value=depthBelow
     basis.setFromMatrix4(camera.matrixWorld);eye.copy(camera.position)
     const previous=renderer.getRenderTarget(),reset=renderer.info.autoReset

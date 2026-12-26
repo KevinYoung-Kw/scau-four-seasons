@@ -19,12 +19,15 @@ function atSite(data:SurfaceData,x:number,z:number){
 /** Match the same triangular support field used by a planted trunk and
  * the player's feet. Keep original banks, road decks, cutouts, water and
  * authored elevated beds. No mutation of the survey or collision table. */
-export function earth(data:SurfaceData,x:number,y:number,z:number){
+export function soilHeight(data:SurfaceData,x:number,z:number){
   if(!data.inBounds(x,z,.01)||atSite(data,x,z))return
   const h=data.shape,i=Math.floor((x-h.x)/h.step),j=Math.floor((z-h.z)/h.step)
   if(data.omitted(j*(data.cols-1)+i)||data.isWet(x,z)||data.roads?.bridge(x,z)||data.roads?.nearDeck(x,z))return
-  const ground=data.height(x,z)
-  if(Math.abs(ground-y)>2.4)return
+  return data.height(x,z)
+}
+export function earth(data:SurfaceData,x:number,y:number,z:number){
+  const ground=soilHeight(data,x,z)
+  if(ground===undefined||Math.abs(ground-y)>2.4)return
   return ground
 }
 

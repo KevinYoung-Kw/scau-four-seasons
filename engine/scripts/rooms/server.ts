@@ -4,6 +4,7 @@ import { allowance, isTopic, RoomLobby } from './lobby'
 import type { Listing,RoomFrame } from '../../src/online/types'
 import {difference,validRules,type Difference,type Rules} from '../../src/online/packs'
 import {RoomStream} from './stream'
+import {courtProtocol} from '../../src/online/stream'
 import {Traffic,charge,type Limits} from './traffic'
 import { randomBytes } from 'node:crypto'
 import { createServer, type IncomingMessage } from 'node:http'
@@ -12,6 +13,7 @@ import { WebSocket, WebSocketServer } from 'ws'
 /** No client-provided player IDs, scene state, scripts or game assets cross this boundary. */
 export interface RoomSimulation {
   add(id: string): void
+  student?(id:string,name:unknown):boolean
   remove(id: string): void
   suspend?(id: string): void
   resume?(id: string): void
@@ -41,6 +43,7 @@ type Room = {
   mods:Rules
   stream:RoomStream
   nextSend:number
+  pace?:number
   game: RoomSimulation
   lobby: RoomLobby
   seats: Set<Seat>
@@ -204,7 +207,8 @@ export async function startServer(options: ServerOptions = {}) {
     let cost=0
     for(const player of listeners){
       if(compact && player.compact && !stream)continue
-      const data=player.compact && player.received===stream?.base && stream?.delta ||
+      const delta=player.ws.protocol===courtProtocol ? stream?.court ?? stream?.delta : stream?.delta
+      const data=player.compact && player.received===stream?.base && delta ||
         (full??=JSON.stringify({type:'frame',frame}))
       cost+=charge(data)
       sends.push([player,data])
@@ -215,7 +219,14 @@ export async function startServer(options: ServerOptions = {}) {
       player.received=frame.tick
     }
     stream?.commit()
-    room.nextSend=now+traffic.interval(cost,active.size)
+    const interval = traffic.interval(cost, active.size)
+    // Spread the cost of an occasional roster refresh over subsequent
+    // updates. take() above still accounts for every byte before sending.
+    // Smooth only all-court rooms, so older full-frame clients keep pacing.
+    if (listeners.every(c => c.compact && c.ws.protocol === courtProtocol)) {
+      room.pace = ((room.pace ?? Math.min(interval,100)) * 7 + interval) / 8
+    } else room.pace = undefined
+    room.nextSend = now + (room.pace ?? interval)
   }
 
   /** Wall-clock stalls can cost a few frames but must not queue a burst of stale snapshots. */
@@ -301,7 +312,8 @@ export async function startServer(options: ServerOptions = {}) {
     }
     // A short-lived traffic shortage must not destroy an existing reservation.
     const nextToken=token()
-    const welcome=JSON.stringify({type: 'welcome', id: seat.id, invite:room.invite, resume: nextToken})
+    const welcome=JSON.stringify({type: 'welcome', id: seat.id, invite:room.invite, resume: nextToken,
+      ...(client.compact && room.game.student && {student:true})})
     if(!traffic.take(charge(welcome)))return reject(client,traffic.exhausted()?'quota':'busy')
     clearTimeout(seat.expires)
     seat.expires = undefined
@@ -345,7 +357,10 @@ export async function startServer(options: ServerOptions = {}) {
     client.seq = seq
     const {room, seat} = client.member
     const command = msg.input
-    if (command && typeof command === 'object' && 'op' in command && command.op === 'lobby') {
+    if (command && typeof command==='object' && 'op' in command && command.op==='student') {
+      if(!client.compact || Object.keys(command).length!==2 || !('name' in command) ||
+        !room.game.student?.(seat.id,command.name))reject(client,'input')
+    } else if (command && typeof command === 'object' && 'op' in command && command.op === 'lobby') {
       if (!room.lobby.control(seat.id, command)) reject(client, 'input')
     } else if (!room.game.input(seat.id, command)) reject(client, 'input')
     else if (client.compact && command && typeof command==='object' && 'op' in command && command.op==='pose') {

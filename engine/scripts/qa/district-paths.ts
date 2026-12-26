@@ -11,7 +11,9 @@ import type {Vec} from '../../src/content/schema'
 import {ready} from '../../src/kernel/physics'
 import {World} from '../../src/kernel/world'
 import {replay} from '../../src/kernel/replay'
-import {clamp,delta,dist,look,plane,vadd} from '../../src/kernel/math'
+import {clamp,dist,look,plane} from '../../src/kernel/math'
+import {surfaceFor} from '../../src/content/surface'
+import {streetLeg} from './street-leg'
 
 const out=process.env.QA_OUT??'local/district-paths-'+Date.now()
 const def=compile(loadSources('campus'),'campus')
@@ -91,16 +93,8 @@ for(const [site,stops] of routes){
   }
   try{
     w.advance(24)
-    const plan=directions(start),away=[plan.at(-1)!]
-    // Include the complete walk-only connector plus 12 m of normal road.
     const access=def.paths.find(p=>p.destination===start)?.points??[]
-    let remaining=12+access.slice(1).reduce((sum,b,i)=>sum+dist(access[i],b),0)
-    for(const q of plan.slice(0,-1).reverse()){
-      const p=away.at(-1)!,d=dist(p,q)
-      if(d>remaining){away.push(vadd(p,delta(q,p),remaining/d));break}
-      away.push(q)
-      remaining-=d
-    }
+    const away=streetLeg(directions(start),access,surfaceFor(def)!)
     assert(w.run({type:'travel',id:start},'agent').some(e=>e.type==='actor.travelled'),start)
     w.advance(36)
     assert(a.grounded&&dist(a.p,w.position(start))<.2,start)

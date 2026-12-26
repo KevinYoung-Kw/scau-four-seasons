@@ -25,6 +25,14 @@ const groups=(belongs:number,allows:number)=>(belongs<<16)|allows
 export const ITEM=4
 const PERSON=2,HELD=16
 const shell=.0005,stepRise=.235
+// Cheap separation for the common two-box test against a reserved chassis.
+// Each half-diagonal covers every rotation. Keep near and unknown pairs exact.
+function separateBoxes(p:Vec,a:R.Shape,next:R.Vector,b:R.Shape){
+  if(!(a instanceof R.Cuboid&&b instanceof R.Cuboid))return false
+  const u=a.halfExtents,v=b.halfExtents
+  const r=Math.hypot(u.x,u.y,u.z)+Math.hypot(v.x,v.y,v.z)+.025
+  return Math.abs(Math.fround(p[0])-next.x)>r||Math.abs(Math.fround(p[2])-next.z)>r
+}
 const level:Vec=[0,1,0]
 // Kilograms. The fallback 46 kg chassis plus its rider reproduces the
 // existing 102 kg drive controller. Authored vehicle mass excludes the rider.
@@ -200,10 +208,6 @@ export class Physics{
       },(id,c)=>{
         this.names.delete(c.handle);this.shapes.delete(id);this.world.removeCollider(c,false)
       },this.water.floor)
-      if(def.entities.length>512)for(const e of def.entities){
-        if(e.body?.mode!=='fixed'||e.body.shape!=='box'||entityLayout(e.tags))continue
-        this.stream.registerBox(this.shapes.get(e.id)!,e.p,e.body.size)
-      }
       this.refresh(spawn)
     }
     // Prime scene queries before the first command.
@@ -220,7 +224,7 @@ export class Physics{
     if(!stream)return
     stream.ensure(p)
     for(const id of this.dynamic)stream.ensure(objects[id].p)
-    if(!stream.wakeFixtures()&&!stream.pending.size)return
+    if(!stream.pending.size)return
     const dt=this.world.timestep
     try{
       this.world.timestep=0
@@ -471,7 +475,8 @@ export class Physics{
     if(!collider||!(collider.shape instanceof R.Cuboid))return
     return {p:vec(collider.translation()),half:vec(collider.halfExtents())}
   }
-  id(c:R.Collider){return this.names.get(c.handle)??'world'}
+  private colliderName(handle:number){return this.names.get(handle)??'world'}
+  id(c:R.Collider){return this.colliderName(c.handle)}
   p(id:string){
     const slot=this.stored.get(id)
     if(slot){
@@ -497,7 +502,6 @@ export class Physics{
   warp(id:string,p:Vec,q:Quat=yawQ(0),v:Vec=zero(),spin:Vec=zero(),sleep=false){
     const o=this.object(id)
     this.baskets.remove(id)
-    this.sleepingOn.delete(id)
     this.moved.add(id)
     o.setTranslation(xyz(p),true);o.setRotation(rot(q),true)
     if(o.isKinematic()){
@@ -540,13 +544,21 @@ export class Physics{
       c.setHalfHeight(height*.5-RADIUS)
     }
   }
+  // Query the same Rapier broad phase by handle, avoiding an extra collider
+  // lookup per candidate. A temporarily pinned prop still belongs to bodies.
+  private readonly staticHandle=(handle:number)=>!this.bodies.has(this.colliderName(handle))
   private vertical(foot:Vec,above:number,below:number,ignore:string[],movable=false){
     // A small sphere against a very large slab drifts by a centimetre as the
     // GJK witness changes. Use its exact vertical ray first, then bridge only
     // sub-tyre cracks between two independently quantized tiles.
-    const ray=new R.Ray(xyz(vadd(foot,[0,above,0])),{x:0,y:-1,z:0})
-    const h=this.world.castRay(ray,above+below,false,undefined,undefined,undefined,undefined,
-      c=>(movable||!this.bodies.has(this.id(c)))&&!ignore.includes(this.id(c)))
+    const ray=new R.Ray({x:foot[0],y:foot[1]+above,z:foot[2]},{x:0,y:-1,z:0})
+    const w=this.world
+    const h=w.broadPhase.castRay(w.narrowPhase,w.bodies,w.colliders,ray,above+below,false,
+      undefined,undefined,undefined,undefined,
+      !movable&&!ignore.length?this.staticHandle:handle=>{
+        const id=this.colliderName(handle)
+        return (movable||!this.bodies.has(id))&&!ignore.includes(id)
+      })
     let d=h?.timeOfImpact??Infinity,id=h?this.id(h.collider):''
     if(this.stream?.pending.size)for(const c of this.stream.pending.near(foot)){
       if(ignore.includes(this.id(c)))continue
@@ -845,10 +857,14 @@ export class Physics{
     // Query the reserved pose, not the old broad-phase proxy trailing it.
     if(this.driving.size)for(const [id,body] of this.driving){
       if(ignore.includes(id))continue
-      const sections=this.panels.get(id)
+      const sections=this.panels.get(id),at=body.nextTranslation()
       if(sections){
-        for(const part of sections)if(shape.intersectsShape(xyz(p),rot(q),part.shape,body.nextTranslation(),body.nextRotation()))return id
-      }else if(shape.intersectsShape(xyz(p),rot(q),body.collider(0).shape,body.nextTranslation(),body.nextRotation()))return id
+        const angle=body.nextRotation()
+        for(const part of sections)if(shape.intersectsShape(xyz(p),rot(q),part.shape,at,angle))return id
+      }else{
+        const hull=body.collider(0).shape
+        if(!separateBoxes(p,shape,at,hull)&&shape.intersectsShape(xyz(p),rot(q),hull,at,body.nextRotation()))return id
+      }
     }
     for(const key of this.moved){
       if(this.driving.has(key))continue
@@ -863,13 +879,19 @@ export class Physics{
       const key=this.id(c)
       if(!ignore.includes(key)&&c.intersectsShape(shape,xyz(p),rot(q)))return key
     }
-    this.world.intersectionsWithShape(xyz(p),rot(q),shape,collider=>{
-      const key=this.id(collider)
+    // Rapier can discard both ignored colliders before narrow-phase work.
+    // Only exclude the whole driver when it owns a single collider. Panels,
+    // baskets and other ignored IDs are still checked individually below.
+    const driver=ignore[0]==='player'&&ignore[1]?this.object('player'):undefined
+    const solo=driver?.numColliders()===1
+    const w=this.world,skip=this.shapes.get(ignore[solo?1:0])
+    w.broadPhase.intersectionsWithShape(w.narrowPhase,w.bodies,w.colliders,xyz(p),rot(q),shape,handle=>{
+      const key=this.colliderName(handle)
       if((!walking||!this.steps.has(key))&&!this.moved.has(key)&&!this.driving.has(key)&&!ignore.includes(key)&&(!mobileOnly||this.bodies.has(key))){
         result=key;return false
       }
       return true
-    })
+    },undefined,undefined,skip?.handle,solo?driver.handle:undefined)
     return result as string|null
   }
   /** World-space contact on static geometry. Query on demand after a hit
@@ -905,19 +927,8 @@ export class Physics{
       [2*x*z-2*t*y,2*y*z+2*t*x,1-2*x*x-2*y*y]]
     return m.map(r=>r.reduce((n,v,i)=>n+Math.abs(v*body.size[i]*.5),0)) as Vec
   }
-  // A sleeping item on an unchanged fixed surface does not need a new
-  // manifold traversal every sensor tick. Never cache a moving support.
-  private sleepingOn=new Map<string,{floor:R.Collider;at:R.Vector;q:R.Rotation}>()
   resting(id:string,previous=false){
-    const body=this.object(id),sleep=body.isSleeping(),last=this.sleepingOn.get(id)
-    if(last){
-      if(sleep&&previous&&last.floor.isValid()&&last.floor.isEnabled()){
-        const a=body.translation(),q=body.rotation(),b=last.at,r=last.q
-        if(a.x===b.x&&a.y===b.y&&a.z===b.z&&q.x===r.x&&q.y===r.y&&q.z===r.z&&q.w===r.w)return true
-      }
-      this.sleepingOn.delete(id)
-    }
-    const velocity=body.linvel()
+    const body=this.object(id),velocity=body.linvel()
     // The first step after a checkpoint can integrate gravity before a
     // contact pair is rebuilt. Allow at most that vertical increment for a
     // previously supported prop, still requiring actual support below it.
@@ -926,25 +937,21 @@ export class Physics{
     if(body.isFixed())return true // an occupied bench is pinned at its supported pose
     const shape=this.shapes.get(id)!
     let supported=false
-    const found=(floor:R.Collider)=>{
-      supported=true
-      if(sleep&&!floor.parent())this.sleepingOn.set(id,{floor,at:body.translation(),q:body.rotation()})
-    }
     this.world.contactPairsWith(shape,other=>{
       if(supported||this.id(other)==='player')return
       this.world.contactPair(shape,other,(contact,flipped)=>{
         if(contact.normal().y*(flipped?1:-1)<.17)return
-        for(let i=0;i<contact.numContacts();i++)if(contact.contactDist(i)<=.002){found(other);break}
+        for(let i=0;i<contact.numContacts();i++)if(contact.contactDist(i)<=.002){supported=true;break}
       })
     })
-    if(!supported&&(previous||sleep)){
+    if(!supported&&(previous||body.isSleeping())){
       // A loaded sleeping body may keep no solver contacts until it wakes.
       // Check its actual support geometry, without waking or moving it.
       const at=body.translation(),r=body.rotation()
       this.world.intersectionsWithShape({x:at.x,y:at.y-.003,z:at.z},r,shape.shape,c=>{
         if(c.handle===shape.handle||this.id(c)==='player')return true
         const contact=c.contactShape(shape.shape,at,r,.002)
-        if(contact&&contact.normal1.y>.17){found(c);return false}
+        if(contact&&contact.normal1.y>.17){supported=true;return false}
         return true
       })
     }
@@ -981,9 +988,11 @@ export class Physics{
     const holding=filter==='grip'
     const diff=delta(to,from),d=norm(diff)
     if(d<.00001)return null
-    const h=this.world.castShape(xyz(from),rot(q),xyz(diff),shape,0,1,true,undefined,holding?groups(HELD,65535^PERSON):undefined,undefined,undefined,
-      c=>{
-        const k=this.id(c)
+    const w=this.world
+    const h=w.broadPhase.castShape(w.narrowPhase,w.bodies,w.colliders,xyz(from),rot(q),xyz(diff),shape,
+      0,1,true,undefined,holding?groups(HELD,65535^PERSON):undefined,undefined,undefined,
+      fixed&&!ignore.length&&!walking&&!filter&&!this.moved.size?this.staticHandle:handle=>{
+        const k=this.colliderName(handle)
         return !this.moved.has(k)&&!ignore.includes(k)&&(filter!=='camera'||!this.pedestrians.has(k))&&
           (!fixed||!this.bodies.has(k))&&(!walking||!this.steps.has(k))&&
           (!holding||!this.loose.get(k)?.body.isDynamic())
@@ -1053,8 +1062,7 @@ export class Physics{
   private sweepContacts(){
     const stream=this.stream!
     const bounds=stream.data.shape
-    for(const id of this.dynamic){
-      const {body,radius}=this.loose.get(id)!
+    for(const {body,radius} of this.loose.values()){
       if(!body.isEnabled()||body.isSleeping()&&radius<=9)continue
       const {x,y,z}=body.translation(),v=body.linvel()
       const dx=v.x*DT,dz=v.z*DT,d=Math.max(Math.abs(dx),Math.abs(dz))
@@ -1134,8 +1142,7 @@ export class Physics{
       if((q.x!==u.x||q.y!==u.y||q.z!==u.z||q.w!==u.w)&&
         (q.x||q.z||u.x||u.z||b.numColliders()!==1||b.collider(0).shapeType()!==R.ShapeType.Capsule))return Infinity
     }
-    for(const id of this.dynamic){
-      const {body,radius,round}=this.loose.get(id)!
+    for(const {body,radius,round} of this.loose.values()){
       if(!body.isEnabled()||!body.isDynamic()||body.isSleeping())continue
       const v=body.linvel(),w=round?undefined:body.angvel()
       reach=Math.max(reach,DT*(Math.hypot(v.x,v.y,v.z)+(w?radius*Math.hypot(w.x,w.y,w.z):0)
@@ -1218,8 +1225,7 @@ export class Physics{
   private anticipate(){
     let closing:number|undefined
     this.sweptRounds.length=0
-    for(const id of this.dynamic){
-      const {body,radius,half,round,held,foam}=this.loose.get(id)!
+    for(const {body,radius,half,round,held,foam} of this.loose.values()){
       // The hand spring is already integrated once per control tick. Its
       // opposed pull against a shelf is not a free impact.
       // A live dribble retains possession while gravity and ground
@@ -1253,11 +1259,8 @@ export class Physics{
       },undefined,b.collisionGroups(),b,body)
     }
   }
-  step(hit:(a:string,b:string,strike:()=>ReturnType<Physics['strike']>)=>void,driving=false){
-    if(this.stream){
-      this.sweepContacts()
-      this.stream.driving(driving)
-    }
+  step(hit:(a:string,b:string,strike:()=>ReturnType<Physics['strike']>)=>void){
+    if(this.stream)this.sweepContacts()
     this.anticipate()
     const n=this.lastSlices=this.refinement
     this.refinement=1

@@ -141,6 +141,7 @@ export function pick(view:View,u:number,v:number){
     if(!entity&&component&&w.defs.has(component.host))entity=component.host
     const point=hit.point.toArray()
     hits.push({distance:hit.distance,point,path,entity,instance,slots,paint,tile,component,
+      ...(mesh.userData.crossing&&{crossing:mesh.userData.crossing}),
       ...(treeRoot&&{treeRoot,treeCode,treeContact:atlas!.contact.sha256}),
       glb,part:model?.part,blender:model?.blender,slotSources,nearestSlot:slotSources[0]?.id,
       face:hit.faceIndex,material:mat.name||mat.type,source:entity?w.def.index[entity]:undefined})

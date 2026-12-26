@@ -2,7 +2,7 @@
 import {test} from 'node:test'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
-import {BoxGeometry,DoubleSide,InstancedBufferAttribute,InstancedMesh,Mesh,MeshStandardMaterial,Object3D,PerspectiveCamera,Scene} from 'three'
+import {DoubleSide,InstancedMesh,Mesh,MeshStandardMaterial,Object3D,PerspectiveCamera,Scene} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import assert from 'node:assert/strict'
 import {compile} from '../src/content/compiler'
@@ -154,17 +154,11 @@ test('Huashan depot / resurvey settles tyres on the same column and retains the 
     // f95618f: a bicycle parked on the former 4.41 m terrace.
     Object.assign(old.objects[id],{p:[-948.605957,4.96397877,-287.044037],q:[0,-.874375701,0,.485249579]})
     Object.assign(old.state.vehicles[id],{yaw:-2.128295504,pitch:0,roll:0,lastUsed:old.state.tick})
-    const damage=Array.from({length:12},(_,i)=>7+13*i)
-    old.state.vehicles[id].damage=[...damage]
     const room:Vec=[-946.764587,4.342109,-282.125]
     old.state.actor.p=[...room]
     old.state.lastSafe.p=[...room]
-    const original=structuredClone(old)
     assert.equal(w.resume(old),'upgrade')
-    assert.deepEqual(old,original)
     const v=w.state.vehicles[id]
-    assert.deepEqual(v.damage,damage)
-    assert.equal(w.state.vehicles['fleet.depot.west-01'].damage,undefined)
     const foot=vehicleFoot(w.position(id),w.defs.get(id)!.ride!,v.yaw,v.pitch,v.roll)
     assert(plane(foot,old.objects[id].p)<.001)
     assert(Math.abs(foot[1]-3.904)<.016)
@@ -198,13 +192,9 @@ test('Huashan depot / a parked bike has one identity through culling, promotion,
       const glb=await new GLTFLoader().parseAsync(Uint8Array.from(raw).buffer,'')
       source.set(key,glb.scene)
     }
-    const helmetGeometry=new BoxGeometry(.2,.2,.2)
-    helmetGeometry.morphAttributes.position=[helmetGeometry.attributes.position.clone()]
-    const helmet=new Mesh(helmetGeometry,new MeshStandardMaterial())
-    helmet.name='FoldedHelmet';helmet.morphTargetInfluences![0]=1
     const fleet=new FleetViews(w,bindings,scene,source,{},4,
       ()=>{throw Error('a new bay cannot mask a WSP vehicle')},
-      e=>({e,mesh:chassis(source.get(e.view!.asset!)!)}),bays,(_,frame)=>frame.add(helmet.clone()))
+      e=>({e,mesh:chassis(source.get(e.view!.asset!)!)}),bays)
     const cam=new PerspectiveCamera(68,1.45,.055,300)
     function project(eye:Vec,target:Vec){
       cam.position.fromArray(eye);cam.lookAt(...target);cam.updateMatrixWorld()
@@ -228,45 +218,6 @@ test('Huashan depot / a parked bike has one identity through culling, promotion,
     const start=w.save(),far:Vec=[-1001,36,-291],center:Vec=[-1001,0,-291]
     assert.equal(project(far,center).size+bindings.size,bays.size)
     assert(!bindings.has(id))
-    const checkDent=(cells:number[])=>{
-      let helmets=0,panels=0
-      scene.traverseVisible(m=>{
-        if(!(m instanceof InstancedMesh))return
-        const ids=m.userData.vehicles as string[],i=ids.indexOf(id)
-        if(i<0)return
-        if(m.name==='Parked.FoldedHelmet'){
-          helmets++
-          assert.equal(m.geometry,helmetGeometry)
-          assert.equal(m.material,helmet.material)
-          assert.equal(m.geometry.getAttribute('wsFront'),undefined)
-          const probe=helmet.clone();probe.morphTargetInfluences![0]=0
-          m.getMorphAt(i,probe)
-          assert.equal(probe.morphTargetInfluences![0],1)
-        }else{
-          panels++
-          for(const [j,key] of ['wsFront','wsRear','wsLeft','wsRight'].entries()){
-            const attr:unknown=m.geometry.getAttribute(key)
-            assert(attr instanceof InstancedBufferAttribute&&attr.normalized)
-            for(let k=0;k<ids.length;k++)
-              assert.deepEqual(Array.from(attr.array.slice(3*k,3*k+3)),k===i?cells.slice(3*j,3*j+3):[0,0,0])
-          }
-        }
-        // The prior projection may already have cached a bound.
-        assert.equal(m.boundingSphere,null)
-        m.computeBoundingSphere()
-      })
-      assert.equal(helmets,1)
-      assert(panels>0)
-    }
-    const clear=Array<number>(12).fill(0),pattern=clear.map((_,i)=>i*11+1)
-    checkDent(clear)
-    const bent=structuredClone(start);bent.state.vehicles[id].damage=pattern
-    w.load(bent)
-    assert(project(far,center).has(id))
-    checkDent(pattern)
-    w.load(start)
-    assert(project(far,center).has(id))
-    checkDent(clear)
     // One rotation without a physics tick must drop the old instance list.
     assert.equal(project(far,[-1001,70,-291]).size,0)
     assert(project(far,center).has(id))

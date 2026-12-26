@@ -21,14 +21,17 @@ uniform float practicalDay,practicalMinimum;
 // Reconstruct origin in the building's own frame, including the transform
 // of a repeated luminaire. Take the sample on the *air* side of the wall.
 void practicalLight(inout vec3 light,vec3 albedo,vec3 viewN,vec3 viewP){
+  float gain=mix(1.,practicalMinimum,smoothstep(.08,.86,practicalDay));
+  #ifndef LENS_ADDRESS
+    if(gain<.001)return;
+  #endif
   vec3 ray=viewP*mat3(viewMatrix);
   vec3 p=(practicalFrame*vec4(cameraPosition-ray,1.)).xyz;
   vec3 n=normalize(mat3(practicalFrame)*(viewN*mat3(viewMatrix)));
-  vec3 eye=normalize(mat3(practicalFrame)*ray);
-  float gain=mix(1.,practicalMinimum,smoothstep(.08,.86,practicalDay));
   float tile=0.;
   #ifdef LENS_ADDRESS
     if(abs(lensTag-1.)<.15){
+      vec3 eye=normalize(mat3(practicalFrame)*ray);
       light+=practicalTint*gain*(2.6+.67*abs(dot(n,eye)));
       return;
     }
@@ -46,12 +49,14 @@ void practicalLight(inout vec3 light,vec3 albedo,vec3 viewN,vec3 viewP){
       albedo*=variation;
       tile=.8;
     }
+    // The tile finish remains visible even when this circuit is off.
+    if(gain<.001)return;
   #endif
-  if(gain<.001)return;
   vec3 st=(p+practicalStep*n*.91-practicalOrigin)*practicalExtent;
   if(any(lessThanEqual(st,vec3(0.)))||any(greaterThanEqual(st,vec3(1.))))return;
   vec4 field=textureLod(practicalMap,st.xzy,0.);
   if(field.b+field.a<.003)return;
+  vec3 eye=normalize(mat3(practicalFrame)*ray);
   vec2 dir=(field.rg-128./255.)*2.04/max(.006,field.a);
   vec3 l=normalize(vec3(dir.x,sqrt(max(.07,1.-dot(dir,dir))),dir.y));
   float incident=max(dot(l,n),0.);
@@ -71,22 +76,36 @@ export function exposure(pool:Pool,p:Vec,day:number){
   const u=(x-min[0])/pitch[0]-.5,v=(y-min[1])/pitch[1]-.5,q=(z-min[2])/pitch[2]-.5
   if(u<0||u>=w-1||v<0||v>=h-1||q<0||q>=d-1)return 0
   const i=Math.floor(u),j=Math.floor(v),k=Math.floor(q)
+  const x0=1-(u-i),y0=1-(v-j),z0=1-(q-k),base=i+w*(k+d*j)
   let amount=0
-  for(let a=0;a<=1;a++)for(let b=0;b<=1;b++)for(let c=0;c<=1;c++){
-    const offset=4*(i+a+w*(k+c+d*(j+b)))
-    amount+=(1-Math.abs(u-i-a))*(1-Math.abs(v-j-b))*(1-Math.abs(q-k-c))*
-      (data[offset+3]+.26*data[offset+2])/255
+  // A slice is XZ. Each pair of successive rows shares its XY weight.
+  for(let a=0;a<=1;a++)for(let b=0;b<=1;b++){
+    const near=4*(base+a+w*d*b),far=near+4*w
+    const weight=(a?1-x0:x0)*(b?1-y0:y0)
+    amount+=weight*z0*(data[near+3]+.26*data[near+2])/255
+    amount+=weight*(1-z0)*(data[far+3]+.26*data[far+2])/255
   }
   return amount*amount*(1-(1-minimum)*T.MathUtils.smoothstep(day,.08,.86))
 }
 
 export class Practicals{
   private day={value:1}
-  private live=new Set<Pool>()
+  private live=new Set<Pool&{point:T.Vector3;day:number;level:number}>()
   update(day:number){this.day.value=day}
   at(p:Vec){
     let level=0
-    for(const pool of this.live)if(pool.root.parent&&pool.root.visible)level=Math.max(level,exposure(pool,p,this.day.value))
+    for(const pool of this.live){
+      if(!pool.root.parent||!pool.root.visible)continue
+      // Static fields can reuse the eight-corner sample while looking
+      // around. Copy coordinates because the actor moves in place.
+      const q=pool.point
+      if(pool.day!==this.day.value||q.x!==p[0]||q.y!==p[1]||q.z!==p[2]){
+        q.fromArray(p)
+        pool.day=this.day.value
+        pool.level=exposure(pool,p,pool.day)
+      }
+      level=Math.max(level,pool.level)
+    }
     return level
   }
   get metrics(){
@@ -108,7 +127,7 @@ export class Practicals{
       practicalExtent:{value:new T.Vector3(1/(pitch[0]*w),1/(pitch[1]*h),1/(pitch[2]*d))},
       practicalTint:{value:new T.Color(tint)}
     }
-    const pool:Pool={root,data:field,asset,frame}
+    const pool={root,data:field,asset,frame,point:new T.Vector3(),day:NaN,level:0}
     const tagged=new Map(tags.map(t=>[t.node,t]))
     const release=()=>{if(this.live.delete(pool))volume.dispose()}
     const seen=new Set<T.Material>()

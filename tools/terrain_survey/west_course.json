@@ -1,0 +1,97 @@
+{
+  "place": "华山下院西门坡道与临湖道路",
+  "source": "tools/gamekit/huashan_streets.py",
+  "way": "852603772.0",
+  "depotLamp": {
+    "asset": "hscourts",
+    "part": "hscourts-lamp-0",
+    "sha256": "4e32bf6311ed539a2cb26a6a717884036dcd69cffa04e522694c0ff4bbd74b91",
+    "vertices": 2160,
+    "lamp": [1,-96450,464,-31170,114,-1,-157],
+    "rows": []
+  },
+  "road": {
+    "asset": "hslane",
+    "part": "hslane-streets-0",
+    "sha256": "133b7e130aa8a930f1f05f48de63e3d9b6d788ee2c0af05b81986992e1953e8e",
+    "tieIn":[278,8],
+    "ribbons": [[460,21],[1278,8],[1620,34],[2996,32]],
+    "controls": [[-1126100,-1804,-396700],[-1112670,-1908,-385300],[-1107700,-2238,-380880],[-1088300,-3088,-359880],[-1068000,-2278,-342080]],
+    "shoulders": [3.8,11.5,54.6,60.0]
+  },
+  "entrance": {
+    "source": "tools/gamekit/huashan_entries.py",
+    "width": 3.2,
+    "axis": [[-1113.4696,-384.3615],[-1108.5,-384.36],[-1103.2,-384.355],[-1096.59,-384.59]],
+    "part": "hslane-entries-mesh",
+    "first": 2940,
+    "end": 3712,
+    "landing": [[-1098.5,0.66],[-1096.59,1.18]],
+    "support": "hsreal-west-apron",
+    "turnoutInset": 0.28,
+    "adjacent": [
+      {"id":"huashan.westgarden","p":[-1116,-2.908,-405.56],"top":"relief-kerb"},
+      {"id":"huashan.shore","p":[-1109,-2.248,-380.6],"top":"ground"}
+    ],
+    "shoulder": {"source": ["181bf4c80ada1e4e",17,0,19068,50],"grass":[2,3], "hiddenMate":60},
+    "arrival": {"id": "huashan.lowsteps","p":[-1104.7,-0.883,-384.58]},
+    "sharedPath": {
+      "bays":"hs-067-",
+      "count":16,
+      "prefix":[[-1113.5017,-1.995,-384.3238],[-1109.7617,-2.11,-384.335],[-1106.0217,-1.2,-384.3462],[-1102.2818,-0.27,-384.3574],[-1097.7006,0.9,-384.4647]]
+    }
+  },
+  "verge": {
+    "edgeMM": [[-1116000,-2602,-382500],[-1113300,-2812,-380200],[-1110600,-2961,-377900],[-1107800,-3250,-375000],[-1105100,-3372,-372000],[-1101500,-3527,-368200],[-1098000,-3532,-364400],[-1094500,-3711,-360600],[-1091000,-3831,-356800],[-1088300,-3745,-354500],[-1085700,-3661,-352200]],
+    "copies": [5,2,4,4,5,3,4,4,5,2,3],
+    "owners": [["181bf4c80ada1e4e",8,6943],["7997b193e9d3e16b",0,0],["7997b193e9d3e16b",5,4717]]
+  },
+  "shadowed": {
+    "key": ["181bf4c80ada1e4e",8,0,6943,2013],
+    "soil": [37,38,39,41,42,43,44,46,47,48,49,50,51,52,53,58,60,61,67]
+  },
+  "plantings": [
+    {"row":8533,"was":[-112200,-140,-39750],"site":"hsyard"},
+    {"row":15976,"was":[-110326,-248,-38005],"site":"hslane"}
+  ],
+  "sillGrass": {
+    "fragment":["181bf4c80ada1e4e",18,0,19118,6642],
+    "parents":[3027,3028],
+    "sharedMM":[-1096676,956,-385776]
+  },
+  "turn": {
+    "fragment":["181bf4c80ada1e4e",8,0,6943,2013],
+    "sourceFaces":[0,1,2,3,4,6,9,10,11,12,15,18,20,35,104,106,108],
+    "survey":"3aa8a9f39ab714945d7a9192511e98df4b7b6bddf25debd626a80ab0b05dd617",
+    "grass":[1,18,20,12,10,11,4,6,9],
+    "stem":424,
+    "baseCM":[-112690,-522,-38990]
+  },
+  "frontage": {
+    "source": "tools/gamekit/huashan_lake.py",
+    "asset": "hsreturns",
+    "owner": "district.hsroads.returns",
+    "site": "huashan-returns",
+    "part": "hsreturns-lake-17",
+    "sha256": "66e03fb7a7bbc3655df63c5fe1266a61cfb0f80a1a203c7e31f5eccad16e3492",
+    "kerb": "hsyard-lake-mesh",
+    "land": {
+      "surface.land.-35.-13": "ea95bc77f65043a7",
+      "surface.land.-34.-13": "ba3d914131caa199",
+      "surface.hs17-floor.-35.-13": "a973e7792c80f68a",
+      "surface.hs17-floor.-34.-13": "15dafc2dc0599941",
+      "surface.retaining.-35.-13": "945c29c9e00b86d1"
+    },
+    "parent":35,
+    "oldRoad": "hsyard-road_mesh-0",
+    "retired": [55,5548]
+  },
+  "bank": {
+    "source": "engine/scripts/inspection/hs40/west.py",
+    "asset": "hsyard",
+    "sha256": "607c9aa6a12c4ef8acd3cdc87320746c063856ef48093b9264ec0cd798044efb",
+    "part": "hsyard-west-bank",
+    "faces": 2561,
+    "turf": 2532
+  }
+}

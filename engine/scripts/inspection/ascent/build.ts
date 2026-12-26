@@ -87,7 +87,11 @@ export function buildAscent(root='.'){
   const size=Buffer.alloc(4);size.writeUInt32LE(header.length)
   const bytes=gzipSync(Buffer.concat([size,header,...parts]),{level:9})
   const ref={path,bytes:bytes.length,sha256:sha(bytes)}
-  const refs=meta.layers.filter(l=>l.path!==path),atlas={...meta,layers:[...refs,ref]}
+  // This is an upstream preview. Relief is signed over the original
+  // ordered stack and cannot be reused after replacing/reordering ascent.
+  const derived=surface.layers.relief?.file.path
+  const refs=meta.layers.filter(l=>l.path!==path&&l.path!==derived)
+  const atlas={...meta,layers:[...refs,ref]}
   const layers=new ContactLayers(atlas,[...refs.map(r=>gunzipSync(readSpatialAsset(r,root),{maxOutputLength:maxLayerBytes})),gunzipSync(bytes)])
   // SiteFit installs the surveyed lanes and routing costs on first mount.
   // The cached world already owns them. Start this independent assembly

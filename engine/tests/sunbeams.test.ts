@@ -53,3 +53,18 @@ test('sun volume follows the camera and clears retired or incompatible shadow ma
   assert.equal(uniforms.rayShadow.value,null)
   rt.dispose()
 })
+
+test('clear noon leaves shadows clean, while morning rays and mist keep their depth',()=>{
+  const clear=beamStrength(.86,0,0,.0016)
+  const humid=beamStrength(.86,0,0,.00424)
+  assert.ok(clear>0&&clear<humid*.5)
+  assert.ok(beamStrength(.21,0,0,.0016)>clear*3)
+  assert.equal(beamStrength(.86,.86,0,.003202),0)
+  assert.ok(beamStrength(.21,.31,0,.026984)>1)
+  let last=0
+  for(let i=0;i<=500;i++){
+    const gain=beamStrength(.7,0,0,.0016+i*.00005)
+    assert.ok(gain>=last-1e-12&&gain-last<.015 || i===0)
+    last=gain
+  }
+})

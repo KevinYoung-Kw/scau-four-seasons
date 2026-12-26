@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {cleanNick,nicknameIssue,suggestions} from '../../content/studentName'
 import {firstPrint,nickname,printNumber,shufflePrint,facesFor,tryFace,type ContactPrint} from '../../app/admissionLook'
 import {genderOf} from '../../content/portraitPresets'
 import {portraitRanges,type Portrait} from '../../content/portrait'
@@ -22,14 +23,13 @@ interface Options{
   cancel:()=>void
   shutter:()=>void
   error:(reason:string)=>void
-  apply:(alias:string,model:Portrait,station:string,folio:string)=>boolean
+  apply:(alias:string,model:Portrait,station:string,folio:string,print:ImageData)=>boolean
 }
 
 const plate=(selector:string)=>typeof document==='undefined'?'':document.querySelector<HTMLImageElement>(
   '#boot '+selector+' img')?.dataset.plate??''
 const campus=plate('.ws-alley .ws-back')
 const petals=plate('.ws-bough')
-const aliases=['小满','南风','小榕','知夏','一舟','芒种','阿禾','谷雨','云桐','小秋','岭南','阿沐','小森','冬至','七月','林间']
 const zooms={face:'近照',bust:'半身',whole:'全身'}
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 const locationList=(cover?:string)=>[
@@ -90,10 +90,11 @@ export function openBook(o:Options){
   let seed=Math.floor(Math.random()*1000000),draft=initial,part=0,mode=0,yaw=0,framing:Framing='face',start=''
   let timer=0,folio=o.folio
   let pending=false,closed=false,ready=false,drag:number|undefined,lastX=0,lastY=0
+  let acceptedPrint:ImageData|undefined
   const pageOf=(p:ContactPrint)=>Math.max(0,Math.floor(facesFor(genderOf(p.model)).findIndex(f=>f.id===p.preset)/3))
   let group=pageOf(initial)
   const changes:ContactPrint[]=[]
-  root.innerHTML=page(o,o.alias??aliases[0])
+  root.innerHTML=page(o,o.alias??suggestions([])[0])
   root.tabIndex=-1
   const canvas=find<HTMLCanvasElement>('.ad-portrait'),area=find('.ad-pane'),notice=find('.ad-note')
   const alias=find<HTMLInputElement>('#ad-nick'),print=find<HTMLCanvasElement>('.ad-print')
@@ -163,6 +164,8 @@ export function openBook(o:Options){
     if(!ready||pending||closed)return
     const photo=document.createElement('canvas')
     photo.width=640;photo.height=800
+    const issue=nicknameIssue(cleanNick(alias.value))
+    if(issue){note(issue);alias.focus();return}
     const title=alias.value=nickname(alias.value)
     pending=shutter.disabled=true
     stage.compose(true)
@@ -180,7 +183,7 @@ export function openBook(o:Options){
       if(!ok){edit();note('这张没拍到，再拍一张。');return}
       o.shutter()
       folio??=printNumber(draft.model)
-      souvenir(print,photo,folio,title)
+      acceptedPrint=souvenir(print,photo,folio,title)
       review.hidden=false
       root.classList.add('ad-developed')
       find('.ad-greeting').textContent=title+'，你好。'
@@ -201,13 +204,12 @@ export function openBook(o:Options){
       }
       if(key==='retake')edit()
       if(key==='save')download(print,folio!)
-      if(key==='confirm'&&!o.apply(nickname(alias.value),draft.model,start,folio!))note('没有保存成功，请重新拍照。')
+      if(key==='confirm'&&!o.apply(nickname(alias.value),draft.model,start,folio!,acceptedPrint!))note('没有保存成功，请重新拍照。')
       return
     }
     switch(key){
       case 'alias':{
-        const other=aliases.filter(n=>n!==alias.value)
-        alias.value=other[++seed%other.length];break
+        alias.value=suggestions([alias.value])[0];note();break
       }
       case 'male':case 'female':
         if(key!==genderOf(draft.model))set(firstPrint(key))
