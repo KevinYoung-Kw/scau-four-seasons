@@ -459,7 +459,7 @@ export class Phone{
       '<span class="home-locale">'+ico('pin')+esc(w.place)+'</span><time>'+clock(w.state.hour)+'</time>'+
       '<span class="home-weather">'+ico(weatherIcon(sky,w.state.hour))+esc(weatherName(sky))+'</span></button>'+
       (w.def.id==='campus'?'<div class="suggest with-companions">'+next+
-        '<button class="phone-companions" data-action="room" aria-label="同行 · 局域网联机">'+ico('friends')+'同行</button></div>':'<div class="suggest">'+next+'</div>')+
+        '<button class="phone-companions" data-action="room" aria-label="同行 · 好友联机">'+ico('friends')+'同行</button></div>':'<div class="suggest">'+next+'</div>')+
       '<div class="launcher-grid">'+garage+
       (w.tools.length?tile('gear','box','超市'):tile('weather',weatherIcon(sky,w.state.hour),'天气'))+
       tile('closet','shirt','衣柜')+tile('missions','flag','任务')+

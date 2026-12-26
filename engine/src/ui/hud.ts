@@ -308,8 +308,8 @@ export class HUD{
   private roomPending=false
   /** A room is another campus shortcut. Reuse the toolbar hit area, idle
    * fade and menu dispatch. Changes to occupancy do not rebuild the row. */
-  roomShortcut(count:number,retry=false,pending=false){
-    const label=retry?'五山同行 · 正在重连':count?'五山同行 · '+(pending?'收到邀请 · ':'')+count+' / 6 · F2':''
+  roomShortcut(occupancy:string,retry=false,pending=false){
+    const label=retry?'五山同行 · 正在重连':occupancy?'五山同行 · '+(pending?'收到邀请 · ':'')+occupancy+' · F2':''
     if(this.roomLabel===label)return
     const mount=!!this.roomLabel!==!!label
     this.roomLabel=label;this.roomRetry=retry;this.roomPending=pending
